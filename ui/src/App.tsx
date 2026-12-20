@@ -7,7 +7,7 @@ import { useRouteNetwork } from './hooks/useRouteNetwork';
 import { coreApi } from './services/coreApi';
 
 /**
- * Root component of the M0 prototype: a full-window route map with an
+ * Root component until the game screens arrive: a full-window route map with an
  * overlay panel.
  */
 export default function App() {
@@ -15,10 +15,10 @@ export default function App() {
   if (!coreApi.isAvailable()) {
     return <div className="status">{t('notInTauri')}</div>;
   }
-  return <PrototypeScreen />;
+  return <MapScreen />;
 }
 
-function PrototypeScreen() {
+function MapScreen() {
   const { t } = useTranslation();
   const networkState = useRouteNetwork();
   const [projection, setProjection] = useState<MapProjection>('mercator');

@@ -1,6 +1,6 @@
 {
   "appTitle": "Airline Manager",
-  "milestone": "M0 technical prototype",
+  "milestone": "M1 simulation core",
   "loading": "Loading route network…",
   "loadError": "Could not load the route network: {{message}}",
   "notInTauri": "This page needs the desktop app. Start it with “pnpm tauri dev”.",
@@ -25,5 +25,5 @@
     "finalHash": "State hash after year {{year}}, month {{month}}",
     "hint": "The hash must be identical on every computer and operating system."
   },
-  "attribution": "Map data: Natural Earth. Airports: OurAirports. Both public domain."
+  "attribution": "Map and cities: Natural Earth. Airports: OurAirports. Both public domain. Income and tourism indices: World Bank (CC BY 4.0)."
 }

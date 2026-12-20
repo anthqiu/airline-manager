@@ -1,0 +1,297 @@
+# Gameplay rules: every tunable number of the simulation.
+#
+# Values marked "design assumption" in the gameplay design doc are tuning
+# placeholders. Money is always in minor units (cents). Percentages written as
+# fractions (0.25 = 25%) are f64; the core rounds derived values before storing
+# them in the world state.
+
+# ---------------------------------------------------------------------------
+# Demand: gravity model per directional city pair, split into two segments.
+# D = k * (Pa * Pb)^alpha * (Ia * Ib)^gamma / d^beta * air(d) * index * S(m) * econ * (p / p0)^elasticity
+# P is population in millions, I the income index, d the great-circle distance in km.
+# The gravity term is total intercity travel; air(d) is the share of it that flies:
+# air(d) = 1 / (1 + exp(-(d - midpoint) / width)), one curve per segment, fitted to
+# the US National Household Travel Survey 2001 (share of long-distance trips by air
+# per one-way distance band: all trips 34% at 500-749 mi, 66% at 1000-1499 mi;
+# business trips 64% at 500-749 mi, 85% at 750-1500 mi).
+# ---------------------------------------------------------------------------
+[demand]
+# Exponent on the product of the two populations. Range: 0.1..=1.5.
+population_exponent = 0.55
+# Exponent on the product of the two income indices. Range: 0.0..=2.0.
+income_exponent = 0.8
+# Exponent on distance in the denominator (decay of total travel, all modes). Range: 0.0..=3.0.
+distance_exponent = 1.3
+# City pairs closer than this are not markets (no air demand). Unit: km. Range: 0..max_distance_km.
+min_distance_km = 150.0
+# City pairs further apart than this are not markets. Unit: km. Range: min_distance_km..=20038.
+max_distance_km = 16000.0
+# Pairs whose population product is below this are skipped. Unit: (millions of people)^2. Range: >= 0.
+min_population_product = 0.01
+# Distance below which price elasticity is multiplied by short_haul_elasticity_factor
+# (road and rail compete). Unit: km. Range: >= 0.
+short_haul_km = 800.0
+# Multiplier on elasticity for short-haul pairs. Range: 1.0..=2.0.
+short_haul_elasticity_factor = 1.1
+# Pairs whose baseline demand (both segments, before season and price terms) is
+# below this are not markets. Keeps the market table small on the global map.
+# Unit: passengers per month. Range: >= 0.
+min_monthly_passengers = 20.0
+# Demand growth per in-game year applied to every market (sandbox setting default).
+# Unit: fraction per year. Range: -0.1..=0.2.
+growth_per_year = 0.02
+# Standard deviation of the monthly log-normal noise on each market's demand.
+# Unit: log-space. Range: 0.0..=0.5.
+noise_sigma = 0.08
+# Demand multiplier in the first months after a route opens (ramp-up). One entry per
+# month; later months use 1.0. Range of each entry: 0.0..=1.0.
+ramp_up = [0.5, 0.75, 0.9]
+
+[demand.business]
+# Scale constant k of the business segment. Unit: passengers per month. Range: >= 0.
+scale = 13000000.0
+# Price elasticity of business demand (negative). Range: -5.0..=0.0.
+elasticity = -0.8
+# Season curve (from seasonality.csv) used for business demand in every city.
+season_curve = "business"
+# How strongly the business-cycle index moves this segment. 1.0 = fully. Range: 0.0..=2.0.
+economy_sensitivity = 1.0
+# Distance at which half of business travel flies. Unit: km. Range: 0..=5000.
+air_share_midpoint_km = 606.0
+# Width of the air-share curve: larger is flatter. Unit: km. Range: 50..=3000.
+air_share_width_km = 694.0
+
+[demand.leisure]
+# Scale constant k of the leisure segment. Unit: passengers per month. Range: >= 0.
+scale = 64000000.0
+# Price elasticity of leisure demand (negative). Range: -5.0..=0.0.
+elasticity = -1.4
+# Leisure uses the mean of the origin and destination cities' own season curves.
+# How strongly the business-cycle index moves this segment. Range: 0.0..=2.0.
+economy_sensitivity = 0.5
+# Distance at which half of leisure travel flies. Unit: km. Range: 0..=5000.
+air_share_midpoint_km = 1508.0
+# Width of the air-share curve: larger is flatter. Unit: km. Range: 50..=3000.
+air_share_width_km = 757.0
+
+# ---------------------------------------------------------------------------
+# Market share: multinomial logit over the airlines flying a city pair and an
+# "outside option" that stands for carriers and transport modes the game does
+# not model (rail, road, foreign airlines).
+# Utility = a * ln(weekly frequency) + b * quality - c * (fare / reference fare) - h * trip hours
+# ---------------------------------------------------------------------------
+[share]
+# Frequency exponent a: more frequencies help with diminishing returns. Range: 0.0..=2.0.
+frequency_exponent = 0.8
+
+[share.business]
+# Quality coefficient b (quality is 0..1). Range: >= 0.
+quality = 2.0
+# Price coefficient c on fare / reference fare. Range: >= 0.
+price = 1.0
+# Trip-time coefficient h per hour. Range: >= 0.
+time_per_hour = 0.3
+# Fare bucket the segment compares when choosing (0 = cheapest). Range: 0..=3.
+perceived_bucket = 2
+
+[share.leisure]
+quality = 1.0
+price = 3.0
+time_per_hour = 0.15
+perceived_bucket = 1
+
+[outside_option]
+# Share of a market the outside option could carry on its own. The option offers
+# market * coverage / (seats_per_departure * weeks per month) weekly departures.
+# Range: 0.0..=5.0.
+coverage = 1.0
+# Seats per departure of the outside option. Range: 1..=1000.
+seats_per_departure = 150.0
+# Lowest weekly frequency the outside option offers in any market. Range: >= 0.01.
+min_weekly_frequency = 0.5
+# Quality (0..1) of the outside option. Range: 0.0..=1.0.
+quality = 0.55
+# Outside fare as a fraction of the reference fare, per segment. Range: > 0.
+business_fare_ratio = 1.0
+leisure_fare_ratio = 0.8
+# Outside trip time as a multiple of the direct block time. Range: >= 1.0.
+time_factor = 1.1
+
+# ---------------------------------------------------------------------------
+# Fares and booking (revenue management simplified to a fare ladder,
+# a protection share and an overbooking rate).
+# ---------------------------------------------------------------------------
+[fares]
+# Reference one-way economy fare: base + per_km * distance. Unit: cents, cents per km.
+reference_base_cents = 6000
+reference_cents_per_km = 6.2
+# The player may set a base fare within this fraction of the suggested fare. Range: 0.0..=1.0.
+max_adjustment = 0.3
+# Fare ladder: multipliers of the base fare for the four economy buckets
+# (saver, discount, standard, flex). Strictly increasing, all > 0.
+ladder = [0.6, 0.8, 1.0, 1.4]
+
+[booking]
+# Share of each segment's bookings arriving in each of the four booking periods
+# (earliest first). Each list sums to 1.0.
+leisure_period_weights = [0.35, 0.30, 0.25, 0.10]
+business_period_weights = [0.05, 0.15, 0.30, 0.50]
+# A bucket is on sale in booking periods 0..open_until_period (exclusive). Range: 1..=4.
+open_until_period = [2, 3, 3, 4]
+# Lowest bucket each segment will buy. Business only buys the top two buckets.
+leisure_min_bucket = 0
+business_min_bucket = 2
+# Highest bucket leisure passengers buy without hesitation; above it only
+# leisure_upsell_rate of them buy. Range: 0..=3.
+leisure_max_bucket = 1
+# Fraction of leisure passengers who still buy when only buckets above
+# leisure_max_bucket are on sale. Range: 0.0..=1.0.
+leisure_upsell_rate = 0.3
+# Bucket 0 (saver) may sell at most this fraction of the seats. Range: 0.0..=1.0.
+saver_max_share = 0.3
+# No-show rate per bucket. Range of each: 0.0..=0.5.
+no_show_rate = [0.03, 0.04, 0.06, 0.12]
+# Whether a no-show in each bucket gets a refund.
+refundable = [false, false, false, true]
+# Default seat share protected for the top two buckets on a new route. Unit: basis points.
+default_protection_bp = 2000
+# Default overbooking rate on a new route. Unit: basis points. Range: 0..=max_overbooking_bp.
+default_overbooking_bp = 300
+# Highest overbooking rate a player may set. Unit: basis points.
+max_overbooking_bp = 1000
+# Compensation paid to each denied-boarding passenger. Unit: cents.
+denied_boarding_compensation_cents = 25000
+
+# ---------------------------------------------------------------------------
+# Operations and scheduling.
+# ---------------------------------------------------------------------------
+[ops]
+# Taxi-out plus taxi-in time added to every leg. Unit: minutes. Range: 0..=120.
+taxi_minutes = 20
+# Airports are open for departures and arrivals from airport_open_minute to
+# airport_close_minute local time (a night curfew outside it). Local time is the
+# airport's solar offset from UTC, longitude / 15 rounded to whole hours.
+# Unit: minutes after local midnight. Range: 0 <= open < close <= 1440.
+airport_open_minute = 360
+airport_close_minute = 1380
+
+# ---------------------------------------------------------------------------
+# Costs.
+# ---------------------------------------------------------------------------
+[costs]
+# Jet fuel price at fuel index 1.0. Unit: cents per kg.
+fuel_cents_per_kg = 90
+# Landing fee per departure per tonne of MTOW. Unit: cents per tonne.
+landing_cents_per_tonne = 900
+# Passenger service charge per departing passenger. Unit: cents.
+passenger_fee_cents = 1200
+# En-route navigation charge per 100 km, scaled by sqrt(MTOW / 50 t). Unit: cents.
+navigation_cents_per_100km = 6000
+# Ground handling per departure per installed seat (turnaround work scales with
+# aircraft size). Unit: cents.
+handling_cents_per_seat = 450
+# Cockpit crew cost per block hour. Unit: cents.
+cockpit_cents_per_block_hour = 40000
+# Cabin crew cost per block hour per installed seat. Unit: cents.
+cabin_cents_per_block_hour_per_seat = 100
+# Distribution cost as a fraction of ticket revenue. Range: 0.0..=0.3.
+distribution_share = 0.06
+# Fixed overhead per airline per month. Unit: cents.
+overhead_cents_per_month = 50000000
+# Overhead per aircraft in the fleet per month. Unit: cents.
+overhead_cents_per_aircraft = 5000000
+# Fixed cost per aircraft family in the fleet per month (fleet commonality). Unit: cents.
+overhead_cents_per_family = 10000000
+# One-off marketing cost when a route opens. Unit: cents.
+route_launch_cents = 10000000
+
+# Service presets. score is the base service score (0..=1000 per mille).
+# service_cents_per_passenger is catering and cabin service cost; ancillary is
+# extra revenue (bags, seats, onboard sales).
+[service.low_cost]
+score = 450
+service_cents_per_passenger = 300
+ancillary_cents_per_passenger = 1800
+
+[service.standard]
+score = 600
+service_cents_per_passenger = 900
+ancillary_cents_per_passenger = 900
+
+[service.premium]
+score = 750
+service_cents_per_passenger = 2000
+ancillary_cents_per_passenger = 400
+
+[service_score]
+# Service score lost per 1% of boarded passengers denied boarding. Unit: per mille.
+denied_boarding_penalty_per_percent = 40
+# Fleet age above which the score drops. Unit: years.
+age_penalty_from_years = 10
+# Score lost per year of average fleet age above age_penalty_from_years. Unit: per mille.
+age_penalty_per_year = 10
+# Number of months averaged into the brand score. Range: 1..=60.
+brand_window_months = 12
+
+# ---------------------------------------------------------------------------
+# Fleet.
+# ---------------------------------------------------------------------------
+[fleet]
+# Turns from signing a dry lease to delivery. Range: 0..=12.
+dry_lease_delivery_turns = 1
+# Minimum dry-lease term. Unit: turns. Range: 1..=240.
+dry_lease_min_term_turns = 24
+# Early return penalty as a fraction of the rent still owed. Range: 0.0..=1.0.
+early_return_penalty_share = 0.5
+# Owned aircraft depreciate straight-line over this many years to the residual share.
+depreciation_years = 25
+# Residual value at the end of depreciation, as a fraction of list price. Range: 0.0..=1.0.
+residual_share = 0.1
+
+# ---------------------------------------------------------------------------
+# Finance.
+# ---------------------------------------------------------------------------
+[finance]
+# Annual interest on debt. Unit: fraction per year. Range: 0.0..=0.5.
+debt_interest_per_year = 0.06
+# Credit line every airline can draw on without collateral. Unit: cents.
+base_credit_cents = 2000000000
+# Extra borrowing capacity per unit of owned aircraft book value. Range: 0.0..=1.0.
+loan_to_value = 0.6
+# Consecutive turns with negative cash before bankruptcy. Range: 1..=24.
+bankruptcy_after_negative_turns = 3
+
+# ---------------------------------------------------------------------------
+# Internal economy model (no real-world data). Both indices are 1.0 at the start.
+# Business index = 1 + x + amplitude * sin(2 pi * month / period); x follows a
+# discrete Ornstein-Uhlenbeck process: x' = x - reversion * x + sigma * noise.
+# The fuel index follows its own OU process whose noise is correlated with the
+# business noise. Volatility settings scale every sigma and amplitude.
+# ---------------------------------------------------------------------------
+[economy]
+# Mean reversion per month. Range: 0.0..=1.0.
+business_reversion = 0.08
+# Monthly noise standard deviation of x. Range: 0.0..=0.2.
+business_sigma = 0.015
+# Amplitude of the sine business cycle. Range: 0.0..=0.3.
+cycle_amplitude = 0.04
+# Period of the business cycle. Unit: months. Range: 12..=240.
+cycle_period_months = 84
+fuel_reversion = 0.1
+fuel_sigma = 0.05
+# Correlation between business and fuel noise. Range: -1.0..=1.0.
+fuel_business_correlation = 0.4
+# Each index stays within [floor, ceiling]. Range: 0.1..=1.0 and 1.0..=5.0.
+index_floor = 0.5
+index_ceiling = 2.0
+# Multiplier on sigma and amplitude for each volatility setting.
+volatility_none = 0.0
+volatility_mild = 1.0
+volatility_severe = 2.0
+
+# ---------------------------------------------------------------------------
+# Map display. Not a gameplay rule; affects only the geometry sent to the UI.
+# ---------------------------------------------------------------------------
+[map]
+# Spacing of points along a drawn great-circle arc. Unit: km. Range: 10..=1000.
+arc_step_km = 100.0

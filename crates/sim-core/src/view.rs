@@ -4,9 +4,14 @@
 //! `ts-rs` (see `ui/src/bindings/`). They carry display data only; the UI must
 //! not derive game rules from them.
 
+use std::collections::BTreeSet;
+
 use serde::Serialize;
 
-use crate::ids::{AirportId, RouteId};
+use crate::game_data::GameData;
+use crate::geo::{WEB_MERCATOR_MAX_LAT_DEG, great_circle_arc, split_at_latitude_limit};
+use crate::ids::{AirlineId, AirportId, RouteId};
+use crate::world::{Route, World};
 
 /// An airport as drawn on the map.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -58,4 +63,53 @@ pub struct RouteNetwork {
     pub airports: Vec<AirportMarker>,
     /// Routes sorted by ID.
     pub routes: Vec<RouteArc>,
+}
+
+/// Builds the map geometry of one airline's open routes.
+///
+/// # Arguments
+/// * `world` - The current world state.
+/// * `data` - The game data the world was built from.
+/// * `airline` - Whose routes to draw.
+///
+/// # Returns
+/// The served airports and one great-circle arc per open route, both sorted
+/// by ID. Arc points are spaced by `[map] arc_step_km` in `rules.toml`.
+pub fn route_network(world: &World, data: &GameData, airline: AirlineId) -> RouteNetwork {
+    let routes: Vec<&Route> = world.open_routes(airline).collect();
+    let served: BTreeSet<AirportId> = routes.iter().flat_map(|r| [r.origin, r.destination]).collect();
+    let airports = served
+        .iter()
+        .map(|&id| {
+            let a = data.airport(id);
+            AirportMarker {
+                id: a.id,
+                iata_code: a.iata_code.clone(),
+                name: a.name.clone(),
+                lon_deg: a.position.lon_deg,
+                lat_deg: a.position.lat_deg,
+            }
+        })
+        .collect();
+    let arc_step_km = data.rules.map.arc_step_km;
+    let routes = routes
+        .iter()
+        .map(|r| {
+            let arc = great_circle_arc(
+                data.airport(r.origin).position,
+                data.airport(r.destination).position,
+                arc_step_km,
+            );
+            let split = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+            RouteArc {
+                id: r.id,
+                origin: r.origin,
+                destination: r.destination,
+                distance_km: r.distance_km,
+                path_parts: split.inside,
+                polar_parts: split.outside,
+            }
+        })
+        .collect();
+    RouteNetwork { airports, routes }
 }

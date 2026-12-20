@@ -25,7 +25,7 @@ export type MapStatsPanelProps = {
 };
 
 /**
- * Overlay panel of the M0 prototype: network size, frame rate, projection
+ * Overlay panel of the map screen: network size, frame rate, projection
  * switch and the determinism check.
  */
 export function MapStatsPanel({

@@ -1,0 +1,406 @@
+//! Scenarios: the starting position of a game and optional scripted commands.
+//!
+//! A scenario file (`data/scenarios/*.toml`) names airports and aircraft types
+//! by their codes. [`Scenario::build_world`] turns it into a [`World`];
+//! [`Scenario::commands_for_turn`] turns its script into [`Command`]s, which
+//! lets headless runs exercise player actions without a UI or an AI.
+
+use serde::Deserialize;
+use thiserror::Error;
+
+use crate::calendar::GameDate;
+use crate::command::{Command, CommandError, apply};
+use crate::economy::{EconomyState, Volatility};
+use crate::error::DataError;
+use crate::finance::{monthly_depreciation_cents, residual_value_cents};
+use crate::game_data::GameData;
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use crate::schedule::RotationMode;
+use crate::world::{Aircraft, AircraftStatus, Airline, Ownership, ServicePreset, World, WorldSettings};
+
+/// A scenario file.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    /// Display name.
+    pub name: String,
+    /// What the scenario is for.
+    pub description: String,
+    /// Default master seed; a run may override it.
+    pub seed: u64,
+    /// Strength of economic swings.
+    #[serde(default)]
+    pub volatility: Volatility,
+    /// Whether the airline can go bankrupt.
+    pub bankruptcy_enabled: bool,
+    /// The player airline.
+    pub airline: ScenarioAirline,
+    /// Starting fleet.
+    pub fleet: Vec<ScenarioFleetEntry>,
+    /// Routes flown from the first month (established, no ramp-up).
+    pub routes: Vec<ScenarioRoute>,
+    /// Scripted actions.
+    #[serde(default)]
+    pub script: Vec<ScriptEntry>,
+}
+
+/// The player airline of a scenario.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioAirline {
+    /// Display name (fictional).
+    pub name: String,
+    /// IATA code of the home base.
+    pub home_base: String,
+    /// Starting cash. Unit: cents.
+    pub cash_cents: i64,
+    /// Starting debt. Unit: cents.
+    pub debt_cents: i64,
+    /// Service preset.
+    pub service_preset: ServicePreset,
+}
+
+/// Starting ownership of a fleet entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScenarioOwnership {
+    /// Owned outright.
+    Owned,
+    /// Dry-leased at the type's market rent.
+    DryLease,
+}
+
+/// A group of identical aircraft in the starting fleet.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioFleetEntry {
+    /// Type code.
+    pub aircraft_type: String,
+    /// Number of aircraft.
+    pub count: u32,
+    /// Owned or leased.
+    pub ownership: ScenarioOwnership,
+    /// Age at the start. Unit: months.
+    pub age_months: u32,
+    /// Lease months left at the start (leases only). Unit: turns.
+    #[serde(default)]
+    pub lease_turns_remaining: u32,
+}
+
+/// A route of the starting network.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioRoute {
+    /// IATA code of the first airport.
+    pub origin: String,
+    /// IATA code of the second airport.
+    pub destination: String,
+    /// Code of the aircraft type that flies it.
+    pub aircraft_type: String,
+    /// Round trips per week.
+    pub weekly_round_trips: u16,
+    /// Base fare in cents; omitted means the suggested fare.
+    pub base_fare_cents: Option<i64>,
+}
+
+/// A scripted action and the turn it happens in.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScriptEntry {
+    /// Turn number, counting the first month as turn 1.
+    pub turn: u32,
+    /// The action.
+    pub action: ScriptAction,
+}
+
+/// A player action written with codes instead of IDs. Routes are found by
+/// their two airports among the player airline's open routes.
+#[allow(missing_docs)] // Field meanings match the Command variants they become.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ScriptAction {
+    /// Becomes [`Command::OpenRoute`].
+    OpenRoute {
+        origin: String,
+        destination: String,
+        aircraft_type: String,
+        weekly_round_trips: u16,
+        base_fare_cents: Option<i64>,
+    },
+    /// Becomes [`Command::CloseRoute`].
+    CloseRoute { origin: String, destination: String },
+    /// Becomes [`Command::SetFrequency`].
+    SetFrequency {
+        origin: String,
+        destination: String,
+        weekly_round_trips: u16,
+    },
+    /// Becomes [`Command::SetBaseFare`].
+    SetBaseFare {
+        origin: String,
+        destination: String,
+        base_fare_cents: i64,
+    },
+    /// Becomes [`Command::SetProtection`].
+    SetProtection {
+        origin: String,
+        destination: String,
+        protection_bp: u16,
+    },
+    /// Becomes [`Command::SetOverbooking`].
+    SetOverbooking {
+        origin: String,
+        destination: String,
+        overbooking_bp: u16,
+    },
+    /// Becomes [`Command::LeaseAircraft`].
+    LeaseAircraft { aircraft_type: String, term_turns: u32 },
+    /// Becomes [`Command::SetServicePreset`].
+    SetServicePreset { preset: ServicePreset },
+    /// Becomes [`Command::Borrow`].
+    Borrow { amount_cents: i64 },
+    /// Becomes [`Command::Repay`].
+    Repay { amount_cents: i64 },
+}
+
+/// Why a scenario could not be loaded or a script action resolved.
+#[derive(Debug, Error)]
+pub enum ScenarioError {
+    /// The file is not valid TOML or does not match the format.
+    #[error(transparent)]
+    Data(#[from] DataError),
+    /// An airport code that is not in `airports.csv`.
+    #[error("unknown airport code {0}")]
+    UnknownAirport(String),
+    /// An aircraft type code that is not in `aircraft_types.csv`.
+    #[error("unknown aircraft type code {0}")]
+    UnknownAircraftType(String),
+    /// A script action names a route the airline does not fly.
+    #[error("no open route between {0} and {1}")]
+    UnknownRoute(String, String),
+    /// A starting route breaks a rule.
+    #[error("starting route {origin}-{destination}: {error}")]
+    InvalidRoute {
+        /// First airport code.
+        origin: String,
+        /// Second airport code.
+        destination: String,
+        /// The rule it breaks.
+        error: CommandError,
+    },
+}
+
+/// The only airline a scenario creates.
+pub const PLAYER: AirlineId = AirlineId(0);
+
+impl Scenario {
+    /// Parses a scenario file.
+    ///
+    /// # Arguments
+    /// * `file` - File name for error messages, e.g. `m1_europe.toml`.
+    /// * `text` - File contents.
+    ///
+    /// # Errors
+    /// [`DataError::Toml`] when the text does not match the format.
+    pub fn from_toml(file: &'static str, text: &str) -> Result<Scenario, DataError> {
+        toml::from_str(text).map_err(|source| DataError::Toml { file, source })
+    }
+
+    /// Builds the starting world.
+    ///
+    /// # Arguments
+    /// * `data` - Static game data.
+    /// * `seed` - Master seed; pass [`Scenario::seed`] for the default.
+    ///
+    /// # Errors
+    /// [`ScenarioError`] for unknown codes or starting routes that break rules
+    /// (range, capacity, market).
+    pub fn build_world(&self, data: &GameData, seed: u64) -> Result<World, ScenarioError> {
+        let rules = &data.rules;
+        let preset = self.airline.service_preset;
+        let score = preset.rules(&rules.service).score;
+        let mut world = World {
+            seed,
+            date: GameDate::START,
+            settings: WorldSettings {
+                volatility: self.volatility,
+                bankruptcy_enabled: self.bankruptcy_enabled,
+                demand_growth_per_year: rules.demand.growth_per_year,
+            },
+            economy: EconomyState::default(),
+            airlines: vec![Airline {
+                id: PLAYER,
+                name: self.airline.name.clone(),
+                home_base: airport(data, &self.airline.home_base)?,
+                is_player: true,
+                cash_cents: self.airline.cash_cents,
+                debt_cents: self.airline.debt_cents,
+                service_preset: preset,
+                service_score: score,
+                brand_score: score,
+                service_history: vec![score],
+                negative_cash_turns: 0,
+                bankrupt: false,
+            }],
+            aircraft: Vec::new(),
+            routes: Vec::new(),
+        };
+        for entry in &self.fleet {
+            let type_id = aircraft_type(data, &entry.aircraft_type)?;
+            let t = data.aircraft_type(type_id);
+            let ownership = match entry.ownership {
+                ScenarioOwnership::Owned => {
+                    let depreciated = monthly_depreciation_cents(t, rules) * i64::from(entry.age_months);
+                    Ownership::Owned {
+                        book_value_cents: (t.list_price_cents - depreciated).max(residual_value_cents(t, rules)),
+                    }
+                }
+                ScenarioOwnership::DryLease => Ownership::DryLease {
+                    rent_cents_per_month: t.dry_lease_cents_per_month,
+                    lease_end_turn: entry.lease_turns_remaining.max(1) - 1,
+                },
+            };
+            for _ in 0..entry.count {
+                let id = AircraftId(world.aircraft.len() as u32);
+                world.aircraft.push(Aircraft {
+                    id,
+                    airline: PLAYER,
+                    aircraft_type: type_id,
+                    ownership,
+                    age_months: entry.age_months,
+                    status: AircraftStatus::Active,
+                    rotation_mode: RotationMode::Auto,
+                    rotation: Vec::new(),
+                });
+            }
+        }
+        for route in &self.routes {
+            let command = Command::OpenRoute {
+                airline: PLAYER,
+                origin: airport(data, &route.origin)?,
+                destination: airport(data, &route.destination)?,
+                aircraft_type: aircraft_type(data, &route.aircraft_type)?,
+                weekly_round_trips: route.weekly_round_trips,
+                base_fare_cents: route.base_fare_cents,
+            };
+            // Launch charges are not booked: the network exists before the game starts.
+            let applied = apply(&mut world, data, &command).map_err(|error| ScenarioError::InvalidRoute {
+                origin: route.origin.clone(),
+                destination: route.destination.clone(),
+                error,
+            })?;
+            if let Some(id) = applied.new_route {
+                world.routes[id.index()].established = true;
+            }
+        }
+        Ok(world)
+    }
+
+    /// Resolves the script actions for one turn into commands.
+    ///
+    /// # Arguments
+    /// * `world` - The world as it is before the turn (routes are looked up here).
+    /// * `data` - Static game data.
+    ///
+    /// # Errors
+    /// [`ScenarioError`] for unknown codes or routes. Rule violations are not
+    /// errors here: the commands are rejected by the turn and reported there.
+    pub fn commands_for_turn(&self, world: &World, data: &GameData) -> Result<Vec<Command>, ScenarioError> {
+        let turn_number = world.date.turn_index() + 1;
+        let mut commands = Vec::new();
+        for entry in self.script.iter().filter(|e| e.turn == turn_number) {
+            let route = |origin: &str, destination: &str| find_route(world, data, origin, destination);
+            commands.push(match &entry.action {
+                ScriptAction::OpenRoute {
+                    origin,
+                    destination,
+                    aircraft_type: t,
+                    weekly_round_trips,
+                    base_fare_cents,
+                } => Command::OpenRoute {
+                    airline: PLAYER,
+                    origin: airport(data, origin)?,
+                    destination: airport(data, destination)?,
+                    aircraft_type: aircraft_type(data, t)?,
+                    weekly_round_trips: *weekly_round_trips,
+                    base_fare_cents: *base_fare_cents,
+                },
+                ScriptAction::CloseRoute { origin, destination } => Command::CloseRoute {
+                    route: route(origin, destination)?,
+                },
+                ScriptAction::SetFrequency {
+                    origin,
+                    destination,
+                    weekly_round_trips,
+                } => Command::SetFrequency {
+                    route: route(origin, destination)?,
+                    weekly_round_trips: *weekly_round_trips,
+                },
+                ScriptAction::SetBaseFare {
+                    origin,
+                    destination,
+                    base_fare_cents,
+                } => Command::SetBaseFare {
+                    route: route(origin, destination)?,
+                    base_fare_cents: *base_fare_cents,
+                },
+                ScriptAction::SetProtection {
+                    origin,
+                    destination,
+                    protection_bp,
+                } => Command::SetProtection {
+                    route: route(origin, destination)?,
+                    protection_bp: *protection_bp,
+                },
+                ScriptAction::SetOverbooking {
+                    origin,
+                    destination,
+                    overbooking_bp,
+                } => Command::SetOverbooking {
+                    route: route(origin, destination)?,
+                    overbooking_bp: *overbooking_bp,
+                },
+                ScriptAction::LeaseAircraft {
+                    aircraft_type: t,
+                    term_turns,
+                } => Command::LeaseAircraft {
+                    airline: PLAYER,
+                    aircraft_type: aircraft_type(data, t)?,
+                    term_turns: *term_turns,
+                },
+                ScriptAction::SetServicePreset { preset } => Command::SetServicePreset {
+                    airline: PLAYER,
+                    preset: *preset,
+                },
+                ScriptAction::Borrow { amount_cents } => Command::Borrow {
+                    airline: PLAYER,
+                    amount_cents: *amount_cents,
+                },
+                ScriptAction::Repay { amount_cents } => Command::Repay {
+                    airline: PLAYER,
+                    amount_cents: *amount_cents,
+                },
+            });
+        }
+        Ok(commands)
+    }
+}
+
+fn airport(data: &GameData, code: &str) -> Result<AirportId, ScenarioError> {
+    data.airport_id(code)
+        .ok_or_else(|| ScenarioError::UnknownAirport(code.into()))
+}
+
+fn aircraft_type(data: &GameData, code: &str) -> Result<AircraftTypeId, ScenarioError> {
+    data.aircraft_type_id(code)
+        .ok_or_else(|| ScenarioError::UnknownAircraftType(code.into()))
+}
+
+fn find_route(world: &World, data: &GameData, origin: &str, destination: &str) -> Result<RouteId, ScenarioError> {
+    let (o, d) = (airport(data, origin)?, airport(data, destination)?);
+    world
+        .open_routes(PLAYER)
+        .find(|r| (r.origin, r.destination) == (o, d) || (r.origin, r.destination) == (d, o))
+        .map(|r| r.id)
+        .ok_or_else(|| ScenarioError::UnknownRoute(origin.into(), destination.into()))
+}

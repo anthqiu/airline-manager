@@ -1,6 +1,6 @@
 {
   "appTitle": "航空公司经理",
-  "milestone": "M0 技术验证",
+  "milestone": "M1 模拟核心",
   "loading": "正在加载航线网络…",
   "loadError": "无法加载航线网络：{{message}}",
   "notInTauri": "此页面需要在桌面应用中运行，请用“pnpm tauri dev”启动。",
@@ -25,5 +25,5 @@
     "finalHash": "第 {{year}} 年 {{month}} 月后的状态哈希",
     "hint": "在任何电脑和操作系统上，这个哈希都必须完全相同。"
   },
-  "attribution": "地图数据：Natural Earth。机场：OurAirports。均为公有领域。"
+  "attribution": "地图与城市：Natural Earth。机场：OurAirports。均为公有领域。收入与旅游指数：世界银行（CC BY 4.0）。"
 }

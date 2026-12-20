@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/sim-core", "crates/sim-cli", "src-tauri"]
+members = ["crates/sim-core", "crates/sim-cli", "src-tauri", "tools/data-gen"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,7 +12,9 @@ rust-version = "1.88"
 [workspace.dependencies]
 sim-core = { path = "crates/sim-core" }
 csv = "1.4"
+insta = { version = "1", features = ["json"] }
 libm = "0.2.16"
+proptest = "1"
 rand_chacha = "0.10"
 rand_core = "0.10"
 serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,2083 @@
+city_code,name,iso_country,region,latitude_deg,longitude_deg,population_thousands,income_index,business_index,tourism_index,season_curve,airport_codes
+AAC,El Arish,EG,middle_east_north_africa,31.125,33.801,179,0.30,0.25,1.37,north_warm,AAC
+AAE,Annaba,DZ,middle_east_north_africa,36.920,7.760,504,0.27,0.30,1.24,north_warm,AAE
+AAL,Aalborg,DK,europe_central_asia,57.034,9.917,122,1.27,0.48,2.12,north_cold,AAL
+AAN,Al Ayn,AE,middle_east_north_africa,24.230,55.740,409,1.25,0.62,1.91,north_resort,AAN
+AAP,Samarinda,ID,east_asia_pacific,-0.500,117.150,592,0.26,0.30,0.72,tropical,AAP
+AAR,Århus,DK,europe_central_asia,56.157,10.211,238,1.27,0.56,2.12,north_cold,AAR
+AAT,Altay,CN,east_asia_pacific,47.867,88.117,142,0.43,0.29,0.77,north_city,AAT
+AAX,Araxá,BR,latin_america_caribbean,-19.580,-46.950,83,0.35,0.22,0.49,tropical,AAX
+ABA,Abakan,RU,europe_central_asia,53.704,91.445,167,0.73,0.39,1.30,north_city,ABA
+ABB,Awka,NG,sub_saharan_africa,6.210,7.070,500,0.14,0.22,1.18,tropical,ABB
+ABD,Abadan,IR,middle_east_north_africa,30.331,48.280,370,0.30,0.29,1.29,north_warm,ABD
+ABE,Allentown,US,north_america,40.600,-75.500,496,1.33,0.66,0.85,north_city,ABE
+ABI,Abilene,US,north_america,32.449,-99.733,114,1.33,0.48,0.85,north_city,ABI
+ABJ,Abidjan,CI,sub_saharan_africa,5.322,-4.042,3802,0.12,0.42,0.91,tropical,ABJ
+ABQ,Albuquerque,US,north_america,35.105,-106.641,899,1.33,0.74,0.85,north_city,ABQ
+ABV,Abuja,NG,sub_saharan_africa,9.085,7.531,1576,0.14,0.41,0.78,tropical,ABV
+ABX,Albury,AU,east_asia_pacific,-36.060,146.920,104,1.04,0.41,0.79,south_city,ABX
+ABY,Albany,US,north_america,31.579,-84.156,89,1.33,0.45,0.85,north_city,ABY
+ABZ,Aberdeen,GB,europe_central_asia,57.170,-2.080,189,0.93,0.45,1.58,north_cold,ABZ
+ACA,Acapulco,MX,latin_america_caribbean,16.850,-99.916,716,0.38,0.38,0.99,tropical,ACA
+ACC,Accra,GH,sub_saharan_africa,5.552,-0.219,2121,0.13,0.40,0.81,tropical,ACC
+ACE,Arrecife,ES,europe_central_asia,28.969,-13.538,53,0.85,0.30,1.87,north_resort,ACE FUE
+ACI,Cherbourg,GG,europe_central_asia,49.650,-1.650,61,0.95,0.34,1.37,north_city,ACI GCI JER
+ACT,Waco,US,north_america,31.549,-97.146,167,1.33,0.53,0.85,north_city,ACT
+ACV,Eureka,US,north_america,40.802,-124.147,42,1.33,0.35,0.85,north_city,ACV
+ACX,Xingyi,CN,east_asia_pacific,25.092,104.888,816,0.43,0.48,0.77,north_city,ACX
+ADB,İzmir,TR,europe_central_asia,38.438,27.150,2587,0.64,0.69,0.99,north_city,ADB
+ADD,Addis Ababa,ET,sub_saharan_africa,9.035,38.698,3100,0.05,0.27,0.78,tropical,ADD
+ADE,Aden,YE,middle_east_north_africa,12.780,45.009,1000,0.30,0.36,0.51,tropical,ADE
+ADF,Adıyaman,TR,europe_central_asia,37.770,38.280,224,0.64,0.39,0.99,north_city,ADF
+ADJ,Amman,JO,middle_east_north_africa,31.952,35.931,1060,0.19,0.46,1.23,north_warm,ADJ AMM
+ADL,Adelaide,AU,east_asia_pacific,-34.933,138.598,1145,1.04,0.78,0.79,south_city,ADL
+ADU,Ardabil,IR,middle_east_north_africa,38.250,48.300,415,0.30,0.30,0.69,north_city,ADU
+ADZ,San Andrés,CO,latin_america_caribbean,12.562,-81.690,58,0.32,0.19,1.22,tropical,ADZ
+AEB,Bose,CN,east_asia_pacific,23.900,106.613,175,0.43,0.30,0.77,north_city,AEB
+AER,Sochi,RU,europe_central_asia,43.590,39.730,328,0.73,0.45,1.30,north_warm,AER
+AES,Ålesund,NO,europe_central_asia,62.545,6.388,48,1.60,0.40,1.72,north_cold,AES HOV MOL
+AEX,Alexandria,US,north_america,31.311,-92.445,77,1.33,0.43,0.85,north_city,AEX
+AFA,San Rafael,AR,latin_america_caribbean,-34.600,-68.333,109,0.48,0.28,0.68,south_city,AFA
+AFL,Alta Floresta,BR,latin_america_caribbean,-9.900,-55.910,40,0.35,0.18,0.49,tropical,AFL
+AFZ,Sabzewar,IR,middle_east_north_africa,36.220,57.630,226,0.30,0.27,0.69,north_city,AFZ
+AGA,Agadir,MA,middle_east_north_africa,30.440,-9.620,825,0.17,0.26,0.94,north_city,AGA
+AGP,Málaga,ES,europe_central_asia,36.720,-4.420,550,0.85,0.54,1.87,north_resort,AGP
+AGR,Agra,IN,south_asia,27.172,78.013,1592,0.17,0.33,0.53,north_city,AGR
+AGS,Augusta,US,north_america,33.461,-81.985,262,1.33,0.58,0.85,north_city,AGS
+AGU,Aguascalientes,MX,latin_america_caribbean,21.881,-102.292,869,0.38,0.45,0.99,tropical,AGU
+AHB,Abha,SA,middle_east_north_africa,18.230,42.500,211,1.09,0.50,1.54,tropical,AHB
+AHO,Sassari,IT,europe_central_asia,40.730,8.570,121,0.93,0.40,1.22,north_warm,AHO
+AJF,Sakakah,SA,middle_east_north_africa,30.000,40.133,128,1.09,0.45,1.54,north_resort,AJF
+AJI,Ağrı,TR,europe_central_asia,39.720,43.051,88,0.64,0.31,0.99,north_city,AJI
+AJL,Aizawl,IN,south_asia,23.710,92.720,283,0.17,0.21,0.53,north_city,AJL
+AJU,Aracaju,BR,latin_america_caribbean,-10.900,-37.120,685,0.35,0.36,0.49,tropical,AJU
+AKJ,Asahikawa,JP,east_asia_pacific,43.755,142.380,357,0.83,0.49,0.73,north_city,AKJ
+AKL,Auckland,NZ,east_asia_pacific,-36.848,174.763,1377,0.83,0.99,0.90,south_city,AKL
+AKR,Akure,NG,sub_saharan_africa,7.250,5.200,421,0.14,0.21,0.58,tropical,AKR
+AKU,Aksu,CN,east_asia_pacific,41.150,80.250,695,0.43,0.40,0.77,north_city,AKU
+AKX,Aqtobe,KZ,europe_central_asia,50.280,57.170,262,0.65,0.41,1.54,north_city,AKX
+AKY,Sittwe,MM,east_asia_pacific,20.140,92.880,179,0.09,0.14,0.76,tropical,AKY
+ALA,Almaty,KZ,europe_central_asia,43.327,76.913,1209,0.65,0.62,0.94,north_city,ALA
+ALB,Albany,US,north_america,42.670,-73.820,871,1.33,0.73,0.85,north_city,ALB
+ALC,Alicante,ES,europe_central_asia,38.351,-0.484,316,0.85,0.48,1.87,north_resort,ALC
+ALG,Algiers,DZ,middle_east_north_africa,36.765,3.049,3354,0.27,0.62,0.84,north_city,ALG
+ALO,Waterloo,US,north_america,42.493,-92.343,98,1.33,0.46,0.85,north_city,ALO
+ALP,Aleppo,SY,middle_east_north_africa,36.232,37.168,2738,0.08,0.24,0.68,north_city,ALP
+ALW,Walla Walla,US,north_america,46.065,-118.342,45,1.33,0.36,0.85,north_city,ALW
+AMA,Amarillo,US,north_america,35.230,-101.830,182,1.33,0.54,0.85,north_city,AMA
+AMD,Ahmedabad,IN,south_asia,23.032,72.578,5375,0.17,0.39,0.53,tropical,AMD
+AMH,Arba Minch,ET,sub_saharan_africa,6.040,37.550,70,0.05,0.10,0.58,tropical,AMH
+AMQ,Ambon,ID,east_asia_pacific,-3.717,128.200,356,0.26,0.27,1.32,tropical,AMQ
+AMS,Amsterdam,NL,europe_central_asia,52.352,4.915,1031,1.23,1.50,1.38,north_city,AMS
+ANC,Anchorage,US,north_america,61.220,-149.900,260,1.33,0.58,1.45,north_cold,ANC MRI
+ANF,Antofagasta,CL,latin_america_caribbean,-23.650,-70.400,310,0.53,0.38,1.36,south_warm,ANF
+ANR,Antwerpen,BE,europe_central_asia,51.222,4.413,920,1.10,0.78,1.06,north_city,ANR
+ANU,Saint John's,AG,latin_america_caribbean,17.118,-61.850,35,0.51,0.42,2.20,tropical,ANU BBQ MNI NEV
+AOE,Eskişehir,TR,europe_central_asia,39.795,30.530,515,0.64,0.46,1.59,north_resort,AOE
+AOG,Anshan,CN,east_asia_pacific,41.117,122.938,1639,0.43,0.53,0.77,north_city,AOG
+AOI,Ancona,IT,europe_central_asia,43.600,13.500,101,0.93,0.39,1.22,north_warm,AOI
+AOJ,Aomori,JP,east_asia_pacific,40.825,140.710,298,0.83,0.47,1.33,north_warm,AOJ
+AOO,Altoona,US,north_america,40.519,-78.395,79,1.33,0.43,0.85,north_city,AOO
+APF,Naples,US,north_america,26.142,-81.795,262,1.33,0.58,0.85,north_city,APF
+APL,Nampula,MZ,sub_saharan_africa,-15.136,39.293,389,0.05,0.12,1.36,tropical,APL
+APO,Turbo,CO,latin_america_caribbean,8.100,-76.740,51,0.32,0.19,0.62,tropical,APO
+APW,Apia,WS,east_asia_pacific,-13.842,-171.739,62,0.14,0.24,1.94,tropical,APW
+AQA,São Carlos,BR,latin_america_caribbean,-22.020,-47.890,205,0.35,0.28,0.49,tropical,AQA
+AQG,Anqing,CN,east_asia_pacific,30.500,117.050,580,0.43,0.39,0.77,north_city,AQG
+AQI,Hafar al Batin,SA,middle_east_north_africa,28.434,45.960,249,1.09,0.52,1.54,north_resort,AQI KMC
+AQJ,Al Aqabah,JO,middle_east_north_africa,29.527,35.078,95,0.19,0.17,1.63,north_resort,AQJ ETM TCP
+AQP,Arequipa,PE,latin_america_caribbean,-16.418,-71.532,815,0.28,0.38,0.70,tropical,AQP
+ARH,Archangel,RU,europe_central_asia,64.575,40.545,356,0.73,0.46,0.70,north_cold,ARH
+ARI,Arica,CL,latin_america_caribbean,-18.500,-70.290,186,0.53,0.34,0.76,tropical,ARI
+ARK,Arusha,TZ,sub_saharan_africa,-3.360,36.670,341,0.07,0.14,0.63,tropical,ARK
+ART,Watertown,US,north_america,43.975,-75.911,34,1.33,0.33,0.85,north_city,ART
+ARU,Araçatuba,BR,latin_america_caribbean,-21.210,-50.450,170,0.35,0.27,0.49,tropical,ARU
+ARW,Arad,RO,europe_central_asia,46.170,21.320,169,0.71,0.38,1.02,north_city,ARW
+ASB,Ashgabat,TM,europe_central_asia,37.950,58.383,728,0.33,0.53,0.85,north_city,ASB
+ASF,Astrakhan,RU,europe_central_asia,46.349,48.055,503,0.73,0.49,1.30,north_city,ASF
+ASM,Asmara,ER,sub_saharan_africa,15.333,38.933,621,0.30,0.49,0.76,tropical,ASM
+ASO,Asosa,ET,sub_saharan_africa,10.067,34.533,31,0.05,0.10,0.58,tropical,ASO
+ASR,Kayseri,TR,europe_central_asia,38.735,35.490,593,0.64,0.48,1.59,north_resort,ASR
+ASU,Asunción,PY,latin_america_caribbean,-25.294,-57.643,1870,0.30,0.61,1.16,south_city,ASU
+ASW,Aswan,EG,middle_east_north_africa,24.088,32.899,313,0.30,0.29,1.37,north_warm,ASW
+ATH,Athens,GR,europe_central_asia,37.985,23.731,3242,0.66,1.20,1.48,north_warm,ATH
+ATL,Atlanta,US,north_america,33.832,-84.402,4506,1.33,1.40,0.85,north_city,ATL PDK
+ATM,Altamira,BR,latin_america_caribbean,-3.200,-52.210,71,0.35,0.21,0.49,tropical,ATM
+ATW,Appleton,US,north_america,44.269,-88.401,204,1.33,0.55,0.85,north_city,ATW
+ATZ,Asyut,EG,middle_east_north_africa,27.190,31.180,421,0.30,0.30,1.37,north_warm,ATZ
+AUA,Oranjestad,AW,latin_america_caribbean,12.530,-70.029,69,0.80,0.32,2.20,tropical,AUA
+AUC,Arauca,CO,latin_america_caribbean,7.091,-70.762,69,0.32,0.20,0.62,tropical,AUC
+AUG,Lewiston,US,north_america,44.101,-70.215,58,1.33,0.39,0.85,north_city,AUG
+AUH,Abu Dhabi,AE,middle_east_north_africa,24.467,54.367,603,1.25,1.00,1.51,north_warm,AUH
+AUS,Austin,US,north_america,30.269,-97.745,1161,1.33,0.88,0.85,north_city,AUS
+AUX,Araguaína,BR,latin_america_caribbean,-7.190,-48.210,50,0.35,0.19,0.49,tropical,AUX
+AVA,Anshun,CN,east_asia_pacific,26.252,105.928,849,0.43,0.48,0.77,north_city,AVA
+AVL,Asheville,US,north_america,35.601,-82.554,143,1.33,0.51,0.85,north_city,AVL
+AVP,Wilkes-Barre,US,north_america,41.249,-75.878,159,1.33,0.52,0.85,north_city,AVP
+AVR,Amravati,IN,south_asia,20.950,77.770,734,0.17,0.26,0.53,tropical,AVR
+AWA,Awasa,ET,sub_saharan_africa,7.060,38.477,133,0.05,0.10,1.18,tropical,AWA
+AWZ,Ahvaz,IR,middle_east_north_africa,31.282,48.718,996,0.30,0.41,0.69,north_city,AWZ
+AXD,Alexandroupoli,GR,europe_central_asia,40.849,25.874,53,0.66,0.27,1.28,north_warm,AXD
+AXM,Armenia,CO,latin_america_caribbean,4.534,-75.681,315,0.32,0.30,0.62,tropical,AXM
+AXT,Akita,JP,east_asia_pacific,39.710,140.090,320,0.83,0.48,0.73,north_city,AXT
+AXU,Aksum,ET,sub_saharan_africa,14.130,38.720,47,0.05,0.10,0.58,tropical,AXU
+AYJ,Faizabad,IN,south_asia,26.750,82.170,153,0.17,0.19,0.53,north_city,AYJ
+AYP,Ayacucho,PE,latin_america_caribbean,-13.175,-74.220,166,0.28,0.24,0.70,tropical,AYP
+AYT,Antalya,TR,europe_central_asia,36.892,30.698,783,0.64,0.58,0.99,north_city,AYT
+AZA,Mesa,US,north_america,33.424,-111.736,1085,1.33,0.76,0.85,north_city,AZA
+AZD,Yazd,IR,middle_east_north_africa,31.920,54.370,478,0.30,0.31,0.69,north_city,AZD
+AZN,Andijan,UZ,europe_central_asia,40.790,72.340,650,0.23,0.29,0.86,north_city,AZN
+AZO,Kalamazoo,US,north_america,42.292,-85.587,183,1.33,0.54,0.85,north_city,AZO
+AZR,Adrar,DZ,middle_east_north_africa,27.870,-0.290,57,0.27,0.18,0.64,north_city,AZR
+AZS,Nagua,DO,latin_america_caribbean,19.376,-69.847,34,0.42,0.18,0.98,tropical,AZS
+BAH,Manama,BH,middle_east_north_africa,26.236,50.583,564,1.04,0.91,2.20,north_resort,BAH
+BAL,Batman,TR,europe_central_asia,37.890,41.140,302,0.64,0.42,0.99,north_city,BAL
+BAQ,Barranquilla,CO,latin_america_caribbean,10.962,-74.802,1798,0.32,0.46,0.62,tropical,BAQ
+BAV,Baotou,CN,east_asia_pacific,40.654,109.820,2036,0.43,0.54,0.77,north_city,BAV
+BAX,Barnaul,RU,europe_central_asia,53.355,83.745,600,0.73,0.51,1.30,north_city,BAX
+BAY,Baia Mare,RO,europe_central_asia,47.659,23.579,137,0.71,0.37,1.02,north_city,BAY
+BBA,Coihaique,CL,latin_america_caribbean,-45.570,-72.070,46,0.53,0.23,0.76,south_city,BBA
+BBI,Bhubaneswar,IN,south_asia,20.272,85.825,844,0.17,0.31,0.53,tropical,BBI
+BBM,Battambang,KH,east_asia_pacific,13.100,103.200,155,0.13,0.16,1.13,tropical,BBM
+BBO,Berbera,SO,sub_saharan_africa,10.436,45.016,242,0.05,0.11,0.70,tropical,BBO
+BCA,Guantánamo,CU,latin_america_caribbean,20.145,-75.206,273,0.30,0.28,0.86,tropical,BCA
+BCD,Bacolod,PH,east_asia_pacific,10.632,122.982,949,0.19,0.28,0.71,tropical,BCD
+BCM,Bacău,RO,europe_central_asia,46.578,26.920,200,0.71,0.40,1.62,north_city,BCM
+BCN,Barcelona,ES,europe_central_asia,41.385,2.181,4920,0.85,1.13,1.27,north_warm,BCN GRO
+BCU,Bauchi,NG,sub_saharan_africa,10.310,9.840,316,0.14,0.20,1.18,tropical,BCU
+BDA,Hamilton,BM,north_america,32.294,-64.784,52,1.60,0.80,2.20,north_resort,BDA
+BDB,Bundaberg,AU,east_asia_pacific,-24.879,152.351,52,1.04,0.34,0.79,south_city,BDB HVB
+BDJ,Bandjarmasin,ID,east_asia_pacific,-3.330,114.580,604,0.26,0.30,0.72,tropical,BDJ
+BDL,Hartford,US,north_america,41.772,-72.682,913,1.33,0.85,0.85,north_city,BDL
+BDO,Bandung,ID,east_asia_pacific,-6.948,107.568,2394,0.26,0.43,0.72,tropical,BDO KJT
+BDQ,Vadodara,IN,south_asia,22.312,73.178,1756,0.17,0.34,0.53,tropical,BDQ
+BDS,Brindisi,IT,europe_central_asia,40.640,17.930,104,0.93,0.39,1.82,north_resort,BDS
+BDT,Gbadolite,CD,sub_saharan_africa,4.290,21.020,50,0.05,0.10,0.44,tropical,BDT
+BEF,Bluefields,NI,latin_america_caribbean,12.000,-83.765,44,0.14,0.12,0.86,tropical,BEF
+BEG,Belgrade,RS,europe_central_asia,44.821,20.466,1099,0.48,0.73,1.10,north_city,BEG
+BEK,Bareilly,IN,south_asia,28.347,79.418,817,0.17,0.30,0.53,north_city,BEK
+BEL,Belém,BR,latin_america_caribbean,-1.448,-48.482,2167,0.35,0.49,0.49,tropical,BEL
+BEN,Banghazi,LY,middle_east_north_africa,32.119,20.065,1180,0.25,0.39,0.58,north_city,BEN
+BER,Berlin,DE,europe_central_asia,52.524,13.400,3406,1.10,1.55,1.15,north_city,BER
+BES,Brest,FR,europe_central_asia,48.390,-4.495,145,0.95,0.43,1.97,north_city,BES
+BEW,Beira,MZ,sub_saharan_africa,-19.820,34.870,531,0.05,0.13,1.36,tropical,BEW
+BEY,Beirut,LB,middle_east_north_africa,33.874,35.508,1846,0.18,0.47,1.05,north_city,BEY
+BFD,Jamestown,US,north_america,42.097,-79.236,46,1.33,0.36,0.85,north_city,BFD
+BFL,Bakersfield,US,north_america,35.370,-119.020,443,1.33,0.65,0.85,north_city,BFL
+BFN,Bloemfontein,ZA,sub_saharan_africa,-29.120,26.230,463,0.24,0.43,1.64,south_resort,BFN
+BFS,Belfast,GB,europe_central_asia,54.600,-5.960,450,0.93,0.54,1.58,north_city,BFS BHD
+BFV,Buriram,TH,east_asia_pacific,15.000,103.117,47,0.39,0.20,1.13,tropical,BFV
+BFY,Bengbu,CN,east_asia_pacific,32.952,117.328,894,0.43,0.49,0.77,north_city,BFY
+BGA,Bucaramanga,CO,latin_america_caribbean,7.132,-73.128,1009,0.32,0.43,0.62,tropical,BGA
+BGC,Bragança,PT,europe_central_asia,41.808,-6.755,34,0.70,0.24,1.14,north_city,BGC
+BGF,Bangui,CF,sub_saharan_africa,4.367,18.558,832,0.05,0.21,0.70,tropical,BGF
+BGG,Bingöl,TR,europe_central_asia,38.885,40.498,81,0.64,0.30,0.99,north_city,BGG
+BGI,Bridgetown,BB,latin_america_caribbean,13.102,-59.617,191,0.38,0.48,2.06,tropical,BGI
+BGM,Binghamton,US,north_america,42.099,-75.918,140,1.33,0.50,0.85,north_city,BGM
+BGO,Bergen,NO,europe_central_asia,60.391,5.325,214,1.60,0.61,1.72,north_cold,BGO SRP
+BGR,Bangor,US,north_america,44.801,-68.778,50,1.33,0.37,0.85,north_city,BGR BHB
+BGW,Baghdad,IQ,middle_east_north_africa,33.341,44.392,5054,0.19,0.53,0.70,north_city,BGW
+BHE,Blenheim,NZ,east_asia_pacific,-41.514,173.955,30,0.83,0.25,0.90,south_city,BHE
+BHH,Qal at Bishah,SA,middle_east_north_africa,20.009,42.599,88,1.09,0.40,0.94,tropical,BHH
+BHI,Bahía Blanca,AR,latin_america_caribbean,-38.740,-62.265,282,0.48,0.36,0.68,south_city,BHI
+BHJ,Bhuj,IN,south_asia,23.250,69.810,289,0.17,0.22,0.53,tropical,BHJ IXY
+BHK,Bukhara,UZ,europe_central_asia,39.780,64.430,319,0.23,0.25,1.46,north_warm,BHK
+BHM,Birmingham,US,north_america,33.530,-86.825,1128,1.33,0.76,0.85,north_city,BHM
+BHO,Bhopal,IN,south_asia,23.252,77.408,1727,0.17,0.34,0.53,tropical,BHO
+BHS,Orange,AU,east_asia_pacific,-33.280,149.100,39,1.04,0.30,0.79,south_city,BHS
+BHU,Bhavnagar,IN,south_asia,21.778,72.130,555,0.17,0.24,0.53,tropical,BHU
+BHV,Bahawalpur,PK,middle_east_north_africa,29.390,71.675,553,0.10,0.18,0.45,north_city,BHV
+BHX,Birmingham,GB,europe_central_asia,52.477,-1.922,2285,0.93,0.81,0.98,north_city,BHX
+BHY,Beihai,CN,east_asia_pacific,21.480,109.100,729,0.43,0.40,0.77,tropical,BHY
+BIA,Bastia,FR,europe_central_asia,42.703,9.450,41,0.95,0.30,1.97,north_resort,BIA CLY EBA
+BIK,Biak,ID,east_asia_pacific,-1.161,136.048,104,0.26,0.21,0.72,tropical,BIK
+BIL,Billings,US,north_america,45.788,-108.540,105,1.33,0.47,0.85,north_city,BIL
+BIO,Bilbao,ES,europe_central_asia,43.250,-2.930,876,0.85,0.59,1.27,north_warm,BIO
+BIQ,Biarritz,FR,europe_central_asia,43.473,-1.562,145,0.95,0.43,1.37,north_warm,BIQ
+BIR,Biratnagar,NP,south_asia,26.484,87.283,182,0.09,0.14,0.79,north_city,BIR
+BIS,Bismarck,US,north_america,46.808,-100.783,64,1.33,0.40,0.85,north_city,BIS
+BJA,Béjaïa,DZ,middle_east_north_africa,36.760,5.070,385,0.27,0.29,1.24,north_warm,BJA
+BJB,Bojnurd,IR,middle_east_north_africa,37.470,57.320,209,0.30,0.26,0.69,north_city,BJB
+BJL,Brikama,GM,sub_saharan_africa,13.280,-16.660,195,0.05,0.11,1.68,tropical,BJL
+BJM,Bujumbura,BI,sub_saharan_africa,-3.376,29.360,332,0.05,0.19,1.58,tropical,BJM GID
+BJR,Bahir Dar,ET,sub_saharan_africa,11.600,37.383,207,0.05,0.11,0.58,tropical,BJR
+BJS,Beijing,CN,east_asia_pacific,39.931,116.386,11106,0.43,1.06,0.97,north_city,PEK PKX
+BJV,Aydın,TR,europe_central_asia,37.850,27.850,199,0.64,0.38,1.59,north_resort,BJV
+BJX,León,MX,latin_america_caribbean,21.152,-101.702,1488,0.38,0.49,0.99,tropical,BJX
+BJZ,Badajoz,ES,europe_central_asia,38.880,-6.970,140,0.85,0.40,1.27,north_warm,BJZ
+BKI,Kota Kinabalu,MY,east_asia_pacific,5.980,116.110,528,0.61,0.45,1.64,tropical,BKI
+BKK,Bangkok,TH,east_asia_pacific,13.752,100.515,6704,0.39,0.97,1.33,tropical,BKK DMK
+BKN,Balkanabat,TM,europe_central_asia,39.512,54.365,111,0.33,0.24,0.65,north_city,BKN
+BKO,Bamako,ML,sub_saharan_africa,12.652,-8.002,1494,0.05,0.25,0.72,tropical,BKO
+BKS,Bengkulu,ID,east_asia_pacific,-3.800,102.270,427,0.26,0.28,0.72,tropical,BKS
+BKW,Beckley,US,north_america,37.780,-81.183,38,1.33,0.34,0.85,north_city,BKW
+BLA,Barcelona,VE,latin_america_caribbean,10.130,-64.720,601,0.30,0.33,0.45,tropical,BLA
+BLE,Borlänge,SE,europe_central_asia,60.483,15.417,39,1.10,0.31,1.06,north_cold,BLE MXX
+BLJ,Batna,DZ,middle_east_north_africa,35.570,6.170,281,0.27,0.27,1.24,north_warm,BLJ
+BLL,Vejle,DK,europe_central_asia,55.709,9.535,51,1.27,0.37,2.12,north_cold,BLL
+BLQ,Bologna,IT,europe_central_asia,44.500,11.340,488,0.93,0.55,1.82,north_resort,BLQ
+BLR,Bengaluru,IN,south_asia,12.972,77.558,6787,0.17,0.40,0.53,tropical,BLR
+BLZ,Blantyre,MW,sub_saharan_africa,-15.790,34.990,585,0.05,0.13,1.38,tropical,BLZ
+BMI,Bloomington,US,north_america,40.485,-88.994,129,1.33,0.49,0.85,north_city,BMI
+BMU,Raba,ID,east_asia_pacific,-8.450,118.767,106,0.26,0.21,0.72,tropical,BMU
+BMV,Buon Me Thuot,VN,east_asia_pacific,12.667,108.050,350,0.27,0.28,0.85,tropical,BMV
+BNA,Nashville,US,north_america,36.172,-86.782,877,1.33,0.85,0.85,north_city,BNA
+BND,Bandar-e-Abbas,IR,middle_east_north_africa,27.204,56.272,461,0.30,0.31,1.29,north_warm,BND GSM
+BNE,Brisbane,AU,east_asia_pacific,-27.453,153.033,1860,1.04,0.83,0.79,south_city,BNE
+BNI,Benin City,NG,sub_saharan_africa,6.342,5.618,1190,0.14,0.29,0.58,tropical,BNI
+BNS,Barinas,VE,latin_america_caribbean,8.600,-70.250,284,0.30,0.28,0.45,tropical,BNS
+BNX,Banja Luka,BA,europe_central_asia,44.780,17.180,222,0.37,0.29,1.48,north_warm,BNX
+BOD,Bordeaux,FR,europe_central_asia,44.852,-0.597,803,0.95,0.71,1.37,north_warm,BOD
+BOG,Bogota,CO,latin_america_caribbean,4.598,-74.085,7772,0.32,0.89,0.82,tropical,BOG VVC
+BOH,Bournemouth,GB,europe_central_asia,50.730,-1.900,427,0.93,0.54,0.98,north_city,BOH
+BOI,Boise,US,north_america,43.609,-116.227,338,1.33,0.61,1.45,north_warm,BOI
+BOJ,Burgas,BG,europe_central_asia,42.515,27.475,196,0.61,0.37,1.80,north_resort,BOJ
+BOM,Mumbai,IN,south_asia,19.019,72.855,18978,0.17,0.57,0.53,tropical,BOM NMI
+BOO,Bodø,NO,europe_central_asia,67.276,14.429,34,1.60,0.36,1.72,north_cold,BOO
+BOS,Boston,US,north_america,42.332,-71.072,4467,1.33,1.40,0.85,north_city,BED BOS EWB MHT ORH
+BOY,Bobo Dioulasso,BF,sub_saharan_africa,11.180,-4.290,360,0.05,0.12,1.10,tropical,BOY
+BPE,Tangshan,CN,east_asia_pacific,39.626,118.192,1879,0.43,0.54,0.77,north_city,BPE
+BPN,Balikpapan,ID,east_asia_pacific,-1.250,116.830,446,0.26,0.29,1.32,tropical,BPN
+BPS,Porto Seguro,BR,latin_america_caribbean,-16.430,-39.080,123,0.35,0.25,1.09,tropical,BPS
+BPT,Beaumont,US,north_america,30.086,-94.102,111,1.33,0.47,0.85,north_city,BPT
+BPX,Chamdo,CN,east_asia_pacific,31.167,97.233,100,0.43,0.26,0.77,north_city,BPX
+BQK,Brunswick,US,north_america,31.150,-81.492,47,1.33,0.37,0.85,north_city,BQK
+BQT,Brest,BY,europe_central_asia,52.100,23.700,301,0.51,0.37,1.70,north_city,BQT
+BRC,Bariloche,AR,latin_america_caribbean,-41.150,-71.300,95,0.48,0.27,1.28,south_warm,BRC
+BRE,Bremen,DE,europe_central_asia,53.080,8.800,725,1.10,0.64,0.95,north_city,BRE
+BRI,Bari,IT,europe_central_asia,41.114,16.873,501,0.93,0.55,1.82,north_resort,BRI
+BRL,Galesburg,US,north_america,40.948,-90.371,32,1.33,0.32,0.85,north_city,BRL
+BRM,Barquisimeto,VE,latin_america_caribbean,10.052,-69.302,1116,0.30,0.42,0.45,tropical,BRM
+BRN,Bern,CH,europe_central_asia,46.917,7.467,275,1.48,0.99,1.31,north_city,BRN
+BRO,Matamoros,US,latin_america_caribbean,25.880,-97.500,539,0.38,0.36,0.99,north_city,BRO HRL MAM
+BRQ,Brno,CZ,europe_central_asia,49.200,16.610,388,0.85,0.50,1.45,north_city,BRQ
+BRS,Bristol,GB,europe_central_asia,51.450,-2.583,554,0.93,0.57,1.58,north_city,BRS
+BRU,Brussels,BE,europe_central_asia,50.835,4.331,1743,1.10,1.48,1.26,north_city,BRU CRL
+BRX,Barahona,DO,latin_america_caribbean,18.200,-71.100,90,0.42,0.25,0.98,tropical,BRX
+BSA,Boosaaso,SO,sub_saharan_africa,11.280,49.180,47,0.05,0.10,1.30,tropical,BSA
+BSB,Brasília,BR,latin_america_caribbean,-15.781,-47.918,3717,0.35,0.70,0.69,tropical,BSB
+BSD,Baoshan,CN,east_asia_pacific,25.120,99.150,1000,0.43,0.43,0.77,north_city,BSD
+BSG,Bata,GQ,sub_saharan_africa,1.870,9.770,173,0.24,0.22,1.30,tropical,BSG
+BSK,Biskra,DZ,middle_east_north_africa,34.860,5.730,202,0.27,0.25,1.24,north_warm,BSK
+BSL,Basel,FR,europe_central_asia,47.580,7.590,830,1.48,0.77,1.11,north_city,BSL
+BSR,Basra,IQ,middle_east_north_africa,30.515,47.812,870,0.19,0.32,0.50,north_city,BSR
+BSZ,Bishkek,KG,europe_central_asia,42.875,74.583,837,0.14,0.38,1.42,north_warm,BSZ
+BTC,Batticaloa,LK,south_asia,7.717,81.700,129,0.25,0.21,0.96,tropical,BTC
+BTJ,Banda Aceh,ID,east_asia_pacific,5.550,95.320,514,0.26,0.29,1.32,tropical,BTJ
+BTK,Bratsk,RU,europe_central_asia,56.157,101.615,246,0.73,0.43,0.70,north_cold,BTK
+BTM,Butte,US,north_america,46.004,-112.534,34,1.33,0.33,0.85,north_city,BTM
+BTR,Baton Rouge,US,north_america,30.458,-91.140,422,1.33,0.64,0.85,north_city,BTR
+BTS,Bratislava,SK,europe_central_asia,48.150,17.117,424,0.70,0.72,2.20,north_city,BTS
+BTU,Bintulu,MY,east_asia_pacific,3.166,113.036,152,0.61,0.35,1.04,tropical,BTU
+BTV,Burlington,US,north_america,44.476,-73.212,94,1.33,0.45,0.85,north_city,BTV PBG SLK
+BUD,Budapest,HU,europe_central_asia,47.502,19.081,1679,0.71,1.18,1.70,north_city,BUD
+BUE,Buenos Aires,AR,latin_america_caribbean,-34.601,-58.399,12795,0.48,1.13,0.88,south_city,AEP EZE
+BUF,Buffalo,US,north_america,42.882,-78.882,1016,1.33,0.87,0.85,north_city,BUF IAG
+BUH,Bucharest,RO,europe_central_asia,44.435,26.098,1942,0.71,1.20,1.22,north_warm,BBU OTP
+BUN,Buenaventura,CO,latin_america_caribbean,3.872,-77.050,253,0.32,0.28,0.62,tropical,BUN
+BUQ,Bulawayo,ZW,sub_saharan_africa,-20.170,28.580,699,0.10,0.19,0.83,tropical,BUQ
+BUS,Batumi,GE,europe_central_asia,41.600,41.630,156,0.44,0.30,1.83,north_resort,BUS
+BUX,Bunia,CD,sub_saharan_africa,1.560,30.240,97,0.05,0.10,0.44,tropical,BUX
+BUZ,Bandar-e Bushehr,IR,middle_east_north_africa,28.920,50.830,169,0.30,0.25,0.69,north_city,BUZ KHK
+BVB,Boa Vista,BR,latin_america_caribbean,2.816,-60.666,235,0.35,0.29,0.49,tropical,BVB
+BVE,Brive,FR,europe_central_asia,45.150,1.533,55,0.95,0.33,1.37,north_warm,AUR BVE
+BVH,Vilhena,BR,latin_america_caribbean,-12.717,-60.117,63,0.35,0.21,0.49,tropical,BVH
+BWA,Bhairawa,NP,south_asia,27.533,83.383,63,0.09,0.11,1.39,north_warm,BWA
+BWI,Baltimore,US,north_america,39.302,-76.622,2255,1.33,0.97,0.85,north_city,BWI
+BWN,Bandar Seri Begawan,BN,east_asia_pacific,4.883,114.933,297,1.37,0.96,2.20,tropical,BWN LBU LMN
+BWO,Balakovo,RU,europe_central_asia,52.030,47.800,200,0.73,0.41,0.70,north_city,BWO
+BXH,Balqash,KZ,europe_central_asia,46.853,74.950,81,0.65,0.31,0.94,north_city,BXH
+BXR,Bam,IR,middle_east_north_africa,29.108,58.362,99,0.30,0.22,0.69,north_city,BXR
+BXU,Butuan,PH,east_asia_pacific,8.950,125.544,191,0.19,0.20,0.71,tropical,BXU
+BXY,Baykonur,KZ,europe_central_asia,45.691,63.241,36,0.65,0.23,1.54,north_warm,BXY
+BYK,Bouaké,CI,sub_saharan_africa,7.690,-5.030,567,0.12,0.20,0.71,tropical,BYK
+BYM,Bayamo,CU,latin_america_caribbean,20.380,-76.643,193,0.30,0.26,0.86,tropical,BYM
+BZE,Belize City,BZ,latin_america_caribbean,17.499,-88.188,63,0.22,0.16,2.04,tropical,BZE CUK CYC DGA TZA
+BZG,Bydgoszcz,PL,europe_central_asia,53.120,18.010,366,0.81,0.49,1.33,north_city,BZG
+BZL,Barishal,BD,south_asia,22.700,90.375,202,0.15,0.18,0.43,tropical,BZL
+BZN,Bozeman,US,north_america,45.680,-111.038,45,1.33,0.36,0.85,north_city,BZN
+BZO,Bolzano,IT,europe_central_asia,46.500,11.360,96,0.93,0.38,1.22,north_city,BZO
+BZR,Béziers,FR,europe_central_asia,43.350,3.210,81,0.95,0.37,1.37,north_warm,BZR
+BZV,Kinshasa,CG,sub_saharan_africa,-4.328,15.313,7843,0.05,0.28,0.64,tropical,BZV FIH
+CAB,Cabinda,AO,sub_saharan_africa,-5.560,12.190,92,0.15,0.15,0.45,tropical,CAB
+CAC,Cascavel,BR,latin_america_caribbean,-24.960,-53.460,257,0.35,0.30,0.49,south_city,CAC
+CAE,Columbia,US,north_america,34.040,-80.900,398,1.33,0.63,0.85,north_city,CAE
+CAG,Cagliari,IT,europe_central_asia,39.222,9.104,292,0.93,0.50,1.82,north_resort,CAG
+CAH,Cà Mau,VN,east_asia_pacific,9.177,105.150,357,0.27,0.28,0.85,tropical,CAH
+CAI,Cairo,EG,middle_east_north_africa,30.052,31.248,11893,0.30,0.88,0.97,north_city,CAI CCE SPX
+CAK,Akron,US,north_america,41.070,-81.520,703,1.33,0.70,0.85,north_city,CAK
+CAL,Ayr,GB,europe_central_asia,55.450,-4.617,69,0.93,0.35,0.98,north_cold,CAL
+CAN,Guangzhou,CN,east_asia_pacific,23.147,113.323,8829,0.43,0.65,0.77,tropical,CAN FUO
+CAP,Cap-Haïtien,HT,latin_america_caribbean,19.759,-72.213,281,0.05,0.11,1.32,tropical,CAP
+CAW,Campos,BR,latin_america_caribbean,-21.750,-41.320,387,0.35,0.32,0.49,tropical,CAW
+CAY,Cayenne,GF,europe_central_asia,4.933,-52.330,62,0.95,0.34,1.97,tropical,CAY
+CBB,Cochabamba,BO,latin_america_caribbean,-17.410,-66.170,1000,0.19,0.28,0.62,tropical,CBB
+CBH,Béchar,DZ,middle_east_north_africa,31.611,-2.230,143,0.27,0.23,0.64,north_city,CBH
+CBO,Cotabato,PH,east_asia_pacific,7.217,124.248,280,0.19,0.22,0.71,tropical,CBO
+CBQ,Calabar,NG,sub_saharan_africa,4.960,8.330,462,0.14,0.21,0.58,tropical,CBQ QUO
+CBR,Canberra,AU,east_asia_pacific,-35.283,149.129,328,1.04,0.85,0.99,south_city,CBR
+CBT,Lobito,AO,sub_saharan_africa,-12.370,13.541,208,0.15,0.19,0.45,tropical,CBT
+CCC,Morón,CU,latin_america_caribbean,22.110,-78.627,66,0.30,0.19,0.86,tropical,CCC
+CCJ,Kozhikode,IN,south_asia,11.252,75.768,953,0.17,0.31,0.53,tropical,CCJ CNN
+CCP,Concepción,CL,latin_america_caribbean,-36.830,-73.050,890,0.53,0.46,0.76,south_city,CCP
+CCS,Caracas,VE,latin_america_caribbean,10.503,-66.919,2985,0.30,0.80,0.65,tropical,CCS
+CCU,Kolkata,IN,south_asia,22.497,88.323,14787,0.17,0.44,0.53,tropical,CCU
+CDE,Chengde,CN,east_asia_pacific,40.960,117.930,449,0.43,0.37,0.77,north_city,CDE
+CDP,Proddatur,IN,south_asia,14.750,78.570,197,0.17,0.20,0.53,tropical,CDP
+CDT,Castello,ES,europe_central_asia,39.970,-0.050,181,0.85,0.43,1.27,north_warm,CDT
+CEB,Cebu,PH,east_asia_pacific,10.322,123.898,815,0.19,0.31,0.71,tropical,CEB
+CEE,Cherepovets,RU,europe_central_asia,59.140,37.910,312,0.73,0.45,0.70,north_cold,CEE
+CEI,Chiang Rai,TH,east_asia_pacific,19.912,99.826,117,0.39,0.26,1.73,tropical,BOR CEI THL
+CEK,Chelyabinsk,RU,europe_central_asia,55.157,61.437,1091,0.73,0.65,0.70,north_cold,CEK
+CEN,Ciudad Obregon,MX,latin_america_caribbean,27.467,-109.925,288,0.38,0.32,0.99,north_city,CEN
+CFE,Clermont-Ferrand,FR,europe_central_asia,45.780,3.080,233,0.95,0.48,1.97,north_warm,CFE
+CFG,Cienfuegos,CU,latin_america_caribbean,22.144,-80.440,187,0.30,0.26,0.86,tropical,CFG
+CFK,Chlef,DZ,middle_east_north_africa,36.170,1.320,449,0.27,0.29,1.24,north_warm,CFK
+CFR,Caen,FR,europe_central_asia,49.184,-0.350,190,0.95,0.46,1.37,north_city,CFR
+CFS,Coffs Harbour,AU,east_asia_pacific,-30.307,153.112,63,1.04,0.36,0.79,south_city,CFS
+CFU,Kerkira,GR,europe_central_asia,39.615,19.915,39,0.66,0.24,1.88,north_resort,CFU
+CGB,Cuiabá,BR,latin_america_caribbean,-15.568,-56.087,806,0.35,0.43,0.49,tropical,CGB
+CGD,Changde,CN,east_asia_pacific,29.032,111.678,1469,0.43,0.52,0.77,north_city,CGD
+CGI,Cape Girardeau,US,north_america,37.306,-89.518,40,1.33,0.35,0.85,north_city,CGI
+CGN,Cologne,DE,europe_central_asia,50.932,6.948,1004,1.10,0.79,0.95,north_city,CGN
+CGO,Zhengzhou,CN,east_asia_pacific,34.757,113.663,2636,0.43,0.56,0.77,north_city,CGO
+CGP,Chattogram,BD,south_asia,22.332,91.798,4529,0.15,0.35,0.43,tropical,CGP
+CGQ,Changchun,CN,east_asia_pacific,43.867,125.338,3183,0.43,0.58,0.77,north_city,CGQ
+CGR,Campo Grande,BR,latin_america_caribbean,-20.448,-54.619,778,0.35,0.42,0.49,tropical,CGR
+CGY,Cagayan de Oro,PH,east_asia_pacific,8.451,124.685,1122,0.19,0.29,0.71,tropical,CGY
+CHA,Chattanooga,US,north_america,35.070,-85.250,258,1.33,0.58,0.85,north_city,CHA
+CHC,Christchurch,NZ,east_asia_pacific,-43.535,172.630,363,0.83,0.49,1.50,south_warm,CHC
+CHG,Chaoyang,CN,east_asia_pacific,41.550,120.420,470,0.43,0.37,0.77,north_city,CHG
+CHI,Chicago,US,north_america,41.832,-87.752,8990,1.33,1.48,0.85,north_city,GYY MDW MGC ORD
+CHM,Chimbote,PE,latin_america_caribbean,-9.070,-78.570,350,0.28,0.28,0.70,tropical,CHM
+CHO,Charlottesville,US,north_america,38.029,-78.477,88,1.33,0.44,0.85,north_city,CHO
+CHQ,Hania,GR,europe_central_asia,35.512,24.016,79,0.66,0.30,1.88,north_resort,CHQ
+CHS,Charleston,US,north_america,32.792,-79.992,412,1.33,0.64,1.45,north_warm,CHS
+CID,Cedar Rapids,US,north_america,41.970,-91.660,171,1.33,0.53,0.85,north_city,CID
+CIF,Chifeng,CN,east_asia_pacific,42.272,118.948,1277,0.43,0.51,0.77,north_city,CIF
+CIJ,Cobija,BO,latin_america_caribbean,-11.021,-68.769,44,0.19,0.14,0.62,tropical,CIJ
+CIT,Shymkent,KZ,europe_central_asia,42.320,69.595,465,0.65,0.46,1.54,north_resort,CIT
+CIX,Chiclayo,PE,latin_america_caribbean,-6.763,-79.837,597,0.28,0.31,1.30,tropical,CIX
+CIY,Ragusa,IT,europe_central_asia,36.930,14.730,69,0.93,0.35,1.22,north_warm,CIY
+CJA,Cajamarca,PE,latin_america_caribbean,-7.150,-78.530,143,0.28,0.23,0.70,tropical,CJA
+CJB,Coimbatore,IN,south_asia,11.002,76.948,1696,0.17,0.34,0.53,tropical,CJB
+CJC,Calama,CL,latin_america_caribbean,-22.450,-68.920,143,0.53,0.32,0.76,tropical,CJC
+CJJ,Cheongju,KR,east_asia_pacific,36.644,127.501,775,0.96,0.61,0.80,north_city,CJJ
+CJM,Chumphon,TH,east_asia_pacific,10.513,99.187,86,0.39,0.24,1.13,tropical,CJM
+CJS,Ciudad Juárez,MX,latin_america_caribbean,31.692,-106.492,1343,0.38,0.48,0.99,north_city,CJS ELP
+CJU,Jeju,KR,east_asia_pacific,33.510,126.522,408,0.96,0.54,1.40,north_warm,CJU
+CKG,Chongqing,CN,east_asia_pacific,29.567,106.593,6461,0.43,0.63,0.77,north_city,CKG
+CKY,Conakry,GN,sub_saharan_africa,9.533,-13.682,1494,0.11,0.37,0.66,tropical,CKY
+CKZ,Çanakkale,TR,europe_central_asia,40.146,26.406,88,0.64,0.31,0.99,north_city,CKZ
+CLE,Cleveland,US,north_america,41.472,-81.697,1890,1.33,0.94,0.85,north_city,CLE
+CLJ,Cluj-Napoca,RO,europe_central_asia,46.788,23.598,317,0.71,0.44,1.62,north_city,CLJ
+CLL,Bryan,US,north_america,30.674,-96.370,147,1.33,0.51,0.85,north_city,CLL
+CLO,Cali,CO,latin_america_caribbean,3.402,-76.502,2254,0.32,0.48,0.62,tropical,CLO
+CLQ,Colima,MX,latin_america_caribbean,19.230,-103.720,223,0.38,0.30,0.99,tropical,CLQ
+CLT,Charlotte,US,north_america,35.207,-80.832,995,1.33,0.86,0.85,north_city,CLT USA
+CME,Ciudad del Carmen,MX,latin_america_caribbean,18.654,-91.824,156,0.38,0.28,0.99,tropical,CME
+CMG,Corumbá,BR,latin_america_caribbean,-19.016,-57.650,97,0.35,0.23,0.49,tropical,CMG PSZ
+CMH,Columbus,US,north_america,39.982,-82.992,1270,1.33,0.89,0.85,north_city,CMH LCK
+CMI,Urbana,US,north_america,40.110,-88.204,144,1.33,0.51,0.85,north_city,CMI
+CMN,Casablanca,MA,middle_east_north_africa,33.602,-7.618,3181,0.17,0.48,0.94,north_city,CMN
+CMW,Camagüey,CU,latin_america_caribbean,21.381,-77.917,348,0.30,0.29,1.46,tropical,CMW
+CND,Constanța,RO,europe_central_asia,44.203,28.610,303,0.71,0.44,1.62,north_resort,CND
+CNF,Belo Horizonte,BR,latin_america_caribbean,-19.913,-43.917,5575,0.35,0.55,0.49,tropical,CNF
+CNS,Cairns,AU,east_asia_pacific,-16.888,145.763,154,1.04,0.46,1.39,tropical,CNS
+CNX,Chiang Mai,TH,east_asia_pacific,18.800,98.980,397,0.39,0.34,1.73,tropical,CNX
+COK,Kochi,IN,south_asia,10.017,76.222,1519,0.17,0.33,0.53,tropical,COK
+COO,Cotonou,BJ,sub_saharan_africa,6.402,2.518,762,0.08,0.30,0.82,tropical,COO
+COQ,Choibalsan,MN,east_asia_pacific,48.067,114.506,33,0.31,0.16,0.77,north_city,COQ
+COR,Córdoba,AR,latin_america_caribbean,-31.398,-64.184,1452,0.48,0.55,0.68,south_city,COR
+COS,Colorado Springs,US,north_america,38.863,-104.792,494,1.33,0.66,1.45,north_warm,COS
+COU,Columbia,US,north_america,38.952,-92.334,398,1.33,0.63,0.85,north_city,COU
+COV,Tarsus,TR,europe_central_asia,36.920,34.880,894,0.64,0.51,0.99,north_city,COV
+CPE,Campeche,MX,latin_america_caribbean,19.830,-90.500,205,0.38,0.29,0.99,tropical,CPE
+CPH,København,DK,europe_central_asia,55.681,12.562,1085,1.27,1.53,1.72,north_cold,AGH CPH RKE
+CPO,Copiapó,CL,latin_america_caribbean,-27.360,-70.340,129,0.53,0.31,0.76,south_city,CPO
+CPR,Casper,US,north_america,42.867,-106.312,61,1.33,0.40,0.85,north_city,CPR
+CPT,Cape Town,ZA,sub_saharan_africa,-33.918,18.433,3215,0.24,0.73,1.04,south_city,CPT
+CPV,Campina Grande,BR,latin_america_caribbean,-7.230,-35.880,417,0.35,0.33,0.49,tropical,CPV
+CRA,Craiova,RO,europe_central_asia,44.326,23.826,304,0.71,0.44,1.62,north_resort,CRA
+CRD,Comodoro Rivadavia,AR,latin_america_caribbean,-45.870,-67.500,141,0.48,0.30,1.28,south_warm,CRD
+CRP,Corpus Christi,US,north_america,27.743,-97.402,277,1.33,0.59,0.85,north_city,CRP
+CRV,Crotone,IT,europe_central_asia,39.083,17.123,60,0.93,0.33,1.22,north_warm,CRV
+CRW,Charleston,US,north_america,38.350,-81.633,124,1.33,0.49,0.85,north_city,CRW
+CRZ,Türkmenabat,TM,europe_central_asia,39.110,63.580,235,0.33,0.28,1.25,north_warm,CRZ
+CSG,Columbus,US,north_america,32.470,-84.980,218,1.33,0.56,0.85,north_city,CSG
+CSX,Changsha,CN,east_asia_pacific,28.202,112.968,2604,0.43,0.56,0.77,north_city,CSX
+CSY,Cheboksary,RU,europe_central_asia,56.130,47.250,447,0.73,0.48,0.70,north_cold,CSY
+CTA,Catania,IT,europe_central_asia,37.500,15.080,675,0.93,0.58,1.22,north_warm,CTA
+CTC,Catamarca,AR,latin_america_caribbean,-28.470,-65.780,189,0.48,0.33,0.68,south_city,CTC
+CTD,Chitré,PA,latin_america_caribbean,7.970,-80.420,44,0.65,0.25,0.98,tropical,CTD
+CTG,Cartagena,CO,latin_america_caribbean,10.402,-75.516,887,0.32,0.42,0.62,tropical,CTG
+CTM,Chetumal,MX,latin_america_caribbean,18.500,-88.300,155,0.38,0.27,0.99,tropical,CTM CZH SPR
+CTS,Sapporo,JP,east_asia_pacific,43.077,141.338,2544,0.83,0.78,0.73,north_city,CTS OKD
+CTU,Chengdu,CN,east_asia_pacific,30.672,104.068,4123,0.43,0.59,0.77,north_city,CTU TFU
+CUC,Cúcuta,CO,latin_america_caribbean,7.920,-72.520,722,0.32,0.35,0.62,tropical,CUC SVZ
+CUE,Cuenca,EC,latin_america_caribbean,-2.900,-79.000,287,0.25,0.26,0.70,tropical,CUE
+CUL,Culiacán,MX,latin_america_caribbean,24.832,-107.382,809,0.38,0.45,0.99,north_city,CUL
+CUM,Cumaná,VE,latin_america_caribbean,10.450,-64.180,318,0.30,0.29,0.45,tropical,CUM
+CUN,Cancún,MX,latin_america_caribbean,21.170,-86.830,542,0.38,0.36,1.59,tropical,CUN
+CUP,Carúpano,VE,latin_america_caribbean,10.670,-63.230,126,0.30,0.23,0.45,tropical,CUP
+CUR,Willemstad,CW,latin_america_caribbean,12.200,-69.020,147,0.52,0.32,1.97,tropical,CUR
+CUU,Chihuahua,MX,latin_america_caribbean,28.647,-106.087,793,0.38,0.45,0.99,north_city,CUU
+CUZ,Cusco,PE,latin_america_caribbean,-13.525,-71.972,361,0.28,0.28,1.30,tropical,CUZ
+CVG,Cincinnati,US,north_america,39.164,-84.459,1636,1.33,0.93,0.85,north_city,CVG LUK
+CVM,Ciudad Victoria,MX,latin_america_caribbean,23.720,-99.130,275,0.38,0.31,0.99,north_city,CVM
+CVN,Clovis,US,north_america,34.405,-103.205,34,1.33,0.33,0.85,north_city,CVN
+CWA,Wausau,US,north_america,44.959,-89.630,75,1.33,0.43,0.85,north_city,CWA RHI
+CWB,Curitiba,BR,latin_america_caribbean,-25.418,-49.322,3084,0.35,0.51,0.49,south_city,CWB
+CWL,Cardiff,GB,europe_central_asia,51.500,-3.225,861,0.93,0.61,0.98,north_city,CWL
+CXJ,Caxias do Sul,BR,latin_america_caribbean,-29.180,-51.170,381,0.35,0.32,0.49,south_city,CXJ
+CXP,Cilacap,ID,east_asia_pacific,-7.719,109.015,1175,0.26,0.34,0.72,tropical,CXP
+CXR,Nha Trang,VN,east_asia_pacific,12.250,109.170,412,0.27,0.29,1.45,tropical,CXR
+CYA,Les Cayes,HT,latin_america_caribbean,18.200,-73.750,175,0.05,0.10,0.72,tropical,CYA
+CYI,Chiayi,TW,east_asia_pacific,23.475,120.435,500,1.21,0.63,0.78,tropical,CYI
+CYP,Calbayog,PH,east_asia_pacific,12.067,124.604,68,0.19,0.15,0.71,tropical,CRM CYP
+CYS,Cheyenne,US,north_america,41.140,-104.820,73,1.33,0.42,0.85,north_city,CYS LAR
+CZE,Coro,VE,latin_america_caribbean,11.420,-69.680,195,0.30,0.26,0.45,tropical,CZE
+CZL,Constantine,DZ,middle_east_north_africa,36.360,6.600,605,0.27,0.31,0.64,north_city,CZL
+CZM,Cozumel,MX,latin_america_caribbean,20.510,-86.950,74,0.38,0.23,1.59,tropical,CZM
+CZS,Cruzeiro do Sul,BR,latin_america_caribbean,-7.630,-72.670,57,0.35,0.20,0.49,tropical,CZS
+CZU,Sincelejo,CO,latin_america_caribbean,9.290,-75.380,261,0.32,0.29,0.62,tropical,CZU
+CZX,Changzhou,CN,east_asia_pacific,31.782,119.968,1327,0.43,0.51,0.77,north_city,CZX
+DAB,Daytona Beach,US,north_america,29.211,-81.023,217,1.33,0.56,0.85,north_city,DAB
+DAC,Dhaka,BD,south_asia,23.725,90.407,12797,0.15,0.51,0.63,north_city,DAC
+DAD,Da Nang,VN,east_asia_pacific,16.060,108.250,1000,0.27,0.34,0.85,tropical,DAD
+DAL,Dallas,US,north_america,32.822,-96.842,4798,1.33,1.06,0.85,north_city,DAL DFW
+DAM,Damascus,SY,middle_east_north_africa,33.502,36.298,2466,0.08,0.32,0.88,north_city,DAM
+DAR,Dar es Salaam,TZ,sub_saharan_africa,-6.798,39.266,2930,0.07,0.30,0.83,tropical,DAR
+DAT,Datong,CN,east_asia_pacific,40.082,113.298,1873,0.43,0.54,0.77,north_city,DAT
+DAV,David,PA,latin_america_caribbean,8.433,-82.433,110,0.65,0.33,0.98,tropical,DAV
+DAY,Dayton,US,north_america,39.752,-84.202,773,1.33,0.83,0.85,north_city,DAY
+DBC,Baicheng,CN,east_asia_pacific,45.620,122.820,387,0.43,0.36,0.77,north_city,DBC
+DBO,Dubbo,AU,east_asia_pacific,-32.260,148.597,32,1.04,0.28,0.79,south_city,DBO
+DBQ,Dubuque,US,north_america,42.501,-90.664,62,1.33,0.40,0.85,north_city,DBQ
+DBR,Muzaffarpur,IN,south_asia,26.120,85.380,333,0.17,0.22,0.53,north_city,DBR
+DBV,Dubrovnik,HR,europe_central_asia,42.661,18.091,37,0.77,0.26,2.20,north_resort,DBV
+DCA,"Washington,  D.C.",US,north_america,38.901,-77.011,4338,1.33,1.74,1.05,north_city,DCA IAD
+DDG,Dandong,CN,east_asia_pacific,40.146,124.392,870,0.43,0.48,0.77,north_city,DDG
+DEA,Dera Ghazi Khan,PK,middle_east_north_africa,30.060,70.635,236,0.10,0.15,0.45,north_city,DEA
+DEB,Debrecen,HU,europe_central_asia,47.530,21.630,231,0.71,0.41,2.10,north_city,DEB
+DEC,Decatur,US,north_america,39.841,-88.955,78,1.33,0.43,0.85,north_city,DEC
+DED,Dehra Dun,IN,south_asia,30.320,78.050,714,0.17,0.26,0.53,north_city,DED
+DEF,Dezful,IR,middle_east_north_africa,32.380,48.470,315,0.30,0.29,0.69,north_city,DEF
+DEL,Delhi,IN,south_asia,28.672,77.228,15926,0.17,0.44,0.53,north_city,DEL DXN
+DEN,Denver,US,north_america,39.741,-104.986,2313,1.33,0.97,0.85,north_city,DEN
+DGO,Durango,MX,latin_america_caribbean,24.031,-104.670,457,0.38,0.35,0.99,north_city,DGO
+DHN,Dothan,US,north_america,31.223,-85.391,62,1.33,0.40,0.85,north_city,DHN
+DHX,Kediri,ID,east_asia_pacific,-7.790,112.000,235,0.26,0.25,0.72,tropical,DHX
+DIB,Dibrugarh,IN,south_asia,27.483,94.900,166,0.17,0.19,0.53,north_city,DIB
+DIE,Antsiranana,MG,sub_saharan_africa,-12.277,49.312,83,0.05,0.10,0.60,tropical,DIE
+DIL,Dili,TL,east_asia_pacific,-8.559,125.579,234,0.07,0.21,1.51,tropical,DIL
+DIR,Dire Dawa,ET,sub_saharan_africa,9.590,41.860,252,0.05,0.12,1.18,tropical,DIR
+DIY,Diyarbakır,TR,europe_central_asia,37.920,40.230,645,0.64,0.48,0.99,north_city,DIY
+DJE,Zarzis,TN,middle_east_north_africa,33.510,11.100,159,0.22,0.21,1.65,north_resort,DJE
+DJJ,Jayapura,ID,east_asia_pacific,-2.533,140.700,169,0.26,0.23,1.32,tropical,DJJ VAI
+DJT,West Palm Beach,US,north_america,26.745,-80.124,1250,1.33,0.78,0.85,north_city,DJT
+DKA,Katsina,NG,sub_saharan_africa,12.990,7.600,432,0.14,0.21,0.58,tropical,DKA
+DLA,Douala,CM,sub_saharan_africa,4.062,9.708,1906,0.09,0.24,0.59,tropical,DLA
+DLC,Dalian,CN,east_asia_pacific,38.925,121.628,3167,0.43,0.58,0.77,north_city,DLC
+DLE,Dijon,FR,europe_central_asia,47.330,5.030,170,0.95,0.45,1.37,north_city,DLE
+DLH,Duluth,US,north_america,46.783,-92.106,85,1.33,0.44,0.85,north_city,DLH
+DLI,Da Lat,VN,east_asia_pacific,11.930,108.420,256,0.27,0.26,0.85,tropical,DLI
+DLU,Dali,CN,east_asia_pacific,25.700,100.180,157,0.43,0.30,0.77,north_city,DLU
+DMB,Taraz,KZ,europe_central_asia,42.900,71.365,358,0.65,0.44,1.54,north_resort,DMB
+DMM,Dammam,SA,middle_east_north_africa,26.430,50.098,2055,1.09,0.86,0.94,north_city,DMM
+DMU,Kohima,IN,south_asia,25.667,94.117,92,0.17,0.16,0.53,north_city,DMU
+DND,Dundee,GB,europe_central_asia,56.470,-3.000,152,0.93,0.43,0.98,north_cold,DND
+DNH,Dunhuang,CN,east_asia_pacific,40.143,94.662,140,0.43,0.29,1.37,north_warm,DNH
+DNZ,Denizli,TR,europe_central_asia,37.770,29.080,372,0.64,0.44,0.99,north_city,DNZ
+DOD,Dodoma,TZ,sub_saharan_africa,-6.183,35.750,218,0.07,0.12,0.63,tropical,DOD
+DOH,Doha,QA,middle_east_north_africa,25.287,51.533,1450,1.60,1.25,1.20,north_city,DOH
+DOL,Le Havre,FR,europe_central_asia,49.505,0.105,242,0.95,0.48,1.37,north_city,DOL
+DOV,Dover,US,north_america,39.158,-75.525,76,1.33,0.43,0.85,north_city,DOV
+DOY,Buizhou,CN,east_asia_pacific,37.370,118.020,116,0.43,0.27,0.77,north_city,DOY
+DPL,Ozamis,PH,east_asia_pacific,8.146,123.844,98,0.19,0.17,0.71,tropical,DPL
+DPS,Denpasar,ID,east_asia_pacific,-8.650,115.220,732,0.26,0.31,0.72,tropical,DPS
+DRO,Farmington,US,north_america,36.754,-108.186,43,1.33,0.36,0.85,north_city,CEZ DRO
+DRP,Legazpi,PH,east_asia_pacific,13.170,123.750,320,0.19,0.23,1.31,tropical,DRP VRC
+DRS,Dresden,DE,europe_central_asia,51.050,13.750,618,1.10,0.63,0.95,north_city,DRS
+DRW,Darwin,AU,east_asia_pacific,-12.425,130.850,93,1.04,0.40,1.39,tropical,DRW
+DSM,Des Moines,US,north_america,41.580,-93.620,381,1.33,0.63,1.45,north_warm,DSM
+DSO,Hamhung,KP,east_asia_pacific,39.912,127.543,773,0.30,0.40,0.70,north_city,DSO
+DSS,Dakar,SN,sub_saharan_africa,14.718,-17.475,2604,0.09,0.35,0.93,tropical,DSS
+DTM,Dortmund,DE,europe_central_asia,51.530,7.450,588,1.10,0.62,1.55,north_city,DTM
+DTU,Bei'an,CN,east_asia_pacific,48.239,126.482,155,0.43,0.29,0.77,north_city,DTU
+DUB,Dublin,IE,europe_central_asia,53.335,-6.251,1059,1.60,1.72,1.52,north_city,DUB
+DUD,Dunedin,NZ,east_asia_pacific,-45.885,170.491,118,0.83,0.38,0.90,south_city,DUD
+DUR,Durban,ZA,sub_saharan_africa,-29.863,30.978,2729,0.24,0.42,0.84,south_city,DUR
+DUS,Düsseldorf,DE,europe_central_asia,51.220,6.780,1220,1.10,0.70,0.95,north_city,DUS
+DVO,Davao,PH,east_asia_pacific,7.112,125.628,1402,0.19,0.34,0.71,tropical,DVO
+DXB,Dubai,AE,middle_east_north_africa,25.232,55.278,1379,1.25,1.21,1.31,north_warm,AEU DWC DXB SHJ
+DYU,Dushanbe,TJ,europe_central_asia,38.560,68.774,1086,0.09,0.28,0.96,north_city,DYU
+DZA,Dzaoudzi,YT,europe_central_asia,-12.787,45.275,32,0.95,0.27,1.97,tropical,DZA
+DZN,Zhezqazghan,KZ,europe_central_asia,47.780,67.770,104,0.65,0.33,1.54,north_city,DZN
+EAM,Najran,SA,middle_east_north_africa,17.507,44.132,370,1.09,0.57,0.94,tropical,EAM
+EAR,Kearney,US,north_america,40.701,-99.081,32,1.33,0.32,0.85,north_city,EAR
+EAS,San Sebastián,ES,europe_central_asia,43.320,-1.980,357,0.85,0.50,1.27,north_warm,EAS
+EAT,Wenatchee,US,north_america,47.424,-120.309,63,1.33,0.40,0.85,north_city,EAT
+EAU,Eau Claire,US,north_america,44.811,-91.498,80,1.33,0.43,0.85,north_city,EAU
+EBB,Kampala,UG,sub_saharan_africa,0.319,32.581,1420,0.05,0.25,0.95,tropical,EBB
+EBD,Al-Ubayyid,SD,sub_saharan_africa,13.183,30.217,393,0.05,0.12,0.52,tropical,EBD
+EBJ,Esbjerg,DK,europe_central_asia,55.467,8.450,72,1.27,0.41,1.52,north_cold,EBJ
+EBL,Irbil,IQ,middle_east_north_africa,36.181,44.007,926,0.19,0.32,0.50,north_city,EBL
+ECN,Nicosia,CY,europe_central_asia,35.167,33.367,224,0.99,0.78,2.15,north_resort,ECN LCA
+ECP,Panama City,US,north_america,30.159,-85.655,100,1.33,0.46,0.85,north_city,ECP
+EDI,Edinburgh,GB,europe_central_asia,55.948,-3.219,505,0.93,0.56,1.58,north_cold,EDI
+EDL,Eldoret,KE,sub_saharan_africa,0.520,35.270,353,0.10,0.17,1.31,tropical,EDL
+EDO,Balıkesir,TR,europe_central_asia,39.650,27.890,262,0.64,0.41,1.59,north_resort,BZI EDO
+EGC,Agen,FR,europe_central_asia,44.200,0.633,58,0.95,0.33,1.37,north_warm,EGC
+EHU,Huangshi,CN,east_asia_pacific,30.220,115.100,688,0.43,0.40,0.77,north_city,EHU
+EIE,Lesosibirsk,RU,europe_central_asia,58.243,92.483,66,0.73,0.30,0.70,north_cold,EIE
+EIN,Eindhoven,NL,europe_central_asia,51.430,5.500,398,1.23,0.61,1.78,north_city,EIN
+EJA,Barrancabermeja,CO,latin_america_caribbean,7.090,-73.850,191,0.32,0.27,0.62,tropical,EJA
+EJH,Al Wajh,SA,middle_east_north_africa,26.232,36.464,43,1.09,0.32,0.94,north_city,EJH
+ELF,El Fasher,SD,sub_saharan_africa,13.630,25.350,253,0.05,0.11,0.52,tropical,ELF
+ELG,El Goléa,DZ,middle_east_north_africa,30.567,2.883,32,0.27,0.14,0.64,north_city,ELG
+ELM,Elmira,US,north_america,42.090,-76.808,62,1.33,0.40,0.85,north_city,ELM
+ELQ,Buraydah,SA,middle_east_north_africa,26.366,43.963,399,1.09,0.57,1.54,north_resort,ELQ
+ELS,East London,ZA,sub_saharan_africa,-32.970,27.870,339,0.24,0.26,1.44,south_warm,ELS
+ELU,El Oued,DZ,middle_east_north_africa,33.370,6.860,177,0.27,0.24,0.64,north_city,ELU
+EMA,Nottingham,GB,europe_central_asia,52.970,-1.170,826,0.93,0.61,0.98,north_city,EMA
+ENO,Encarnación,PY,latin_america_caribbean,-27.347,-55.874,357,0.30,0.29,1.56,south_resort,ENO PSS
+ENU,Enugu,NG,sub_saharan_africa,6.450,7.500,689,0.14,0.23,0.58,tropical,ENU
+EPU,Pärnu,EE,europe_central_asia,58.375,24.514,44,0.74,0.27,1.38,north_cold,EPU
+ERC,Erzincan,TR,europe_central_asia,39.753,39.493,129,0.64,0.34,0.99,north_city,ERC
+ERF,Erfurt,DE,europe_central_asia,50.970,11.030,203,1.10,0.50,1.55,north_city,ERF
+ERH,Er Rachidia,MA,middle_east_north_africa,31.940,-4.450,228,0.17,0.20,0.94,north_city,ERH
+ERI,Erie,US,north_america,42.130,-80.085,178,1.33,0.53,0.85,north_city,ERI
+ERZ,Erzurum,TR,europe_central_asia,39.920,41.290,421,0.64,0.45,0.99,north_city,ERZ
+ESB,Ankara,TR,europe_central_asia,39.929,32.862,3716,0.64,0.96,1.19,north_city,ESB
+ESL,Elista,RU,europe_central_asia,46.329,44.209,107,0.73,0.35,0.70,north_city,ESL
+ESM,Esmeraldas,EC,latin_america_caribbean,0.930,-79.670,173,0.25,0.23,1.30,tropical,ESM
+ETR,Machala,EC,latin_america_caribbean,-3.260,-79.960,213,0.25,0.24,0.70,tropical,ETR
+ETZ,Metz,FR,europe_central_asia,49.120,6.180,409,0.95,0.54,1.37,north_city,ETZ
+EUG,Eugene,US,north_america,44.050,-123.100,245,1.33,0.57,0.85,north_city,EUG
+EUN,Laayoune,EH,middle_east_north_africa,27.150,-13.200,188,0.17,0.19,1.54,north_resort,EUN
+EVN,Yerevan,AM,europe_central_asia,40.183,44.512,1102,0.36,0.64,1.18,north_city,EVN IGD
+EVV,Evansville,US,north_america,37.975,-87.556,174,1.33,0.53,0.85,north_city,EVV
+EXT,Exeter,GB,europe_central_asia,50.700,-3.530,113,0.93,0.40,0.98,north_city,EXT
+EYP,Yopal,CO,latin_america_caribbean,5.347,-72.406,61,0.32,0.20,0.62,tropical,EYP
+EZS,Elâzığ,TR,europe_central_asia,38.680,39.230,271,0.64,0.41,0.99,north_city,EZS
+FAI,Fairbanks,US,north_america,64.837,-147.711,57,1.33,0.39,0.85,north_cold,FAI
+FAO,Faro,PT,europe_central_asia,37.017,-7.933,41,0.70,0.25,1.74,north_resort,FAO
+FAR,Fargo,US,north_america,46.877,-96.789,163,1.33,0.52,0.85,north_city,FAR
+FAT,Fresno,US,north_america,36.748,-119.773,616,1.33,0.69,0.85,north_city,FAT
+FAY,Fayetteville,US,north_america,35.063,-78.884,243,1.33,0.57,0.85,north_city,FAY
+FBM,Lubumbashi,CD,sub_saharan_africa,-11.678,27.478,1352,0.05,0.18,0.44,tropical,FBM
+FCA,Kalispell,US,north_america,48.198,-114.316,32,1.33,0.32,0.85,north_city,FCA
+FCN,Bremerhaven,DE,europe_central_asia,53.550,8.580,138,1.10,0.46,0.95,north_city,FCN
+FDF,Fort-de-France,MQ,europe_central_asia,14.610,-61.080,254,0.95,0.49,1.97,tropical,FDF
+FDU,Bandundu,CD,sub_saharan_africa,-3.310,17.380,118,0.05,0.10,0.44,tropical,FDU
+FEG,Fargona,UZ,europe_central_asia,40.390,71.780,750,0.23,0.30,0.86,north_city,FEG
+FEZ,Fez,MA,middle_east_north_africa,34.057,-5.002,1002,0.17,0.30,0.94,north_city,FEZ
+FJR,Al Fujayrah,AE,middle_east_north_africa,25.123,56.337,94,1.25,0.44,1.91,north_resort,FJR
+FKI,Kisangani,CD,sub_saharan_africa,0.520,25.220,578,0.05,0.13,1.04,tropical,FKI
+FKS,Kōriyama,JP,east_asia_pacific,37.410,140.380,341,0.83,0.49,0.73,north_city,FKS
+FLA,Florencia,CO,latin_america_caribbean,1.610,-75.620,130,0.32,0.24,0.62,tropical,FLA
+FLG,Flagstaff,US,north_america,35.198,-111.651,64,1.33,0.40,0.85,north_city,FLG
+FLN,Florianópolis,BR,latin_america_caribbean,-27.578,-48.522,1023,0.35,0.44,0.49,south_city,FLN
+FLO,Florence,US,north_america,34.196,-79.763,57,1.33,0.39,0.85,north_city,FLO
+FLR,Florence,IT,europe_central_asia,43.780,11.250,1500,0.93,0.67,1.22,north_warm,FLR
+FLZ,Sibolga,ID,east_asia_pacific,1.750,98.800,217,0.26,0.25,0.72,tropical,FLZ
+FMA,Formosa,AR,latin_america_caribbean,-26.173,-58.183,221,0.48,0.34,0.68,south_city,FMA
+FMI,Kalemie,CD,sub_saharan_africa,-5.933,29.200,206,0.05,0.11,0.44,tropical,FMI
+FMM,Augsburg,DE,europe_central_asia,48.350,10.900,359,1.10,0.56,1.55,north_city,FMM
+FMO,Münster,DE,europe_central_asia,51.970,7.620,270,1.10,0.53,1.55,north_city,FMO
+FNA,Freetown,SL,sub_saharan_africa,8.472,-13.236,827,0.05,0.24,0.69,tropical,FNA
+FNC,Funchal,PT,europe_central_asia,32.650,-16.880,205,0.70,0.40,1.74,north_resort,FNC PXO
+FNI,Nîmes,FR,europe_central_asia,43.830,4.350,170,0.95,0.45,1.37,north_warm,FNI
+FNJ,Pyongyang,KP,east_asia_pacific,39.021,125.753,3300,0.30,0.65,0.90,north_city,FNJ
+FNT,Flint,US,north_america,43.013,-83.688,295,1.33,0.60,0.85,north_city,FNT
+FOC,Fuzhou,CN,east_asia_pacific,26.082,119.298,2606,0.43,0.56,0.77,north_city,FOC LZN MFK
+FOD,Ames,US,north_america,42.054,-93.620,57,1.33,0.39,0.85,north_city,FOD
+FOG,Foggia,IT,europe_central_asia,41.460,15.560,155,0.93,0.43,1.22,north_warm,FOG
+FON,Quesada,CR,latin_america_caribbean,10.330,-84.440,31,0.49,0.19,1.01,tropical,FON
+FOR,Fortaleza,BR,latin_america_caribbean,-3.748,-38.582,3602,0.35,0.52,0.49,tropical,FOR
+FRA,Frankfurt,DE,europe_central_asia,50.100,8.675,2895,1.10,1.12,0.95,north_city,FRA
+FRS,Flores,GT,latin_america_caribbean,16.934,-89.883,38,0.22,0.14,0.90,tropical,FRS
+FRW,Francistown,BW,sub_saharan_africa,-21.170,27.500,90,0.30,0.21,1.71,tropical,FRW
+FSC,Ajaccio,FR,europe_central_asia,41.927,8.728,54,0.95,0.33,1.97,north_resort,AJA FSC
+FSD,Sioux Falls,US,north_america,43.550,-96.730,156,1.33,0.52,0.85,north_city,FSD
+FSM,Fort Smith,US,north_america,35.386,-94.398,94,1.33,0.45,0.85,north_city,FSM
+FSZ,Shizuoka,JP,east_asia_pacific,34.986,138.385,702,0.83,0.56,0.73,north_city,FSZ
+FTW,Ft.  Worth,US,north_america,32.740,-97.340,1440,1.33,0.79,0.85,north_city,FTW MWL
+FUG,Fuyang,CN,east_asia_pacific,32.900,115.820,170,0.43,0.30,0.77,north_city,FUG
+FUK,Fukuoka,JP,east_asia_pacific,33.597,130.408,2792,0.83,0.79,0.73,north_city,FUK HSG IKI
+FWA,Fort Wayne,US,north_america,41.080,-85.130,300,1.33,0.60,0.85,north_city,FWA
+FYN,Koktokay,CN,east_asia_pacific,47.000,89.467,80,0.43,0.25,0.77,north_city,FYN
+GAJ,Yamagata,JP,east_asia_pacific,38.270,140.320,272,0.83,0.46,0.73,north_city,GAJ
+GAQ,Gao,ML,sub_saharan_africa,16.267,-0.050,117,0.05,0.10,0.52,tropical,GAQ
+GAU,Guwahati,IN,south_asia,26.162,91.768,983,0.17,0.31,0.53,north_city,GAU
+GAY,Gaya,IN,south_asia,24.800,85.000,424,0.17,0.23,0.53,north_city,GAY
+GBB,Goycay,AZ,europe_central_asia,40.653,47.741,35,0.38,0.18,0.92,north_city,GBB
+GBE,Gaborone,BW,sub_saharan_africa,-24.646,25.912,208,0.30,0.43,1.91,south_resort,GBE
+GCH,Behbehan,IR,middle_east_north_africa,30.582,50.261,86,0.30,0.21,0.69,north_city,GCH
+GDE,Gode,ET,sub_saharan_africa,5.950,43.450,75,0.05,0.10,0.58,tropical,GDE
+GDL,Guadalajara,MX,latin_america_caribbean,20.672,-103.332,4198,0.38,0.56,0.99,tropical,GDL
+GDN,Gdańsk,PL,europe_central_asia,54.360,18.640,740,0.81,0.56,1.33,north_city,GDN
+GDQ,Gondar,ET,sub_saharan_africa,12.610,37.460,156,0.05,0.10,0.58,tropical,GDQ
+GDX,Magadan,RU,europe_central_asia,59.575,150.810,95,0.73,0.34,0.70,north_cold,GDX
+GDZ,Novorossiysk,RU,europe_central_asia,44.730,37.770,242,0.73,0.42,0.70,north_city,GDZ
+GEG,Spokane,US,north_america,47.670,-117.420,348,1.33,0.62,1.45,north_city,GEG
+GEL,Santo Ângelo,BR,latin_america_caribbean,-28.300,-54.280,65,0.35,0.21,0.49,south_city,GEL
+GEO,Georgetown,GY,latin_america_caribbean,6.802,-58.167,264,1.44,0.97,1.68,tropical,GEO OGL
+GES,General Santos,PH,east_asia_pacific,6.111,125.175,951,0.19,0.28,0.71,tropical,GES
+GFK,Grand Forks,US,north_america,47.925,-97.032,59,1.33,0.39,0.85,north_city,GFK TVF
+GGG,Longview,US,north_america,32.501,-94.740,76,1.33,0.43,0.85,north_city,GGG
+GHA,Ghardaia,DZ,middle_east_north_africa,32.490,3.670,125,0.27,0.22,0.64,north_city,GHA
+GHV,Brașov,RO,europe_central_asia,45.648,25.607,311,0.71,0.44,1.62,north_warm,GHV
+GIB,Gibraltar,GI,europe_central_asia,36.132,-5.378,187,0.30,0.26,1.30,north_warm,GIB
+GIL,Gilgit,PK,middle_east_north_africa,35.917,74.300,217,0.10,0.15,0.45,north_city,GIL
+GIS,Gisborne,NZ,east_asia_pacific,-38.663,178.018,34,0.83,0.26,0.90,south_city,GIS
+GIZ,Jizan,SA,middle_east_north_africa,16.907,42.557,105,1.09,0.42,0.94,tropical,GIZ
+GJL,Jijel,DZ,middle_east_north_africa,36.822,5.766,148,0.27,0.23,1.24,north_warm,GJL
+GJT,Grand Junction,US,north_america,39.094,-108.550,104,1.33,0.47,0.85,north_city,GJT
+GKA,Goroka,PG,east_asia_pacific,-6.083,145.385,40,0.08,0.10,0.68,tropical,CMU GKA
+GLA,Glasgow,GB,europe_central_asia,55.876,-4.253,1160,0.93,0.74,0.98,north_cold,GLA PIK
+GLH,Greenville,US,north_america,33.410,-91.062,38,1.33,0.34,0.85,north_city,GLH
+GLT,Gladstone,AU,east_asia_pacific,-23.853,151.247,30,1.04,0.28,0.79,south_city,GLT
+GMA,Gemena,CD,sub_saharan_africa,3.260,19.770,198,0.05,0.11,0.44,tropical,GMA
+GME,Homyel,BY,europe_central_asia,52.430,31.000,481,0.51,0.41,1.10,north_city,GME
+GMO,Gombe,NG,sub_saharan_africa,10.290,11.170,270,0.14,0.19,0.58,tropical,GMO
+GND,Saint George's,GD,latin_america_caribbean,12.053,-61.742,34,0.32,0.33,2.20,tropical,GND
+GNJ,Ganca,AZ,europe_central_asia,40.685,46.350,303,0.38,0.32,1.52,north_resort,GNJ
+GNV,Gainesville,US,north_america,29.651,-82.325,191,1.33,0.54,0.85,north_city,GNV
+GNY,Şanlıurfa,TR,europe_central_asia,37.170,38.795,450,0.64,0.45,1.59,north_resort,GNY
+GOA,Genoa,IT,europe_central_asia,44.410,8.930,647,0.93,0.58,1.22,north_warm,GOA
+GOI,Panaji,IN,south_asia,15.492,73.818,66,0.17,0.15,1.13,tropical,GOI SDW
+GOJ,Nizhny Novgorod,RU,europe_central_asia,56.335,43.998,1278,0.73,0.66,0.70,north_cold,GOJ
+GOM,Goma,CD,sub_saharan_africa,-1.679,29.222,144,0.05,0.10,1.04,tropical,GOM
+GOP,Gorakhpur,IN,south_asia,26.750,83.380,674,0.17,0.25,0.53,north_city,GOP
+GOQ,Golmud,CN,east_asia_pacific,36.417,94.883,107,0.43,0.27,0.77,north_city,GOQ
+GOT,Göteborg,SE,europe_central_asia,57.750,12.000,538,1.10,0.61,1.66,north_cold,GOT THN
+GOU,Garoua,CM,sub_saharan_africa,9.300,13.390,437,0.09,0.16,1.19,tropical,GOU
+GOX,Belagavi,IN,south_asia,15.865,74.505,609,0.17,0.25,0.53,tropical,GOX IXG
+GPA,Patra,GR,europe_central_asia,38.230,21.730,163,0.66,0.37,1.28,north_warm,GPA
+GPT,Gulfport,US,north_america,30.368,-89.093,82,1.33,0.44,0.85,north_city,GPT
+GRB,Green Bay,US,north_america,44.530,-88.000,199,1.33,0.55,0.85,north_city,GRB
+GRI,Grand Island,US,north_america,40.922,-98.358,46,1.33,0.36,0.85,north_city,GRI
+GRJ,George,ZA,sub_saharan_africa,-33.950,22.450,175,0.24,0.23,1.44,south_warm,GRJ
+GRK,Killeen,US,north_america,31.117,-97.727,138,1.33,0.50,0.85,north_city,GRK
+GRQ,Groningen,NL,europe_central_asia,53.220,6.580,217,1.23,0.54,1.78,north_city,GRQ
+GRR,Grand Rapids,US,north_america,42.964,-85.670,536,1.33,0.67,1.45,north_warm,GRR
+GRV,Grozny,RU,europe_central_asia,43.319,45.699,226,0.73,0.42,1.30,north_warm,GRV
+GRX,Granada‎,ES,europe_central_asia,37.165,-3.585,388,0.85,0.50,1.27,north_warm,GRX
+GRZ,Graz,AT,europe_central_asia,47.078,15.410,263,1.11,0.53,1.98,north_city,GRZ
+GSO,Greensboro,US,north_america,36.070,-79.800,389,1.33,0.63,1.45,north_warm,GSO
+GSP,Greenville,US,north_america,34.853,-82.394,351,1.33,0.62,0.85,north_city,GSP
+GSV,Saratov,RU,europe_central_asia,51.582,46.028,843,0.73,0.63,0.70,north_city,GSV
+GTF,Great Falls,US,north_america,47.500,-111.300,67,1.33,0.41,0.85,north_city,GTF
+GUA,Guatemala City,GT,latin_america_caribbean,14.623,-90.529,1024,0.22,0.50,1.10,tropical,GUA
+GUM,Agana,GU,east_asia_pacific,13.470,144.750,122,0.30,0.23,2.07,tropical,GUM
+GUW,Atyrau,KZ,europe_central_asia,47.113,51.920,183,0.65,0.38,1.54,north_city,GUW
+GVA,Geneva,CH,europe_central_asia,46.210,6.140,1240,1.48,1.18,1.11,north_city,CMF GVA NCY
+GVR,Governador Valadares,BR,latin_america_caribbean,-18.870,-41.970,251,0.35,0.29,0.49,tropical,GVR
+GWD,Gwadar,PK,middle_east_north_africa,25.139,62.329,52,0.10,0.10,1.05,north_city,GWD
+GWL,Gwalior,IN,south_asia,26.232,78.178,978,0.17,0.31,0.53,north_city,GWL
+GXF,Saywun,YE,middle_east_north_africa,15.943,48.787,69,0.30,0.20,1.11,tropical,GXF
+GXG,Uíge,AO,sub_saharan_africa,-7.620,15.050,60,0.15,0.13,0.45,tropical,GXG
+GYA,Guajara-Miram,BO,latin_america_caribbean,-10.800,-65.350,70,0.35,0.21,0.49,tropical,GYA
+GYD,Baku,AZ,europe_central_asia,40.397,49.860,2122,0.38,0.70,1.12,north_city,GYD
+GYE,Guayaquil,EC,latin_america_caribbean,-2.218,-79.922,2514,0.25,0.42,0.70,tropical,GYE
+GYM,Guaymas,MX,latin_america_caribbean,27.930,-110.890,103,0.38,0.25,0.99,north_city,GYM
+GYN,Goiânia,BR,latin_america_caribbean,-16.718,-49.302,2022,0.35,0.49,0.49,tropical,GYN
+GYS,Guangyuan,CN,east_asia_pacific,32.430,105.870,437,0.43,0.37,0.77,north_city,GYS
+GYU,Pingliang,CN,east_asia_pacific,35.530,106.680,207,0.43,0.31,0.77,north_city,GYU
+GZT,Gaziantep,TR,europe_central_asia,37.077,37.383,1044,0.64,0.61,0.99,north_city,GZT
+HAD,Halmstad,SE,europe_central_asia,56.672,12.856,56,1.10,0.35,1.06,north_cold,HAD
+HAH,Moroni,KM,sub_saharan_africa,-11.704,43.240,129,0.06,0.18,0.93,tropical,HAH
+HAJ,Hanover,DE,europe_central_asia,52.367,9.717,722,1.10,0.64,0.95,north_city,HAJ
+HAK,Haikou,CN,east_asia_pacific,20.050,110.320,2046,0.43,0.48,0.77,tropical,HAK
+HAM,Hamburg,DE,europe_central_asia,53.552,9.998,1757,1.10,1.16,0.95,north_city,HAM
+HAN,Hanoi,VN,east_asia_pacific,21.035,105.848,4378,0.27,0.62,1.05,tropical,HAN
+HAS,Hail,SA,middle_east_north_africa,27.524,41.700,385,1.09,0.57,1.54,north_resort,HAS
+HAU,Haugesund,NO,europe_central_asia,59.412,5.277,40,1.60,0.38,1.12,north_cold,HAU
+HAV,Havana,CU,latin_america_caribbean,23.134,-82.366,2174,0.30,0.62,1.06,tropical,HAV
+HBA,Hobart,AU,east_asia_pacific,-42.850,147.295,81,1.04,0.38,1.39,south_warm,HBA
+HBE,Alexandria,EG,middle_east_north_africa,31.202,29.948,4165,0.30,0.49,0.77,north_city,HBE
+HBX,Hubballi,IN,south_asia,15.362,75.123,890,0.17,0.31,0.53,tropical,HBX
+HCJ,Hechi,CN,east_asia_pacific,24.695,108.083,3830,0.43,0.52,0.77,north_city,HCJ
+HCZ,Chenzhou,CN,east_asia_pacific,25.800,113.030,323,0.43,0.35,0.77,north_city,HCZ
+HDG,Handan,CN,east_asia_pacific,36.582,114.478,1631,0.43,0.53,0.77,north_city,HDG
+HDM,Hamadan,IR,middle_east_north_africa,34.796,48.515,528,0.30,0.32,0.69,north_city,HDM
+HDY,Hat Yai,TH,east_asia_pacific,6.996,100.471,318,0.39,0.33,1.73,tropical,HDY
+HEA,Herat,AF,middle_east_north_africa,34.330,62.170,481,0.05,0.13,1.30,north_warm,HEA
+HEH,Taunggyi,MM,east_asia_pacific,20.782,97.038,160,0.09,0.13,0.76,tropical,HEH
+HEK,Blagoveshchensk,CN,europe_central_asia,50.267,127.533,221,0.73,0.42,0.70,north_city,BQS HEK
+HEL,Helsinki,FI,europe_central_asia,60.178,24.932,1115,0.97,1.34,1.17,north_cold,HEL
+HER,Iraklio,GR,europe_central_asia,35.325,25.130,137,0.66,0.35,1.88,north_resort,HER
+HET,Hohhot,CN,east_asia_pacific,40.822,111.658,1726,0.43,0.53,0.77,north_city,HET
+HFA,Haifa,IL,middle_east_north_africa,32.822,34.978,1011,0.84,0.69,0.90,north_city,HFA
+HFE,Hefei,CN,east_asia_pacific,31.852,117.278,2035,0.43,0.54,0.77,north_city,HFE
+HGA,Hargeisa,SO,sub_saharan_africa,9.560,44.065,478,0.05,0.19,1.50,tropical,HGA
+HGH,Hangzhou,CN,east_asia_pacific,30.252,120.168,3007,0.43,0.57,0.77,north_city,HGH
+HGI,Itanagar,IN,south_asia,27.100,93.617,45,0.17,0.13,0.53,north_city,HGI
+HGO,Korhogo,CI,sub_saharan_africa,9.460,-5.640,178,0.12,0.16,0.71,tropical,HGO
+HGR,Hagerstown,US,north_america,39.642,-77.720,80,1.33,0.43,0.85,north_city,HGR
+HGU,Mt.  Hagen,PG,east_asia_pacific,-5.863,144.217,59,0.08,0.10,0.68,tropical,HGU MDU WBM
+HHN,Koblenz,DE,europe_central_asia,50.350,7.600,313,1.10,0.55,1.55,north_city,HHN
+HHQ,Hua Hin,TH,east_asia_pacific,12.570,99.944,50,0.39,0.20,1.13,tropical,HHQ
+HIA,Huaiyin,CN,east_asia_pacific,33.582,119.028,1264,0.43,0.51,0.77,north_city,HIA
+HII,Lake Havasu City,US,north_america,34.498,-114.308,56,1.33,0.39,0.85,north_city,HII
+HIJ,Hiroshima,JP,east_asia_pacific,34.390,132.441,2045,0.83,0.76,0.73,north_city,HIJ IWJ IWK
+HIN,Changwon,KR,east_asia_pacific,35.219,128.584,1081,0.96,0.65,0.80,north_city,HIN
+HIR,Honiara,SB,east_asia_pacific,-9.438,159.950,76,0.05,0.15,1.53,tropical,HIR
+HJJ,Zhijiang,CN,east_asia_pacific,27.441,109.678,114,0.43,0.27,0.77,north_city,HJJ
+HKD,Hakodate,JP,east_asia_pacific,41.795,140.740,303,0.83,0.47,1.33,north_warm,HKD
+HKT,Phuket,TH,east_asia_pacific,7.877,98.382,142,0.39,0.27,1.73,tropical,HKT
+HLA,Johannesburg,ZA,sub_saharan_africa,-26.168,28.028,3435,0.24,0.58,0.84,south_city,HLA
+HLD,Hailar,CN,east_asia_pacific,49.200,119.700,231,0.43,0.32,1.37,north_city,HLD
+HLN,Helena,US,north_america,46.593,-112.035,39,1.33,0.34,0.85,north_city,HLN
+HLZ,Hamilton,NZ,east_asia_pacific,-37.778,175.290,148,0.83,0.40,0.90,south_city,HLZ
+HMA,Khanty Mansiysk,RU,europe_central_asia,61.002,69.002,68,0.73,0.31,0.70,north_cold,HMA
+HMB,Sohag,EG,middle_east_north_africa,26.550,31.700,600,0.30,0.32,0.77,north_city,HMB
+HMI,Hami,CN,east_asia_pacific,42.827,93.515,580,0.43,0.39,0.77,north_city,HMI
+HMO,Hermosillo,MX,latin_america_caribbean,29.099,-110.954,596,0.38,0.37,1.59,north_resort,HMO
+HNA,Morioka,JP,east_asia_pacific,39.720,141.130,295,0.83,0.47,0.73,north_city,HNA
+HNL,Honolulu,US,north_america,21.309,-157.860,786,1.33,0.83,0.85,tropical,HNL
+HNY,Hengyang,CN,east_asia_pacific,26.882,112.588,1016,0.43,0.49,0.77,north_city,HNY
+HOF,Hofuf,SA,middle_east_north_africa,25.349,49.586,637,1.09,0.63,0.94,north_city,HOF
+HOG,Holguín,CU,latin_america_caribbean,20.887,-76.263,319,0.30,0.29,1.46,tropical,HOG
+HOT,Hot Springs,US,north_america,34.504,-93.055,44,1.33,0.36,0.85,north_city,HOT
+HPH,Haiphong,VN,east_asia_pacific,20.832,106.678,1969,0.27,0.43,0.85,tropical,HPH
+HRB,Harbin,CN,east_asia_pacific,45.752,126.648,3621,0.43,0.58,0.77,north_city,HRB
+HRE,Harare,ZW,sub_saharan_africa,-17.816,31.043,1572,0.10,0.34,1.03,tropical,HRE
+HRG,Hurghada,EG,middle_east_north_africa,27.230,33.830,157,0.30,0.25,1.37,north_warm,HRG
+HRI,Matara,LK,south_asia,5.949,80.543,68,0.25,0.18,0.96,tropical,HRI
+HSA,Turkistan,KZ,europe_central_asia,43.302,68.255,97,0.65,0.32,1.54,north_resort,HSA
+HSC,Shaoguan,CN,east_asia_pacific,24.800,113.580,720,0.43,0.40,0.77,north_city,HSC
+HSR,Rajkot,IN,south_asia,22.312,70.798,1260,0.17,0.32,0.53,tropical,HSR
+HSS,Hisar,IN,south_asia,29.170,75.725,545,0.17,0.24,1.13,north_city,HSS
+HSV,Huntsville,US,north_america,34.720,-86.610,213,1.33,0.56,0.85,north_city,HSV
+HTA,Chita,RU,europe_central_asia,52.055,113.465,309,0.73,0.45,1.30,north_city,HTA
+HTN,Hotan,CN,east_asia_pacific,37.100,79.927,409,0.43,0.36,0.77,north_city,HTN
+HTS,Huntington,US,north_america,38.420,-82.445,85,1.33,0.44,0.85,north_city,HTS
+HTY,İskenderun,TR,europe_central_asia,36.580,36.170,298,0.64,0.42,0.99,north_city,HTY
+HUI,Hue,VN,east_asia_pacific,16.470,107.580,950,0.27,0.33,0.85,tropical,HUI
+HUN,Hualien,TW,east_asia_pacific,23.984,121.600,350,1.21,0.59,1.38,north_warm,HUN
+HUU,Huánuco,PE,latin_america_caribbean,-9.920,-76.240,158,0.28,0.24,0.70,tropical,HUU
+HUY,Kingston upon Hull,GB,europe_central_asia,53.750,-0.330,302,0.93,0.50,0.98,north_city,HUY
+HVD,Dund-Us,MN,east_asia_pacific,48.017,91.633,31,0.31,0.15,0.77,north_city,HVD
+HVN,New Haven,US,north_america,41.330,-72.900,847,1.33,0.73,0.85,north_city,HVN
+HWR,Ludhiana,IN,south_asia,30.930,75.870,1649,0.17,0.34,0.53,north_city,HWR
+HYA,New Bedford,US,north_america,41.656,-70.945,136,1.33,0.50,0.85,north_city,HYA
+HYD,Hyderabad,IN,south_asia,17.402,78.478,6376,0.17,0.40,0.53,tropical,HYD
+HYN,Jiaojing,CN,east_asia_pacific,28.680,121.450,472,0.43,0.37,0.77,north_city,HYN
+HZA,Heze,CN,east_asia_pacific,35.232,115.448,1338,0.43,0.51,0.77,north_city,HZA
+HZG,Hanzhong,CN,east_asia_pacific,33.130,107.030,146,0.43,0.29,0.77,north_city,HZG
+IAH,Houston,US,north_america,29.822,-95.342,4459,1.33,1.05,0.85,north_city,HOU IAH
+IAR,Yaroslavl,RU,europe_central_asia,57.620,39.870,607,0.73,0.51,0.70,north_cold,IAR
+IAS,Iași,RO,europe_central_asia,47.168,27.575,326,0.71,0.44,1.62,north_city,IAS
+IBA,Ibadan,NG,sub_saharan_africa,7.382,3.928,2628,0.14,0.32,0.58,tropical,IBA
+IBE,Ibagué,CO,latin_america_caribbean,4.439,-75.232,422,0.32,0.32,0.62,tropical,IBE
+IBR,Mito,JP,east_asia_pacific,36.370,140.480,354,0.83,0.49,1.33,north_warm,IBR
+ICN,Incheon,KR,east_asia_pacific,37.478,126.640,2550,0.96,0.84,0.80,north_city,ICN
+ICT,Wichita,US,north_america,37.720,-97.330,402,1.33,0.63,0.85,north_city,ICT
+IDA,Idaho Falls,US,north_america,43.467,-112.033,79,1.33,0.43,0.85,north_city,IDA
+IDR,Indore,IN,south_asia,22.717,75.863,2026,0.17,0.35,0.53,tropical,IDR
+IEG,Zielona Góra,PL,europe_central_asia,51.950,15.500,118,0.81,0.38,1.33,north_city,IEG
+IFN,Isfahan,IR,middle_east_north_africa,32.702,51.698,1628,0.30,0.44,0.69,north_city,IFN
+IGU,Foz do Iguaçu,BR,latin_america_caribbean,-25.523,-54.530,440,0.35,0.33,1.09,south_city,AGT IGR IGU
+IJK,Izhevsk,RU,europe_central_asia,56.850,53.230,631,0.73,0.51,0.70,north_cold,IJK
+IKG,Karakol,KG,europe_central_asia,42.492,78.382,70,0.14,0.13,1.22,north_warm,IKG
+IKT,Irkutsk,RU,europe_central_asia,52.320,104.245,587,0.73,0.51,1.30,north_city,IKT
+IKU,Balykchy,KG,europe_central_asia,42.456,76.185,41,0.14,0.11,1.82,north_resort,IKU
+ILM,Wilmington,US,north_america,34.226,-77.945,162,1.33,0.52,0.85,north_city,ILM
+ILO,Iloilo,PH,east_asia_pacific,10.705,122.545,388,0.19,0.24,1.31,tropical,ILO
+ILQ,Ilo,PE,latin_america_caribbean,-17.640,-71.340,53,0.28,0.17,0.70,tropical,ILQ
+ILR,Ilorin,NG,sub_saharan_africa,8.492,4.548,771,0.14,0.27,0.58,tropical,ILR
+IMF,Imphal,IN,south_asia,24.800,93.950,265,0.17,0.21,1.13,north_city,IMF
+IMP,Imperatriz,BR,latin_america_caribbean,-5.520,-47.490,218,0.35,0.28,0.49,tropical,IMP
+INC,Yinchuan,CN,east_asia_pacific,38.470,106.271,991,0.43,0.49,0.77,north_city,AXF INC
+IND,Indianapolis,US,north_america,39.752,-86.172,1436,1.33,0.91,0.85,north_city,IND
+INH,Maxixe,MZ,sub_saharan_africa,-23.866,35.389,120,0.05,0.10,0.76,south_city,INH
+INI,Niš,RS,europe_central_asia,43.330,21.900,250,0.48,0.34,1.50,north_warm,INI
+INN,Innsbruck,AT,europe_central_asia,47.280,11.410,155,1.11,0.47,1.98,north_city,INN
+INV,Inverness,GB,europe_central_asia,57.467,-4.233,45,0.93,0.30,0.98,north_cold,INV
+INZ,I-n-Salah,DZ,middle_east_north_africa,27.217,2.467,49,0.27,0.17,0.64,north_city,INZ
+IOA,Ioanina,GR,europe_central_asia,39.668,20.851,86,0.66,0.31,1.28,north_warm,IOA
+IOM,Douglas,IM,europe_central_asia,54.150,-4.480,36,0.30,0.16,1.30,north_city,IOM
+IOS,Ilhéus,BR,latin_america_caribbean,-14.780,-39.050,231,0.35,0.29,0.49,tropical,IOS
+IPH,Ipoh,MY,east_asia_pacific,4.600,101.065,673,0.61,0.47,1.04,tropical,IPH
+IPI,Ipiales,CO,latin_america_caribbean,0.830,-77.650,110,0.32,0.23,0.62,tropical,IPI TUA
+IPL,Mexicali,US,latin_america_caribbean,32.652,-115.482,885,0.38,0.45,0.99,north_city,IPL MXL
+IPN,Ipatinga,BR,latin_america_caribbean,-19.480,-42.520,408,0.35,0.32,0.49,tropical,IPN
+IPT,Williamsport,US,north_america,41.241,-77.001,57,1.33,0.39,0.85,north_city,IPT
+IQM,Quiemo,CN,east_asia_pacific,38.134,85.533,66,0.43,0.23,0.77,north_city,IQM
+IQQ,Iquique,CL,latin_america_caribbean,-20.250,-70.130,227,0.53,0.36,1.36,tropical,IQQ
+IQT,Iquitos,PE,latin_america_caribbean,-3.750,-73.250,459,0.28,0.30,1.30,tropical,IQT
+IRJ,La Rioja,AR,latin_america_caribbean,-29.410,-66.850,163,0.48,0.31,0.68,south_city,IRJ
+IRP,Isiro,CD,sub_saharan_africa,2.760,27.620,157,0.05,0.10,0.44,tropical,IRP
+ISA,Mount Isa,AU,east_asia_pacific,-20.724,139.490,33,1.04,0.29,0.79,tropical,ISA
+ISB,Rawalpindi,PK,middle_east_north_africa,33.602,73.038,1858,0.10,0.25,0.45,north_city,ISB
+ISE,Isparta,TR,europe_central_asia,37.770,30.530,172,0.64,0.37,0.99,north_city,ISE
+ISK,Nasik,IN,south_asia,20.002,73.778,1473,0.17,0.33,0.53,tropical,ISK SAG
+IST,Istanbul,TR,europe_central_asia,41.107,29.008,10061,0.64,1.04,0.99,north_city,IST SAW
+ISU,As Sulaymaniyah,IQ,middle_east_north_africa,35.561,45.431,723,0.19,0.27,0.50,north_city,ISU
+ITB,Itaituba,BR,latin_america_caribbean,-4.259,-55.925,92,0.35,0.23,0.49,tropical,ITB
+ITH,Ithaca,US,north_america,42.441,-76.497,60,1.33,0.40,0.85,north_city,ITH
+ITM,Ōsaka,JP,east_asia_pacific,34.752,135.458,11294,0.83,1.20,0.73,north_city,ITM KIX UKB
+ITO,Hilo,US,north_america,19.700,-155.090,52,1.33,0.38,0.85,tropical,ITO MUE
+IVC,Invercargill,NZ,east_asia_pacific,-46.409,168.365,49,0.83,0.29,0.90,south_city,IVC
+IWA,Ivanovo,RU,europe_central_asia,57.010,41.010,421,0.73,0.48,0.70,north_cold,IWA
+IXA,Agartala,IN,south_asia,23.835,91.280,203,0.17,0.20,0.53,north_city,IXA
+IXB,Siliguri,IN,south_asia,26.720,88.455,516,0.17,0.24,1.13,north_city,IXB
+IXC,Chandigarh,IN,south_asia,30.722,76.778,979,0.17,0.31,0.53,north_city,IXC
+IXD,Allahabad,IN,south_asia,25.457,81.838,1201,0.17,0.32,0.53,north_city,IXD
+IXE,Mangaluru,IN,south_asia,12.900,74.850,777,0.17,0.26,0.53,tropical,IXE
+IXJ,Jammu,IN,south_asia,32.714,74.845,791,0.17,0.30,0.53,north_city,IXJ
+IXL,Leh,IN,south_asia,34.162,77.572,31,0.17,0.11,0.53,north_city,IXL
+IXM,Madurai,IN,south_asia,9.922,78.118,1294,0.17,0.32,0.53,tropical,IXM
+IXP,Pathankot,IN,south_asia,32.270,75.720,254,0.17,0.21,0.53,north_city,DHM IXP
+IXR,Ranchi,IN,south_asia,23.372,85.328,1044,0.17,0.32,0.53,tropical,IXR
+IXS,Silchar,IN,south_asia,24.790,92.790,152,0.17,0.19,0.53,north_city,IXS
+IXU,Aurangabad,IN,south_asia,19.898,75.318,1113,0.17,0.32,0.53,tropical,IXU
+IXZ,Port Blair,IN,south_asia,11.667,92.736,128,0.17,0.18,1.13,tropical,IXZ
+IZT,Juchitan,MX,latin_america_caribbean,16.430,-95.020,68,0.38,0.22,0.99,tropical,IZT
+JAE,Jaén,PE,latin_america_caribbean,-5.710,-78.810,52,0.28,0.17,0.70,tropical,JAE
+JAF,Jaffna,LK,south_asia,9.675,80.005,250,0.25,0.25,1.56,tropical,JAF
+JAI,Jaipur,IN,south_asia,26.923,75.808,2917,0.17,0.36,0.53,north_city,JAI
+JAN,Jackson,US,north_america,32.299,-90.185,251,1.33,0.58,0.85,north_city,JAN
+JAU,Huancayo,PE,latin_america_caribbean,-12.080,-75.200,413,0.28,0.29,0.70,tropical,JAU
+JAX,Jacksonville,US,north_america,30.332,-81.672,988,1.33,0.86,0.85,north_city,JAX UST
+JBR,Jonesboro,US,north_america,35.843,-90.704,59,1.33,0.39,0.85,north_city,JBR
+JCL,České Budějovice,CZ,europe_central_asia,48.980,14.460,99,0.85,0.37,2.05,north_city,JCL
+JDF,Juiz de Fora,BR,latin_america_caribbean,-21.770,-43.375,470,0.35,0.33,0.49,tropical,IZA JDF
+JDH,Jodhpur,IN,south_asia,26.294,73.015,995,0.17,0.31,0.53,north_city,JDH
+JDZ,Jingdezhen,CN,east_asia_pacific,29.270,117.180,457,0.43,0.37,0.77,north_city,JDZ
+JED,Jeddah,SA,middle_east_north_africa,21.519,39.217,3012,1.09,0.91,0.94,tropical,JED
+JEE,Jérémie,HT,latin_america_caribbean,18.634,-74.118,31,0.05,0.10,0.72,tropical,JEE
+JGD,Orongen Zizhiqi,CN,east_asia_pacific,50.567,123.717,40,0.43,0.20,0.77,north_city,JGD
+JGN,Jiayuguan,CN,east_asia_pacific,39.820,98.300,148,0.43,0.29,1.37,north_warm,JGN
+JGS,Jian,CN,east_asia_pacific,27.130,115.000,520,0.43,0.38,0.77,north_city,JGS
+JIB,Djibouti,DJ,middle_east_north_africa,11.595,43.148,923,0.12,0.33,0.70,tropical,JIB
+JIC,Jinchang,CN,east_asia_pacific,38.496,102.174,144,0.43,0.29,0.77,north_city,JIC
+JIJ,Jijiga,ET,sub_saharan_africa,9.350,42.790,57,0.05,0.10,1.18,tropical,JIJ
+JIM,Jima,ET,sub_saharan_africa,7.680,36.830,128,0.05,0.10,0.58,tropical,JIM
+JJD,Camocim,BR,latin_america_caribbean,-2.900,-40.850,44,0.35,0.18,0.49,tropical,JJD
+JJN,Quanzhou,CN,east_asia_pacific,24.902,118.578,1463,0.43,0.52,0.77,north_city,JJN
+JKG,Jönköping,SE,europe_central_asia,57.771,14.165,90,1.10,0.41,1.06,north_cold,JKG
+JKT,Jakarta,ID,east_asia_pacific,-6.172,106.827,9125,0.26,0.81,0.92,tropical,CGK HLP
+JLN,Joplin,US,north_america,37.085,-94.513,74,1.33,0.42,0.85,north_city,JLN
+JLR,Jabalpur,IN,south_asia,23.177,79.953,1285,0.17,0.32,0.53,tropical,JLR
+JMU,Jiamusi,CN,east_asia_pacific,46.832,130.348,1020,0.43,0.49,0.77,north_city,JMU
+JNB,Benoni,ZA,sub_saharan_africa,-26.148,28.328,2986,0.24,0.43,0.84,south_city,JNB
+JNG,Jining,CN,east_asia_pacific,35.402,116.548,1186,0.43,0.51,0.77,north_city,JNG
+JNH,Jiaxing,CN,east_asia_pacific,30.772,120.748,988,0.43,0.49,0.77,north_city,JNH
+JNU,Juneau,US,north_america,58.314,-134.420,31,1.33,0.31,0.85,north_cold,GST JNU
+JNZ,Jinzhou,CN,east_asia_pacific,41.122,121.098,956,0.43,0.49,0.77,north_city,JNZ
+JOE,Joensuu,FI,europe_central_asia,62.600,29.767,53,0.97,0.33,0.97,north_cold,JOE
+JOI,Joinville,BR,latin_america_caribbean,-26.318,-48.842,988,0.35,0.44,0.49,south_city,JOI
+JOS,Jos,NG,sub_saharan_africa,9.930,8.890,817,0.14,0.24,0.58,tropical,JOS
+JPA,João Pessoa,BR,latin_america_caribbean,-7.099,-34.878,956,0.35,0.44,0.49,tropical,JPA
+JRH,Jorhat,IN,south_asia,26.750,94.217,69,0.17,0.15,0.53,north_city,IXI JRH
+JRO,Moshi,TZ,sub_saharan_africa,-3.340,37.340,721,0.07,0.16,0.63,tropical,ASV JRO
+JSJ,Fujin,CN,east_asia_pacific,47.270,132.020,89,0.43,0.25,0.77,north_city,JSJ
+JSR,Jashore,BD,south_asia,23.170,89.200,244,0.15,0.19,0.43,tropical,JSR
+JST,Johnstown,US,north_america,40.327,-78.922,69,1.33,0.41,0.85,north_city,JST
+JTC,Bauru,BR,latin_america_caribbean,-22.330,-49.080,335,0.35,0.31,0.49,tropical,JTC
+JUB,Juba,SS,sub_saharan_africa,4.830,31.580,112,0.30,0.23,1.30,tropical,JUB
+JUJ,San Salvador de Jujuy,AR,latin_america_caribbean,-24.183,-65.300,306,0.48,0.36,1.28,south_warm,JUJ
+JUL,Juliaca,PE,latin_america_caribbean,-15.500,-70.140,246,0.28,0.26,1.30,tropical,JUL
+JUZ,Quzhou,CN,east_asia_pacific,28.970,118.870,370,0.43,0.36,0.77,north_city,JUZ
+JXA,Jixi,CN,east_asia_pacific,45.302,130.968,965,0.43,0.49,0.77,north_city,JXA
+JYV,Jyväskylä,FI,europe_central_asia,62.260,25.750,98,0.97,0.39,0.97,north_cold,JYV
+KAC,Nusaybin,SY,europe_central_asia,37.075,41.218,153,0.64,0.36,0.99,north_city,KAC
+KAD,Kaduna,NG,sub_saharan_africa,10.522,7.438,1442,0.14,0.30,0.58,tropical,KAD
+KAN,Kano,NG,sub_saharan_africa,12.002,8.518,3140,0.14,0.33,0.58,tropical,KAN
+KBL,Kabul,AF,middle_east_north_africa,34.519,69.181,3277,0.05,0.26,0.90,north_city,KBL
+KBR,Kota Baharu,MY,east_asia_pacific,6.120,102.230,506,0.61,0.45,1.04,tropical,KBR
+KBV,Krabi,TH,east_asia_pacific,8.052,98.912,31,0.39,0.17,1.73,tropical,KBV
+KCH,Kuching,MY,east_asia_pacific,1.530,110.330,570,0.61,0.46,1.64,tropical,KCH
+KCM,Kahramanmaraş,TR,europe_central_asia,37.610,36.945,376,0.64,0.44,0.99,north_city,KCM
+KCT,Galle,LK,south_asia,6.030,80.240,99,0.25,0.20,0.96,tropical,KCT
+KCZ,Kōchi,JP,east_asia_pacific,33.562,133.538,336,0.83,0.48,1.33,north_warm,KCZ
+KDH,Kandahar,AF,middle_east_north_africa,31.610,65.695,716,0.05,0.14,0.70,north_city,KDH
+KEJ,Kemerovo,RU,europe_central_asia,55.340,86.090,477,0.73,0.49,1.30,north_cold,KEJ
+KEP,Nepalganj,NP,south_asia,28.050,81.617,64,0.09,0.11,0.79,north_city,KEP
+KER,Kerman,IR,middle_east_north_africa,30.300,57.080,578,0.30,0.32,1.29,north_warm,KER
+KFS,Kastamonu,TR,europe_central_asia,41.389,33.783,70,0.64,0.29,0.99,north_city,KFS
+KGA,Kananga,CD,sub_saharan_africa,-5.888,22.398,765,0.05,0.16,0.44,tropical,KGA
+KGD,Kaliningrad,RU,europe_central_asia,54.700,20.497,435,0.73,0.48,1.30,north_city,KGD
+KGF,Qaraghandy,KZ,europe_central_asia,49.885,73.115,452,0.65,0.46,1.54,north_city,KGF
+KGI,Kalgoorlie,AU,east_asia_pacific,-30.735,121.460,37,1.04,0.30,0.79,south_city,KGI
+KGL,Kigali,RW,sub_saharan_africa,-1.952,30.059,860,0.06,0.26,1.12,tropical,KGL
+KGP,Kogalym,RU,europe_central_asia,62.045,74.494,58,0.73,0.29,0.70,north_cold,KGP
+KHD,Khorramabad,IR,middle_east_north_africa,33.480,48.350,375,0.30,0.30,0.69,north_city,KHD
+KHG,Kashgar,CN,east_asia_pacific,39.476,75.970,507,0.43,0.38,1.37,north_warm,KHG
+KHH,Kaohsiung,TW,east_asia_pacific,22.633,120.267,2769,1.21,0.95,0.78,tropical,KHH
+KHI,Karachi,PK,middle_east_north_africa,24.872,66.988,12130,0.10,0.32,0.45,north_city,KHI
+KHN,Nanchang,CN,east_asia_pacific,28.682,115.878,2350,0.43,0.55,0.77,north_city,KHN
+KHT,Gardiz,AF,middle_east_north_africa,33.600,69.215,104,0.05,0.10,0.70,north_city,KHT
+KHV,Khabarovsk,RU,europe_central_asia,48.455,135.120,579,0.73,0.50,0.70,north_city,FYJ KHV
+KHX,Kabale,UG,sub_saharan_africa,-1.250,29.980,45,0.05,0.10,0.75,tropical,KHX
+KIJ,Niigata,JP,east_asia_pacific,37.920,139.040,570,0.83,0.54,1.33,north_warm,KIJ SDS
+KIK,Kirkuk,IQ,middle_east_north_africa,35.472,44.392,601,0.19,0.26,0.50,north_city,KIK
+KIM,Kimberley,ZA,sub_saharan_africa,-28.747,24.770,165,0.24,0.22,1.44,south_warm,KIM
+KIN,Kingston,JM,latin_america_caribbean,17.977,-76.767,938,0.20,0.42,1.29,tropical,KIN KTP OCJ
+KIS,Kisumu,KE,sub_saharan_africa,-0.090,34.750,396,0.10,0.18,1.31,tropical,KIS
+KJA,Krasnoyarsk,RU,europe_central_asia,56.016,92.864,925,0.73,0.63,0.70,north_cold,KCY KJA
+KJB,Kurnool,IN,south_asia,15.830,78.030,425,0.17,0.23,0.53,tropical,KJB
+KKC,Khon Kaen,TH,east_asia_pacific,16.420,102.830,251,0.39,0.31,1.13,tropical,KKC
+KKJ,Kitakyūshū,JP,east_asia_pacific,33.870,130.820,998,0.83,0.59,0.73,north_city,KKJ UBJ
+KKS,Kashan,IR,middle_east_north_africa,33.980,51.580,250,0.30,0.27,0.69,north_city,KKS
+KKW,Kikwit,CD,sub_saharan_africa,-5.030,18.850,638,0.05,0.13,0.44,tropical,KKW
+KLH,Kolhapur,IN,south_asia,16.700,74.220,750,0.17,0.26,0.53,tropical,KLH
+KLO,Roxas,PH,east_asia_pacific,11.585,122.751,103,0.19,0.17,1.31,tropical,KLO RXS
+KLR,Kalmar,SE,europe_central_asia,56.667,16.367,35,1.10,0.30,1.06,north_cold,KLR
+KLU,Klagenfurt,AT,europe_central_asia,46.620,14.310,91,1.11,0.41,1.98,north_city,KLU
+KLV,Chemnitz,CZ,europe_central_asia,50.830,12.920,303,1.10,0.54,0.95,north_city,KLV
+KLX,Kalamata,GR,europe_central_asia,37.039,22.114,72,0.66,0.30,1.28,north_warm,KLX
+KME,Bukavu,RW,sub_saharan_africa,-2.510,28.840,437,0.05,0.13,0.44,tropical,KME
+KMG,Kunming,CN,east_asia_pacific,25.072,102.678,2931,0.43,0.57,0.77,north_city,KMG
+KMI,Miyazaki,JP,east_asia_pacific,31.918,131.418,324,0.83,0.48,1.33,north_warm,KMI
+KMJ,Kumamoto,JP,east_asia_pacific,32.801,130.701,718,0.83,0.56,0.73,north_city,KMJ
+KMQ,Kanazawa,JP,east_asia_pacific,36.560,136.640,551,0.83,0.53,1.33,north_warm,KMQ
+KMS,Kumasi,GH,sub_saharan_africa,6.692,-1.632,1646,0.13,0.29,0.61,tropical,KMS
+KMW,Kostroma,RU,europe_central_asia,57.770,40.940,278,0.73,0.44,0.70,north_cold,KMW
+KND,Kindu,CD,sub_saharan_africa,-2.964,25.910,263,0.05,0.11,0.44,tropical,KND
+KNO,Medan,ID,east_asia_pacific,3.582,98.648,2115,0.26,0.42,0.72,tropical,KNO
+KNU,Kanpur,IN,south_asia,26.462,80.318,3162,0.17,0.37,0.53,north_city,KNU
+KOE,Kupang,ID,east_asia_pacific,-10.179,123.583,282,0.26,0.26,0.72,tropical,KOE
+KOJ,Kagoshima,JP,east_asia_pacific,31.586,130.561,555,0.83,0.53,1.33,north_warm,KOJ
+KOK,Kokkola,FI,europe_central_asia,63.833,23.117,47,0.97,0.31,0.97,north_cold,KOK
+KOP,Thakhek,TH,east_asia_pacific,17.411,104.836,77,0.15,0.15,1.20,tropical,KOP
+KOV,Kokshetau,KZ,europe_central_asia,53.300,69.420,129,0.65,0.35,1.54,north_city,KOV
+KPO,Pohang,KR,east_asia_pacific,36.021,129.372,435,0.96,0.55,0.80,north_city,KPO
+KQH,Ajmer,IN,south_asia,26.450,74.640,590,0.17,0.25,0.53,north_city,KQH
+KQT,Qurghonteppa,TJ,europe_central_asia,37.837,68.771,312,0.09,0.15,1.36,north_warm,KQT
+KRK,Kraków,PL,europe_central_asia,50.062,19.958,756,0.81,0.65,1.33,north_city,KRK
+KRL,Korla,CN,east_asia_pacific,41.730,86.150,613,0.43,0.39,0.77,north_city,KRL
+KRO,Kurgan,RU,europe_central_asia,55.460,65.345,343,0.73,0.46,0.70,north_cold,KRO
+KRP,Viborg,DK,europe_central_asia,56.433,9.400,35,1.27,0.32,1.52,north_cold,KRP
+KRR,Krasnodar,RU,europe_central_asia,45.020,39.000,650,0.73,0.52,0.70,north_city,KRR
+KRS,Kristiansand,NO,europe_central_asia,58.167,8.000,64,1.60,0.44,1.72,north_cold,KRS
+KRT,Khartoum,SD,sub_saharan_africa,15.590,32.532,4754,0.05,0.27,0.72,tropical,KRT
+KRW,Türkmenbaşy,TM,europe_central_asia,40.023,52.970,68,0.33,0.21,0.65,north_city,KRW
+KSC,Košice,SK,europe_central_asia,48.730,21.250,237,0.70,0.41,1.49,north_city,KSC
+KSD,Karlstad,SE,europe_central_asia,59.367,13.500,74,1.10,0.39,1.06,north_cold,KSD
+KSF,Kassel,DE,europe_central_asia,51.300,9.500,290,1.10,0.54,1.55,north_city,KSF
+KSH,Kermanshah,IR,middle_east_north_africa,34.382,47.058,828,0.30,0.40,0.69,north_city,KSH
+KSL,Kassala,SD,sub_saharan_africa,15.460,36.390,401,0.05,0.12,0.52,tropical,KSL
+KSN,Oostanay,KZ,europe_central_asia,53.221,63.628,237,0.65,0.40,1.54,north_city,KSN
+KSQ,Qarshi,UZ,europe_central_asia,38.870,65.800,386,0.23,0.26,0.86,north_city,KSQ
+KSY,Kars,TR,europe_central_asia,40.608,43.097,77,0.64,0.30,0.99,north_city,KSY
+KSZ,Kotlas,RU,europe_central_asia,61.263,46.663,60,0.73,0.29,0.70,north_cold,KSZ
+KTI,Phnom Penh,KH,east_asia_pacific,11.552,104.915,1466,0.13,0.39,1.33,tropical,KTI
+KTM,Kathmandu,NP,south_asia,27.719,85.315,895,0.09,0.31,0.99,north_city,KTM
+KTW,Katowice,PL,europe_central_asia,50.260,19.020,2746,0.81,0.69,1.33,north_city,KTW
+KUA,Kuantan,MY,east_asia_pacific,3.830,103.320,366,0.61,0.42,1.04,tropical,KUA
+KUF,Samara,RU,europe_central_asia,53.197,50.149,1137,0.73,0.65,0.70,north_city,KUF
+KUH,Kushiro,JP,east_asia_pacific,42.975,144.375,199,0.83,0.43,0.73,north_city,KUH
+KUN,Kaunas,LT,europe_central_asia,54.950,23.880,375,0.85,0.50,1.83,north_city,KUN
+KUO,Kuopio,FI,europe_central_asia,62.894,27.695,92,0.97,0.39,1.57,north_cold,KUO
+KUT,Kutaisi,GE,europe_central_asia,42.250,42.730,184,0.44,0.31,1.83,north_resort,KUT
+KUV,Gunsan,KR,east_asia_pacific,35.982,126.716,244,0.96,0.49,0.80,north_city,KUV
+KVA,Kavala,GR,europe_central_asia,40.941,24.402,59,0.66,0.28,1.88,north_resort,KVA
+KVO,Čačak,RS,europe_central_asia,43.890,20.330,170,0.48,0.32,0.90,north_city,KVO
+KVX,Kirov,RU,europe_central_asia,58.590,49.670,457,0.73,0.48,0.70,north_cold,KVX
+KWE,Guiyang,CN,east_asia_pacific,26.582,106.718,3662,0.43,0.59,0.77,north_city,KWE
+KWI,Kuwait City,KW,middle_east_north_africa,29.372,47.976,2063,0.83,1.03,1.37,north_warm,KWI
+KWJ,Gwangju,KR,east_asia_pacific,35.173,126.908,1440,0.96,0.78,0.80,north_city,KWJ
+KWL,Guilin,CN,east_asia_pacific,25.282,110.278,987,0.43,0.49,0.77,north_city,KWL
+KWZ,Kolwezi,CD,sub_saharan_africa,-10.717,25.472,418,0.05,0.12,0.44,tropical,KWZ
+KXK,Komsomolsk na Amure,RU,europe_central_asia,50.555,137.020,276,0.73,0.44,0.70,north_city,KXK
+KYA,Konya,TR,europe_central_asia,37.877,32.473,919,0.64,0.59,0.99,north_city,KYA
+KYS,Kayes,ML,sub_saharan_africa,14.450,-11.440,77,0.05,0.10,0.52,tropical,KYS
+KYZ,Kyzyl,RU,europe_central_asia,51.707,94.383,108,0.73,0.35,0.70,north_city,KYZ
+KZI,Katerini,GR,europe_central_asia,40.272,22.502,53,0.66,0.27,1.28,north_warm,KZI
+KZN,Kazan,RU,europe_central_asia,55.752,49.124,1115,0.73,0.65,0.70,north_cold,KZN
+KZO,Qyzylorda,KZ,europe_central_asia,44.800,65.465,300,0.65,0.42,1.54,north_resort,KZO
+KZR,Kütahya,TR,europe_central_asia,39.420,29.930,185,0.64,0.37,0.99,north_city,KZR
+LAE,Lae,PG,east_asia_pacific,-6.733,146.990,131,0.08,0.12,1.28,tropical,LAE
+LAF,Lafayette,US,north_america,40.417,-86.878,134,1.33,0.50,0.85,north_city,LAF
+LAJ,Lajes,BR,latin_america_caribbean,-27.810,-50.310,165,0.35,0.27,0.49,south_city,LAJ
+LAN,Lansing,US,north_america,42.734,-84.547,280,1.33,0.59,0.85,north_city,LAN
+LAO,Laoag,PH,east_asia_pacific,18.199,120.594,207,0.19,0.21,1.31,tropical,LAO
+LAP,La Paz,MX,latin_america_caribbean,24.140,-110.320,190,0.38,0.29,0.99,north_city,LAP
+LAQ,Shahhat,LY,middle_east_north_africa,32.828,21.862,45,0.25,0.16,1.18,north_city,LAQ
+LAS,Las Vegas,US,north_america,36.212,-115.222,1823,1.33,0.94,0.85,north_city,BLD LAS
+LAW,Lawton,US,north_america,34.599,-98.410,92,1.33,0.45,0.85,north_city,LAW
+LBA,Leeds,GB,europe_central_asia,53.832,-1.582,1529,0.93,0.77,0.98,north_city,LBA
+LBB,Lubbock,US,north_america,33.580,-101.880,213,1.33,0.56,0.85,north_city,LBB
+LBC,Lübeck,DE,europe_central_asia,53.870,10.670,235,1.10,0.52,0.95,north_city,LBC
+LBD,Khujand,TJ,europe_central_asia,40.290,69.620,438,0.09,0.17,1.36,north_warm,LBD
+LBV,Libreville,GA,sub_saharan_africa,0.385,9.458,578,0.33,0.51,1.60,tropical,LBV OCS
+LCG,La Coruña,ES,europe_central_asia,43.330,-8.420,371,0.85,0.50,1.27,north_warm,LCG
+LCH,Lake Charles,US,north_america,30.226,-93.217,84,1.33,0.44,0.85,north_city,LCH
+LCJ,Łódź,PL,europe_central_asia,51.777,19.449,758,0.81,0.65,1.33,north_city,LCJ
+LCX,Longyan,CN,east_asia_pacific,25.180,117.030,368,0.43,0.36,0.77,north_city,LCX
+LDB,Londrina,BR,latin_america_caribbean,-23.300,-51.180,520,0.35,0.34,0.49,tropical,LDB
+LDE,Tarbes,FR,europe_central_asia,43.233,0.083,55,0.95,0.33,1.37,north_warm,LDE PUF
+LDS,Yichun,CN,east_asia_pacific,47.702,128.898,777,0.43,0.48,0.77,north_city,LDS
+LDU,Lahad Datu,MY,east_asia_pacific,5.046,118.336,106,0.61,0.32,1.04,tropical,LDU
+LDY,Londonderry/Derry,GB,europe_central_asia,55.000,-7.333,84,0.93,0.37,0.98,north_cold,CFN LDY
+LED,St.  Petersburg,RU,europe_central_asia,59.941,30.314,4553,0.73,0.78,0.70,north_cold,LED
+LEI,Almería,ES,europe_central_asia,36.830,-2.430,179,0.85,0.43,1.27,north_warm,LEI
+LEJ,Leipzig,DE,europe_central_asia,51.335,12.410,543,1.10,0.61,1.55,north_city,LEJ
+LEN,León,ES,europe_central_asia,42.580,-5.570,136,0.85,0.40,1.27,north_warm,LEN
+LET,Leticia,CO,latin_america_caribbean,-4.201,-69.955,60,0.32,0.20,0.62,tropical,LET TBT
+LEU,Andorra,ES,europe_central_asia,42.500,1.516,54,1.17,0.69,2.19,north_resort,LEU
+LEX,Lexington,US,north_america,38.050,-84.500,265,1.33,0.58,0.85,north_city,LEX
+LFQ,Linfen,CN,east_asia_pacific,36.082,111.518,834,0.43,0.48,0.77,north_city,LFQ
+LFT,Lafayette,US,north_america,30.200,-92.020,158,1.33,0.52,0.85,north_city,LFT
+LFW,Lomé,TG,sub_saharan_africa,6.134,1.221,1452,0.06,0.27,0.98,tropical,LFW
+LGB,Los Angeles,US,north_america,33.992,-118.182,12500,1.33,1.53,0.85,north_city,BUR HHR LAX LGB ONT
+LGK,Alor Setar,MY,east_asia_pacific,6.113,100.373,336,0.61,0.42,1.64,tropical,AOR LGK
+LHE,Lahore,PK,middle_east_north_africa,31.562,74.348,6577,0.10,0.30,0.45,north_city,ATQ LHE
+LHL,Stepanakert,AZ,europe_central_asia,39.816,46.752,57,0.38,0.21,0.92,north_city,LHL
+LHW,Lanzhou,CN,east_asia_pacific,36.058,103.790,2561,0.43,0.56,0.77,north_city,LHW
+LIG,Limoges,FR,europe_central_asia,45.830,1.250,152,0.95,0.43,1.37,north_warm,LIG
+LIL,Lille,FR,europe_central_asia,50.652,3.078,1044,0.95,0.74,1.37,north_city,LIL OST
+LIM,Lima,PE,latin_america_caribbean,-12.046,-77.052,8012,0.28,0.67,0.90,tropical,LIM
+LIO,Limón,CR,latin_america_caribbean,10.000,-83.033,85,0.49,0.27,1.01,tropical,LIO
+LIR,Liberia,CR,latin_america_caribbean,10.634,-85.433,45,0.49,0.22,1.61,tropical,LIR NOB
+LIS,Lisbon,PT,europe_central_asia,38.725,-9.147,2812,0.70,1.22,1.34,north_warm,CAT LIS
+LIT,Little Rock,US,north_america,34.736,-92.331,271,1.33,0.59,0.85,north_city,LIT
+LJU,Ljubljana,SI,europe_central_asia,46.055,14.515,315,0.85,0.76,2.20,north_city,LJU
+LKO,Lucknow,IN,south_asia,26.857,80.913,2695,0.17,0.36,0.53,north_city,LKO
+LLA,Luleå,SE,europe_central_asia,65.597,22.158,49,1.10,0.34,1.66,north_cold,LLA
+LLF,Yongzhou,CN,east_asia_pacific,26.232,111.618,1000,0.43,0.49,0.77,north_city,LLF
+LLW,Lilongwe,MW,sub_saharan_africa,-13.983,33.783,647,0.05,0.20,0.98,tropical,LLW
+LMM,Los Mochis,MX,latin_america_caribbean,25.790,-109.000,249,0.38,0.31,0.99,north_city,LMM
+LNK,Lincoln,US,north_america,40.820,-96.680,246,1.33,0.57,0.85,north_city,LNK
+LNS,Lancaster,US,north_america,40.038,-76.306,209,1.33,0.55,0.85,north_city,LNS
+LNZ,Linz,AT,europe_central_asia,48.319,14.289,349,1.11,0.56,1.98,north_city,LNZ
+LOE,Loei,TH,east_asia_pacific,17.492,101.732,35,0.39,0.18,1.13,tropical,LOE
+LON,London,GB,europe_central_asia,51.502,-0.119,8567,0.93,1.53,1.18,north_city,LCY LGW LHR LTN SEN STN
+LOO,Laghouat,DZ,middle_east_north_africa,33.810,2.880,114,0.27,0.22,0.64,north_city,LOO
+LOP,Mataram,ID,east_asia_pacific,-8.580,116.135,499,0.26,0.29,1.32,tropical,LOP
+LOS,Lagos,NG,sub_saharan_africa,6.445,3.390,9466,0.14,0.48,0.58,tropical,LOS
+LPA,Las Palmas,ES,europe_central_asia,28.100,-15.430,378,0.85,0.50,1.87,north_resort,LPA
+LPB,La Paz,BO,latin_america_caribbean,-16.496,-68.152,1590,0.19,0.48,0.82,tropical,LPB
+LPF,Liupanshui,CN,east_asia_pacific,26.596,104.831,1221,0.43,0.44,0.77,north_city,LPF
+LPI,Linköping,SE,europe_central_asia,58.410,15.630,97,1.10,0.42,1.66,north_cold,LPI
+LPL,Liverpool,GB,europe_central_asia,53.418,-2.920,811,0.93,0.70,0.98,north_city,LPL
+LPP,Lappeenranta,FI,europe_central_asia,61.067,28.183,59,0.97,0.34,1.57,north_cold,LPP
+LPQ,Louangphrabang,LA,east_asia_pacific,19.885,102.142,107,0.15,0.16,1.80,tropical,LPQ
+LPT,Lampang,TH,east_asia_pacific,18.292,99.481,204,0.39,0.30,1.13,tropical,LPT
+LRD,Laredo,US,north_america,27.506,-99.507,435,1.33,0.64,0.85,north_city,LRD NLD
+LRH,La Rochelle,FR,europe_central_asia,46.167,-1.150,77,0.95,0.36,1.37,north_city,LRH
+LRM,La Romana,DO,latin_america_caribbean,18.417,-68.967,208,0.42,0.31,1.58,tropical,LRM
+LRU,Las Cruces,US,north_america,32.313,-106.778,115,1.33,0.48,0.85,north_city,LRU
+LSC,Coquimbo,CL,latin_america_caribbean,-29.953,-71.344,161,0.53,0.33,0.76,south_city,LSC
+LSE,La Crosse,US,north_america,43.801,-91.239,87,1.33,0.44,0.85,north_city,LSE
+LSG,Leshan,CN,east_asia_pacific,29.569,103.731,1157,0.43,0.50,0.77,north_city,LSG
+LSH,Namtu,MM,east_asia_pacific,23.084,97.400,49,0.09,0.10,0.76,tropical,LSH
+LSP,Punto Fijo,VE,latin_america_caribbean,11.720,-70.210,235,0.30,0.27,0.45,tropical,LSP
+LST,Launceston,AU,east_asia_pacific,-41.450,147.130,72,1.04,0.37,0.79,south_city,DPO LST
+LSY,Lismore,AU,east_asia_pacific,-28.817,153.293,31,1.04,0.28,0.79,south_city,BNK LSY
+LTI,Altai,MN,east_asia_pacific,46.396,95.845,32,0.31,0.15,0.77,north_city,LTI
+LTU,Latur,IN,south_asia,18.400,76.570,374,0.17,0.23,0.53,tropical,LTU
+LUN,Lusaka,ZM,sub_saharan_africa,-15.415,28.281,1328,0.07,0.28,0.91,tropical,LUN
+LUQ,San Luis,AR,latin_america_caribbean,-33.300,-66.350,432,0.48,0.39,0.68,south_city,LUQ
+LUX,Luxembourg,LU,europe_central_asia,49.612,6.130,107,1.60,0.90,2.18,north_city,LUX
+LUZ,Lublin,PL,europe_central_asia,51.250,22.573,360,0.81,0.49,1.93,north_city,LUZ
+LVI,Livingstone,ZM,sub_saharan_africa,-17.860,25.860,165,0.07,0.12,1.31,tropical,BBK LVI VFA
+LWN,Gyumri,AM,europe_central_asia,40.789,43.847,148,0.36,0.27,1.58,north_resort,LWN
+LWS,Lewiston,US,north_america,46.417,-117.017,49,1.33,0.37,0.85,north_city,LWS PUW
+LXA,Lhasa,CN,east_asia_pacific,29.645,91.100,220,0.43,0.32,1.37,north_warm,LXA
+LXR,Luxor,EG,middle_east_north_africa,25.700,32.650,609,0.30,0.33,0.77,north_city,LXR
+LYA,Luoyang,CN,east_asia_pacific,34.682,112.468,1715,0.43,0.53,0.77,north_city,LYA
+LYG,Lianyungang,CN,east_asia_pacific,34.600,119.170,716,0.43,0.40,0.77,north_city,LYG
+LYH,Lynchburg,US,north_america,37.414,-79.142,104,1.33,0.47,0.85,north_city,LYH
+LYI,Linyi,CN,east_asia_pacific,35.082,118.328,2082,0.43,0.55,0.77,north_city,LYI
+LYP,Faisalabad,PK,middle_east_north_africa,31.412,73.108,2617,0.10,0.27,0.45,north_city,LYP
+LYS,Lyon,FR,europe_central_asia,45.772,4.828,1423,0.95,0.77,1.37,north_warm,GNB LYS
+LZG,Langzhong,CN,east_asia_pacific,31.576,105.966,61,0.43,0.23,0.77,north_city,BZX LZG
+LZH,Liuzhou,CN,east_asia_pacific,24.282,109.248,1497,0.43,0.52,0.77,north_city,LZH
+LZO,Luzhou,CN,east_asia_pacific,28.882,105.378,1537,0.43,0.52,0.77,north_city,LZO
+MAA,Chennai,IN,south_asia,13.092,80.278,7163,0.17,0.40,0.53,tropical,MAA
+MAB,Marabá,BR,latin_america_caribbean,-5.350,-49.116,166,0.35,0.27,0.49,tropical,MAB
+MAD,Madrid,ES,europe_central_asia,40.402,-3.685,5567,0.85,1.42,1.47,north_warm,MAD
+MAF,Odessa,US,north_america,31.846,-102.367,106,1.33,0.47,0.85,north_city,MAF
+MAG,Madang,PG,east_asia_pacific,-5.225,145.785,62,0.08,0.10,0.68,tropical,MAG
+MAK,Malakal,SS,sub_saharan_africa,9.537,31.656,161,0.30,0.25,0.70,tropical,MAK
+MAN,Manchester,GB,europe_central_asia,53.502,-2.250,2230,0.93,0.81,0.98,north_city,MAN
+MAO,Manaus,BR,latin_america_caribbean,-3.098,-60.002,1753,0.35,0.48,0.49,tropical,MAO
+MAQ,Mae Sot,TH,east_asia_pacific,16.716,98.571,46,0.39,0.20,1.13,tropical,MAQ
+MAR,Maracaibo,VE,latin_america_caribbean,10.732,-71.662,2072,0.30,0.45,0.45,tropical,MAR
+MAZ,Mayagüez,PR,latin_america_caribbean,18.202,-67.140,291,0.77,0.45,1.02,tropical,BQN MAZ
+MBA,Mombasa,KE,sub_saharan_africa,-4.038,39.688,882,0.10,0.24,0.71,tropical,MBA
+MBD,Mmabatho,ZA,sub_saharan_africa,-25.830,25.610,104,0.24,0.20,0.84,south_city,MBD
+MBI,Mbeya,TZ,sub_saharan_africa,-8.890,33.430,292,0.07,0.13,0.63,tropical,MBI
+MBJ,Montego Bay,JM,latin_america_caribbean,18.467,-77.917,126,0.20,0.19,1.69,tropical,MBJ
+MBS,Saginaw,US,north_america,43.419,-83.951,121,1.33,0.48,0.85,north_city,MBS
+MBX,Maribor,SI,europe_central_asia,46.540,15.650,114,0.85,0.38,1.42,north_city,MBX
+MCE,Merced,US,north_america,37.303,-120.482,96,1.33,0.46,0.85,north_city,MCE
+MCI,Kansas City,US,north_america,39.109,-94.606,1469,1.33,0.91,0.85,north_city,MCI
+MCN,Macon,US,north_america,32.850,-83.630,116,1.33,0.48,0.85,north_city,MCN
+MCO,Orlando,US,north_america,28.512,-81.382,1350,1.33,0.90,0.85,north_city,MCO SFB
+MCP,Macapá,BR,latin_america_caribbean,0.033,-51.050,499,0.35,0.34,0.49,tropical,MCP
+MCT,Muscat,OM,middle_east_north_africa,23.613,58.593,735,0.62,0.72,1.28,north_warm,MCT
+MCX,Makhachkala,RU,europe_central_asia,42.980,47.500,555,0.73,0.50,1.30,north_warm,MCX
+MCY,Sunshine Coast,AU,east_asia_pacific,-26.680,153.050,71,1.04,0.37,1.39,south_warm,MCY
+MCZ,Maceió,BR,latin_america_caribbean,-9.618,-35.732,1186,0.35,0.45,0.49,tropical,MCZ
+MDC,Manado,ID,east_asia_pacific,1.480,124.850,452,0.26,0.29,1.32,tropical,MDC
+MDE,Medellín,CO,latin_america_caribbean,6.277,-75.577,3297,0.32,0.50,0.62,tropical,EOH MDE
+MDG,Mudangiang,CN,east_asia_pacific,44.577,129.588,1244,0.43,0.51,0.77,north_city,MDG
+MDI,Makurdi,NG,sub_saharan_africa,7.730,8.530,293,0.14,0.19,0.58,tropical,MDI
+MDK,Mbandaka,CD,sub_saharan_africa,0.040,18.260,275,0.05,0.11,0.44,tropical,MDK
+MDL,Mandalay,MM,east_asia_pacific,21.972,96.083,1300,0.09,0.23,0.76,tropical,MDL
+MDQ,Mar del Plata,AR,latin_america_caribbean,-38.000,-57.580,556,0.48,0.41,0.68,south_city,MDQ
+MDT,Harrisburg,US,north_america,40.274,-76.885,529,1.33,0.67,0.85,north_city,MDT
+MDZ,Mendoza,AR,latin_america_caribbean,-32.881,-68.819,893,0.48,0.51,0.68,south_city,MDZ
+MEC,Manta,EC,latin_america_caribbean,-0.980,-80.730,183,0.25,0.23,0.70,tropical,MEC
+MED,Medina,SA,middle_east_north_africa,24.502,39.578,1010,1.09,0.78,0.94,north_city,MED
+MEG,Malanje,AO,sub_saharan_africa,-9.540,16.340,126,0.15,0.17,0.45,tropical,MEG
+MEI,Meridian,US,north_america,32.364,-88.704,42,1.33,0.35,0.85,north_city,MEI
+MEL,Melbourne,AU,east_asia_pacific,-37.818,144.973,4170,1.04,1.23,0.79,south_city,AVV MBW MEB MEL
+MEM,Memphis,US,north_america,35.122,-90.002,1081,1.33,0.87,0.85,north_city,MEM
+MEX,Mexico City,MX,latin_america_caribbean,19.444,-99.133,19028,0.38,1.03,1.19,tropical,MEX NLU TLC
+MFM,Zhuhai,MO,east_asia_pacific,22.279,113.566,1023,0.43,0.49,0.77,tropical,MFM ZUH
+MFR,Medford,US,north_america,42.327,-122.874,109,1.33,0.47,0.85,north_city,MFR
+MGA,Managua,NI,latin_america_caribbean,12.155,-86.270,920,0.14,0.38,1.06,tropical,MGA
+MGF,Maringá,BR,latin_america_caribbean,-23.410,-51.930,328,0.35,0.31,0.49,tropical,MGF
+MGH,Port Shepstone,ZA,sub_saharan_africa,-30.720,30.460,53,0.24,0.16,0.84,south_city,MGH
+MGM,Montgomery,US,north_america,32.362,-86.279,198,1.33,0.55,0.85,north_city,MGM
+MGQ,Mogadishu,SO,sub_saharan_africa,2.069,45.365,1100,0.05,0.24,0.90,tropical,MGQ
+MGW,Morgantown,US,north_america,39.630,-79.956,59,1.33,0.39,0.85,north_city,CKB MGW
+MGZ,Myeik,MM,east_asia_pacific,12.454,98.611,267,0.09,0.15,0.76,tropical,MGZ
+MHD,Mashhad,IR,middle_east_north_africa,36.272,59.568,2469,0.30,0.46,0.69,north_city,MHD
+MHG,Mannheim,DE,europe_central_asia,49.500,8.470,2362,1.10,0.78,0.95,north_city,MHG
+MHK,Manhattan,US,north_america,39.194,-96.592,57,1.33,0.39,0.85,north_city,MHK
+MIA,Miami,US,north_america,25.790,-80.226,5585,1.33,1.42,0.85,north_city,FLL MIA OPF
+MID,Mérida,MX,latin_america_caribbean,20.969,-89.619,965,0.38,0.46,0.99,tropical,MID
+MIG,Mianyang,CN,east_asia_pacific,31.472,104.768,1396,0.43,0.52,0.77,north_city,MIG
+MII,Marília,BR,latin_america_caribbean,-22.210,-49.950,212,0.35,0.28,0.49,tropical,MII
+MIL,Milan,IT,europe_central_asia,45.472,9.203,2945,0.93,1.12,1.22,north_warm,BGY LIN LUG MXP
+MIR,Sousse,TN,middle_east_north_africa,35.830,10.625,327,0.22,0.25,1.05,north_city,MIR NBE
+MIU,Maiduguri,NG,sub_saharan_africa,11.852,13.158,896,0.14,0.28,0.58,tropical,MIU
+MJI,Tripoli,LY,middle_east_north_africa,32.892,13.180,2189,0.25,0.57,0.78,north_city,MJI
+MJM,Mbuji-Mayi,CD,sub_saharan_africa,-6.148,23.598,1295,0.05,0.17,0.44,tropical,MJM
+MJN,Mahajanga,MG,sub_saharan_africa,-15.670,46.345,155,0.05,0.10,1.20,tropical,MJN
+MJZ,Mirny,RU,europe_central_asia,62.540,113.961,40,0.73,0.26,0.70,north_cold,MJZ
+MKE,Milwaukee,US,north_america,43.055,-87.922,1388,1.33,0.90,0.85,north_city,MKE
+MKG,Muskegon,US,north_america,43.235,-86.248,101,1.33,0.46,0.85,north_city,MKG
+MKL,Jackson,US,north_america,35.615,-88.814,63,1.33,0.40,0.85,north_city,MKL
+MKQ,Merauke,ID,east_asia_pacific,-8.493,140.402,34,0.26,0.14,0.72,tropical,MKQ
+MKW,Manokwari,ID,east_asia_pacific,-0.871,134.069,75,0.26,0.19,0.72,tropical,MKW
+MKY,Mackay,AU,east_asia_pacific,-21.144,149.150,76,1.04,0.38,0.79,tropical,MKY
+MKZ,Malacca,MY,east_asia_pacific,2.206,102.246,789,0.61,0.49,1.04,tropical,MKZ
+MLA,Valletta,MT,middle_east_north_africa,35.900,14.515,368,1.08,0.87,2.19,north_resort,MLA
+MLB,Melbourne,US,north_america,28.083,-80.608,265,1.33,0.58,0.85,north_city,MLB
+MLE,Malé,MV,south_asia,4.167,73.500,113,0.42,0.46,2.20,tropical,MLE
+MLG,Malang,ID,east_asia_pacific,-7.978,112.608,805,0.26,0.37,0.72,tropical,MLG
+MLI,Davenport,US,north_america,41.554,-90.588,256,1.33,0.58,0.85,north_city,MLI
+MLM,Morelia,MX,latin_america_caribbean,19.733,-101.189,644,0.38,0.37,0.99,tropical,MLM
+MLU,Monroe,US,north_america,32.510,-92.119,102,1.33,0.46,0.85,north_city,MLU
+MLX,Malatya,TR,europe_central_asia,38.370,38.300,462,0.64,0.45,0.99,north_city,MLX
+MMB,Kitami,JP,east_asia_pacific,43.850,143.900,113,0.83,0.38,0.73,north_city,MBE MMB
+MME,Middlesbrough,GB,europe_central_asia,54.580,-1.230,416,0.93,0.54,0.98,north_city,MME
+MMJ,Matsumoto,JP,east_asia_pacific,36.240,137.970,225,0.83,0.45,0.73,north_city,MMJ
+MMK,Murmansk,RU,europe_central_asia,68.970,33.100,319,0.73,0.45,1.30,north_cold,MMK
+MMX,Malmö,SE,europe_central_asia,55.583,13.033,269,1.10,0.53,1.66,north_cold,MMX
+MNC,Nacala,MZ,sub_saharan_africa,-14.519,40.715,225,0.05,0.11,0.76,tropical,MNC
+MNL,Manila,PH,east_asia_pacific,14.606,120.980,11100,0.19,0.69,0.91,tropical,CRK MNL SFS
+MOB,Mobile,US,north_america,30.680,-88.050,253,1.33,0.58,0.85,north_city,MOB
+MOC,Montes Claros,BR,latin_america_caribbean,-16.720,-43.860,332,0.35,0.31,0.49,tropical,MOC
+MOQ,Morondava,MG,sub_saharan_africa,-20.283,44.283,37,0.05,0.10,0.60,tropical,MOQ
+MOT,Minot,US,north_america,48.232,-101.296,39,1.33,0.34,0.85,north_city,MOT
+MOW,Moscow,RU,europe_central_asia,55.754,37.614,10452,0.73,1.37,0.90,north_cold,DME SVO VKO ZIA
+MPL,Montpellier,FR,europe_central_asia,43.610,3.870,327,0.95,0.52,1.97,north_resort,MPL
+MPM,Maputo,MZ,sub_saharan_africa,-25.953,32.587,1446,0.05,0.24,0.96,south_city,MPM
+MQF,Magnitogorsk,RU,europe_central_asia,53.423,58.980,413,0.73,0.47,1.30,north_city,MQF
+MQL,Mildura,AU,east_asia_pacific,-34.185,142.151,48,1.04,0.33,0.79,south_city,MQL
+MQM,Mardin,TR,europe_central_asia,37.312,40.743,71,0.64,0.29,0.99,north_city,MQM
+MQP,Mbombela,ZA,sub_saharan_africa,-25.470,30.980,348,0.24,0.26,1.44,south_warm,MQP
+MQX,Mekele,ET,sub_saharan_africa,13.500,39.470,96,0.05,0.10,0.58,tropical,MQX
+MRS,Marseille,FR,europe_central_asia,43.292,5.373,1400,0.95,0.77,1.37,north_warm,AVN MRS
+MRU,Port Louis,MU,sub_saharan_africa,-20.167,57.500,595,0.53,0.65,1.81,tropical,MRU
+MRV,Pyatigorsk,RU,europe_central_asia,44.080,43.090,143,0.73,0.37,1.30,north_warm,MRV
+MRY,Salinas,US,north_america,36.682,-121.642,157,1.33,0.52,0.85,north_city,MRY
+MSJ,Hachinohe,JP,east_asia_pacific,40.510,141.540,239,0.83,0.45,0.73,north_city,MSJ
+MSL,Florence,US,north_america,34.800,-87.677,45,1.33,0.36,0.85,north_city,MSL
+MSN,Madison,US,north_america,43.073,-89.401,327,1.33,0.61,0.85,north_city,MSN
+MSO,Missoula,US,north_america,46.872,-113.993,73,1.33,0.42,0.85,north_city,MSO
+MSP,Minneapolis,US,north_america,44.982,-93.254,2616,1.33,0.98,0.85,north_city,MSP
+MSQ,Minsk,BY,europe_central_asia,53.902,27.565,1805,0.51,0.80,1.30,north_city,MSQ
+MSR,Muş,TR,europe_central_asia,38.749,41.497,83,0.64,0.30,0.99,north_city,MSR
+MSS,Cornwall,US,north_america,45.017,-74.733,49,1.00,0.32,0.99,north_city,MSS OGS
+MST,Liège,NL,europe_central_asia,50.630,5.580,749,1.10,0.65,1.06,north_city,LGG MST
+MSU,Maseru,LS,sub_saharan_africa,-29.317,27.483,361,0.05,0.19,1.87,south_resort,MSU
+MSY,New Orleans,US,north_america,29.997,-90.042,785,1.33,0.83,0.85,north_city,MSY
+MSZ,Moçâmedes,AO,sub_saharan_africa,-15.190,12.160,133,0.15,0.17,0.45,tropical,MSZ
+MTR,Montería,CO,latin_america_caribbean,8.758,-75.890,275,0.32,0.29,0.62,tropical,MTR
+MTT,Coatzacoalcos,MX,latin_america_caribbean,18.120,-94.420,287,0.38,0.32,0.99,tropical,MTT
+MTY,Monterrey,MX,latin_america_caribbean,25.672,-100.332,3712,0.38,0.55,0.99,north_city,MTY
+MUB,Maun,BW,sub_saharan_africa,-19.990,23.420,50,0.30,0.18,1.71,tropical,MUB
+MUC,Munich,DE,europe_central_asia,48.132,11.573,1275,1.10,1.13,0.95,north_city,MUC
+MUH,Matruh,EG,middle_east_north_africa,31.350,27.230,103,0.30,0.22,1.37,north_warm,MUH
+MUN,Maturín,VE,latin_america_caribbean,9.750,-63.170,411,0.30,0.30,0.45,tropical,MUN
+MUX,Multan,PK,middle_east_north_africa,30.202,71.453,1522,0.10,0.25,0.45,north_city,MUX
+MVB,Franceville,GA,sub_saharan_africa,-1.633,13.583,43,0.33,0.18,0.80,tropical,MVB
+MVD,Montevideo,UY,latin_america_caribbean,-34.856,-56.173,1513,0.56,0.82,1.17,south_city,MVD
+MVF,Mossoró,BR,latin_america_caribbean,-5.190,-37.340,203,0.35,0.28,0.49,tropical,MVF
+MVQ,Mahilyow,BY,europe_central_asia,53.899,30.325,369,0.51,0.39,1.10,north_city,MVQ
+MVR,Maroua,CM,sub_saharan_africa,10.596,14.325,320,0.09,0.15,0.59,tropical,MVR
+MWA,Carbondale,US,north_america,37.727,-89.220,32,1.33,0.32,0.85,north_city,MWA
+MWX,Mokpo,KR,east_asia_pacific,34.807,126.396,268,0.96,0.50,1.40,north_warm,MWX
+MWZ,Mwanza,TZ,sub_saharan_africa,-2.520,32.930,494,0.07,0.15,1.23,tropical,MWZ
+MYD,Malindi,KE,sub_saharan_africa,-3.210,40.100,94,0.10,0.13,0.71,tropical,MYD
+MYJ,Matsuyama,JP,east_asia_pacific,33.846,132.766,534,0.83,0.53,1.33,north_warm,MYJ
+MYP,Mary,TM,europe_central_asia,37.600,61.833,179,0.33,0.27,0.65,north_city,MYP
+MYQ,Mysuru,IN,south_asia,12.312,76.658,887,0.17,0.31,0.53,tropical,MYQ
+MYR,Myrtle Beach,US,north_america,33.689,-78.887,49,1.33,0.37,1.45,north_warm,MYR
+MYT,Myitkyina,MM,east_asia_pacific,25.360,97.393,139,0.09,0.13,0.76,north_city,MYT
+MYW,Mtwara,TZ,sub_saharan_africa,-10.270,40.190,97,0.07,0.10,0.63,tropical,MYW
+MYY,Miri,MY,east_asia_pacific,4.400,113.985,228,0.61,0.38,1.04,tropical,MUR MYY
+MZG,Magong,TW,east_asia_pacific,23.567,119.583,56,1.21,0.37,1.38,north_warm,MZG
+MZH,Amasya,TR,europe_central_asia,40.654,35.833,83,0.64,0.30,0.99,north_city,MZH
+MZI,Mopti,ML,sub_saharan_africa,14.490,-4.180,108,0.05,0.10,0.52,tropical,MZI
+MZL,Manizales,CO,latin_america_caribbean,5.060,-75.520,376,0.32,0.31,0.62,tropical,MZL
+MZO,Manzanillo,CU,latin_america_caribbean,20.344,-77.117,128,0.30,0.23,0.86,tropical,MZO
+MZR,Mazar-i-Sharif,AF,middle_east_north_africa,36.700,67.100,458,0.05,0.13,1.30,north_warm,MZR
+MZS,Moradabad,IN,south_asia,28.844,78.755,787,0.17,0.30,0.53,north_city,MZS PGH
+MZT,Mazatlán,MX,latin_america_caribbean,23.221,-106.420,368,0.38,0.33,1.59,tropical,MZT
+NAG,Nagpur,IN,south_asia,21.172,79.088,2454,0.17,0.35,0.53,tropical,NAG
+NAJ,Naxcivan,AZ,europe_central_asia,39.209,45.412,95,0.38,0.24,1.52,north_resort,NAJ
+NAL,Nalchik,RU,europe_central_asia,43.498,43.618,308,0.73,0.45,0.70,north_city,NAL
+NAN,Lautoka,FJ,east_asia_pacific,-17.616,177.467,56,0.24,0.17,1.76,tropical,NAN
+NAP,Naples,IT,europe_central_asia,40.842,14.243,2250,0.93,0.81,1.22,north_warm,NAP
+NAS,Nassau,BS,latin_america_caribbean,25.083,-77.350,228,0.68,0.65,2.20,north_resort,ASD CCZ NAS SAQ
+NAT,Natal,BR,latin_america_caribbean,-5.778,-35.242,1088,0.35,0.45,0.49,tropical,NAT
+NAV,Nevşehir,TR,europe_central_asia,38.624,34.724,76,0.64,0.30,1.59,north_resort,NAV
+NAW,Narathiwat,TH,east_asia_pacific,6.432,101.821,68,0.39,0.22,1.13,tropical,NAW
+NBC,Naberezhnyye Chelny,RU,europe_central_asia,55.700,52.320,461,0.73,0.48,0.70,north_cold,NBC
+NBJ,Luanda,AO,sub_saharan_africa,-8.836,13.232,5173,0.15,0.48,0.65,tropical,NBJ
+NBO,Nairobi,KE,sub_saharan_africa,-1.281,36.815,3010,0.10,0.47,0.91,tropical,NBO WIL
+NBS,Linjiang,CN,east_asia_pacific,41.836,126.936,84,0.43,0.25,0.77,north_city,NBS
+NCE,Nice,FR,europe_central_asia,43.717,7.263,927,0.95,0.72,1.37,north_warm,NCE
+NCL,Newcastle,GB,europe_central_asia,55.002,-1.602,882,0.93,0.71,0.98,north_cold,NCL
+NCU,Nukus,UZ,europe_central_asia,42.470,59.615,230,0.23,0.24,1.46,north_warm,NCU
+NDB,Nouadhibou,MR,sub_saharan_africa,20.900,-17.056,87,0.11,0.13,1.04,tropical,NDB
+NDC,Nanded,IN,south_asia,19.170,77.300,624,0.17,0.25,0.53,tropical,NDC
+NDG,Qiqihar,CN,east_asia_pacific,47.347,123.988,1641,0.43,0.53,0.77,north_city,NDG
+NDJ,N'Djamena,TD,sub_saharan_africa,12.115,15.047,989,0.05,0.23,0.67,tropical,NDJ
+NDR,Melilla,MA,europe_central_asia,35.300,-2.950,141,0.85,0.40,1.87,north_resort,MLN NDR
+NDU,Rundu,NA,sub_saharan_africa,-17.920,19.750,58,0.18,0.14,1.09,tropical,NDU
+NEC,Necochea,AR,latin_america_caribbean,-38.560,-58.750,80,0.48,0.26,0.68,south_city,NEC
+NER,Neryungri,RU,europe_central_asia,56.674,124.710,66,0.73,0.30,0.70,north_cold,NER
+NGB,Ningbo,CN,east_asia_pacific,29.882,121.548,1923,0.43,0.54,0.77,north_city,HSN NGB
+NGE,Ngaoundéré,CM,sub_saharan_africa,7.320,13.580,231,0.09,0.14,0.59,tropical,NGE
+NGO,Nagoya,JP,east_asia_pacific,35.157,136.913,3230,0.83,0.80,0.73,north_city,NGO NKM
+NGS,Nagasaki,JP,east_asia_pacific,32.765,129.885,435,0.83,0.51,1.33,north_warm,AXJ NGS
+NIM,Niamey,NE,sub_saharan_africa,13.519,2.115,915,0.05,0.23,0.75,tropical,NIM
+NJC,Nizhenvartovsk,RU,europe_central_asia,60.935,76.580,245,0.73,0.42,1.30,north_cold,NJC
+NJF,Najaf,IQ,middle_east_north_africa,32.000,44.335,666,0.19,0.26,0.50,north_city,NJF
+NKC,Nouakchott,MR,sub_saharan_africa,18.086,-15.975,742,0.11,0.31,0.64,tropical,NKC
+NKG,Nanjing,CN,east_asia_pacific,32.052,118.778,3679,0.43,0.59,0.77,north_city,NKG
+NKT,Zakho,TR,middle_east_north_africa,37.145,42.687,135,0.19,0.19,0.50,north_city,NKT
+NLA,Ndola,ZM,sub_saharan_africa,-13.000,28.650,396,0.07,0.14,1.31,tropical,NLA
+NMA,Namangan,UZ,europe_central_asia,41.000,71.670,750,0.23,0.30,0.86,north_city,NMA
+NNG,Nanning,CN,east_asia_pacific,22.822,108.318,2167,0.43,0.55,0.77,tropical,NNG
+NNT,Nan,TH,east_asia_pacific,18.787,100.771,82,0.39,0.24,1.13,tropical,NNT
+NOC,Galway,IE,europe_central_asia,53.272,-9.049,76,1.60,0.47,1.92,north_city,NOC
+NOJ,Noyabrsk,RU,europe_central_asia,63.167,75.617,111,0.73,0.35,0.70,north_cold,NOJ
+NOP,Sinop,TR,europe_central_asia,42.023,35.153,35,0.64,0.23,0.99,north_city,NOP
+NOS,Ambanja,MG,sub_saharan_africa,-13.683,48.450,31,0.05,0.10,1.20,tropical,NOS
+NOU,Nouméa,NC,east_asia_pacific,-22.263,166.444,93,0.30,0.21,1.59,tropical,GEA NOU
+NOV,Huambo,AO,sub_saharan_africa,-12.748,15.758,1100,0.15,0.30,0.45,tropical,NOV
+NOZ,Novokuznetsk,RU,europe_central_asia,53.750,87.115,540,0.73,0.50,0.70,north_city,NOZ
+NPE,Hastings,NZ,east_asia_pacific,-39.638,176.837,66,0.83,0.32,0.90,south_city,NPE
+NPL,New Plymouth,NZ,east_asia_pacific,-39.056,174.075,53,0.83,0.30,0.90,south_city,NPL
+NQN,Neuquén,AR,latin_america_caribbean,-38.950,-68.060,242,0.48,0.34,1.28,south_warm,NQN
+NQY,Plymouth,GB,europe_central_asia,50.385,-4.160,247,0.93,0.48,0.98,north_city,NQY
+NQZ,Nur-Sultan,KZ,europe_central_asia,51.181,71.428,346,0.65,0.67,1.74,north_city,NQZ
+NRN,Essen,DE,europe_central_asia,51.450,7.017,1742,1.10,0.74,0.95,north_city,NRN
+NSI,Yaoundé,CM,sub_saharan_africa,3.869,11.515,1611,0.09,0.32,0.79,tropical,NSI
+NSK,Norilsk,RU,europe_central_asia,69.340,88.225,166,0.73,0.39,1.30,north_cold,NSK
+NSN,Nelson,NZ,east_asia_pacific,-41.293,173.247,61,0.83,0.32,0.90,south_city,NSN
+NST,Nakhon Si Thammarat,TH,east_asia_pacific,8.400,99.970,232,0.39,0.31,1.13,tropical,NST
+NTE,Nantes,FR,europe_central_asia,47.210,-1.590,439,0.95,0.55,1.97,north_city,NTE
+NTG,Nantong,CN,east_asia_pacific,32.032,120.823,947,0.43,0.49,0.77,north_city,NTG
+NTL,Newcastle,AU,east_asia_pacific,-32.845,151.815,541,1.04,0.60,1.39,south_warm,NTL
+NUE,Nürnberg,DE,europe_central_asia,49.450,11.080,737,1.10,0.65,0.95,north_city,NUE
+NUX,Novy Urengoy,RU,europe_central_asia,66.083,76.633,94,0.73,0.34,0.70,north_cold,NUX
+NVA,Neiva,CO,latin_america_caribbean,2.931,-75.330,353,0.32,0.31,0.62,tropical,NVA
+NVI,Navoi,UZ,europe_central_asia,40.110,65.355,215,0.23,0.23,0.86,north_city,NVI
+NVT,Itajaí,BR,latin_america_caribbean,-26.900,-48.680,327,0.35,0.31,1.09,south_city,NVT
+NWI,Norwich,GB,europe_central_asia,52.630,1.300,191,0.93,0.45,0.98,north_city,NWI
+NYA,Nyagan,RU,europe_central_asia,62.147,65.381,52,0.73,0.28,0.70,north_cold,NYA
+NYC,New York,US,north_america,40.752,-73.982,19040,1.33,1.58,0.85,north_city,EWR HPN ISP JFK LGA TEB
+NYI,Sunyani,GH,sub_saharan_africa,7.336,-2.336,70,0.13,0.13,0.61,tropical,NYI
+NYK,Nanyuki,KE,sub_saharan_africa,0.020,37.060,36,0.10,0.10,0.71,tropical,NYK
+NYM,Nadym,RU,europe_central_asia,65.530,72.515,46,0.73,0.27,0.70,north_cold,NYM
+NYO,Norrköping,SE,europe_central_asia,58.595,16.179,89,1.10,0.41,1.66,north_cold,NRK NYO
+NYT,Naypyidaw,MM,east_asia_pacific,19.769,96.117,930,0.09,0.31,0.96,tropical,NYT
+NZH,Manzhouli,CN,east_asia_pacific,49.600,117.430,94,0.43,0.26,0.77,north_city,NZH
+NZL,Zalantun,CN,east_asia_pacific,48.000,122.720,138,0.43,0.29,0.77,north_city,NZL
+OAJ,Jacksonville,US,north_america,34.754,-77.431,77,1.33,0.43,0.85,north_city,EWN OAJ
+OAX,Oaxaca,MX,latin_america_caribbean,17.083,-96.670,531,0.38,0.36,1.59,tropical,OAX
+OBO,Obihiro,JP,east_asia_pacific,42.930,143.170,174,0.83,0.42,0.73,north_city,OBO
+ODB,Córdoba,ES,europe_central_asia,37.880,-4.770,321,0.85,0.49,1.27,north_warm,ODB
+ODE,Odense,DK,europe_central_asia,55.400,10.383,158,1.27,0.51,2.12,north_cold,ODE
+OGD,Ogden,US,north_america,41.232,-111.968,377,1.33,0.63,0.85,north_city,OGD
+OGG,Wailuku,US,north_america,20.891,-156.505,52,1.33,0.38,1.45,tropical,HNM JHM LNY MKK OGG
+OGU,Ordu,TR,europe_central_asia,41.000,37.870,155,0.64,0.36,0.99,north_city,OGU
+OGX,Ouargla,DZ,middle_east_north_africa,31.970,5.340,176,0.27,0.24,0.64,north_city,OGX
+OGZ,Vladikavkaz,RU,europe_central_asia,43.050,44.670,365,0.73,0.46,0.70,north_city,IGT OGZ
+OHS,Suhar,OM,middle_east_north_africa,24.362,56.734,151,0.62,0.35,1.08,north_city,OHS
+OIM,Yokohama,JP,east_asia_pacific,35.431,139.602,3698,0.83,0.72,0.73,north_city,OIM
+OIT,Ōita,JP,east_asia_pacific,33.243,131.598,449,0.83,0.51,0.73,north_city,OIT
+OKA,Naha,JP,east_asia_pacific,26.207,127.673,905,0.83,0.58,0.73,north_city,OKA
+OKC,Oklahoma City,US,north_america,35.472,-97.521,788,1.33,0.83,0.85,north_city,OKC
+OKJ,Okayama,JP,east_asia_pacific,34.672,133.917,866,0.83,0.58,0.73,north_city,OKJ
+OLB,Olbia,IT,europe_central_asia,40.914,9.515,45,0.93,0.30,1.82,north_resort,OLB
+OMA,Omaha,US,north_america,41.240,-96.010,877,1.33,0.73,0.85,north_city,OMA
+OMH,Urmia,IR,middle_east_north_africa,37.530,45.000,577,0.30,0.32,0.69,north_city,OMH YKO
+OMN,Jizzax,UZ,europe_central_asia,40.100,67.830,235,0.23,0.24,0.86,north_city,OMN
+OMO,Mostar,BA,europe_central_asia,43.350,17.820,163,0.37,0.27,1.48,north_warm,OMO
+OMR,Oradea,RO,europe_central_asia,47.050,21.920,214,0.71,0.41,1.62,north_city,OMR
+OMS,Omsk,RU,europe_central_asia,54.992,73.398,1135,0.73,0.65,0.70,north_city,OMS
+ONJ,Hirosaki,JP,east_asia_pacific,40.570,140.470,175,0.83,0.42,0.73,north_city,ONJ
+ONQ,Zonguldak,TR,europe_central_asia,41.430,31.780,157,0.64,0.36,0.99,north_city,ONQ
+ONX,Colón,PA,latin_america_caribbean,9.365,-79.875,204,0.65,0.38,0.98,tropical,ONX
+OOL,Gold Coast,AU,east_asia_pacific,-28.082,153.448,528,1.04,0.59,1.39,south_warm,OOL
+OPO,Porto,PT,europe_central_asia,41.152,-8.622,1337,0.70,0.65,1.14,north_city,OPO VRL VSE
+ORB,Örebro,SE,europe_central_asia,59.280,15.220,99,1.10,0.42,1.06,north_cold,ORB
+ORF,Virginia Beach,US,north_america,36.855,-75.980,1491,1.33,0.91,0.85,north_city,ORF
+ORK,Cork,IE,europe_central_asia,51.899,-8.496,189,1.60,0.59,1.92,north_city,KIR ORK
+ORN,Oran,DZ,middle_east_north_africa,35.712,-0.622,798,0.27,0.38,0.64,north_city,ORN
+ORU,Oruro,BO,latin_america_caribbean,-17.980,-67.130,247,0.19,0.22,1.22,tropical,ORU
+OSD,Östersund,SE,europe_central_asia,63.183,14.650,46,1.10,0.33,1.06,north_cold,OSD
+OSI,Osijek,HR,europe_central_asia,45.550,18.680,95,0.77,0.35,1.69,north_warm,OSI
+OSL,Oslo,NO,europe_central_asia,59.919,10.748,835,1.60,1.68,1.32,north_cold,OSL
+OSR,Ostrava,CZ,europe_central_asia,49.830,18.250,479,0.85,0.52,2.05,north_city,OSR
+OSS,Osh,KG,europe_central_asia,40.540,72.790,391,0.14,0.20,1.82,north_resort,OSS
+OSW,Orsk,RU,europe_central_asia,51.210,58.627,247,0.73,0.43,0.70,north_city,OSW
+OTH,Coos Bay,US,north_america,43.367,-124.217,32,1.33,0.32,0.85,north_city,OTH
+OUA,Ouagadougou,BF,sub_saharan_africa,12.372,-1.527,1149,0.05,0.24,0.70,tropical,OUA
+OUD,Oujda,MA,middle_east_north_africa,34.690,-1.910,409,0.17,0.22,1.54,north_resort,OUD
+OUL,Oulu,FI,europe_central_asia,65.000,25.470,137,0.97,0.43,1.57,north_cold,OUL
+OUZ,Zouirat,MR,sub_saharan_africa,22.730,-12.483,56,0.11,0.11,0.44,tropical,OUZ
+OVB,Novosibirsk,RU,europe_central_asia,55.032,82.958,1389,0.73,0.67,0.70,north_cold,OVB
+OVD,Gijón,ES,europe_central_asia,43.530,-5.670,336,0.85,0.49,1.87,north_resort,OVD
+OWB,Owensboro,US,north_america,37.775,-87.113,68,1.33,0.41,0.85,north_city,OWB
+OXB,Bissau,GW,sub_saharan_africa,11.865,-15.598,403,0.05,0.19,1.36,tropical,OXB
+OYE,Oyem,GA,sub_saharan_africa,1.617,11.583,43,0.33,0.18,0.80,tropical,GEM OYE
+OZC,Iligan,PH,east_asia_pacific,8.171,124.215,465,0.19,0.24,0.71,tropical,OZC
+PAB,Bilaspur,IN,south_asia,22.090,82.160,543,0.17,0.24,0.53,tropical,PAB
+PAD,Bielefeld,DE,europe_central_asia,52.030,8.530,332,1.10,0.56,1.55,north_city,PAD
+PAG,Pagadian,PH,east_asia_pacific,7.853,123.507,160,0.19,0.19,0.71,tropical,PAG
+PAH,Paducah,US,north_america,37.084,-88.600,41,1.33,0.35,0.85,north_city,PAH
+PAP,Port-au-Prince,HT,latin_america_caribbean,18.543,-72.338,1998,0.05,0.25,0.92,tropical,PAP
+PAR,Paris,FR,europe_central_asia,48.869,2.331,9904,0.95,1.56,1.57,north_city,BVA CDG ORY
+PAT,Patna,IN,south_asia,25.627,85.128,2158,0.17,0.35,0.53,north_city,PAT
+PAV,Paulo Afonso,BR,latin_america_caribbean,-9.331,-38.266,85,0.35,0.22,0.49,tropical,PAV
+PAZ,Poza Rica de Hidalgo,MX,latin_america_caribbean,20.550,-97.470,254,0.38,0.31,0.99,tropical,PAZ
+PBC,Puebla,MX,latin_america_caribbean,19.052,-98.202,2195,0.38,0.51,0.99,tropical,PBC
+PBD,Porbandar,IN,south_asia,21.670,69.670,235,0.17,0.21,0.53,tropical,IXK PBD
+PBH,Thimphu,BT,south_asia,27.473,89.639,99,0.29,0.38,1.91,north_resort,PBH
+PBM,Paramaribo,SR,latin_america_caribbean,5.835,-55.167,254,0.34,0.47,1.69,tropical,EAX PBM
+PCL,Pucallpa,PE,latin_america_caribbean,-8.369,-74.535,311,0.28,0.28,1.30,tropical,PCL
+PCR,Puerto Ayacucho,CO,latin_america_caribbean,5.664,-67.624,53,0.30,0.18,0.45,tropical,PCR
+PDG,Padang,ID,east_asia_pacific,-0.958,100.358,855,0.26,0.37,0.72,tropical,PDG
+PDL,Ponta Delgada,PT,europe_central_asia,37.748,-25.667,62,0.70,0.29,1.74,north_resort,PDL
+PDO,Perabumulih,ID,east_asia_pacific,-3.443,104.231,103,0.26,0.21,0.72,tropical,PDO
+PDP,Punta del Este,UY,latin_america_caribbean,-34.970,-54.950,159,0.56,0.34,0.97,south_city,PDP
+PDS,Piedras Negras,MX,latin_america_caribbean,28.708,-100.532,140,0.38,0.27,0.99,north_city,PDS
+PDV,Plovdiv,BG,europe_central_asia,42.154,24.754,340,0.61,0.41,1.80,north_resort,PDV
+PDX,Portland,US,north_america,45.522,-122.682,1875,1.33,0.94,0.85,north_city,PDX
+PED,Pardubice,CZ,europe_central_asia,50.040,15.760,107,0.85,0.38,2.05,north_city,PED
+PEE,Perm,RU,europe_central_asia,58.002,56.248,997,0.73,0.64,0.70,north_cold,PEE
+PEG,Perugia,IT,europe_central_asia,43.110,12.390,149,0.93,0.43,1.82,north_resort,PEG
+PEI,Pereira,CO,latin_america_caribbean,4.810,-75.680,569,0.32,0.33,0.62,tropical,PEI
+PEM,Puerto Maldonado,PE,latin_america_caribbean,-12.600,-69.183,67,0.28,0.19,0.70,tropical,PEM
+PEN,George Town,MY,east_asia_pacific,5.414,100.329,2500,0.61,0.59,1.04,tropical,PEN
+PER,Perth,AU,east_asia_pacific,-31.953,115.838,1532,1.04,0.81,0.79,south_city,PER
+PES,Petrozavodsk,RU,europe_central_asia,61.850,34.280,265,0.73,0.43,0.70,north_cold,PES
+PET,Pelotas,BR,latin_america_caribbean,-31.750,-52.330,321,0.35,0.31,0.49,south_city,PET
+PEV,Pécs,HU,europe_central_asia,46.080,18.220,186,0.71,0.39,2.10,north_city,PEV
+PEW,Peshawar,PK,middle_east_north_africa,34.007,71.533,1303,0.10,0.24,0.45,north_city,PEW
+PEX,Pechora,RU,europe_central_asia,65.159,57.209,46,0.73,0.27,0.70,north_cold,PEX
+PEZ,Penza,RU,europe_central_asia,53.180,45.000,513,0.73,0.49,0.70,north_city,PEZ
+PFB,Passo Fundo,BR,latin_america_caribbean,-28.250,-52.420,180,0.35,0.27,0.49,south_city,PFB
+PFO,Paphos,CY,europe_central_asia,34.756,32.422,36,0.99,0.29,1.95,north_resort,PFO
+PGF,Perpignan,FR,europe_central_asia,42.700,2.900,147,0.95,0.43,1.37,north_warm,CCF PGF
+PGK,Pangkalpinang,ID,east_asia_pacific,-2.080,106.150,126,0.26,0.22,0.72,tropical,PGK
+PGV,Greenville,US,north_america,35.613,-77.367,93,1.33,0.45,0.85,north_city,PGV
+PGZ,Ponta Grossa,BR,latin_america_caribbean,-25.090,-50.160,292,0.35,0.30,0.49,south_city,PGZ
+PHB,Parnaíba,BR,latin_america_caribbean,-2.910,-41.770,138,0.35,0.26,0.49,tropical,PHB
+PHC,Port Harcourt,NG,sub_saharan_africa,4.812,7.008,1020,0.14,0.28,0.58,tropical,PHC PHG
+PHF,Hampton,US,north_america,37.030,-76.350,367,1.33,0.62,0.85,north_city,PHF
+PHH,Pokhara,NP,south_asia,28.264,83.972,200,0.09,0.14,1.39,north_warm,PHH PKR
+PHL,Philadelphia,US,north_america,40.002,-75.172,5492,1.33,1.08,0.85,north_city,ACY ILG PHL TTN
+PHS,Phitsanulok,TH,east_asia_pacific,16.828,100.273,164,0.39,0.28,1.13,tropical,PHS THS
+PHX,Phoenix,US,north_america,33.542,-112.072,3551,1.33,1.02,0.85,north_city,PHX
+PHY,Phetchabun,TH,east_asia_pacific,16.419,101.159,51,0.39,0.20,1.13,tropical,PHY
+PIA,Peoria,US,north_america,40.700,-89.670,172,1.33,0.53,0.85,north_city,PIA
+PIB,Hattiesburg,US,north_america,31.327,-89.290,59,1.33,0.39,0.85,north_city,PIB
+PIH,Pocatello,US,north_america,42.871,-112.445,64,1.33,0.40,0.85,north_city,PIH
+PIS,Poitier,FR,europe_central_asia,46.583,0.333,86,0.95,0.37,1.37,north_city,PIS
+PIT,Pittsburgh,US,north_america,40.432,-80.002,1838,1.33,0.94,0.85,north_city,LBE PIT
+PIU,Piura,PE,latin_america_caribbean,-5.210,-80.630,397,0.28,0.29,0.70,tropical,PIU
+PKB,Parkersburg,US,north_america,39.267,-81.562,62,1.33,0.40,0.85,north_city,PKB
+PKC,Petropavlovsk-Kamchatsky,RU,europe_central_asia,53.062,158.623,187,0.73,0.40,1.30,north_city,PKC
+PKU,Pekanbaru,ID,east_asia_pacific,0.567,101.423,799,0.26,0.37,0.72,tropical,PKU
+PKV,Pskov,RU,europe_central_asia,57.830,28.330,202,0.73,0.41,0.70,north_cold,PKV
+PKY,Palangkaraya,ID,east_asia_pacific,-2.210,113.910,148,0.26,0.23,0.72,tropical,PKY
+PKZ,Pakxe,LA,east_asia_pacific,15.122,105.818,103,0.15,0.16,1.80,tropical,PKZ
+PLM,Palembang,ID,east_asia_pacific,-2.978,104.748,1749,0.26,0.41,0.72,tropical,PLM
+PLQ,Klaipėda,LT,europe_central_asia,55.720,21.120,192,0.85,0.43,1.83,north_cold,PLQ
+PLW,Palu,ID,east_asia_pacific,-0.907,119.833,612,0.26,0.30,0.72,tropical,PLW
+PLX,Semey,KZ,europe_central_asia,50.435,80.275,311,0.65,0.42,1.54,north_city,PLX
+PLZ,Port Elizabeth,ZA,sub_saharan_africa,-33.968,25.598,1021,0.24,0.37,0.84,south_city,PLZ
+PMC,Puerto Montt,CL,latin_america_caribbean,-41.470,-72.930,175,0.53,0.34,1.36,south_warm,PMC
+PMF,Parma,IT,europe_central_asia,44.810,10.320,166,0.93,0.44,1.22,north_warm,PMF
+PMG,Pedro Juan Caballero,BR,latin_america_caribbean,-22.545,-55.760,103,0.30,0.22,0.96,tropical,PMG
+PMI,Palma,ES,europe_central_asia,39.574,2.654,376,0.85,0.50,1.87,north_resort,PMI
+PMO,Palermo,IT,europe_central_asia,38.127,13.348,863,0.93,0.71,1.22,north_warm,PMO
+PMR,Palmerston North,NZ,east_asia_pacific,-40.353,175.607,82,0.83,0.35,0.90,south_city,PMR
+PMV,Porlamar,VE,latin_america_caribbean,10.960,-63.850,197,0.30,0.26,1.05,tropical,PMV
+PMW,Palmas,BR,latin_america_caribbean,-10.238,-48.288,235,0.35,0.29,0.49,tropical,PMW
+PMY,Puerto Madryn,AR,latin_america_caribbean,-42.770,-65.040,65,0.48,0.24,0.68,south_city,PMY
+PNA,Pamplona,ES,europe_central_asia,42.820,-1.650,275,0.85,0.47,1.27,north_warm,PNA
+PNK,Pontianak,ID,east_asia_pacific,-0.030,109.320,607,0.26,0.30,0.72,tropical,PNK
+PNQ,Pune,IN,south_asia,18.532,73.848,4672,0.17,0.38,0.53,tropical,PNQ
+PNR,Pointe-Noire,CG,sub_saharan_africa,-4.770,11.880,659,0.11,0.20,0.51,tropical,PNR
+PNS,Pensacola,US,north_america,30.421,-87.217,234,1.33,0.57,1.45,north_warm,DSI PNS VPS
+PNY,Puducherry,IN,south_asia,11.935,79.830,227,0.17,0.20,0.53,tropical,PNY
+PNZ,Petrolina,BR,latin_america_caribbean,-9.380,-40.510,261,0.35,0.30,0.49,tropical,PNZ
+POA,Porto Alegre,BR,latin_america_caribbean,-30.048,-51.202,3917,0.35,0.53,0.49,south_city,POA
+POG,Port-Gentil,GA,sub_saharan_africa,-0.720,8.780,117,0.33,0.24,1.40,tropical,POG
+POL,Pemba,MZ,sub_saharan_africa,-12.983,40.532,111,0.05,0.10,0.76,tropical,POL
+POM,Port Moresby,PG,east_asia_pacific,-9.465,147.193,284,0.08,0.23,1.48,tropical,POM
+POR,Pori,FI,europe_central_asia,61.479,21.775,77,0.97,0.37,0.97,north_cold,POR
+POS,Port-of-Spain,TT,latin_america_caribbean,10.652,-61.517,295,0.55,0.61,1.73,tropical,POS
+POZ,Poznań,PL,europe_central_asia,52.406,16.900,624,0.81,0.54,1.33,north_city,POZ
+PPB,Presidente Prudente,BR,latin_america_caribbean,-22.120,-51.390,210,0.35,0.28,0.49,tropical,PPB
+PPK,Petropavlovsk,KZ,europe_central_asia,54.880,69.220,228,0.65,0.40,1.54,north_city,PPK
+PPN,Popayán,CO,latin_america_caribbean,2.420,-76.610,259,0.32,0.29,0.62,tropical,PPN
+PPS,Puerto Princesa,PH,east_asia_pacific,9.754,118.744,157,0.19,0.19,1.31,tropical,PPS
+PPT,Papeete,PF,east_asia_pacific,-17.533,-149.567,132,0.30,0.24,1.69,tropical,MOZ PPT
+PQC,Kampot,VN,east_asia_pacific,10.617,104.183,50,0.13,0.12,1.73,tropical,KOS PQC
+PQQ,Port Macquarie,AU,east_asia_pacific,-31.445,152.919,49,1.04,0.33,0.79,south_city,PQQ
+PRC,Prescott,US,north_america,34.590,-112.448,55,1.33,0.39,0.85,north_city,PRC
+PRG,Prague,CZ,europe_central_asia,50.085,14.464,1162,0.85,1.26,1.65,north_city,PRG
+PRM,Portimão,PT,europe_central_asia,37.134,-8.533,61,0.70,0.29,1.14,north_city,PRM
+PRN,Pristina,XK,europe_central_asia,42.667,21.166,465,0.28,0.46,1.50,north_resort,PRN
+PSA,Pisa,IT,europe_central_asia,43.720,10.400,203,0.93,0.46,1.82,north_resort,PSA
+PSC,Kennewick,US,north_america,46.211,-119.136,103,1.33,0.46,0.85,north_city,PDT PSC
+PSD,Bur Said,EG,middle_east_north_africa,31.260,32.290,624,0.30,0.33,0.77,north_city,PSD
+PSM,Lowell,US,north_america,42.634,-71.317,724,1.33,0.71,0.85,north_city,PSM
+PSO,Pasto,CO,latin_america_caribbean,1.214,-77.281,382,0.32,0.31,0.62,tropical,PSO
+PSP,Palm Springs,US,north_america,33.777,-116.533,390,1.33,0.63,1.45,north_warm,PSP
+PSR,Pescara,IT,europe_central_asia,42.455,14.219,315,0.93,0.50,1.82,north_resort,PSR
+PTG,Polokwane,ZA,sub_saharan_africa,-23.890,29.450,220,0.24,0.24,1.44,south_warm,PTG
+PTP,Pointe-à-Pitre,GP,europe_central_asia,16.241,-61.533,146,0.95,0.43,1.97,tropical,GBJ PTP
+PTY,Panama City,PA,latin_america_caribbean,8.970,-79.535,1281,0.65,0.87,1.18,tropical,BLB PAC PTY
+PUB,Pueblo,US,north_america,38.280,-104.630,112,1.33,0.48,0.85,north_city,PUB
+PUJ,Higuey,DO,latin_america_caribbean,18.616,-68.708,124,0.42,0.28,1.58,tropical,PUJ
+PUQ,Punta Arenas,CL,latin_america_caribbean,-53.165,-70.940,117,0.53,0.30,1.36,south_city,PUQ
+PUS,Busan,KR,east_asia_pacific,35.097,129.008,3480,0.96,0.87,0.80,north_city,PUS
+PUY,Pula,HR,europe_central_asia,44.869,13.848,62,0.77,0.30,2.20,north_resort,PUY
+PUZ,Bilwi,NI,latin_america_caribbean,14.033,-83.383,43,0.14,0.11,0.86,tropical,PUZ
+PVD,Providence,US,north_america,41.823,-71.417,1277,1.33,0.89,0.85,north_city,NPT PVD WST
+PVH,Porto Velho,BR,latin_america_caribbean,-8.750,-63.900,306,0.35,0.31,1.09,tropical,PVH
+PVK,Agrinio,GR,europe_central_asia,38.622,21.408,75,0.66,0.30,1.28,north_warm,PVK
+PVR,Puerto Vallarta,MX,latin_america_caribbean,20.677,-105.245,187,0.38,0.29,1.59,tropical,PVR
+PVU,Provo,US,north_america,40.249,-111.638,357,1.33,0.62,0.85,north_city,PVU
+PWM,Portland,US,north_america,43.672,-70.246,136,1.33,0.50,1.45,north_warm,PWM
+PWQ,Pavlodar,KZ,europe_central_asia,52.300,76.950,329,0.65,0.43,1.54,north_city,PWQ
+PXR,Surin,TH,east_asia_pacific,14.887,103.491,63,0.39,0.22,1.13,tropical,PXR
+PXU,Play Ku,VN,east_asia_pacific,13.983,108.000,143,0.27,0.23,0.85,tropical,PXU
+PYK,Karaj,IR,middle_east_north_africa,35.802,50.968,1423,0.30,0.43,0.69,north_city,PYK
+PZB,Pietermaritzburg,ZA,sub_saharan_africa,-29.610,30.390,751,0.24,0.31,0.84,south_city,PZB
+PZH,Zhob,PK,middle_east_north_africa,31.349,69.439,88,0.10,0.12,0.45,north_city,PZH
+PZI,Panzhihua,CN,east_asia_pacific,26.550,101.730,462,0.43,0.37,0.77,north_city,PZI
+PZO,Ciudad Guayana,VE,latin_america_caribbean,8.370,-62.620,747,0.30,0.34,0.45,tropical,PZO
+PZU,Port Sudan,SD,sub_saharan_africa,19.616,37.216,490,0.05,0.13,1.12,tropical,PZU
+QOW,Aba,NG,sub_saharan_africa,5.100,7.350,898,0.14,0.24,0.58,tropical,QOW
+QRO,Querétaro,MX,latin_america_caribbean,20.632,-100.382,961,0.38,0.46,0.99,tropical,QRO
+QRW,Warri,NG,sub_saharan_africa,5.520,5.760,830,0.14,0.24,0.58,tropical,QRW
+QSF,Sétif,DZ,middle_east_north_africa,36.180,5.400,275,0.27,0.27,0.64,north_city,QSF
+QSR,Salerno,IT,europe_central_asia,40.680,14.770,954,0.93,0.62,1.22,north_warm,QSR
+QSZ,Shache,CN,east_asia_pacific,38.426,77.250,851,0.43,0.42,0.77,north_city,QSZ
+RAE,Arar,SA,middle_east_north_africa,30.990,41.021,222,1.09,0.51,0.94,north_city,RAE
+RAH,Rafha,SA,middle_east_north_africa,29.620,43.495,65,1.09,0.37,0.94,north_city,RAH
+RAI,Praia,CV,sub_saharan_africa,14.917,-23.517,113,0.18,0.30,2.01,tropical,MMO RAI
+RAK,Marrakesh,MA,middle_east_north_africa,31.632,-8.002,872,0.17,0.30,0.94,north_city,RAK
+RAO,Ribeirão Preto,BR,latin_america_caribbean,-21.170,-47.830,551,0.35,0.34,0.49,tropical,RAO
+RAP,Rapid City,US,north_america,44.081,-103.231,74,1.33,0.42,0.85,north_city,RAP
+RAS,Rasht,IR,middle_east_north_africa,37.300,49.630,595,0.30,0.32,0.69,north_city,RAS
+RBA,Rabat,MA,middle_east_north_africa,34.025,-6.836,1705,0.17,0.45,1.14,north_city,RBA
+RBR,Rio Branco,BR,latin_america_caribbean,-9.967,-67.800,258,0.35,0.30,1.09,tropical,RBR
+RCH,Riohacha,CO,latin_america_caribbean,11.540,-72.910,133,0.32,0.25,0.62,tropical,RCH
+RDD,Redding,US,north_america,40.587,-122.391,96,1.33,0.46,0.85,north_city,RDD
+RDM,Bend,US,north_america,44.072,-121.310,75,1.33,0.43,0.85,north_city,RDM
+RDO,Kielce,PL,europe_central_asia,50.890,20.660,216,0.81,0.44,1.33,north_city,RDO
+RDP,Asansol,IN,south_asia,23.685,86.981,1328,0.17,0.33,0.53,north_city,RDP
+RDU,Raleigh,US,north_america,35.819,-78.645,1164,1.33,0.77,0.85,north_city,RDU
+REC,Recife,BR,latin_america_caribbean,-8.074,-34.918,3651,0.35,0.52,0.49,tropical,REC
+REG,Messina,IT,europe_central_asia,38.200,15.550,252,0.93,0.48,1.22,north_warm,REG
+REK,Reykjavík,IS,europe_central_asia,64.150,-21.950,166,1.18,0.82,2.20,north_cold,KEF RKV
+REL,Trelew,AR,latin_america_caribbean,-43.250,-65.330,93,0.48,0.27,0.68,south_city,REL
+REN,Orenburg,RU,europe_central_asia,51.780,55.110,550,0.73,0.50,0.70,north_city,REN
+RER,Quetzaltenango,GT,latin_america_caribbean,14.830,-91.520,575,0.22,0.28,0.90,tropical,RER
+RES,Resistencia,AR,latin_america_caribbean,-27.460,-58.990,387,0.48,0.38,1.28,south_warm,CNQ RES
+REU,Tarragona,ES,europe_central_asia,41.120,1.250,126,0.85,0.39,1.87,north_resort,REU
+REX,Reynosa,MX,latin_america_caribbean,26.080,-98.300,499,0.38,0.35,0.99,north_city,MFE REX
+RFD,Rockford,US,north_america,42.270,-89.070,256,1.33,0.58,0.85,north_city,RFD
+RGA,Rio Grande,AR,latin_america_caribbean,-53.791,-67.699,31,0.48,0.19,0.68,south_city,RGA
+RGL,Río Gallegos,AR,latin_america_caribbean,-51.633,-69.217,86,0.48,0.27,1.28,south_city,RGL
+RGN,Yangon,MM,east_asia_pacific,16.785,96.165,4088,0.09,0.27,0.76,tropical,RGN
+RGO,Chongjin,KP,east_asia_pacific,41.785,129.790,673,0.30,0.33,0.70,north_city,RGO
+RHO,Rodos,GR,europe_central_asia,36.441,28.223,57,0.66,0.28,1.88,north_resort,DLM RHO
+RIA,Santa Maria,BR,latin_america_caribbean,-29.683,-53.800,249,0.35,0.29,0.49,south_city,RIA
+RIB,Riberalta,BO,latin_america_caribbean,-10.983,-66.100,74,0.19,0.16,0.62,tropical,RIB
+RIC,Richmond,US,north_america,37.552,-77.452,912,1.33,0.85,0.85,north_city,RIC
+RIO,Rio de Janeiro,BR,latin_america_caribbean,-22.923,-43.227,11748,0.35,0.77,0.49,tropical,GIG SDU
+RIX,Riga,LV,europe_central_asia,56.950,24.100,743,0.67,0.75,1.55,north_cold,RIX
+RIY,Al Mukalla,YE,middle_east_north_africa,14.541,49.126,258,0.30,0.28,1.11,tropical,RIY
+RIZ,Rizhao,CN,east_asia_pacific,35.430,119.450,865,0.43,0.42,0.77,north_city,RIZ
+RJA,Rajahmundry,IN,south_asia,17.030,81.790,305,0.17,0.22,0.53,tropical,RJA
+RJH,Rajshahi,BD,south_asia,24.377,88.603,810,0.15,0.28,0.43,north_city,RJH
+RJK,Rijeka,HR,europe_central_asia,45.330,14.450,171,0.77,0.40,2.20,north_warm,RJK
+RJL,Logroño,ES,europe_central_asia,42.470,-2.430,144,0.85,0.40,1.27,north_warm,RJL
+RKT,Ras al Khaymah,AE,middle_east_north_africa,25.792,55.943,161,1.25,0.50,1.91,north_resort,KHS RKT
+RKZ,Xigaze,CN,east_asia_pacific,29.250,88.883,80,0.43,0.25,1.37,north_warm,RKZ
+RLG,Rostock,DE,europe_central_asia,54.070,12.150,203,1.10,0.50,0.95,north_city,RLG
+RLK,Hanggin Houqi,CN,east_asia_pacific,40.885,107.140,40,0.43,0.20,0.77,north_city,RLK
+RMI,Ravenna,IT,europe_central_asia,44.420,12.220,135,0.93,0.42,1.82,north_resort,FRL RMI
+RML,Colombo,LK,south_asia,6.932,79.858,217,0.25,0.39,1.76,tropical,CMB RML
+RMO,Chișinău,MD,europe_central_asia,47.005,28.858,688,0.29,0.49,0.81,north_city,RMO
+RMQ,Taichung,TW,east_asia_pacific,24.152,120.682,2629,1.21,0.94,0.78,north_city,RMQ
+RMU,Murcia,ES,europe_central_asia,37.980,-1.130,407,0.85,0.51,1.87,north_resort,RMU
+RMZ,Tobolsk,RU,europe_central_asia,58.200,68.265,114,0.73,0.35,0.70,north_cold,RMZ
+RNB,Karlskrona,SE,europe_central_asia,56.203,15.296,35,1.10,0.30,1.06,north_cold,RNB
+RNO,Reno,US,north_america,39.530,-119.820,329,1.33,0.61,1.45,north_warm,RNO TKF
+RNS,Rennes,FR,europe_central_asia,48.100,-1.670,209,0.95,0.47,1.37,north_city,RNS
+ROA,Roanoke,US,north_america,37.271,-79.942,198,1.33,0.55,0.85,north_city,LWB ROA
+ROB,Monrovia,LR,sub_saharan_africa,6.315,-10.800,1041,0.05,0.24,0.90,tropical,MLW ROB
+ROC,Rochester,US,north_america,43.172,-77.622,755,1.33,0.83,0.85,north_city,ROC
+ROI,Roi Et,TH,east_asia_pacific,16.051,103.655,39,0.39,0.19,1.13,tropical,ROI
+ROK,Rockhampton,AU,east_asia_pacific,-23.364,150.520,66,1.04,0.36,0.79,tropical,ROK
+ROM,Rome,IT,europe_central_asia,41.898,12.481,3339,0.93,1.43,1.42,north_warm,CIA FCO
+ROO,Rondonópolis,BR,latin_america_caribbean,-16.470,-54.640,153,0.35,0.26,0.49,tropical,ROO
+ROS,Rosario,AR,latin_america_caribbean,-32.949,-60.668,1203,0.48,0.53,0.68,south_city,ROS
+ROT,Rotorua,NZ,east_asia_pacific,-38.132,176.248,56,0.83,0.31,0.90,south_city,ROT TUO
+ROW,Roswell,US,north_america,33.395,-104.522,46,1.33,0.36,0.85,north_city,ROW
+RPR,Bhilai,IN,south_asia,21.219,81.431,1097,0.17,0.32,0.53,tropical,RPR
+RSA,Santa Rosa,AR,latin_america_caribbean,-36.620,-64.300,111,0.48,0.29,0.68,south_city,RSA
+RST,Rochester,US,north_america,44.022,-92.470,109,1.33,0.47,0.85,north_city,RST
+RSU,Yeosu,KR,east_asia_pacific,34.737,127.746,342,0.96,0.52,0.80,north_city,RSU
+RSW,Ft. Myers,US,north_america,26.640,-81.860,189,1.33,0.54,1.45,north_warm,PGD RSW
+RTB,La Ceiba,HN,latin_america_caribbean,15.763,-86.797,146,0.12,0.15,1.53,tropical,LCE RTB
+RTM,The Hague,NL,europe_central_asia,52.080,4.270,1406,1.23,0.76,1.18,north_city,RTM
+RUA,Arua,UG,sub_saharan_africa,3.020,30.900,250,0.05,0.11,0.75,tropical,RUA
+RUH,Riyadh,SA,middle_east_north_africa,24.643,46.771,4465,1.09,1.58,1.14,north_city,RUH
+RUN,St.-Denis,RE,europe_central_asia,-20.879,55.448,190,0.95,0.46,1.97,tropical,RUN ZSE
+RVN,Rovaniemi,FI,europe_central_asia,66.500,25.716,35,0.97,0.28,1.57,north_cold,RVN
+RVY,Rivera,UY,latin_america_caribbean,-30.900,-55.560,200,0.56,0.36,0.97,south_city,RVY
+RYK,Rahim Yar Khan,PK,middle_east_north_africa,28.420,70.295,353,0.10,0.17,0.45,north_city,RYK
+RZE,Rzeszów,PL,europe_central_asia,50.070,22.000,246,0.81,0.45,1.93,north_city,RZE
+RZV,Rize,TR,europe_central_asia,41.021,40.522,279,0.64,0.41,0.99,north_city,RZV
+SAF,Santa Fe,US,north_america,35.687,-105.937,93,1.33,0.45,0.85,north_city,SAF
+SAH,Sanaa,YE,middle_east_north_africa,15.357,44.205,2008,0.30,0.62,0.71,tropical,SAH
+SAI,Siem Reap,KH,east_asia_pacific,13.367,103.850,109,0.13,0.15,1.73,tropical,SAI
+SAL,San Salvador,SV,latin_america_caribbean,13.712,-89.205,1433,0.21,0.50,1.13,tropical,ILS SAL
+SAN,San Diego,US,north_america,32.822,-117.182,2916,1.33,1.00,0.85,north_city,CLD SAN
+SAO,São Paulo,BR,latin_america_caribbean,-23.557,-46.627,18845,0.35,0.80,0.49,south_city,CGH GRU
+SAP,San Pedro Sula,HN,latin_america_caribbean,15.500,-88.030,680,0.12,0.21,0.93,tropical,PBR SAP
+SAT,San Antonio,US,north_america,29.489,-98.509,1473,1.33,0.91,0.85,north_city,SAT
+SAV,Savannah,US,north_america,32.021,-81.110,180,1.33,0.53,1.45,north_warm,HHH SAV
+SBA,Santa Barbara,US,north_america,34.435,-119.720,182,1.33,0.54,0.85,north_city,SBA
+SBD,San Bernardino,US,north_america,34.122,-117.302,1745,1.33,0.93,0.85,north_city,SBD
+SBN,South Bend,US,north_america,41.683,-86.250,240,1.33,0.57,0.85,north_city,SBN
+SBP,San Luis Obispo,US,north_america,35.283,-120.659,65,1.33,0.41,0.85,north_city,SBP
+SBW,Sibu,MY,east_asia_pacific,2.303,111.843,204,0.61,0.37,1.04,tropical,MKM SBW
+SBZ,Sibiu,RO,europe_central_asia,45.797,24.137,156,0.71,0.38,1.62,north_warm,SBZ
+SCE,State College,US,north_america,40.794,-77.860,88,1.33,0.44,0.85,north_city,SCE
+SCK,Stockton,US,north_america,37.958,-121.290,685,1.33,0.70,0.85,north_city,SCK
+SCL,Santiago,CL,latin_america_caribbean,-33.448,-70.669,5720,0.53,1.12,0.96,south_city,SCL
+SCN,Saarbrücken,DE,europe_central_asia,49.250,6.970,770,1.10,0.65,0.95,north_city,SCN
+SCO,Mangyshlak,KZ,europe_central_asia,43.690,51.142,147,0.65,0.36,1.54,north_resort,SCO
+SCQ,Santiago de Compostela,ES,europe_central_asia,42.883,-8.541,92,0.85,0.36,1.87,north_resort,SCQ
+SCU,Santiago de Cuba,CU,latin_america_caribbean,20.025,-75.821,556,0.30,0.32,1.46,tropical,SCU
+SCV,Suceava,RO,europe_central_asia,47.638,26.259,106,0.71,0.34,1.62,north_city,SCV
+SCW,Syktyvkar,RU,europe_central_asia,61.660,50.820,231,0.73,0.42,0.70,north_cold,SCW
+SDD,Lubango,AO,sub_saharan_africa,-14.910,13.490,126,0.15,0.17,0.45,tropical,SDD
+SDE,Santiago del Estero,AR,latin_america_caribbean,-27.783,-64.267,355,0.48,0.37,0.68,south_city,RHD SDE
+SDF,Louisville,US,north_america,38.227,-85.751,948,1.33,0.86,0.85,north_city,SDF
+SDG,Sanandaj,IR,middle_east_north_africa,35.300,47.020,349,0.30,0.29,0.69,north_city,SDG
+SDJ,Sendai,JP,east_asia_pacific,38.289,141.020,2250,0.83,0.76,0.73,north_city,SDJ
+SDK,Sandakan,MY,east_asia_pacific,5.843,118.108,392,0.61,0.43,1.04,tropical,SDK
+SDL,Sundsvall,SE,europe_central_asia,62.400,17.317,73,1.10,0.38,1.06,north_cold,KRF SDL
+SDQ,Santo Domingo,DO,latin_america_caribbean,18.472,-69.902,2154,0.42,0.74,1.18,tropical,JBQ SDQ
+SDR,Santander,ES,europe_central_asia,43.380,-3.800,209,0.85,0.44,1.27,north_warm,SDR
+SEA,Seattle,US,north_america,47.572,-122.342,3074,1.33,1.00,0.85,north_city,BFI OLM PAE SEA TIW
+SEB,Sabha,LY,middle_east_north_africa,27.033,14.433,100,0.25,0.20,0.58,north_city,SEB
+SEL,Seoul,KR,east_asia_pacific,37.568,126.998,9796,0.96,1.57,1.00,north_city,GMP
+SEZ,Victoria,SC,sub_saharan_africa,-4.617,55.450,34,0.53,0.42,2.20,tropical,PRI SEZ
+SFA,Sfax,TN,middle_east_north_africa,34.750,10.720,453,0.22,0.27,1.05,north_city,SFA
+SFN,Santa Fe,AR,latin_america_caribbean,-31.624,-60.690,490,0.48,0.40,0.68,south_city,PRA SFN
+SFO,San Francisco,US,north_america,37.769,-122.417,3450,1.33,1.36,0.85,north_city,CCR OAK SFO SQL
+SFT,Skellefteå,SE,europe_central_asia,64.772,20.950,31,1.10,0.29,1.06,north_cold,SFT
+SGC,Surgut,RU,europe_central_asia,61.260,73.425,400,0.73,0.47,1.30,north_cold,SGC
+SGD,Flensburg,DK,europe_central_asia,54.784,9.433,98,1.10,0.42,0.95,north_city,GWT SGD
+SGF,Springfield,US,north_america,37.180,-93.320,211,1.33,0.55,0.85,north_city,BKG SGF
+SGN,Ho Chi Minh City,VN,east_asia_pacific,10.782,106.693,5314,0.27,0.48,0.85,tropical,SGN
+SGU,St. George,US,north_america,37.104,-113.583,99,1.33,0.46,0.85,north_city,CDC SGU
+SHA,Shanghai,CN,east_asia_pacific,31.218,121.435,14987,0.43,0.88,0.77,north_city,PVG SHA
+SHD,Harrisonburg,US,north_america,38.449,-78.869,43,1.33,0.35,0.85,north_city,SHD
+SHE,Shenyeng,CN,east_asia_pacific,41.807,123.448,4787,0.43,0.60,0.77,north_city,SHE
+SHL,Shillong,IN,south_asia,25.570,91.880,376,0.17,0.23,0.53,north_city,SHL
+SHM,Wakayama,JP,east_asia_pacific,34.223,135.168,440,0.83,0.51,0.73,north_city,SHM
+SHO,Manzini,SZ,sub_saharan_africa,-26.495,31.388,111,0.19,0.18,1.87,south_resort,SHO
+SHS,Jingzhou,CN,east_asia_pacific,30.320,112.230,520,0.43,0.38,0.77,north_city,SHS
+SHV,Shreveport,US,north_america,32.500,-93.770,248,1.33,0.57,0.85,north_city,SHV
+SIN,Singapore,SG,east_asia_pacific,1.295,103.854,5184,1.60,1.93,1.39,tropical,BTH JHB SIN XSP
+SJC,San Jose,US,north_america,37.302,-121.852,1668,1.33,0.93,0.85,north_city,SJC
+SJD,Cabo San Lucas,MX,latin_america_caribbean,22.893,-109.905,43,0.38,0.19,1.59,tropical,CSW SJD
+SJJ,Sarajevo,BA,europe_central_asia,43.850,18.383,697,0.37,0.55,1.08,north_city,SJJ
+SJK,São José dos Campos,BR,latin_america_caribbean,-23.200,-45.880,754,0.35,0.36,0.49,tropical,SJK
+SJO,San José,CR,latin_america_caribbean,9.937,-84.086,1284,0.49,0.75,1.21,tropical,SJO SYQ XQP
+SJP,São José do Rio Preto,BR,latin_america_caribbean,-20.800,-49.390,375,0.35,0.32,0.49,tropical,SJP
+SJT,San Angelo,US,north_america,31.464,-100.437,88,1.33,0.45,0.85,north_city,SJT
+SJU,San Juan,PR,latin_america_caribbean,18.440,-66.130,2479,0.77,0.74,1.02,tropical,NRR PSE SIG SJU VQS
+SJW,Shijiazhuang,CN,east_asia_pacific,38.052,114.478,2417,0.43,0.56,0.77,north_city,SJW
+SKD,Samarkand,UZ,europe_central_asia,39.670,66.945,708,0.23,0.29,0.86,north_city,SKD
+SKG,Thessaloniki,GR,europe_central_asia,40.698,22.883,828,0.66,0.59,1.28,north_warm,SKG
+SKO,Sokoto,NG,sub_saharan_africa,13.060,5.240,732,0.14,0.23,0.58,tropical,SKO
+SKP,Skopje,MK,europe_central_asia,42.000,21.433,494,0.46,0.59,1.74,north_resort,SKP
+SKT,Sialkote,PK,middle_east_north_africa,32.520,74.560,477,0.10,0.18,1.05,north_city,SKT
+SKX,Saransk,RU,europe_central_asia,54.170,45.180,303,0.73,0.44,1.30,north_city,SKX
+SKZ,Sukkur,PK,middle_east_north_africa,27.714,68.849,418,0.10,0.17,0.45,north_city,SKZ
+SLA,Salta,AR,latin_america_caribbean,-24.783,-65.417,513,0.48,0.40,1.28,south_warm,SLA
+SLC,Salt Lake City,US,north_america,40.777,-111.932,966,1.33,0.86,0.85,north_city,SLC
+SLD,Banská Bystrica,SK,europe_central_asia,48.733,19.150,82,0.70,0.32,1.49,north_city,SLD
+SLE,Salem,US,north_america,44.928,-123.024,229,1.33,0.56,0.85,north_city,SLE
+SLL,Salalah,OM,middle_east_north_africa,17.025,54.085,204,0.62,0.38,1.68,tropical,SLL
+SLM,Salamanca,ES,europe_central_asia,40.970,-5.670,162,0.85,0.42,1.27,north_warm,SLM
+SLN,Salina,US,north_america,38.825,-97.607,48,1.33,0.37,0.85,north_city,SLN
+SLP,San Luis Potosí,MX,latin_america_caribbean,22.172,-101.002,992,0.38,0.46,0.99,tropical,SLP
+SLW,Saltillo,MX,latin_america_caribbean,25.422,-101.007,754,0.38,0.44,0.99,north_city,SLW
+SLY,Salekhard,RU,europe_central_asia,66.535,66.610,38,0.73,0.25,0.70,north_cold,SLY
+SLZ,São Luís,BR,latin_america_caribbean,-2.514,-44.268,1038,0.35,0.44,0.49,tropical,SLZ
+SMF,Sacramento,US,north_america,38.577,-121.472,1604,1.33,0.92,0.85,north_city,SMF
+SMI,Söke,GR,europe_central_asia,37.751,27.410,77,0.64,0.30,0.99,north_city,SMI
+SMR,Santa Marta,CO,latin_america_caribbean,11.247,-74.202,432,0.32,0.32,0.62,tropical,SMR
+SMW,Smara,EH,middle_east_north_africa,26.733,-11.683,48,0.17,0.13,0.94,north_city,SMW
+SMX,Santa Maria,US,north_america,34.940,-120.437,111,1.33,0.47,0.85,north_city,SMX
+SNA,Irvine,US,north_america,33.680,-117.830,3010,1.33,0.89,0.85,north_city,SNA
+SNC,Salinas,EC,latin_america_caribbean,-2.200,-80.980,44,0.25,0.15,1.30,tropical,SNC
+SNN,Limerick,IE,europe_central_asia,52.665,-8.623,90,1.60,0.49,1.92,north_city,SNN
+SNO,Sakhon Nakhon,TH,east_asia_pacific,17.168,104.148,76,0.39,0.23,1.13,tropical,SNO
+SNU,Santa Clara,CU,latin_america_caribbean,22.400,-79.967,251,0.30,0.27,1.46,tropical,SNU TND
+SOB,Zalaegerszeg,HU,europe_central_asia,46.844,16.840,62,0.71,0.29,1.50,north_city,SOB
+SOC,Surakarta,ID,east_asia_pacific,-7.565,110.825,555,0.26,0.30,1.32,tropical,SOC
+SOF,Sofia,BG,europe_central_asia,42.685,23.315,1185,0.61,0.83,1.40,north_warm,SOF
+SOM,El Tigre,VE,latin_america_caribbean,8.890,-64.260,197,0.30,0.26,0.45,tropical,SOM
+SOQ,Sorong,ID,east_asia_pacific,-0.855,131.285,126,0.26,0.22,0.72,tropical,SOQ
+SOU,Portsmouth,GB,europe_central_asia,50.800,-1.080,442,0.93,0.54,0.98,north_city,SOU
+SPD,Rangpur,BD,south_asia,25.750,89.280,286,0.15,0.20,0.43,north_city,SPD
+SPI,Springfield,US,north_america,39.820,-89.650,135,1.33,0.50,0.85,north_city,SPI
+SPS,Wichita Falls,US,north_america,33.914,-98.493,101,1.33,0.46,0.85,north_city,SPS
+SPU,Split,HR,europe_central_asia,43.520,16.470,215,0.77,0.42,2.20,north_resort,BWK SPU
+SPY,San-Pedro,CI,sub_saharan_africa,4.770,-6.640,210,0.12,0.17,0.71,tropical,SPY
+SQD,Shangrao,CN,east_asia_pacific,28.470,117.970,1145,0.43,0.44,0.77,north_city,SQD
+SQJ,Sanming,CN,east_asia_pacific,26.230,117.580,209,0.43,0.32,0.77,north_city,SQJ
+SRE,Sucre,BO,latin_america_caribbean,-19.041,-65.260,225,0.19,0.34,1.42,tropical,SRE
+SRG,Semarang,ID,east_asia_pacific,-6.965,110.418,1396,0.26,0.40,0.72,tropical,SRG
+SRQ,Sarasota,US,north_america,27.336,-82.531,590,1.33,0.68,1.45,north_warm,SRQ
+SRT,Pallisa,UG,sub_saharan_africa,1.145,33.709,31,0.05,0.10,0.75,tropical,SRT
+SRY,Sari,IR,middle_east_north_africa,36.550,53.100,271,0.30,0.28,0.69,north_city,SRY
+SSA,Salvador,BR,latin_america_caribbean,-12.968,-38.482,3484,0.35,0.52,0.49,tropical,SSA
+SSG,Malabo,GQ,sub_saharan_africa,3.750,8.783,156,0.24,0.36,1.50,tropical,SSG
+SSY,Mbanza-Congo,AO,sub_saharan_africa,-6.270,14.240,60,0.15,0.13,0.45,tropical,SSY
+STC,St. Cloud,US,north_america,45.561,-94.162,113,1.33,0.48,0.85,north_city,STC
+STD,San Cristóbal,VE,latin_america_caribbean,7.770,-72.250,439,0.30,0.31,0.45,tropical,STD
+STI,Santiago,DO,latin_america_caribbean,19.500,-70.670,1551,0.42,0.45,0.98,tropical,POP STI
+STL,St. Louis,US,north_america,38.637,-90.242,2199,1.33,0.96,0.85,north_city,BLV STL
+STM,Santarém,BR,latin_america_caribbean,-2.433,-54.700,230,0.35,0.29,0.49,tropical,STM
+STO,Stockholm,SE,europe_central_asia,59.353,18.095,1264,1.10,1.44,1.26,north_cold,ARN BMA
+STR,Stuttgart,DE,europe_central_asia,48.780,9.200,2945,1.10,0.80,0.95,north_city,STR
+STS,Santa Rosa,US,north_america,38.450,-122.700,232,1.33,0.57,0.85,north_city,STS
+STT,Christiansted,VI,latin_america_caribbean,17.750,-64.750,33,0.80,0.25,2.20,tropical,STT STX
+STV,Surat,IN,south_asia,21.202,72.838,3842,0.17,0.37,0.53,tropical,STV
+STW,Stavropol,RU,europe_central_asia,45.050,41.980,363,0.73,0.46,0.70,north_city,STW
+SUB,Surabaya,ID,east_asia_pacific,-7.247,112.749,2845,0.26,0.44,0.72,tropical,SUB
+SUF,Catanzaro,IT,europe_central_asia,38.900,16.600,95,0.93,0.38,1.82,north_resort,SUF
+SUG,Surigao,PH,east_asia_pacific,9.784,125.489,88,0.19,0.17,0.71,tropical,SUG
+SUI,Sukhumi,GE,europe_central_asia,43.020,41.020,82,0.44,0.25,1.83,north_resort,SUI
+SUJ,Satu Mare,RO,europe_central_asia,47.792,22.885,112,0.71,0.35,1.02,north_city,SUJ
+SUV,Suva,FJ,east_asia_pacific,-18.133,178.442,175,0.24,0.37,1.96,tropical,SUV
+SUX,Sioux City,US,north_america,42.500,-96.400,91,1.33,0.45,0.85,north_city,SUX
+SVB,Sambava,MG,sub_saharan_africa,-14.266,50.167,43,0.05,0.10,0.60,tropical,SVB
+SVD,Kingstown,VC,latin_america_caribbean,13.148,-61.212,49,0.33,0.36,2.15,tropical,BQU CIW MQS SVD UNI
+SVG,Stavanger,NO,europe_central_asia,58.970,5.680,173,1.60,0.58,1.72,north_cold,SVG
+SVQ,Seville,ES,europe_central_asia,37.405,-5.980,1212,0.85,0.62,1.27,north_warm,SVQ
+SVX,Yekaterinburg,RU,europe_central_asia,56.852,60.598,1313,0.73,0.67,0.70,north_cold,SVX
+SWA,Shantou,CN,east_asia_pacific,23.372,116.668,1601,0.43,0.53,0.77,tropical,SWA
+SWF,Poughkeepsie,US,north_america,41.700,-73.921,171,1.33,0.53,0.85,north_city,SWF
+SWO,Stillwater,US,north_america,36.135,-97.068,48,1.33,0.37,0.85,north_city,SWO
+SXB,Strasbourg,FR,europe_central_asia,48.580,7.750,440,0.95,0.55,1.97,north_city,FKB SXB
+SXR,Srinagar,IN,south_asia,34.102,74.813,1140,0.17,0.32,0.53,north_city,SXR
+SYD,Sydney,AU,east_asia_pacific,-33.918,151.183,4630,1.04,1.24,0.79,south_city,SYD WSI
+SYO,Sakata,JP,east_asia_pacific,38.920,139.850,100,0.83,0.37,0.73,north_city,SYO
+SYR,Syracuse,US,north_america,43.050,-76.150,663,1.33,0.70,0.85,north_city,SYR
+SYX,Sanya,CN,east_asia_pacific,18.259,109.504,363,0.43,0.35,1.37,tropical,SYX
+SYZ,Shiraz,IR,middle_east_north_africa,29.632,52.568,1240,0.30,0.42,0.69,north_city,SYZ
+SZA,Moanda,AO,sub_saharan_africa,-5.923,12.355,154,0.05,0.10,0.44,tropical,SZA
+SZB,Kuala Lumpur,MY,east_asia_pacific,3.169,101.698,1448,0.61,1.09,1.24,tropical,KUL SZB
+SZF,Samsun,TR,europe_central_asia,41.280,36.344,609,0.64,0.48,0.99,north_city,SZF
+SZG,Salzburg,AT,europe_central_asia,47.810,13.040,206,1.11,0.50,1.98,north_city,SZG
+SZH,Shuozhou,CN,east_asia_pacific,39.300,112.420,570,0.43,0.39,0.77,north_city,SZH
+SZX,Shenzhen,CN,east_asia_pacific,22.554,114.120,7581,0.43,0.64,0.77,tropical,HKG HUZ SZX
+SZY,Olsztyn,PL,europe_central_asia,53.800,20.480,187,0.81,0.42,1.33,north_city,SZY
+SZZ,Szczecin,PL,europe_central_asia,53.420,14.530,408,0.81,0.50,1.93,north_city,HDF SZZ
+TAC,Tacloban,PH,east_asia_pacific,11.250,125.000,280,0.19,0.22,0.71,tropical,TAC
+TAE,Daegu,KR,east_asia_pacific,35.869,128.605,2460,0.96,0.83,0.80,north_city,TAE
+TAI,Taizz,YE,middle_east_north_africa,13.606,44.037,751,0.30,0.39,0.51,tropical,TAI
+TAK,Takamatsu,JP,east_asia_pacific,34.345,134.045,334,0.83,0.48,1.33,north_warm,TAK
+TAM,Tampico,MX,latin_america_caribbean,22.300,-97.870,859,0.38,0.39,0.99,tropical,TAM
+TAO,Qingdao,CN,east_asia_pacific,36.092,120.328,2866,0.43,0.57,0.77,north_city,TAO
+TAP,Tapachula,MX,latin_america_caribbean,14.900,-92.270,222,0.38,0.30,0.99,tropical,TAP
+TAS,Tashkent,UZ,europe_central_asia,41.314,69.293,2184,0.23,0.54,1.06,north_city,TAS
+TAY,Tartu,EE,europe_central_asia,58.384,26.710,101,0.74,0.34,1.38,north_cold,TAY
+TAZ,Daşoguz,TM,europe_central_asia,41.840,59.965,201,0.33,0.27,1.25,north_warm,TAZ
+TBB,Tuy Hòa,VN,east_asia_pacific,13.082,109.316,70,0.27,0.19,0.85,tropical,TBB
+TBJ,Béja,TN,middle_east_north_africa,36.730,9.190,60,0.22,0.16,1.05,north_city,TBJ
+TBP,Tumbes,PE,latin_america_caribbean,-3.570,-80.460,109,0.28,0.22,0.70,tropical,TBP
+TBS,Tbilisi,GE,europe_central_asia,41.727,44.789,1100,0.44,0.70,1.43,north_warm,TBS
+TBU,Nuku'alofa,TO,east_asia_pacific,-21.139,-175.221,43,0.13,0.22,1.85,tropical,TBU
+TBZ,Tabriz,IR,middle_east_north_africa,38.088,46.299,1413,0.30,0.43,0.69,north_city,TBZ
+TCO,Tumaco,CO,latin_america_caribbean,1.810,-78.810,87,0.32,0.22,0.62,tropical,TCO
+TCQ,Tacna,PE,latin_america_caribbean,-18.000,-70.250,280,0.28,0.27,0.70,tropical,TCQ
+TCZ,Tengchong,CN,east_asia_pacific,25.033,98.467,126,0.43,0.28,0.77,north_city,LUM TCZ
+TDD,Trinidad,BO,latin_america_caribbean,-14.833,-64.900,84,0.19,0.17,0.62,tropical,TDD
+TDK,Taldyqorghan,KZ,europe_central_asia,45.000,78.400,88,0.65,0.31,0.94,north_city,TDK
+TDX,Chanthaburi,TH,east_asia_pacific,12.613,102.098,100,0.39,0.25,1.13,tropical,TDX
+TEE,Tébessa,DZ,middle_east_north_africa,35.410,8.120,172,0.27,0.24,0.64,north_city,TEE
+TEN,Tongren,CN,east_asia_pacific,27.680,109.130,118,0.43,0.27,0.77,north_city,TEN
+TEQ,Tekirdağ,TR,europe_central_asia,40.991,27.510,122,0.64,0.34,0.99,north_city,TEQ
+TET,Tete,MZ,sub_saharan_africa,-16.170,33.580,129,0.05,0.10,1.36,tropical,TET
+TEZ,Tezpur,IN,south_asia,26.634,92.800,59,0.17,0.14,0.53,north_city,TEZ
+TFF,Tefé,BR,latin_america_caribbean,-3.360,-64.700,51,0.35,0.19,0.49,tropical,TFF
+TFN,Santa Cruz de Tenerife,ES,europe_central_asia,28.470,-16.250,336,0.85,0.49,1.87,north_resort,TFN TFS
+TGD,Podgorica,ME,europe_central_asia,42.466,19.266,146,0.50,0.52,2.20,north_resort,TGD TIV
+TGG,Kuala Terengganu,MY,east_asia_pacific,5.330,103.120,350,0.61,0.42,1.04,tropical,TGG
+TGM,Tirgu Mures,RO,europe_central_asia,46.558,24.558,149,0.71,0.37,1.02,north_city,TGM
+TGO,Tongliao,CN,east_asia_pacific,43.622,122.268,884,0.43,0.48,0.77,north_city,TGO
+TGR,Touggourt,DZ,middle_east_north_africa,33.100,6.060,134,0.27,0.23,0.64,north_city,TGR
+TGT,Tanga,TZ,sub_saharan_africa,-5.070,39.090,225,0.07,0.13,0.63,tropical,TGT
+TGZ,Tuxtla Gutiérrez,MX,latin_america_caribbean,16.750,-93.150,481,0.38,0.35,0.99,tropical,TGZ
+THE,Teresina,BR,latin_america_caribbean,-5.093,-42.782,907,0.35,0.43,0.49,tropical,THE
+THQ,Tianshui,CN,east_asia_pacific,34.602,105.918,1225,0.43,0.51,0.77,north_city,THQ
+THR,Tehran,IR,middle_east_north_africa,35.674,51.422,7873,0.30,0.69,0.89,north_city,IKA THR
+TIA,Tirana,AL,europe_central_asia,41.328,19.819,895,0.39,0.59,1.37,north_warm,OHD TIA
+TIF,At Taif,SA,middle_east_north_africa,21.262,40.382,657,1.09,0.63,0.94,tropical,TIF
+TIJ,Tijuana,MX,latin_america_caribbean,32.502,-117.082,1553,0.38,0.49,0.99,north_city,TIJ
+TIR,Tirupati,IN,south_asia,13.650,79.420,287,0.17,0.21,1.13,tropical,TIR
+TJA,Tarija,BO,latin_america_caribbean,-21.517,-64.750,159,0.19,0.20,0.62,tropical,TJA
+TJK,Tokat,TR,europe_central_asia,40.306,36.563,130,0.64,0.34,0.99,north_city,TJK
+TJM,Tyumen,RU,europe_central_asia,57.140,65.530,519,0.73,0.49,1.30,north_cold,TJM
+TJU,Kulob,TJ,europe_central_asia,37.921,69.776,115,0.09,0.12,1.36,north_warm,TJU
+TKD,Sekondi,GH,sub_saharan_africa,4.943,-1.704,286,0.13,0.18,0.61,tropical,TKD
+TKG,Bandar Lampung,ID,east_asia_pacific,-5.450,105.300,882,0.26,0.32,0.72,tropical,TKG
+TKS,Tokushima,JP,east_asia_pacific,34.067,134.553,444,0.83,0.51,1.33,north_warm,TKS
+TKU,Turku,FI,europe_central_asia,60.454,22.255,176,0.97,0.45,1.57,north_cold,TKU
+TLE,Toliara,MG,sub_saharan_africa,-23.357,43.690,115,0.05,0.10,0.60,tropical,TLE
+TLH,Tallahassee,US,north_america,30.450,-84.280,221,1.33,0.56,0.85,north_city,TLH
+TLL,Tallinn,EE,europe_central_asia,59.434,24.728,394,0.74,0.73,2.18,north_cold,TLL
+TLM,Tlimcen,DZ,middle_east_north_africa,34.890,-1.320,230,0.27,0.26,1.24,north_warm,TLM
+TLN,Toulon,FR,europe_central_asia,43.134,5.919,358,0.95,0.53,1.37,north_warm,TLN
+TLQ,Turpan,CN,east_asia_pacific,42.935,89.165,652,0.43,0.40,0.77,north_city,TLQ
+TLS,Toulouse,FR,europe_central_asia,43.622,1.448,847,0.95,0.71,1.37,north_warm,DCM TLS
+TLV,Tel Aviv,IL,middle_east_north_africa,32.082,34.768,3112,0.84,0.80,0.90,north_city,TLV
+TMJ,Termiz,UZ,europe_central_asia,37.233,67.273,178,0.23,0.22,0.86,north_city,TMJ
+TML,Tamale,GH,sub_saharan_africa,9.400,-0.840,361,0.13,0.19,1.21,tropical,TML
+TMM,Toamasina,MG,sub_saharan_africa,-18.182,49.405,210,0.05,0.11,1.20,tropical,TMM
+TMP,Tampere,FI,europe_central_asia,61.500,23.750,259,0.97,0.50,1.57,north_cold,TMP
+TMR,Tamanrasset,DZ,middle_east_north_africa,22.785,5.523,76,0.27,0.19,1.24,tropical,TMR
+TMS,São Tomé,ST,sub_saharan_africa,0.333,6.733,88,0.09,0.21,1.54,tropical,TMS
+TMT,Oriximiná,BR,latin_america_caribbean,-1.760,-55.870,36,0.35,0.17,0.49,tropical,TMT
+TMW,Tamworth,AU,east_asia_pacific,-31.103,150.917,39,1.04,0.30,0.79,south_city,TMW
+TMX,Timimoun,DZ,middle_east_north_africa,29.237,0.270,49,0.27,0.17,0.64,north_city,TMX
+TNA,Jinan,CN,east_asia_pacific,36.677,116.993,2798,0.43,0.57,0.77,north_city,TNA
+TNG,Tangier,MA,middle_east_north_africa,35.747,-5.833,750,0.17,0.25,0.94,north_city,TNG TTU
+TNH,Liuhe,CN,east_asia_pacific,42.279,125.717,69,0.43,0.24,0.77,north_city,TNH
+TNJ,Tanjungpinang,ID,east_asia_pacific,0.917,104.471,227,0.26,0.25,0.72,tropical,TNJ
+TNN,Tainan,TW,east_asia_pacific,23.000,120.200,1876,1.21,0.90,0.78,tropical,TNN
+TNR,Antananarivo,MG,sub_saharan_africa,-18.915,47.515,1697,0.05,0.25,0.80,tropical,TNR
+TOE,Tozeur,TN,middle_east_north_africa,33.930,8.130,40,0.22,0.14,1.05,north_city,TOE
+TOF,Tomsk,RU,europe_central_asia,56.495,84.975,535,0.73,0.50,1.30,north_cold,TOF
+TOL,Toledo,US,north_america,41.670,-83.580,470,1.33,0.65,0.85,north_city,TOL
+TOM,Timbuktu,ML,sub_saharan_africa,16.767,-3.017,69,0.05,0.10,1.12,tropical,TOM
+TOS,Tromsø,NO,europe_central_asia,69.635,18.992,52,1.60,0.42,1.72,north_cold,BDU SOJ TOS
+TOY,Toyama,JP,east_asia_pacific,36.700,137.230,333,0.83,0.48,0.73,north_city,NTQ TOY
+TPA,Tampa,US,north_america,27.949,-82.461,2314,1.33,0.97,0.85,north_city,LAL PIE TPA
+TPE,Taipei,TW,east_asia_pacific,25.036,121.568,6900,1.21,1.71,0.98,north_city,TPE TSA
+TPQ,Tepic,MX,latin_america_caribbean,21.505,-104.880,319,0.38,0.32,0.99,tropical,TPQ
+TPS,Marsala,IT,europe_central_asia,37.805,12.439,78,0.93,0.36,1.22,north_warm,TPS
+TQO,Valladolid,MX,latin_america_caribbean,20.670,-88.200,48,0.38,0.20,1.59,tropical,TQO
+TRC,Torreón,MX,latin_america_caribbean,25.572,-103.422,1144,0.38,0.47,0.99,north_city,TRC
+TRD,Trondheim,NO,europe_central_asia,63.417,10.417,147,1.60,0.56,1.72,north_cold,OLA TRD
+TRF,Tønsberg,NO,europe_central_asia,59.264,10.421,39,1.60,0.38,1.72,north_cold,TRF
+TRG,Tauranga,NZ,east_asia_pacific,-37.696,176.154,122,0.83,0.38,0.90,south_city,TRG WHK
+TRI,Johnson City,US,north_america,36.313,-82.354,78,1.33,0.43,0.85,north_city,TRI
+TRK,Tarakan,ID,east_asia_pacific,3.300,117.633,193,0.26,0.24,0.72,tropical,TRK
+TRN,Turin,IT,europe_central_asia,45.072,7.668,1652,0.93,0.77,1.22,north_warm,CUF TRN
+TRR,Trincomalee,LK,south_asia,8.569,81.233,108,0.25,0.20,0.96,tropical,TRR
+TRS,Trieste,IT,europe_central_asia,45.650,13.800,216,0.93,0.47,1.82,north_warm,TRS
+TRT,Pinrang,ID,east_asia_pacific,-3.786,119.652,183,0.26,0.24,0.72,tropical,TRT
+TRU,Trujillo,PE,latin_america_caribbean,-8.120,-79.020,765,0.28,0.33,0.70,tropical,TRU
+TRV,Thiruvananthapuram,IN,south_asia,8.502,76.948,954,0.17,0.31,0.53,tropical,TRV
+TRZ,Tiruchirappalli,IN,south_asia,10.812,78.688,951,0.17,0.31,0.53,tropical,TRZ
+TSN,Tianjin,CN,east_asia_pacific,39.132,117.198,7180,0.43,0.63,0.77,north_city,TSN
+TSR,Timișoara,RO,europe_central_asia,45.759,21.223,315,0.71,0.44,1.62,north_warm,TSR
+TST,Trang,TH,east_asia_pacific,7.563,99.608,148,0.39,0.28,1.13,tropical,TST
+TSV,Townsville,AU,east_asia_pacific,-19.250,146.770,139,1.04,0.44,0.79,tropical,TSV
+TTA,Tan Tan,MA,middle_east_north_africa,28.430,-11.100,65,0.17,0.14,0.94,north_city,TTA
+TTE,Ternate,ID,east_asia_pacific,0.793,127.363,188,0.26,0.24,0.72,tropical,TTE
+TTJ,Tottori,JP,east_asia_pacific,35.500,134.233,154,0.83,0.41,0.73,north_city,TJH TTJ
+TTT,Taitung,TW,east_asia_pacific,22.755,121.140,175,1.21,0.51,0.78,tropical,TTT
+TUC,Tucumán,AR,latin_america_caribbean,-26.814,-65.219,830,0.48,0.51,0.68,south_city,TUC
+TUF,Tours,FR,europe_central_asia,47.380,0.700,236,0.95,0.48,1.37,north_city,TUF
+TUG,Tuguegarao,PH,east_asia_pacific,17.613,121.727,115,0.19,0.18,0.71,tropical,CYZ TUG
+TUK,Turbat,PK,middle_east_north_africa,25.992,63.072,148,0.10,0.14,1.05,north_city,TUK
+TUL,Tulsa,US,north_america,36.120,-95.930,947,1.33,0.74,0.85,north_city,TUL
+TUN,Tunis,TN,middle_east_north_africa,36.803,10.180,2413,0.22,0.50,1.25,north_warm,TUN
+TUP,Tupelo,US,north_america,34.258,-88.703,36,1.33,0.33,0.85,north_city,TUP
+TUR,Tucuruí,BR,latin_america_caribbean,-3.680,-49.720,76,0.35,0.22,0.49,tropical,TUR
+TUS,Tucson,US,north_america,32.207,-110.892,823,1.33,0.84,0.85,north_city,TUS
+TUU,Tabuk,SA,middle_east_north_africa,28.384,36.555,548,1.09,0.61,1.54,north_resort,TUU
+TVC,Traverse City,US,north_america,44.768,-85.622,43,1.33,0.36,0.85,north_city,TVC
+TVY,Dawei,MM,east_asia_pacific,14.098,98.195,146,0.09,0.13,0.76,tropical,TVY
+TWF,Twin Falls,US,north_america,42.561,-114.461,47,1.33,0.37,0.85,north_city,TWF
+TWU,Tawau,MY,east_asia_pacific,4.271,117.896,306,0.61,0.41,1.04,tropical,TWU
+TXE,Lhokseumawe,ID,east_asia_pacific,5.191,97.141,140,0.26,0.22,0.72,tropical,TXE
+TXK,Texarkana,US,north_america,33.442,-94.037,74,1.33,0.42,0.85,north_city,TXK
+TYL,Talara,PE,latin_america_caribbean,-4.580,-81.280,99,0.28,0.21,0.70,tropical,TYL
+TYN,Taiyuan,CN,east_asia_pacific,37.877,112.543,2913,0.43,0.57,0.77,north_city,TYN
+TYO,Tokyo,JP,east_asia_pacific,35.687,139.749,35676,0.83,1.59,0.93,north_city,HND NRT
+TYR,Tyler,US,north_america,32.351,-95.301,112,1.33,0.48,0.85,north_city,TYR
+TYS,Knoxville,US,north_america,35.970,-83.920,655,1.33,0.70,0.85,north_city,TYS
+TZL,Tuzla,BA,europe_central_asia,44.550,18.680,144,0.37,0.27,1.48,north_warm,TZL
+TZX,Trabzon,TR,europe_central_asia,40.980,39.720,765,0.64,0.50,0.99,north_city,TZX
+UAQ,San Juan,AR,latin_america_caribbean,-31.550,-68.520,447,0.48,0.39,0.68,south_city,UAQ
+UBA,Uberaba,BR,latin_america_caribbean,-19.780,-47.950,261,0.35,0.30,0.49,tropical,UBA
+UBN,Ulaanbaatar,MN,east_asia_pacific,47.919,106.915,885,0.31,0.57,0.97,north_city,UBN
+UBP,Ubon Ratchathani,TH,east_asia_pacific,15.250,104.830,274,0.39,0.32,1.13,tropical,UBP
+UCB,Jining,CN,east_asia_pacific,41.030,113.080,282,0.43,0.34,0.77,north_city,UCB
+UCT,Ukhta,RU,europe_central_asia,63.560,53.690,102,0.73,0.34,0.70,north_cold,UCT
+UDI,Uberlândia,BR,latin_america_caribbean,-18.900,-48.280,564,0.35,0.35,0.49,tropical,UDI
+UDR,Udaipur,IN,south_asia,24.600,73.730,470,0.17,0.24,0.53,north_city,UDR
+UEL,Quelimane,MZ,sub_saharan_africa,-17.880,36.890,189,0.05,0.10,0.76,tropical,UEL
+UET,Quetta,PK,middle_east_north_africa,30.222,67.023,768,0.10,0.22,0.45,north_city,UET
+UFA,Ufa,RU,europe_central_asia,54.792,56.038,1018,0.73,0.64,0.70,north_city,UFA
+UGA,Erdenet,MN,east_asia_pacific,49.053,104.118,80,0.31,0.21,0.77,north_city,UGA
+UGC,Urgentch,UZ,europe_central_asia,41.560,60.640,150,0.23,0.21,1.46,north_warm,UGC
+UIB,Quibdó,CO,latin_america_caribbean,5.690,-76.660,93,0.32,0.22,0.62,tropical,UIB
+UIH,Qui Nhon,VN,east_asia_pacific,13.780,109.180,805,0.27,0.32,0.85,tropical,UIH
+UIN,Quincy,US,north_america,39.936,-91.410,47,1.33,0.37,0.85,north_city,UIN
+UIO,Quito,EC,latin_america_caribbean,-0.213,-78.502,1701,0.25,0.55,0.90,tropical,LTX UIO
+UKK,Oskemen,KZ,europe_central_asia,49.990,82.615,319,0.65,0.42,1.54,north_city,UKK
+ULG,Olgiy,MN,east_asia_pacific,48.934,89.950,35,0.31,0.16,0.77,north_city,ULG
+ULO,Ulaangom,MN,east_asia_pacific,49.983,92.067,36,0.31,0.16,0.77,north_city,ULO
+ULU,Gulu,UG,sub_saharan_africa,2.780,32.280,147,0.05,0.10,0.75,tropical,ULU
+ULV,Ulyanovsk,RU,europe_central_asia,54.330,48.410,641,0.73,0.51,0.70,north_city,ULV ULY
+UME,Umeå,SE,europe_central_asia,63.830,20.240,78,1.10,0.39,1.66,north_cold,OER UME
+UPG,Makassar,ID,east_asia_pacific,-5.138,119.430,1262,0.26,0.40,0.72,tropical,UPG
+UPN,Uruapan,MX,latin_america_caribbean,19.420,-102.070,265,0.38,0.31,0.99,tropical,UPN
+URA,Oral,KZ,europe_central_asia,51.271,51.335,210,0.65,0.39,1.54,north_city,URA
+URC,Ürümqi,CN,east_asia_pacific,43.807,87.573,3575,0.43,0.58,0.77,north_city,URC
+URG,Uruguaiana,BR,latin_america_caribbean,-29.770,-57.090,123,0.35,0.25,0.49,south_city,URG
+URJ,Uray,RU,europe_central_asia,60.140,64.755,40,0.73,0.26,0.70,north_cold,URJ
+URT,Surat Thani,TH,east_asia_pacific,9.150,99.340,158,0.39,0.28,1.13,tropical,URT
+USH,Ushuaia,AR,latin_america_caribbean,-54.790,-68.310,58,0.48,0.24,0.68,south_city,USH
+USK,Usinsk,RU,europe_central_asia,65.923,57.403,45,0.73,0.27,0.70,north_cold,USK
+USN,Ulsan,KR,east_asia_pacific,35.549,129.315,1061,0.96,0.74,0.80,north_city,USN
+UTH,Udon Thani,TH,east_asia_pacific,17.405,102.789,247,0.39,0.31,1.73,tropical,UTH
+UTN,Upington,ZA,sub_saharan_africa,-28.460,21.230,71,0.24,0.18,0.84,south_city,UTN
+UTP,Rayong,TH,east_asia_pacific,12.672,101.281,37,0.39,0.18,1.73,tropical,UTP
+UTT,Umtata,ZA,sub_saharan_africa,-31.580,28.790,138,0.24,0.21,0.84,south_city,UTT
+UUA,Bugulma,RU,europe_central_asia,54.554,52.794,92,0.73,0.33,0.70,north_city,UUA
+UUD,Ulan-Ude,RU,europe_central_asia,51.825,107.625,360,0.73,0.46,1.30,north_city,UUD
+UUS,Yuzhno Sakhalinsk,RU,europe_central_asia,46.965,142.740,176,0.73,0.39,1.30,north_city,UUS
+UVF,Castries,LC,latin_america_caribbean,14.002,-61.000,38,0.42,0.39,2.20,tropical,SLU UVF
+UYL,Nyala,SD,sub_saharan_africa,12.060,24.890,392,0.05,0.12,0.52,tropical,UYL
+UYN,Yulin,CN,east_asia_pacific,38.283,109.733,156,0.43,0.29,0.77,north_city,UYN
+VAA,Vaasa,FI,europe_central_asia,63.100,21.600,57,0.97,0.33,1.57,north_cold,VAA
+VAN,Van,TR,europe_central_asia,38.495,43.400,372,0.64,0.44,0.99,north_city,VAN
+VAR,Varna,BG,europe_central_asia,43.216,27.895,313,0.61,0.41,1.80,north_resort,VAR
+VAS,Sivas,TR,europe_central_asia,39.745,37.035,264,0.64,0.41,0.99,north_city,VAS
+VCA,Can Tho,VN,east_asia_pacific,10.050,105.770,1121,0.27,0.34,0.85,tropical,VCA
+VCE,Venice,IT,europe_central_asia,45.439,12.335,271,0.93,0.49,1.82,north_warm,TSF VCE
+VCP,Campinas,BR,latin_america_caribbean,-22.898,-47.102,2791,0.35,0.51,0.49,tropical,VCP
+VCT,Victoria,US,north_america,28.805,-97.003,64,1.33,0.41,0.85,north_city,VCT
+VDC,Vitória da Conquista,BR,latin_america_caribbean,-14.850,-40.840,308,0.35,0.31,0.49,tropical,VDC
+VDH,Đồng Hới,VN,east_asia_pacific,17.483,106.600,189,0.27,0.24,0.85,tropical,VDH
+VDM,Viedma,AR,latin_america_caribbean,-40.800,-63.000,59,0.48,0.24,0.68,south_city,VDM
+VDO,Hong Gai,VN,east_asia_pacific,20.960,107.100,173,0.27,0.24,0.85,tropical,VDO
+VER,Veracruz,MX,latin_america_caribbean,19.177,-96.160,579,0.38,0.36,1.59,tropical,VER
+VGA,Amaravati,IN,south_asia,16.534,80.524,5800,0.17,0.35,0.53,tropical,VGA
+VGO,Vigo,ES,europe_central_asia,42.220,-8.730,379,0.85,0.50,1.27,north_warm,VGO
+VIE,Vienna,AT,europe_central_asia,48.202,16.365,2400,1.11,1.52,1.58,north_city,VIE
+VIG,Mérida,VE,latin_america_caribbean,8.400,-71.130,345,0.30,0.29,0.45,tropical,VIG
+VII,Vinh,VN,east_asia_pacific,18.700,105.680,594,0.27,0.31,0.85,tropical,VII
+VIL,Ad Dakhla,EH,middle_east_north_africa,23.714,-15.937,89,0.17,0.16,1.54,north_resort,VIL
+VIT,Vitoria,ES,europe_central_asia,42.850,-2.670,225,0.85,0.45,1.27,north_warm,VIT
+VIX,Vitória,BR,latin_america_caribbean,-20.322,-40.368,1704,0.35,0.47,0.49,tropical,VIX
+VKG,Rạch Giá,VN,east_asia_pacific,10.015,105.091,300,0.27,0.27,0.85,tropical,VKG
+VKT,Vorkuta,RU,europe_central_asia,67.500,64.010,80,0.73,0.32,0.70,north_cold,VKT
+VLC,Valencia,ES,europe_central_asia,39.487,-0.402,808,0.85,0.67,1.27,north_warm,VLC
+VLD,Valdosta,US,north_america,30.833,-83.279,61,1.33,0.40,0.85,north_city,VLD
+VLI,Port Vila,VU,east_asia_pacific,-17.733,168.317,44,0.07,0.16,2.03,tropical,VLI
+VLL,Valladolid,ES,europe_central_asia,41.650,-4.750,322,0.85,0.49,1.27,north_warm,VLL
+VLN,Valencia,VE,latin_america_caribbean,10.232,-67.982,1770,0.30,0.44,0.45,tropical,VLN
+VLV,Valera,VE,latin_america_caribbean,9.320,-70.620,191,0.30,0.26,0.45,tropical,VLV
+VNO,Vilnius,LT,europe_central_asia,54.683,25.317,542,0.85,0.81,2.03,north_city,VNO
+VNS,Varanasi,IN,south_asia,25.332,82.998,1352,0.17,0.33,0.53,north_city,VNS
+VOG,Volgograd,RU,europe_central_asia,48.712,44.498,984,0.73,0.64,0.70,north_city,VOG
+VOL,Volos,GR,europe_central_asia,39.370,22.950,111,0.66,0.33,1.28,north_warm,JSI VOL
+VOZ,Voronezh,RU,europe_central_asia,51.732,39.268,844,0.73,0.63,0.70,north_city,VOZ
+VPY,Chimoio,MZ,sub_saharan_africa,-19.120,33.470,257,0.05,0.11,0.76,tropical,VPY
+VRA,Matanzas,CU,latin_america_caribbean,23.042,-81.577,147,0.30,0.24,1.46,tropical,VRA
+VRB,Fort Pierce,US,north_america,27.447,-80.326,228,1.33,0.56,0.85,north_city,VRB
+VRN,Verona,IT,europe_central_asia,45.440,10.990,347,0.93,0.52,1.82,north_warm,VBS VRN
+VSA,Villahermosa,MX,latin_america_caribbean,18.000,-92.900,429,0.38,0.34,1.59,tropical,VSA
+VST,Västerås,SE,europe_central_asia,59.630,16.540,107,1.10,0.43,1.66,north_cold,VST
+VTE,Vientiane,LA,east_asia_pacific,17.967,102.600,754,0.15,0.36,1.40,tropical,VTE
+VTU,Las Tunas,CU,latin_america_caribbean,20.960,-76.954,204,0.30,0.26,0.86,tropical,VTU
+VTZ,Vishakhapatnam,IN,south_asia,17.732,83.303,1529,0.17,0.33,0.53,tropical,VTZ
+VUP,Valledupar,CO,latin_america_caribbean,10.480,-73.250,308,0.32,0.30,0.62,tropical,VUP
+VUS,Velikiy Ustyug,RU,europe_central_asia,60.769,46.299,33,0.73,0.24,0.70,north_cold,VUS
+VVI,Santa Cruz,BO,latin_america_caribbean,-17.752,-63.228,2103,0.19,0.36,0.62,tropical,SRZ VVI
+VVO,Vladivostok,RU,europe_central_asia,43.130,131.910,587,0.73,0.51,1.30,north_warm,VVO
+VXC,Lichinga,MZ,sub_saharan_africa,-13.300,35.240,110,0.05,0.10,0.76,tropical,VXC
+VXE,Mindelo,CV,sub_saharan_africa,16.884,-25.000,71,0.18,0.15,1.81,tropical,VXE
+VXO,Växjö,SE,europe_central_asia,56.884,14.817,60,1.10,0.36,1.06,north_cold,VXO
+WAG,Whanganui,NZ,east_asia_pacific,-39.933,175.039,43,0.83,0.28,0.90,south_city,WAG
+WAW,Warsaw,PL,europe_central_asia,52.252,20.998,1707,0.81,1.27,1.53,north_city,WAW WMI
+WDH,Windhoek,NA,sub_saharan_africa,-22.570,17.084,268,0.18,0.34,1.89,tropical,ERS WDH
+WDS,Shiyan,CN,east_asia_pacific,32.570,110.780,770,0.43,0.41,0.77,north_city,WDS
+WEF,Weifang,CN,east_asia_pacific,36.722,119.098,1553,0.43,0.52,0.77,north_city,WEF
+WEH,Weihai,CN,east_asia_pacific,37.500,122.100,560,0.43,0.39,0.77,north_city,WEH
+WGA,Wagga Wagga,AU,east_asia_pacific,-35.122,147.340,55,1.04,0.34,0.79,south_city,WGA
+WGN,Shaoyang,CN,east_asia_pacific,27.000,111.200,46,0.43,0.21,0.77,north_city,WGN
+WHA,Xuanzhou,CN,east_asia_pacific,30.954,118.753,866,0.43,0.48,0.77,north_city,WHA
+WJR,Wajir,KE,sub_saharan_africa,1.750,40.050,46,0.10,0.10,0.71,tropical,WJR
+WJU,Wonju,KR,east_asia_pacific,37.355,127.940,243,0.96,0.49,0.80,north_city,WJU
+WLG,Wellington,NZ,east_asia_pacific,-41.300,174.783,393,0.83,0.77,1.70,south_resort,WLG
+WMN,Maroantsetra,MG,sub_saharan_africa,-15.433,49.733,38,0.05,0.10,0.60,tropical,WMN
+WNP,Naga,PH,east_asia_pacific,13.619,123.181,742,0.19,0.27,0.71,tropical,WNP
+WNS,Nawabshah,PK,middle_east_north_africa,26.245,68.400,230,0.10,0.15,0.45,north_city,WNS
+WNZ,Wenzhou,CN,east_asia_pacific,28.022,120.648,2350,0.43,0.55,0.77,north_city,WNZ
+WOS,Wonsan,KP,east_asia_pacific,39.160,127.431,329,0.30,0.29,0.70,north_city,WOS
+WRE,Whangarei,NZ,east_asia_pacific,-35.726,174.323,52,0.83,0.30,0.90,south_city,KKE WRE
+WRO,Wrocław,PL,europe_central_asia,51.110,17.030,635,0.81,0.54,1.33,north_city,WRO
+WTB,Toowoomba,AU,east_asia_pacific,-27.565,151.956,93,1.04,0.40,1.39,south_warm,OKY WTB
+WUA,Wuhai,CN,east_asia_pacific,39.665,106.812,218,0.43,0.32,0.77,north_city,WUA
+WUH,Wuhan,CN,east_asia_pacific,30.582,114.268,7243,0.43,0.63,0.77,north_city,WUH
+WUS,Shaowu,CN,east_asia_pacific,27.300,117.500,113,0.43,0.27,0.77,north_city,WUS
+WUU,Wau,SS,sub_saharan_africa,7.700,27.990,127,0.30,0.23,0.70,tropical,WUU
+WUX,Wuxi,CN,east_asia_pacific,31.582,120.298,1749,0.43,0.53,0.77,north_city,WUX
+WUZ,Wuzhou,CN,east_asia_pacific,23.480,111.320,442,0.43,0.37,0.77,tropical,WUZ
+WVB,Walvis Bay,NA,sub_saharan_africa,-22.958,14.505,52,0.18,0.14,1.69,tropical,WVB
+XAI,Xinyang,CN,east_asia_pacific,32.132,114.068,1541,0.43,0.52,0.77,north_city,XAI
+XAP,Xapeco,BR,latin_america_caribbean,-27.100,-52.640,160,0.35,0.27,0.49,south_city,XAP
+XBJ,Birjand,IR,middle_east_north_africa,32.880,59.220,325,0.30,0.29,1.29,north_warm,XBJ
+XCR,Reims,FR,europe_central_asia,49.250,4.030,197,0.95,0.46,1.37,north_city,XCR
+XFN,Xiangyang,CN,east_asia_pacific,32.022,112.128,1069,0.43,0.50,0.77,north_city,XFN
+XIC,Xichang,CN,east_asia_pacific,27.880,102.300,380,0.43,0.36,0.77,north_city,XIC
+XIL,Xilinhot,CN,east_asia_pacific,43.944,116.044,121,0.43,0.28,0.77,north_city,XIL
+XIY,Xian,CN,east_asia_pacific,34.277,108.893,4009,0.43,0.59,0.77,north_city,XIY
+XMN,Xiamen,CN,east_asia_pacific,24.452,118.078,2519,0.43,0.56,0.77,north_city,KNH XMN
+XNA,Fayetteville,US,north_america,36.063,-94.157,152,1.33,0.51,0.85,north_city,XNA
+XNN,Xining,CN,east_asia_pacific,36.622,101.768,1048,0.43,0.50,0.77,north_city,XNN
+XPL,Tegucigalpa,HN,latin_america_caribbean,14.104,-87.219,946,0.12,0.36,1.13,tropical,TGU XPL
+XQU,Nanaimo,CA,north_america,49.146,-123.934,85,1.00,0.38,0.99,north_city,XQU
+XRY,Cádiz,ES,europe_central_asia,36.535,-6.225,283,0.85,0.47,1.27,north_warm,XRY
+XUZ,Xuzhou,CN,east_asia_pacific,34.282,117.178,2091,0.43,0.55,0.77,north_city,XUZ
+YAM,Sault Ste. Marie,CA,north_america,46.495,-84.345,84,1.33,0.44,0.85,north_city,CIU YAM
+YBG,Chicoutimi,CA,north_america,48.433,-71.067,54,1.00,0.33,0.99,north_city,YBG
+YBL,Campbell River,CA,north_america,50.017,-125.250,33,1.00,0.28,0.99,north_city,YBL
+YBP,Yibin,CN,east_asia_pacific,28.772,104.568,902,0.43,0.49,0.77,north_city,YBP
+YCU,Hancheng,CN,east_asia_pacific,35.470,110.430,222,0.43,0.32,1.37,north_warm,YCU
+YEG,Edmonton,CA,north_america,53.552,-113.502,1058,1.00,0.76,0.99,north_city,YEG
+YEI,Bursa,TR,europe_central_asia,40.202,29.068,1492,0.64,0.64,0.99,north_city,YEI
+YFC,Fredericton,CA,north_america,45.950,-66.633,52,1.00,0.33,0.99,north_city,YFC
+YGJ,Matsue,JP,east_asia_pacific,35.467,133.067,157,0.83,0.41,0.73,north_city,IZO YGJ
+YHM,Hamilton,CA,north_america,43.250,-79.830,721,1.00,0.61,0.99,north_city,YHM
+YHZ,Halifax,CA,north_america,44.650,-63.600,359,1.00,0.54,1.59,north_resort,YHZ
+YIA,Yogyakarta,ID,east_asia_pacific,-7.780,110.375,637,0.26,0.31,0.72,tropical,JOG YIA
+YIC,Yichun,CN,east_asia_pacific,27.835,114.398,982,0.43,0.49,0.77,north_city,YIC
+YIE,Arxan,CN,east_asia_pacific,47.183,119.967,32,0.43,0.18,0.77,north_city,YIE
+YIH,Yichang,CN,east_asia_pacific,30.702,111.278,875,0.43,0.48,0.77,north_city,YIH
+YIN,Yining,CN,east_asia_pacific,43.900,81.350,543,0.43,0.38,0.77,north_city,YIN
+YIW,Jinhua,CN,east_asia_pacific,29.120,119.650,1093,0.43,0.43,0.77,north_city,YIW
+YKA,Kamloops,CA,north_america,50.667,-120.333,69,1.00,0.36,0.99,north_city,YKA
+YKF,Kitchener,CA,north_america,43.450,-80.500,417,1.00,0.56,0.99,north_city,YKF
+YKH,Yingkow,CN,east_asia_pacific,40.672,122.278,795,0.43,0.48,0.77,north_city,YKH
+YKM,Yakima,US,north_america,46.602,-120.505,99,1.33,0.46,0.85,north_city,YKM
+YKS,Yakutsk,RU,europe_central_asia,62.035,129.735,236,0.73,0.42,1.30,north_cold,YKS
+YLK,Barrie,CA,north_america,44.384,-79.700,182,1.00,0.47,0.99,north_city,YLK YQA
+YLW,Kelowna,CA,north_america,49.900,-119.483,125,1.00,0.42,1.59,north_city,YLW
+YLX,Yulin,CN,east_asia_pacific,22.632,110.148,1127,0.43,0.50,0.77,tropical,YLX
+YMQ,Montréal,CA,north_america,45.502,-73.585,3678,1.00,0.89,0.99,north_city,YHU YMX YUL
+YNB,Yanbu al Bahr,SA,middle_east_north_africa,24.094,38.049,268,1.09,0.53,1.54,north_resort,YNB
+YNJ,Yanji,CN,east_asia_pacific,42.882,129.513,489,0.43,0.38,0.77,north_city,YNJ
+YNT,Yantai,CN,east_asia_pacific,37.532,121.398,2116,0.43,0.55,0.77,north_city,YNT
+YNY,Sokcho,KR,east_asia_pacific,38.209,128.591,85,0.96,0.38,1.40,north_warm,YNY
+YNZ,Yancheng,CN,east_asia_pacific,33.388,120.123,839,0.43,0.48,0.77,north_city,YNZ
+YOL,Yola,NG,sub_saharan_africa,9.210,12.480,96,0.14,0.15,0.58,tropical,YOL
+YOW,Ottawa,CA,north_america,45.419,-75.702,1145,1.00,1.07,1.19,north_city,YND YOW
+YPA,Prince Albert,CA,north_america,53.200,-105.750,35,1.00,0.28,0.99,north_city,YPA
+YPQ,Peterborough,CA,north_america,44.300,-78.333,84,1.00,0.38,0.99,north_city,YPQ
+YQB,Québec,CA,north_america,46.840,-71.246,624,1.00,0.60,0.99,north_city,YQB
+YQG,Detroit,CA,north_america,42.332,-83.082,4101,1.33,1.04,0.85,north_city,DTW YQG
+YQL,Lethbridge,CA,north_america,49.700,-112.833,71,1.00,0.36,0.99,north_city,YQL
+YQM,Moncton,CA,north_america,46.083,-64.767,91,1.00,0.39,0.99,north_city,YQM
+YQQ,Courtenay,CA,north_america,49.683,-125.000,33,1.00,0.28,0.99,north_city,YPW YQQ
+YQR,Regina,CA,north_america,50.450,-104.617,176,1.00,0.46,0.99,north_city,YQR
+YQT,Thunder Bay,CA,north_america,48.446,-89.275,99,1.00,0.40,0.99,north_city,YQT
+YQU,Grand Prairie,CA,north_america,55.167,-118.800,41,1.00,0.30,0.99,north_cold,YQU
+YQY,Sydney,CA,north_america,46.066,-60.180,38,1.00,0.29,0.99,north_city,YQY
+YSB,Sudbury,CA,north_america,46.500,-80.967,158,1.00,0.45,0.99,north_city,YSB
+YSJ,Saint John,CA,north_america,45.267,-66.077,88,1.00,0.39,0.99,north_city,YSJ
+YSQ,Songyuan,CN,east_asia_pacific,45.180,124.820,496,0.43,0.38,0.77,north_city,YSQ
+YTO,Toronto,CA,north_america,43.702,-79.422,5213,1.00,1.23,0.99,north_city,YCM YTZ YYZ
+YTS,Timmins,CA,north_america,48.467,-81.333,35,1.00,0.29,0.99,north_city,YTS
+YTY,Taizhou,CN,east_asia_pacific,32.490,119.900,612,0.43,0.39,0.77,north_city,YTY
+YUM,Yuma,US,north_america,32.685,-114.624,92,1.33,0.45,0.85,north_city,YUM
+YVR,Vancouver,CA,north_america,49.275,-123.124,2313,1.00,0.84,0.99,north_city,BLI ESD YCD YVR YXX
+YWG,Winnipeg,CA,north_america,49.883,-97.166,632,1.00,0.60,0.99,north_city,YWG
+YXE,Saskatoon,CA,north_america,52.170,-106.670,199,1.00,0.47,1.59,north_city,YXE
+YXH,Medicine Hat,CA,north_america,50.033,-110.683,63,1.00,0.35,0.99,north_city,YXH
+YXS,Prince George,CA,north_america,53.917,-122.767,66,1.00,0.35,0.99,north_city,YXS
+YXU,London,CA,north_america,42.970,-81.250,347,1.00,0.54,0.99,north_city,YXU
+YYA,Yueyang,CN,east_asia_pacific,29.382,113.098,826,0.43,0.48,0.77,north_city,YYA
+YYB,North Bay,CA,north_america,46.300,-79.450,50,1.00,0.33,0.99,north_city,YYB
+YYC,Calgary,CA,north_america,51.085,-114.082,1110,1.00,0.76,0.99,north_city,YYC
+YYF,Penticton,CA,north_america,49.500,-119.583,38,1.00,0.29,0.99,north_city,YYF
+YYG,Charlottetown,CA,north_america,46.249,-63.131,42,1.00,0.31,0.99,north_city,YYG
+YYJ,Victoria,CA,north_america,48.433,-123.350,290,1.00,0.52,1.59,north_city,FRD YYJ
+YYT,St. John's,CA,north_america,47.585,-52.681,131,1.00,0.43,1.59,north_city,YYT
+YYY,Rimouski,CA,north_america,48.434,-68.517,36,1.00,0.29,0.99,north_city,YYY
+YZY,Zhangye,CN,east_asia_pacific,38.930,100.450,231,0.43,0.32,0.77,north_city,YZY
+ZAD,Zadar,HR,europe_central_asia,44.120,15.262,71,0.77,0.32,2.20,north_resort,ZAD
+ZAG,Zagreb,HR,europe_central_asia,45.800,16.000,723,0.77,0.80,1.89,north_warm,ZAG
+ZAH,Zahedan,IR,middle_east_north_africa,29.500,60.830,599,0.30,0.32,1.29,north_warm,ZAH
+ZAL,Valdivia,CL,latin_america_caribbean,-39.795,-73.245,160,0.53,0.33,0.76,south_city,ZAL
+ZAM,Zamboanga,PH,east_asia_pacific,6.922,122.078,773,0.19,0.31,0.71,tropical,ZAM
+ZAT,Zhaotang,CN,east_asia_pacific,27.322,103.718,809,0.43,0.48,0.77,north_city,ZAT
+ZAZ,Zaragoza,ES,europe_central_asia,41.650,-0.890,649,0.85,0.56,1.27,north_warm,ZAZ
+ZBR,Chabahar,IR,middle_east_north_africa,25.300,60.630,66,0.30,0.19,0.69,north_city,ZBR
+ZCL,Zacatecas,MX,latin_america_caribbean,22.770,-102.580,234,0.38,0.30,0.99,tropical,ZCL
+ZCO,Temuco,CL,latin_america_caribbean,-38.730,-72.580,266,0.53,0.37,1.36,south_warm,ZCO
+ZHA,Zhanjiang,CN,east_asia_pacific,21.202,110.378,1590,0.43,0.53,0.77,tropical,ZHA
+ZIG,Ziguinchor,SN,sub_saharan_africa,12.590,-16.290,192,0.09,0.14,0.73,tropical,CSK ZIG
+ZIH,Petatlán,MX,latin_america_caribbean,17.520,-101.270,32,0.38,0.17,1.59,tropical,ZIH
+ZLO,Manzanillo,MX,latin_america_caribbean,19.050,-104.323,111,0.38,0.25,0.99,tropical,ZLO
+ZND,Zinder,NE,sub_saharan_africa,13.800,8.983,230,0.05,0.11,0.55,tropical,ZND
+ZNZ,Zanzibar,TZ,sub_saharan_africa,-6.160,39.200,404,0.07,0.14,1.23,tropical,ZNZ
+ZOS,Osorno,CL,latin_america_caribbean,-40.570,-73.160,154,0.53,0.33,0.76,south_city,ZOS
+ZQZ,Zhangjiakou,CN,east_asia_pacific,40.832,114.928,1046,0.43,0.50,0.77,north_city,ZQZ
+ZRH,Zürich,CH,europe_central_asia,47.382,8.548,1108,1.48,1.29,1.11,north_city,ACH FDH ZRH
+ZYI,Zunyi,CN,east_asia_pacific,27.702,106.918,849,0.43,0.48,0.77,north_city,WMT ZYI
+ZYL,Sylhet,BD,south_asia,24.904,91.874,237,0.15,0.19,1.03,north_city,ZYL
