@@ -5,6 +5,9 @@
 node_modules/
 /ui/dist/
 
+# TypeScript
+*.tsbuildinfo
+
 # Tauri
 /src-tauri/gen/schemas/
 
