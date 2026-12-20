@@ -212,39 +212,38 @@ fn airline_csv(reports: &[TurnReport]) -> String {
     out
 }
 
-/// Per-turn, per-route-direction metrics as CSV (money in cents).
+/// Per-turn, per-route-market metrics as CSV (money in cents). A route with
+/// stops serves several markets in each direction; each gets a row.
 fn route_csv(reports: &[TurnReport], data: &GameData) -> String {
     let mut out = String::from(
-        "year,month,route,from,to,aircraft_type,departures,seats,market_demand,route_demand,sold,boarded,\
-         denied,load_factor_bp,ticket_revenue_cents,route_profit_cents\n",
+        "year,month,route,stops,from,to,departures,market_demand,route_demand,economy_sold,boarded,\
+         denied,ticket_revenue_cents,route_profit_cents\n",
     );
     for r in reports {
         for route in &r.routes {
-            let ends = [route.origin, route.destination];
-            for (i, d) in route.directions.iter().enumerate() {
-                let seats_flown = u64::from(d.departures) * u64::from(d.seats);
-                let load_factor_bp = (u64::from(d.settlement.boarded) * 10000)
-                    .checked_div(seats_flown)
-                    .unwrap_or(0);
+            let stops: Vec<&str> = route
+                .stops
+                .iter()
+                .map(|&s| data.airport(s).iata_code.as_str())
+                .collect();
+            for (i, m) in route.markets.iter().enumerate() {
                 let _ = writeln!(
                     out,
-                    "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                    "{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
                     r.date.year,
                     r.date.month,
                     route.route.0,
-                    data.airport(ends[i]).iata_code,
-                    data.airport(ends[1 - i]).iata_code,
-                    data.aircraft_type(route.aircraft_type).type_code,
-                    d.departures,
-                    d.seats,
-                    d.market_demand,
-                    d.route_demand,
-                    d.settlement.sold_total(),
-                    d.settlement.boarded,
-                    d.settlement.denied,
-                    load_factor_bp,
-                    d.settlement.ticket_revenue_cents,
-                    // Route profit covers both directions; write it on the outbound row only.
+                    stops.join("-"),
+                    stops[usize::from(m.from_stop)],
+                    stops[usize::from(m.to_stop)],
+                    m.departures,
+                    m.market_demand,
+                    m.route_demand,
+                    m.economy.sold_total(),
+                    m.boarded(),
+                    m.economy.denied,
+                    m.ticket_revenue_cents(),
+                    // Route profit covers every market; write it on the first row only.
                     if i == 0 { route.ledger.profit() } else { 0 }
                 );
             }
@@ -256,6 +255,7 @@ fn route_csv(reports: &[TurnReport], data: &GameData) -> String {
 /// Prints the margin table of the `economics` subcommand, or with a type
 /// code, that type's leased ledger by category at 70% and 100%.
 fn economics(detail: Option<&str>) -> Result<(), String> {
+    use sim_core::cabin::reference_layout;
     use sim_core::economics::{
         FleetEntry, Holding, TYPICAL_YIELD_SHARE, fleet_month, margin, round_trips_per_week, scenario_fleet,
         typical_stage_km,
@@ -272,6 +272,7 @@ fn economics(detail: Option<&str>) -> Result<(), String> {
             .ok_or_else(|| format!("unknown aircraft type {code}"))?;
         let entry = FleetEntry {
             aircraft_type: t,
+            cabin: reference_layout(t, rules),
             count: 1,
             age_months: if t.in_production { 0 } else { t.used_min_age_years * 12 },
             holding: Holding::Leased,
@@ -311,6 +312,7 @@ fn economics(detail: Option<&str>) -> Result<(), String> {
         let age_months = if t.in_production { 0 } else { t.used_min_age_years * 12 };
         let entry = |holding| FleetEntry {
             aircraft_type: t,
+            cabin: reference_layout(t, rules),
             count: 1,
             age_months,
             holding,

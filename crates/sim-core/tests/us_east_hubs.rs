@@ -43,22 +43,22 @@ fn every_route_leaves_a_hub_for_a_distant_world_top_airport() {
     let hubs: BTreeSet<_> = HUBS.iter().map(|code| data.airport_id(code).unwrap()).collect();
     let mut origins = BTreeSet::new();
     for route in &world.routes {
-        let (origin, destination) = (data.airport(route.origin), data.airport(route.destination));
-        assert!(hubs.contains(&route.origin), "{} is not a hub", origin.iata_code);
+        let (origin, destination) = (data.airport(route.origin()), data.airport(route.destination()));
+        assert!(hubs.contains(&route.origin()), "{} is not a hub", origin.iata_code);
         assert!(
-            route.distance_km > MIN_DISTANCE_KM,
+            route.flown_km() > MIN_DISTANCE_KM,
             "{}-{} is {} km",
             origin.iata_code,
             destination.iata_code,
-            route.distance_km
+            route.flown_km()
         );
         assert_eq!(
-            data.airport_importance[route.destination.index()].tier,
+            data.airport_importance[route.destination().index()].tier,
             AirportTier::WorldTop,
             "{} is not a world top-100 airport",
             destination.iata_code
         );
-        origins.insert(route.origin);
+        origins.insert(route.origin());
     }
     assert_eq!(origins, hubs);
     assert!(world.routes.len() >= 100, "{} routes", world.routes.len());

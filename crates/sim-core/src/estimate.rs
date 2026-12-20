@@ -23,9 +23,9 @@ use crate::world::World;
 pub struct RouteOutlook {
     /// Passengers flown, both directions.
     pub passengers: u32,
-    /// Seats flown, both directions.
+    /// Seats flown over all segments.
     pub seats: u32,
-    /// Passenger load factor over both directions. Unit: basis points.
+    /// Passenger load factor (passenger-km over seat-km). Unit: basis points.
     pub load_factor_bp: u32,
     /// Revenue. Unit: cents.
     pub revenue_cents: i64,
@@ -36,14 +36,10 @@ pub struct RouteOutlook {
 impl RouteOutlook {
     /// Summarises a route's report.
     pub fn from_report(report: &RouteReport) -> RouteOutlook {
-        let passengers: u32 = report.directions.iter().map(|d| d.settlement.boarded).sum();
-        let seats: u32 = report.directions.iter().map(|d| d.departures * d.seats).sum();
         RouteOutlook {
-            passengers,
-            seats,
-            load_factor_bp: (u64::from(passengers) * 10000)
-                .checked_div(u64::from(seats))
-                .unwrap_or(0) as u32,
+            passengers: report.passengers(),
+            seats: report.seats(),
+            load_factor_bp: report.load_factor_bp(),
             revenue_cents: report.ledger.revenue(),
             profit_cents: report.ledger.profit(),
         }

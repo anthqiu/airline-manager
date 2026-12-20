@@ -114,8 +114,11 @@ quality = 0.55
 # Outside fare as a fraction of the reference fare, per segment. Range: > 0.
 business_fare_ratio = 1.0
 leisure_fare_ratio = 0.8
-# Outside trip time as a multiple of the direct block time. Range: >= 1.0.
+# Outside trip time as a multiple of a direct flight's block time, which is
+# taken at cruise_kmh plus the taxi time. Range: >= 1.0.
 time_factor = 1.1
+# Cruise speed of the direct flight the outside option is compared with. Unit: km/h. Range: > 0.
+cruise_kmh = 830.0
 
 # ---------------------------------------------------------------------------
 # Fares and booking (revenue management simplified to a fare ladder,
@@ -125,7 +128,8 @@ time_factor = 1.1
 # Reference one-way economy fare: base + per_km * distance. Unit: cents, cents per km.
 reference_base_cents = 9500
 reference_cents_per_km = 9.5
-# The player may set a base fare within this fraction of the suggested fare. Range: 0.0..=1.0.
+# The player sets a route fare level within this fraction of the suggested fare
+# (the fare level applies to every market of the route). Range: 0.0..=1.0.
 max_adjustment = 0.3
 # Fare ladder: multipliers of the base fare for the four economy buckets
 # (saver, discount, standard, flex). Strictly increasing, all > 0.
@@ -252,7 +256,8 @@ brand_window_months = 12
 # Fleet.
 # ---------------------------------------------------------------------------
 [fleet]
-# Turns from signing a dry lease to delivery. Range: 0..=12.
+# Turns from signing a lease (new or used aircraft) to delivery. Every lease is a
+# dry lease: the airline flies the aircraft with its own crews. Range: 0..=12.
 dry_lease_delivery_turns = 1
 # Minimum dry-lease term. Unit: turns. Range: 1..=240.
 dry_lease_min_term_turns = 24
@@ -262,8 +267,8 @@ early_return_penalty_share = 0.5
 depreciation_years = 25
 # Residual value at the end of depreciation, as a fraction of list price. Range: 0.0..=1.0.
 residual_share = 0.1
-# Turns from ordering a new aircraft to delivery (gameplay doc: 12-36). Range: 0..=60.
-purchase_delivery_turns = 12
+# Turns from ordering a new aircraft to delivery. Range: 0..=60.
+purchase_delivery_turns = 6
 # Share of the list price paid as a deposit when ordering; the rest is paid on delivery. Range: 0.0..=1.0.
 purchase_deposit_share = 0.2
 # Discount on book value when selling an owned aircraft. Range: 0.0..=1.0.
@@ -275,8 +280,137 @@ used_max_age_years = 30
 used_rent_decline_per_year = 0.035
 # Lowest used rent as a share of the new rent. Range: 0.0..=1.0.
 used_rent_floor_share = 0.3
-# Turns from signing for a used aircraft (lease or purchase) to delivery. Range: 0..=12.
-used_delivery_turns = 1
+# Turns from buying a used aircraft to delivery. Range: 0..=12.
+used_delivery_turns = 2
+
+# ---------------------------------------------------------------------------
+# Routes with stops: a route is a list of airports flown out and back
+# (A-B-C flies A-B, B-C, C-B, B-A). Every pair of stops in flying order is a
+# market the route serves.
+# ---------------------------------------------------------------------------
+[network]
+# Most airports on one route, the two ends included. Range: 2..=6.
+max_route_airports = 4
+
+# ---------------------------------------------------------------------------
+# Cabins: four classes (first, business, premium economy, economy). A cabin
+# layout is a row count per class. The seating length of a type is
+# ceil(seats_max / abreast_economy) * economy_pitch_in[compact]: all-economy
+# at compact legroom fills it with seats_max seats. Each row of a class takes
+# its pitch; narrow bodies have no first class.
+# ---------------------------------------------------------------------------
+[cabin]
+# Seat pitch of first class (wide bodies only). Unit: inches. Range: 30..=120.
+first_pitch_in = 78
+# Seat pitch of business class on narrow and wide bodies. Unit: inches. Range: 28..=100.
+business_pitch_narrow_in = 36
+business_pitch_wide_in = 46
+# Seat pitch of premium economy on narrow and wide bodies. Unit: inches. Range: 28..=60.
+premium_economy_pitch_narrow_in = 35
+premium_economy_pitch_wide_in = 38
+# Economy pitch for the three legroom options: compact, standard, spacious.
+# Unit: inches. Strictly increasing, range 26..=40.
+economy_pitch_in = [28, 31, 34]
+# Quality (0..1 scale of the share model) added to a flight for its economy
+# legroom: compact, standard, spacious. Range of each: -0.2..=0.2.
+economy_legroom_quality = [-0.03, 0.0, 0.04]
+# Share of the passengers who find no seat in the cabin they want that buy the
+# next cabin down instead; the rest are lost. Passengers whose cabin is not
+# offered at all always buy the next cabin down. Range: 0.0..=1.0.
+spill_down_share = 0.7
+# Fare of first, business and premium economy as a multiple of the market
+# base fare, by route class of the market. Range of each: >= 1.0.
+fare_multiplier_regional = [3.0, 2.0, 1.3]
+fare_multiplier_continental = [4.0, 2.6, 1.4]
+fare_multiplier_long_haul = [6.0, 3.8, 1.6]
+# Share of each segment that wants first, business and premium economy, by
+# route class of the market; the rest wants economy. Each list sums to <= 1.
+business_demand_regional = [0.0, 0.25, 0.06]
+business_demand_continental = [0.0, 0.30, 0.08]
+business_demand_long_haul = [0.05, 0.40, 0.12]
+leisure_demand_regional = [0.0, 0.01, 0.03]
+leisure_demand_continental = [0.0, 0.02, 0.05]
+leisure_demand_long_haul = [0.003, 0.03, 0.10]
+# Catering and cabin service cost per passenger of first, business, premium
+# economy and economy, as a multiple of the service preset cost. Range: >= 0.
+service_cost_multiplier = [6.0, 3.5, 1.5, 1.0]
+# Cabin crew needed per seat of each class, as a multiple of an economy seat. Range: >= 0.
+crew_seat_weight = [4.0, 2.5, 1.2, 1.0]
+# Ancillary revenue per passenger of each class, as a multiple of the service
+# preset ancillary revenue. Range: >= 0.
+ancillary_multiplier = [0.0, 0.0, 0.5, 1.0]
+# Cost of refitting a cabin with a new layout, per seat of the new layout. Unit: cents.
+refit_cents_per_seat = 2000000
+
+# Cabin layout presets for a purpose (business trunk or leisure route) and a
+# route class. narrow and wide give the share of the seating length for
+# first, business and premium economy (narrow bodies: first must be 0);
+# economy fills the rest with the given legroom. Each share list sums to < 1.
+[cabin.presets.business_regional]
+narrow = [0.0, 0.12, 0.0]
+wide = [0.0, 0.15, 0.0]
+legroom = "standard"
+
+[cabin.presets.business_continental]
+narrow = [0.0, 0.18, 0.08]
+wide = [0.0, 0.25, 0.08]
+legroom = "standard"
+
+[cabin.presets.business_long_haul]
+narrow = [0.0, 0.30, 0.10]
+wide = [0.08, 0.32, 0.10]
+legroom = "standard"
+
+[cabin.presets.leisure_regional]
+narrow = [0.0, 0.0, 0.0]
+wide = [0.0, 0.0, 0.0]
+legroom = "compact"
+
+[cabin.presets.leisure_continental]
+narrow = [0.0, 0.06, 0.0]
+wide = [0.0, 0.08, 0.06]
+legroom = "compact"
+
+[cabin.presets.leisure_long_haul]
+narrow = [0.0, 0.10, 0.08]
+wide = [0.0, 0.12, 0.10]
+legroom = "standard"
+
+# ---------------------------------------------------------------------------
+# Retrofits. Each can be chosen when ordering or leasing an aircraft, or added
+# later (the aircraft is then out of service for downtime_turns). A retrofit
+# costs price_share of the type list price plus price_cents, and monthly_cents
+# per month while the aircraft is in the fleet. fuel_burn_factor and
+# range_factor multiply the type figures; quality_bonus is added to the
+# quality (0..1 scale) of every flight the aircraft flies.
+# ---------------------------------------------------------------------------
+[retrofit]
+# Turns an aircraft spends out of service for a retrofit or a cabin refit. Range: 0..=12.
+downtime_turns = 1
+
+[retrofit.efficient_engines]
+price_share = 0.06
+price_cents = 0
+monthly_cents = 0
+fuel_burn_factor = 0.88
+range_factor = 1.08
+quality_bonus = 0.0
+
+[retrofit.long_range_tank]
+price_share = 0.015
+price_cents = 0
+monthly_cents = 0
+fuel_burn_factor = 1.01
+range_factor = 1.15
+quality_bonus = 0.0
+
+[retrofit.wifi]
+price_share = 0.0
+price_cents = 50000000
+monthly_cents = 1500000
+fuel_burn_factor = 1.0
+range_factor = 1.0
+quality_bonus = 0.12
 
 # ---------------------------------------------------------------------------
 # Finance.

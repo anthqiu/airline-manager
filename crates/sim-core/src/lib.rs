@@ -23,6 +23,7 @@
 pub mod aircraft_type;
 pub mod airport;
 pub mod booking;
+pub mod cabin;
 pub mod calendar;
 pub mod city;
 pub mod command;

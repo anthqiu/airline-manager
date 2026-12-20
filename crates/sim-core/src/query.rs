@@ -1,17 +1,27 @@
 //! Read-only queries for the game screens.
 //!
 //! Every screen of the UI (company overview, route list and detail, fleet,
-//! schedule, market lookup, monthly report) reads one of the views built
+//! schedule, route planner, monthly report) reads one of the views built
 //! here. They contain display data and numbers the core has already
 //! computed, so the UI never has to apply a game rule itself. All views are
 //! serialised in camelCase and mirrored to TypeScript by `ts-rs`.
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 
+use crate::aircraft_type::{AircraftType, Body};
 use crate::airport::AirportSize;
+use crate::cabin::{
+    AircraftConfig, CabinClass, CabinError, CabinLayout, LayoutPreset, Legroom, Retrofits, check_layout,
+    fuel_burn_factor, pitch_in, preset_layout, range_km, retrofit_monthly_cents, retrofit_price_cents,
+    seating_length_in, seats, suggested_preset, total_seats, used_length_in,
+};
 use crate::calendar::GameDate;
 use crate::command::{
-    CommandError, credit_limit_cents, fare_band, purchase_deposit_cents, sale_proceeds_cents, used_age_range,
+    CommandError, config_range_km, credit_limit_cents, fare_level_band, longest_market_km, market_base_fare_cents,
+    modification_price_cents, purchase_deposit_cents, route_geometry, sale_proceeds_cents, suggested_fare_cents,
+    used_age_range,
 };
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
 use crate::estimate::RouteOutlook;
@@ -23,7 +33,8 @@ use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, Route
 use crate::importance::AirportTier;
 use crate::report::{TurnEvent, TurnReport};
 use crate::schedule::{
-    Direction, MINUTES_PER_WEEK, RotationMode, block_minutes, leg_airports, plan_airline, weekly_round_trip_capacity,
+    Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
+    weekly_round_trip_capacity,
 };
 use crate::world::{AircraftStatus, Ownership, Route, RouteClass, ServiceDefaults, ServicePreset, World};
 
@@ -86,7 +97,35 @@ pub fn airports(data: &GameData) -> Vec<AirportInfo> {
         .collect()
 }
 
-/// An aircraft type as offered for lease or purchase.
+/// A cabin layout preset applied to one type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct PresetLayout {
+    /// The preset.
+    pub preset: LayoutPreset,
+    /// The layout it gives the type.
+    pub layout: CabinLayout,
+    /// Seats per class (first, business, premium economy, economy).
+    pub seats: [u32; 4],
+    /// All seats.
+    pub total_seats: u32,
+}
+
+/// One-off prices of each retrofit on one type. Unit: cents.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RetrofitPrices {
+    /// Fuel-efficient engines.
+    pub efficient_engines_cents: i64,
+    /// Long-range fuel tank.
+    pub long_range_tank_cents: i64,
+    /// Onboard internet.
+    pub wifi_cents: i64,
+}
+
+/// An aircraft type as offered for purchase or lease.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
@@ -99,9 +138,25 @@ pub struct AircraftTypeInfo {
     pub name: String,
     /// Family; each extra family in a fleet adds fixed cost.
     pub family: String,
-    /// Seats in the standard layout.
-    pub seats: u32,
-    /// Range. Unit: km.
+    /// Narrow or wide body.
+    pub body: Body,
+    /// Most seats any layout may have.
+    pub seats_max: u32,
+    /// Seats per row per class (first, business, premium economy, economy);
+    /// 0 where the class cannot be fitted.
+    pub abreast: [u32; 4],
+    /// Length of cabin available for seat rows. Unit: inches.
+    pub seating_length_in: u32,
+    /// Seat pitch of first, business and premium economy (fixed), and of
+    /// economy at standard legroom. Unit: inches.
+    pub pitch_in: [u32; 4],
+    /// Economy pitch at compact, standard and spacious legroom. Unit: inches.
+    pub economy_pitch_in: [u32; 3],
+    /// The six layout presets, business first, each from short to long haul.
+    pub presets: Vec<PresetLayout>,
+    /// The preset suggested for this type and the airline's service defaults.
+    pub suggested_preset: LayoutPreset,
+    /// Range without retrofits. Unit: km.
     pub range_km: u32,
     /// Cruise speed. Unit: km/h.
     pub cruise_kmh: u32,
@@ -109,7 +164,7 @@ pub struct AircraftTypeInfo {
     pub min_turnaround_minutes: u32,
     /// New price. Unit: cents.
     pub list_price_cents: i64,
-    /// Dry-lease rent. Unit: cents per month.
+    /// Lease rent of a new aircraft. Unit: cents per month.
     pub dry_lease_cents_per_month: i64,
     /// Deposit paid when ordering one new. Unit: cents.
     pub purchase_deposit_cents: i64,
@@ -117,6 +172,8 @@ pub struct AircraftTypeInfo {
     pub in_production: bool,
     /// Used aircraft on the market, youngest first; empty if none.
     pub used_offers: Vec<UsedOffer>,
+    /// Retrofit prices on this type.
+    pub retrofit_prices: RetrofitPrices,
 }
 
 /// Price and rent of a used aircraft of one age.
@@ -130,8 +187,29 @@ pub struct UsedOffer {
     pub price_cents: i64,
     /// Deposit due when signing the purchase. Unit: cents.
     pub deposit_cents: i64,
-    /// Dry-lease rent. Unit: cents per month.
+    /// Lease rent. Unit: cents per month.
     pub dry_lease_cents_per_month: i64,
+}
+
+/// Effects of the retrofits, from the rules.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RetrofitTerms {
+    /// Turns an aircraft is out of service for a refit or retrofit.
+    pub downtime_turns: u32,
+    /// Fuel burn with efficient engines. Unit: basis points of the original.
+    pub efficient_engines_fuel_bp: u32,
+    /// Range with efficient engines. Unit: basis points of the original.
+    pub efficient_engines_range_bp: u32,
+    /// Fuel burn with the long-range tank. Unit: basis points of the original.
+    pub long_range_tank_fuel_bp: u32,
+    /// Range with the long-range tank. Unit: basis points of the original.
+    pub long_range_tank_range_bp: u32,
+    /// Monthly fee of onboard internet per aircraft. Unit: cents.
+    pub wifi_monthly_cents: i64,
+    /// Attractiveness bonus of onboard internet. Unit: basis points of quality.
+    pub wifi_quality_bp: u32,
 }
 
 /// Contract terms for leasing and buying aircraft, from the rules.
@@ -139,20 +217,22 @@ pub struct UsedOffer {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct FleetTerms {
-    /// Turns from signing a dry lease to delivery.
+    /// Turns from signing a lease to delivery, new or used.
     pub dry_lease_delivery_turns: u32,
-    /// Shortest dry-lease term. Unit: turns.
+    /// Shortest lease term. Unit: turns.
     pub dry_lease_min_term_turns: u32,
     /// Turns from ordering a new aircraft to delivery.
     pub purchase_delivery_turns: u32,
-    /// Turns from signing for a used aircraft to delivery.
+    /// Turns from buying a used aircraft to delivery.
     pub used_delivery_turns: u32,
-    /// Deposit paid when ordering. Unit: basis points of the list price.
+    /// Deposit paid when buying. Unit: basis points of the price.
     pub purchase_deposit_bp: u32,
     /// Discount on book value when selling. Unit: basis points.
     pub resale_discount_bp: u32,
     /// Early lease return penalty. Unit: basis points of the rent still owed.
     pub early_return_penalty_bp: u32,
+    /// Retrofit effects.
+    pub retrofits: RetrofitTerms,
 }
 
 /// Aircraft types and contract terms.
@@ -170,41 +250,86 @@ fn to_bp(fraction: f64) -> u32 {
     (fraction * 10000.0).round().max(0.0) as u32
 }
 
+fn type_info(t: &AircraftType, defaults: &ServiceDefaults, data: &GameData) -> AircraftTypeInfo {
+    let rules = &data.rules;
+    let only = |efficient_engines, long_range_tank, wifi| {
+        retrofit_price_cents(
+            t,
+            Retrofits {
+                efficient_engines,
+                long_range_tank,
+                wifi,
+            },
+            rules,
+        )
+    };
+    AircraftTypeInfo {
+        id: t.id,
+        type_code: t.type_code.clone(),
+        name: t.name.clone(),
+        family: t.family.clone(),
+        body: t.body,
+        seats_max: t.seats_max,
+        abreast: CabinClass::ALL.map(|c| t.abreast(c)),
+        seating_length_in: seating_length_in(t, rules),
+        pitch_in: CabinClass::ALL.map(|c| pitch_in(t, c, Legroom::Standard, rules)),
+        economy_pitch_in: [Legroom::Compact, Legroom::Standard, Legroom::Spacious]
+            .map(|l| pitch_in(t, CabinClass::Economy, l, rules)),
+        presets: LayoutPreset::ALL
+            .iter()
+            .map(|&preset| {
+                let layout = preset_layout(t, preset, rules);
+                PresetLayout {
+                    preset,
+                    layout,
+                    seats: seats(t, &layout),
+                    total_seats: total_seats(t, &layout),
+                }
+            })
+            .collect(),
+        suggested_preset: suggested_preset(t, defaults, rules),
+        range_km: t.range_km,
+        cruise_kmh: t.cruise_kmh,
+        min_turnaround_minutes: t.min_turnaround_minutes,
+        list_price_cents: t.list_price_cents,
+        dry_lease_cents_per_month: t.dry_lease_cents_per_month,
+        purchase_deposit_cents: purchase_deposit_cents(t.list_price_cents, data),
+        in_production: t.in_production,
+        used_offers: {
+            let (min_years, max_years) = used_age_range(t, data);
+            (min_years..=max_years)
+                .map(|age_years| {
+                    let price_cents = book_value_at_age_cents(t, age_years * 12, rules);
+                    UsedOffer {
+                        age_years,
+                        price_cents,
+                        deposit_cents: purchase_deposit_cents(price_cents, data),
+                        dry_lease_cents_per_month: lease_rent_at_age_cents(t, age_years * 12, rules),
+                    }
+                })
+                .collect()
+        },
+        retrofit_prices: RetrofitPrices {
+            efficient_engines_cents: only(true, false, false),
+            long_range_tank_cents: only(false, true, false),
+            wifi_cents: only(false, false, true),
+        },
+    }
+}
+
 /// Lists the aircraft types and the contract terms.
-pub fn aircraft_catalog(data: &GameData) -> AircraftCatalog {
+///
+/// # Arguments
+/// * `defaults` - The airline's service defaults, which pick each type's
+///   suggested layout preset.
+pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults) -> AircraftCatalog {
     let fleet = &data.rules.fleet;
+    let r = &data.rules.retrofit;
     AircraftCatalog {
         aircraft_types: data
             .aircraft_types
             .iter()
-            .map(|t| AircraftTypeInfo {
-                id: t.id,
-                type_code: t.type_code.clone(),
-                name: t.name.clone(),
-                family: t.family.clone(),
-                seats: t.seats_standard,
-                range_km: t.range_km,
-                cruise_kmh: t.cruise_kmh,
-                min_turnaround_minutes: t.min_turnaround_minutes,
-                list_price_cents: t.list_price_cents,
-                dry_lease_cents_per_month: t.dry_lease_cents_per_month,
-                purchase_deposit_cents: purchase_deposit_cents(t.list_price_cents, data),
-                in_production: t.in_production,
-                used_offers: {
-                    let (min_years, max_years) = used_age_range(t, data);
-                    (min_years..=max_years)
-                        .map(|age_years| {
-                            let price_cents = book_value_at_age_cents(t, age_years * 12, &data.rules);
-                            UsedOffer {
-                                age_years,
-                                price_cents,
-                                deposit_cents: purchase_deposit_cents(price_cents, data),
-                                dry_lease_cents_per_month: lease_rent_at_age_cents(t, age_years * 12, &data.rules),
-                            }
-                        })
-                        .collect()
-                },
-            })
+            .map(|t| type_info(t, defaults, data))
             .collect(),
         terms: FleetTerms {
             dry_lease_delivery_turns: fleet.dry_lease_delivery_turns,
@@ -214,7 +339,105 @@ pub fn aircraft_catalog(data: &GameData) -> AircraftCatalog {
             purchase_deposit_bp: to_bp(fleet.purchase_deposit_share),
             resale_discount_bp: to_bp(fleet.resale_discount),
             early_return_penalty_bp: to_bp(fleet.early_return_penalty_share),
+            retrofits: RetrofitTerms {
+                downtime_turns: r.downtime_turns,
+                efficient_engines_fuel_bp: to_bp(r.efficient_engines.fuel_burn_factor),
+                efficient_engines_range_bp: to_bp(r.efficient_engines.range_factor),
+                long_range_tank_fuel_bp: to_bp(r.long_range_tank.fuel_burn_factor),
+                long_range_tank_range_bp: to_bp(r.long_range_tank.range_factor),
+                wifi_monthly_cents: r.wifi.monthly_cents,
+                wifi_quality_bp: to_bp(r.wifi.quality_bonus),
+            },
         },
+    }
+}
+
+/// What a cabin layout and retrofits would give a type, for the cabin editor.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct CabinPreview {
+    /// Seats per class (first, business, premium economy, economy).
+    pub seats: [u32; 4],
+    /// All seats.
+    pub total_seats: u32,
+    /// Cabin length the rows take. Unit: inches.
+    pub used_length_in: u32,
+    /// Cabin length available. Unit: inches.
+    pub seating_length_in: u32,
+    /// Why the layout does not fit, if it does not.
+    pub problem: Option<CabinError>,
+    /// Range with the retrofits. Unit: km.
+    pub range_km: u32,
+    /// Fuel burn with the retrofits. Unit: basis points of the original.
+    pub fuel_burn_bp: u32,
+    /// Price of the retrofits when fitted before delivery. Unit: cents.
+    pub retrofit_price_cents: i64,
+    /// Monthly fees of the retrofits per aircraft. Unit: cents.
+    pub monthly_fee_cents: i64,
+    /// Price of changing the given aircraft to this layout and retrofits,
+    /// if an aircraft was given. Unit: cents.
+    pub modification_price_cents: Option<i64>,
+}
+
+/// Previews a cabin layout and retrofits on a type, or on one aircraft.
+///
+/// # Arguments
+/// * `aircraft` - An aircraft to price the modification for; its type
+///   replaces `aircraft_type`.
+///
+/// Returns `None` for an unknown type or aircraft.
+pub fn cabin_preview(
+    world: &World,
+    data: &GameData,
+    aircraft_type: AircraftTypeId,
+    cabin: &CabinLayout,
+    retrofits: Retrofits,
+    aircraft: Option<AircraftId>,
+) -> Option<CabinPreview> {
+    let rules = &data.rules;
+    let existing = match aircraft {
+        Some(id) => Some(world.aircraft.get(id.index())?),
+        None => None,
+    };
+    let type_id = existing.map_or(aircraft_type, |a| a.aircraft_type);
+    let t = data.aircraft_types.get(type_id.index())?;
+    Some(CabinPreview {
+        seats: seats(t, cabin),
+        total_seats: total_seats(t, cabin),
+        used_length_in: used_length_in(t, cabin, rules),
+        seating_length_in: seating_length_in(t, rules),
+        problem: check_layout(t, cabin, rules).err(),
+        range_km: range_km(t, retrofits, rules),
+        fuel_burn_bp: to_bp(fuel_burn_factor(retrofits, rules)),
+        retrofit_price_cents: retrofit_price_cents(t, retrofits, rules),
+        monthly_fee_cents: retrofit_monthly_cents(retrofits, rules),
+        modification_price_cents: existing.map(|a| modification_price_cents(t, a, cabin, retrofits, data)),
+    })
+}
+
+/// An aircraft configuration as shown in lists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct ConfigView {
+    /// The configuration.
+    pub config: AircraftConfig,
+    /// Seats per class (first, business, premium economy, economy).
+    pub seats: [u32; 4],
+    /// All seats.
+    pub total_seats: u32,
+    /// Range with its retrofits. Unit: km.
+    pub range_km: u32,
+}
+
+fn config_view(config: AircraftConfig, data: &GameData) -> ConfigView {
+    let t = data.aircraft_type(config.aircraft_type);
+    ConfigView {
+        config,
+        seats: seats(t, &config.cabin),
+        total_seats: total_seats(t, &config.cabin),
+        range_km: config_range_km(&config, data),
     }
 }
 
@@ -352,11 +575,12 @@ pub struct RouteMonth {
     pub date: GameDate,
     /// Passengers, seats, load factor, revenue and profit.
     pub outlook: RouteOutlook,
-    /// Market demand, both directions, all carriers. Unit: passengers per month.
+    /// Demand of every market the route serves, both directions, all
+    /// carriers. Unit: passengers per month.
     pub market_demand: u32,
-    /// Passengers who chose this route before capacity limits, both directions.
+    /// Passengers who chose this route before capacity limits, all markets.
     pub route_demand: u32,
-    /// Departures, both directions.
+    /// Departures over all segments.
     pub departures: u32,
     /// Passengers denied boarding.
     pub denied_boardings: u32,
@@ -367,16 +591,29 @@ pub struct RouteMonth {
 fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
     let r = report.routes.iter().find(|r| r.route == route)?;
     let outlook = RouteOutlook::from_report(r);
-    let tickets: i64 = r.directions.iter().map(|d| d.settlement.ticket_revenue_cents).sum();
+    let tickets: i64 = r.markets.iter().map(|m| m.ticket_revenue_cents()).sum();
     Some(RouteMonth {
         date: report.date,
         outlook,
-        market_demand: r.directions.iter().map(|d| d.market_demand).sum(),
-        route_demand: r.directions.iter().map(|d| d.route_demand).sum(),
-        departures: r.directions.iter().map(|d| d.departures).sum(),
-        denied_boardings: r.directions.iter().map(|d| d.settlement.denied).sum(),
+        market_demand: r.markets.iter().map(|m| m.market_demand).sum(),
+        route_demand: r.markets.iter().map(|m| m.route_demand).sum(),
+        departures: r.departures(),
+        denied_boardings: r.denied(),
         average_fare_cents: tickets.checked_div(i64::from(outlook.passengers)).unwrap_or(0),
     })
+}
+
+/// One configuration flying a route.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct AssignmentRow {
+    /// The configuration.
+    pub config: ConfigView,
+    /// Round trips per week the airline wants it to fly.
+    pub weekly_round_trips: u16,
+    /// Round trips per week the current plan fits onto aircraft of it.
+    pub scheduled_round_trips: u16,
 }
 
 /// One row of the route list.
@@ -386,29 +623,25 @@ fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
 pub struct RouteRow {
     /// Route ID.
     pub id: RouteId,
-    /// First airport.
-    pub origin: AirportId,
-    /// Second airport.
-    pub destination: AirportId,
-    /// IATA code of the first airport.
-    pub origin_code: String,
-    /// IATA code of the second airport.
-    pub destination_code: String,
-    /// Great-circle distance. Unit: km.
+    /// Airports in outbound order.
+    pub stops: Vec<AirportId>,
+    /// Their IATA codes.
+    pub stop_codes: Vec<String>,
+    /// Length of every leg, outbound. Unit: km.
+    pub leg_km: Vec<u32>,
+    /// Length flown one way over every leg. Unit: km.
     pub distance_km: u32,
-    /// Aircraft type flying the route.
-    pub aircraft_type: AircraftTypeId,
-    /// Its code.
-    pub aircraft_type_code: String,
-    /// Round trips per week the airline wants to fly.
+    /// Configurations flying the route.
+    pub assignments: Vec<AssignmentRow>,
+    /// Round trips per week the airline wants to fly, all configurations.
     pub weekly_round_trips: u16,
     /// Round trips per week the current plan fits onto aircraft.
     pub scheduled_round_trips: u16,
-    /// Economy base fare. Unit: cents.
-    pub base_fare_cents: i64,
+    /// Fare level. Unit: basis points of the suggested fare.
+    pub fare_level_bp: u16,
     /// Service preset of the route.
     pub service_preset: ServicePreset,
-    /// Class of the route by distance.
+    /// Class of the route by its longest market.
     pub route_class: RouteClass,
     /// Whether the route is still ramping up (opened during the game and
     /// flown for fewer months than the ramp-up lasts).
@@ -417,39 +650,74 @@ pub struct RouteRow {
     pub last_month: Option<RouteMonth>,
 }
 
-fn scheduled_round_trips(world: &World, data: &GameData, airline: AirlineId) -> Vec<(RouteId, u16)> {
-    let plan = plan_airline(world, data, airline);
-    let mut weekly: Vec<(RouteId, u16)> = Vec::new();
-    let manual = world
+/// Every rotation the airline's aircraft fly this month, manual and planned.
+fn current_rotations(world: &World, data: &GameData, airline: AirlineId) -> Vec<(AircraftId, Vec<RotationLeg>)> {
+    let mut plan = plan_airline(world, data, airline);
+    world
         .available_aircraft(airline)
-        .filter(|a| a.rotation_mode == RotationMode::Manual)
-        .flat_map(|a| a.rotation.iter().copied());
-    let auto = plan.rotations.values().flat_map(|legs| legs.iter().copied());
-    for leg in manual.chain(auto).filter(|l| l.direction == Direction::Out) {
-        match weekly.iter_mut().find(|(r, _)| *r == leg.route) {
-            Some((_, n)) => *n += 1,
-            None => weekly.push((leg.route, 1)),
+        .map(|a| {
+            let legs = match a.rotation_mode {
+                RotationMode::Manual => a.rotation.clone(),
+                RotationMode::Auto => plan.rotations.remove(&a.id).unwrap_or_default(),
+            };
+            (a.id, legs)
+        })
+        .collect()
+}
+
+/// Round trips per week scheduled per route and configuration: every
+/// round trip flies segment 0 exactly once.
+fn scheduled_round_trips(
+    world: &World,
+    data: &GameData,
+    airline: AirlineId,
+) -> BTreeMap<(RouteId, AircraftConfig), u16> {
+    let mut weekly = BTreeMap::new();
+    for (id, legs) in current_rotations(world, data, airline) {
+        let config = world.aircraft[id.index()].config();
+        for leg in legs.iter().filter(|l| l.segment == 0) {
+            *weekly.entry((leg.route, config)).or_insert(0) += 1;
         }
     }
     weekly
 }
 
-fn route_row(route: &Route, data: &GameData, scheduled: &[(RouteId, u16)], last: Option<&TurnReport>) -> RouteRow {
+fn route_class(route: &Route, data: &GameData) -> RouteClass {
+    RouteClass::of(longest_market_km(data, &route.stops), &data.rules.service.route_class)
+}
+
+fn stop_codes(stops: &[AirportId], data: &GameData) -> Vec<String> {
+    stops.iter().map(|&s| data.airport(s).iata_code.clone()).collect()
+}
+
+fn route_row(
+    route: &Route,
+    data: &GameData,
+    scheduled: &BTreeMap<(RouteId, AircraftConfig), u16>,
+    last: Option<&TurnReport>,
+) -> RouteRow {
     let ramp_months = data.rules.demand.ramp_up.len() as u32;
+    let assignments: Vec<AssignmentRow> = route
+        .assignments
+        .iter()
+        .map(|a| AssignmentRow {
+            config: config_view(a.config, data),
+            weekly_round_trips: a.weekly_round_trips,
+            scheduled_round_trips: scheduled.get(&(route.id, a.config)).copied().unwrap_or(0),
+        })
+        .collect();
     RouteRow {
         id: route.id,
-        origin: route.origin,
-        destination: route.destination,
-        origin_code: data.airport(route.origin).iata_code.clone(),
-        destination_code: data.airport(route.destination).iata_code.clone(),
-        distance_km: route.distance_km,
-        aircraft_type: route.aircraft_type,
-        aircraft_type_code: data.aircraft_type(route.aircraft_type).type_code.clone(),
-        weekly_round_trips: route.weekly_round_trips,
+        stops: route.stops.clone(),
+        stop_codes: stop_codes(&route.stops, data),
+        leg_km: route.leg_km.clone(),
+        distance_km: route.flown_km(),
+        weekly_round_trips: route.weekly_round_trips().min(u32::from(u16::MAX)) as u16,
+        scheduled_round_trips: assignments.iter().map(|a| a.scheduled_round_trips).sum(),
+        assignments,
+        fare_level_bp: route.fare_level_bp,
         service_preset: route.service_preset,
-        route_class: RouteClass::of(route.distance_km, &data.rules.service.route_class),
-        scheduled_round_trips: scheduled.iter().find(|(r, _)| *r == route.id).map_or(0, |&(_, n)| n),
-        base_fare_cents: route.base_fare_cents,
+        route_class: route_class(route, data),
         is_ramping_up: !route.established && route.months_operated < ramp_months,
         last_month: last.and_then(|report| route_month(report, route.id)),
     }
@@ -468,6 +736,102 @@ pub fn route_list(world: &World, data: &GameData, airline: AirlineId, last: Opti
         .collect()
 }
 
+/// A configuration that can fly a route, with how much it can fly.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct ConfigOption {
+    /// The configuration.
+    pub config: ConfigView,
+    /// Aircraft of it that can fly this month.
+    pub available: u32,
+    /// Block time of every segment in round-trip order. Unit: minutes.
+    pub block_minutes: Vec<u32>,
+    /// Round trips one aircraft can fly per week, placed back to back
+    /// within the curfew; the planner decides the real number.
+    pub round_trips_per_aircraft_per_week: u32,
+}
+
+/// The configurations an airline can put on a route with these legs:
+/// those it has aircraft of this month whose range covers every leg, plus
+/// `keep` (already assigned), sorted by configuration.
+fn config_options(
+    world: &World,
+    data: &GameData,
+    airline: AirlineId,
+    leg_km: &[u32],
+    keep: &[AircraftConfig],
+) -> Vec<ConfigOption> {
+    let mut available: BTreeMap<AircraftConfig, u32> = keep.iter().map(|&c| (c, 0)).collect();
+    for a in world.available_aircraft(airline) {
+        *available.entry(a.config()).or_insert(0) += 1;
+    }
+    let longest = leg_km.iter().copied().max().unwrap_or(0);
+    let ops = &data.rules.ops;
+    available
+        .into_iter()
+        .filter(|(config, count)| keep.contains(config) || (*count > 0 && config_range_km(config, data) >= longest))
+        .map(|(config, count)| {
+            let t = data.aircraft_type(config.aircraft_type);
+            let blocks = leg_round_trip_blocks(leg_km, t, data);
+            ConfigOption {
+                config: config_view(config, data),
+                available: count,
+                round_trips_per_aircraft_per_week: weekly_round_trip_capacity(&blocks, t.min_turnaround_minutes, ops),
+                block_minutes: blocks,
+            }
+        })
+        .collect()
+}
+
+/// One market a route serves, both directions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RouteMarket {
+    /// Index of the first stop of the pair.
+    pub from_stop: u8,
+    /// Index of the second stop of the pair.
+    pub to_stop: u8,
+    /// IATA code of the first stop.
+    pub from_code: String,
+    /// IATA code of the second stop.
+    pub to_code: String,
+    /// Airport-to-airport distance. Unit: km.
+    pub distance_km: u32,
+    /// Suggested economy base fare. Unit: cents.
+    pub suggested_fare_cents: i64,
+    /// Economy base fare at the route's fare level. Unit: cents.
+    pub base_fare_cents: i64,
+    /// Economy fare bucket prices, cheapest first. Unit: cents.
+    pub bucket_fares_cents: [i64; 4],
+    /// First, business and premium economy fares. Unit: cents.
+    pub premium_fares_cents: [i64; 3],
+    /// Last month's passengers, both directions, if it flew.
+    pub last_month_passengers: Option<u32>,
+    /// Last month's demand, both directions, all carriers, if it flew.
+    pub last_month_demand: Option<u32>,
+}
+
+/// One segment of a route, with last month's seats and passengers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RouteSegment {
+    /// Segment number in round-trip order.
+    pub segment: u8,
+    /// IATA code of the departure airport.
+    pub from_code: String,
+    /// IATA code of the arrival airport.
+    pub to_code: String,
+    /// Length. Unit: km.
+    pub distance_km: u32,
+    /// Seats flown last month per class (first, business, premium economy, economy).
+    pub seats: [u32; 4],
+    /// Passengers on board last month per class.
+    pub boarded: [u32; 4],
+}
+
 /// Everything the route detail screen shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
@@ -475,26 +839,36 @@ pub fn route_list(world: &World, data: &GameData, airline: AirlineId, last: Opti
 pub struct RouteDetail {
     /// The list row.
     pub row: RouteRow,
-    /// Suggested base fare for the distance. Unit: cents.
-    pub suggested_fare_cents: i64,
-    /// Lowest allowed base fare. Unit: cents.
-    pub min_fare_cents: i64,
-    /// Highest allowed base fare. Unit: cents.
-    pub max_fare_cents: i64,
-    /// Price of each fare bucket at the current base fare, cheapest first. Unit: cents.
-    pub bucket_fares_cents: [i64; 4],
+    /// Lowest allowed fare level. Unit: basis points.
+    pub min_fare_level_bp: u16,
+    /// Highest allowed fare level. Unit: basis points.
+    pub max_fare_level_bp: u16,
+    /// Markets served: every pair of stops that is a market, in stop order.
+    pub markets: Vec<RouteMarket>,
+    /// Segments in round-trip order.
+    pub segments: Vec<RouteSegment>,
     /// Seats protected for the top buckets. Unit: basis points.
     pub protection_bp: u16,
     /// Overbooking rate. Unit: basis points.
     pub overbooking_bp: u16,
     /// Highest allowed overbooking rate. Unit: basis points.
     pub max_overbooking_bp: u16,
-    /// Block time of one leg with the current type. Unit: minutes.
-    pub block_minutes: u32,
-    /// Types whose range covers the route, in ID order.
-    pub eligible_types: Vec<AircraftTypeId>,
+    /// Configurations that can fly the route (the assigned ones included).
+    pub config_options: Vec<ConfigOption>,
     /// Results of every month the route flew, oldest first.
     pub history: Vec<RouteMonth>,
+}
+
+/// Fares of one market at a fare level: base, buckets and premium cabins.
+fn market_fares(distance_km: u32, fare_level_bp: u16, data: &GameData) -> (i64, [i64; 4], [i64; 3]) {
+    let base = market_base_fare_cents(distance_km, fare_level_bp, data);
+    let class = RouteClass::of(distance_km, &data.rules.service.route_class);
+    let premium = data.rules.cabin.fare_multipliers(class);
+    (
+        base,
+        data.rules.fares.ladder.map(|m| (base as f64 * m).round() as i64),
+        premium.map(|m| (base as f64 * m).round() as i64),
+    )
 }
 
 /// Builds the detail view of one open route of `airline`.
@@ -509,31 +883,69 @@ pub fn route_detail(
 ) -> Option<RouteDetail> {
     let r = world.route(route).filter(|r| r.is_open && r.airline == airline)?;
     let scheduled = scheduled_round_trips(world, data, airline);
-    let (suggested, min, max) = fare_band(r.distance_km, data);
+    let (min_bp, max_bp) = fare_level_band(data);
+    let last = reports
+        .last()
+        .and_then(|rep| rep.routes.iter().find(|x| x.route == route));
+    let mut markets = Vec::new();
+    for i in 0..r.stops.len() {
+        for j in i + 1..r.stops.len() {
+            let (ci, cj) = (r.stop_cities[i], r.stop_cities[j]);
+            if data.market_id(ci, cj).is_none() || data.market_id(cj, ci).is_none() {
+                continue;
+            }
+            let distance_km =
+                great_circle_km(data.airport(r.stops[i]).position, data.airport(r.stops[j]).position).round() as u32;
+            let (base, buckets, premium) = market_fares(distance_km, r.fare_level_bp, data);
+            let flown = last.map(|rep| {
+                rep.markets
+                    .iter()
+                    .filter(|m| {
+                        let pair = (usize::from(m.from_stop), usize::from(m.to_stop));
+                        pair == (i, j) || pair == (j, i)
+                    })
+                    .fold((0, 0), |(p, d), m| (p + m.boarded(), d + m.market_demand))
+            });
+            markets.push(RouteMarket {
+                from_stop: i as u8,
+                to_stop: j as u8,
+                from_code: data.airport(r.stops[i]).iata_code.clone(),
+                to_code: data.airport(r.stops[j]).iata_code.clone(),
+                distance_km,
+                suggested_fare_cents: suggested_fare_cents(distance_km, data),
+                base_fare_cents: base,
+                bucket_fares_cents: buckets,
+                premium_fares_cents: premium,
+                last_month_passengers: flown.map(|f| f.0),
+                last_month_demand: flown.map(|f| f.1),
+            });
+        }
+    }
+    let segments = (0..r.segment_count())
+        .map(|s| {
+            let (from, to) = r.segment_airports(s);
+            let flown = last.and_then(|rep| rep.segments.iter().find(|x| usize::from(x.segment) == s));
+            RouteSegment {
+                segment: s as u8,
+                from_code: data.airport(from).iata_code.clone(),
+                to_code: data.airport(to).iata_code.clone(),
+                distance_km: r.segment_km(s),
+                seats: flown.map_or([0; 4], |x| x.seats),
+                boarded: flown.map_or([0; 4], |x| x.boarded),
+            }
+        })
+        .collect();
+    let assigned: Vec<AircraftConfig> = r.assignments.iter().map(|a| a.config).collect();
     Some(RouteDetail {
         row: route_row(r, data, &scheduled, reports.last()),
-        suggested_fare_cents: suggested,
-        min_fare_cents: min,
-        max_fare_cents: max,
-        bucket_fares_cents: data
-            .rules
-            .fares
-            .ladder
-            .map(|m| (r.base_fare_cents as f64 * m).round() as i64),
+        min_fare_level_bp: min_bp,
+        max_fare_level_bp: max_bp,
+        markets,
+        segments,
         protection_bp: r.protection_bp,
         overbooking_bp: r.overbooking_bp,
         max_overbooking_bp: data.rules.booking.max_overbooking_bp,
-        block_minutes: block_minutes(
-            r.distance_km,
-            data.aircraft_type(r.aircraft_type),
-            data.rules.ops.taxi_minutes,
-        ),
-        eligible_types: data
-            .aircraft_types
-            .iter()
-            .filter(|t| t.range_km >= r.distance_km)
-            .map(|t| t.id)
-            .collect(),
+        config_options: config_options(world, data, airline, &r.leg_km, &assigned),
         history: reports.iter().filter_map(|report| route_month(report, route)).collect(),
     })
 }
@@ -548,7 +960,7 @@ pub enum OwnershipView {
         /// Book value. Unit: cents.
         book_value_cents: i64,
     },
-    /// Dry-leased.
+    /// Leased.
     DryLease {
         /// Rent. Unit: cents per month.
         rent_cents_per_month: i64,
@@ -568,10 +980,14 @@ pub struct FleetRow {
     pub aircraft_type: AircraftTypeId,
     /// Type code.
     pub aircraft_type_code: String,
+    /// Configuration: type, cabin layout and retrofits.
+    pub config: ConfigView,
     /// Owned or leased.
     pub ownership: OwnershipView,
     /// First month the aircraft can fly; `None` once delivered.
     pub delivery: Option<GameDate>,
+    /// First month it flies again after a refit or retrofit; `None` when not in the hangar.
+    pub modification_until: Option<GameDate>,
     /// Balance due on delivery. Unit: cents.
     pub balance_due_cents: i64,
     /// Age. Unit: months.
@@ -586,6 +1002,18 @@ pub struct FleetRow {
     pub return_penalty_cents: Option<i64>,
     /// Cash from selling it now, if it is a delivered owned aircraft. Unit: cents.
     pub sale_proceeds_cents: Option<i64>,
+    /// Whether it can be refitted or retrofitted now (delivered and not in the hangar).
+    pub can_modify: bool,
+}
+
+fn weekly_block(legs: &[RotationLeg], world: &World, data: &GameData, t: &AircraftType) -> u32 {
+    legs.iter()
+        .filter_map(|l| {
+            let route = world.route(l.route)?;
+            (usize::from(l.segment) < route.segment_count())
+                .then(|| segment_block_minutes(route, usize::from(l.segment), t, data))
+        })
+        .sum()
 }
 
 /// Lists an airline's aircraft that have not left the fleet, in ID order.
@@ -594,33 +1022,27 @@ pub struct FleetRow {
 /// * `world` - The preview world (queued commands applied).
 pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow> {
     let turn = world.date.turn_index();
-    let plan = plan_airline(world, data, airline);
+    let rotations: BTreeMap<AircraftId, Vec<RotationLeg>> =
+        current_rotations(world, data, airline).into_iter().collect();
     world
         .aircraft
         .iter()
         .filter(|a| a.airline == airline && a.status != AircraftStatus::Gone)
         .map(|a| {
-            let legs = match a.rotation_mode {
-                RotationMode::Manual => a.rotation.as_slice(),
-                RotationMode::Auto => plan.rotations.get(&a.id).map_or(&[][..], Vec::as_slice),
-            };
-            let weekly_block_minutes = legs
-                .iter()
-                .filter_map(|l| world.route(l.route))
-                .map(|r| {
-                    block_minutes(
-                        r.distance_km,
-                        data.aircraft_type(r.aircraft_type),
-                        data.rules.ops.taxi_minutes,
-                    )
-                })
-                .sum();
+            let t = data.aircraft_type(a.aircraft_type);
+            let legs = rotations.get(&a.id).map_or(&[][..], Vec::as_slice);
             let (delivery, balance_due_cents) = match a.status {
                 AircraftStatus::OnOrder {
                     delivery_turn,
                     balance_due_cents,
                 } if delivery_turn > turn => (Some(GameDate::from_turn_index(delivery_turn)), balance_due_cents),
                 _ => (None, 0),
+            };
+            let modification_until = match a.status {
+                AircraftStatus::Modification { return_turn } if return_turn > turn => {
+                    Some(GameDate::from_turn_index(return_turn))
+                }
+                _ => None,
             };
             let delivered = a.status == AircraftStatus::Active;
             let (ownership, return_penalty_cents, sale_proceeds_cents) = match a.ownership {
@@ -651,17 +1073,70 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
             FleetRow {
                 id: a.id,
                 aircraft_type: a.aircraft_type,
-                aircraft_type_code: data.aircraft_type(a.aircraft_type).type_code.clone(),
+                aircraft_type_code: t.type_code.clone(),
+                config: config_view(a.config(), data),
                 ownership,
                 delivery,
+                modification_until,
                 balance_due_cents,
                 age_months: a.age_months,
                 rotation_mode: a.rotation_mode,
                 weekly_legs: legs.len() as u32,
-                weekly_block_minutes,
+                weekly_block_minutes: weekly_block(legs, world, data, t),
                 return_penalty_cents,
                 sale_proceeds_cents,
+                can_modify: delivered,
             }
+        })
+        .collect()
+}
+
+/// The aircraft of one configuration in an airline's fleet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct ConfigSummary {
+    /// The configuration.
+    pub config: ConfigView,
+    /// Aircraft of it that can fly this month.
+    pub available: u32,
+    /// Aircraft of it still on order or in the hangar.
+    pub coming: u32,
+    /// Round trips per week assigned to it over all routes.
+    pub assigned_round_trips: u32,
+}
+
+/// Lists the configurations of an airline's fleet, sorted by configuration.
+///
+/// One type with two cabin layouts or retrofit sets is two configurations,
+/// each with its own aircraft.
+pub fn fleet_configs(world: &World, data: &GameData, airline: AirlineId) -> Vec<ConfigSummary> {
+    let turn = world.date.turn_index();
+    let mut configs: BTreeMap<AircraftConfig, (u32, u32, u32)> = BTreeMap::new();
+    for a in world
+        .aircraft
+        .iter()
+        .filter(|a| a.airline == airline && a.status != AircraftStatus::Gone)
+    {
+        let entry = configs.entry(a.config()).or_default();
+        if a.is_available_at(turn) {
+            entry.0 += 1;
+        } else {
+            entry.1 += 1;
+        }
+    }
+    for route in world.open_routes(airline) {
+        for assignment in &route.assignments {
+            configs.entry(assignment.config).or_default().2 += u32::from(assignment.weekly_round_trips);
+        }
+    }
+    configs
+        .into_iter()
+        .map(|(config, (available, coming, assigned))| ConfigSummary {
+            config: config_view(config, data),
+            available,
+            coming,
+            assigned_round_trips: assigned,
         })
         .collect()
 }
@@ -673,7 +1148,9 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
 pub struct TimelineLeg {
     /// Route flown.
     pub route: RouteId,
-    /// Which way.
+    /// Segment of the route, in round-trip order.
+    pub segment: u8,
+    /// Outbound or back.
     pub direction: Direction,
     /// Departure. Unit: minutes from Monday 00:00 UTC.
     pub departure_minute: u32,
@@ -695,6 +1172,8 @@ pub struct AircraftTimeline {
     pub aircraft: AircraftId,
     /// Its type code.
     pub aircraft_type_code: String,
+    /// Its configuration.
+    pub config: ConfigView,
     /// Who plans the rotation.
     pub rotation_mode: RotationMode,
     /// Legs in departure order.
@@ -734,34 +1213,37 @@ pub struct ScheduleView {
 /// * `world` - The preview world (queued commands applied).
 pub fn schedule(world: &World, data: &GameData, airline: AirlineId) -> ScheduleView {
     let plan = plan_airline(world, data, airline);
-    let taxi = data.rules.ops.taxi_minutes;
-    let aircraft = world
-        .available_aircraft(airline)
-        .map(|a| {
-            let legs = match a.rotation_mode {
-                RotationMode::Manual => a.rotation.clone(),
-                RotationMode::Auto => plan.rotations.get(&a.id).cloned().unwrap_or_default(),
-            };
-            let legs: Vec<TimelineLeg> = legs
+    let aircraft = current_rotations(world, data, airline)
+        .into_iter()
+        .map(|(id, rotation)| {
+            let a = &world.aircraft[id.index()];
+            let t = data.aircraft_type(a.aircraft_type);
+            let legs: Vec<TimelineLeg> = rotation
                 .iter()
                 .filter_map(|leg| {
                     let route = world.route(leg.route)?;
-                    let (from, to) = leg_airports(route, leg.direction);
-                    let block = block_minutes(route.distance_km, data.aircraft_type(route.aircraft_type), taxi);
+                    let segment = usize::from(leg.segment);
+                    if segment >= route.segment_count() {
+                        return None;
+                    }
+                    let (from, to, direction) = route.segment_stops(segment);
+                    let block = segment_block_minutes(route, segment, t, data);
                     Some(TimelineLeg {
                         route: leg.route,
-                        direction: leg.direction,
+                        segment: leg.segment,
+                        direction,
                         departure_minute: u32::from(leg.departure_minute),
                         arrival_minute: u32::from(leg.departure_minute) + block,
-                        from_code: data.airport(from).iata_code.clone(),
-                        to_code: data.airport(to).iata_code.clone(),
+                        from_code: data.airport(route.stops[from]).iata_code.clone(),
+                        to_code: data.airport(route.stops[to]).iata_code.clone(),
                     })
                 })
                 .collect();
             let weekly_block_minutes: u32 = legs.iter().map(|l| l.arrival_minute - l.departure_minute).sum();
             AircraftTimeline {
-                aircraft: a.id,
-                aircraft_type_code: data.aircraft_type(a.aircraft_type).type_code.clone(),
+                aircraft: id,
+                aircraft_type_code: t.type_code.clone(),
+                config: config_view(a.config(), data),
                 rotation_mode: a.rotation_mode,
                 legs,
                 weekly_block_minutes,
@@ -779,46 +1261,21 @@ pub fn schedule(world: &World, data: &GameData, airline: AirlineId) -> ScheduleV
     }
 }
 
-/// How well an aircraft type suits a city pair.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-#[serde(rename_all = "camelCase")]
-pub struct TypeFit {
-    /// The type.
-    pub aircraft_type: AircraftTypeId,
-    /// Whether the distance is within its range.
-    pub in_range: bool,
-    /// Block time of one leg. Unit: minutes.
-    pub block_minutes: u32,
-    /// Round trips one aircraft can fly per week, placed back to back
-    /// within the curfew ([`weekly_round_trip_capacity`]); the planner
-    /// decides the real number.
-    ///
-    /// [`weekly_round_trip_capacity`]: crate::schedule::weekly_round_trip_capacity
-    pub round_trips_per_aircraft_per_week: u32,
-}
-
-/// What the player sees after picking two airports on the map.
+/// One market between two stops of a planned route.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
-pub struct MarketInfo {
-    /// First airport.
-    pub origin: AirportId,
-    /// Second airport.
-    pub destination: AirportId,
-    /// IATA code of the first airport.
-    pub origin_code: String,
-    /// IATA code of the second airport.
-    pub destination_code: String,
-    /// City served by the first airport.
-    pub origin_city_name: Option<String>,
-    /// City served by the second airport.
-    pub destination_city_name: Option<String>,
-    /// Great-circle distance. Unit: km.
+pub struct PlanMarket {
+    /// Index of the first stop of the pair.
+    pub from_stop: u8,
+    /// Index of the second stop of the pair.
+    pub to_stop: u8,
+    /// IATA code of the first stop.
+    pub from_code: String,
+    /// IATA code of the second stop.
+    pub to_code: String,
+    /// Airport-to-airport distance. Unit: km.
     pub distance_km: u32,
-    /// Why no route can be opened between the airports, if one cannot.
-    pub problem: Option<CommandError>,
     /// Expected demand this month from the first city to the second, all
     /// carriers, at the suggested fare. Unit: passengers per month.
     pub demand_out: u32,
@@ -826,54 +1283,63 @@ pub struct MarketInfo {
     pub demand_back: u32,
     /// Share of `demand_out + demand_back` that is business travel. Unit: basis points.
     pub business_share_bp: u32,
-    /// Suggested base fare. Unit: cents.
+    /// Suggested economy base fare. Unit: cents.
     pub suggested_fare_cents: i64,
-    /// Lowest allowed base fare. Unit: cents.
-    pub min_fare_cents: i64,
-    /// Highest allowed base fare. Unit: cents.
-    pub max_fare_cents: i64,
-    /// The airline's open route between the airports, if it already flies it.
+}
+
+/// What the route planner shows for a list of stops picked on the map.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct MarketInfo {
+    /// Airports in outbound order.
+    pub stops: Vec<AirportId>,
+    /// Their IATA codes.
+    pub stop_codes: Vec<String>,
+    /// The city each stop serves, if any.
+    pub city_names: Vec<Option<String>>,
+    /// Great-circle distance of each outbound leg. Unit: km.
+    pub leg_km: Vec<u32>,
+    /// Length flown one way over every leg. Unit: km.
+    pub distance_km: u32,
+    /// Why no route can be opened through the stops, if one cannot.
+    pub problem: Option<CommandError>,
+    /// Every pair of stops that is a market, in stop order.
+    pub markets: Vec<PlanMarket>,
+    /// Lowest allowed fare level. Unit: basis points.
+    pub min_fare_level_bp: u16,
+    /// Highest allowed fare level. Unit: basis points.
+    pub max_fare_level_bp: u16,
+    /// Most airports a route may have.
+    pub max_stops: u32,
+    /// The airline's open route through the same stops, if it already flies it.
     pub existing_route: Option<RouteId>,
-    /// Class of a route between the airports.
+    /// Class of the route by its longest market.
     pub route_class: RouteClass,
     /// The airline's default service preset for that class.
     pub default_service_preset: ServicePreset,
-    /// Every aircraft type, in ID order.
-    pub types: Vec<TypeFit>,
+    /// Configurations the airline can fly the route with now: aircraft
+    /// available this month and range for every leg. Others are left out.
+    pub configs: Vec<ConfigOption>,
 }
 
-/// Describes the market between two airports for the route planner.
+/// Describes a route through `stops` for the route planner.
 ///
 /// # Arguments
 /// * `world` - The preview world (queued commands applied).
-/// * `origin`, `destination` - The two airports; must exist.
+/// * `stops` - Airports in outbound order.
 ///
-/// Returns `None` if either airport does not exist.
-pub fn market_info(
-    world: &World,
-    data: &GameData,
-    airline: AirlineId,
-    origin: AirportId,
-    destination: AirportId,
-) -> Option<MarketInfo> {
-    if origin.index() >= data.airports.len() || destination.index() >= data.airports.len() {
+/// Returns `None` if a stop does not exist or fewer than two are given.
+pub fn market_info(world: &World, data: &GameData, airline: AirlineId, stops: &[AirportId]) -> Option<MarketInfo> {
+    if stops.len() < 2 || stops.iter().any(|s| s.index() >= data.airports.len()) {
         return None;
     }
-    let (oa, da) = (data.airport(origin), data.airport(destination));
-    let distance_km = great_circle_km(oa.position, da.position).round() as u32;
-    let (oc, dc) = (
-        data.airport_city[origin.index()],
-        data.airport_city[destination.index()],
-    );
-    let markets = match (oc, dc) {
-        (None, _) => Err(CommandError::AirportWithoutCity(origin)),
-        (_, None) => Err(CommandError::AirportWithoutCity(destination)),
-        (Some(o), Some(d)) if o == d => Err(CommandError::SameCity),
-        (Some(o), Some(d)) => match (data.market_id(o, d), data.market_id(d, o)) {
-            (Some(out), Some(back)) => Ok((out, back)),
-            _ => Err(CommandError::NotAMarket),
-        },
-    };
+    let geometry = route_geometry(data, stops);
+    let leg_km: Vec<u32> = stops
+        .windows(2)
+        .map(|w| great_circle_km(data.airport(w[0]).position, data.airport(w[1]).position).round() as u32)
+        .collect();
+    let cities: Vec<Option<CityId>> = stops.iter().map(|s| data.airport_city[s.index()]).collect();
     let conditions = DemandConditions {
         month_index: world.date.month_index(),
         business_index: world.economy.business_index,
@@ -896,63 +1362,65 @@ pub fn market_info(
             &data.rules,
         )
     };
-    let (out, back) = match markets {
-        Ok((out, back)) => (demand(out), demand(back)),
-        Err(_) => (SegmentDemand::default(), SegmentDemand::default()),
-    };
-    let total = out.total() + back.total();
-    let (suggested, min, max) = fare_band(distance_km, data);
-    let ops = &data.rules.ops;
-    let existing_route = world
-        .open_routes(airline)
-        .find(|r| {
-            (r.origin, r.destination) == (origin, destination) || (r.origin, r.destination) == (destination, origin)
-        })
-        .map(|r| r.id);
-    let route_class = RouteClass::of(distance_km, &data.rules.service.route_class);
+    let mut markets = Vec::new();
+    for i in 0..stops.len() {
+        for j in i + 1..stops.len() {
+            let (Some(ci), Some(cj)) = (cities[i], cities[j]) else {
+                continue;
+            };
+            if ci == cj {
+                continue;
+            }
+            let (Some(out), Some(back)) = (data.market_id(ci, cj), data.market_id(cj, ci)) else {
+                continue;
+            };
+            let (out, back) = (demand(out), demand(back));
+            let total = out.total() + back.total();
+            let distance_km =
+                great_circle_km(data.airport(stops[i]).position, data.airport(stops[j]).position).round() as u32;
+            markets.push(PlanMarket {
+                from_stop: i as u8,
+                to_stop: j as u8,
+                from_code: data.airport(stops[i]).iata_code.clone(),
+                to_code: data.airport(stops[j]).iata_code.clone(),
+                distance_km,
+                demand_out: out.total().round() as u32,
+                demand_back: back.total().round() as u32,
+                business_share_bp: if total > 0.0 {
+                    ((out.business + back.business) / total * 10000.0).round() as u32
+                } else {
+                    0
+                },
+                suggested_fare_cents: suggested_fare_cents(distance_km, data),
+            });
+        }
+    }
+    let existing_route = world.open_routes(airline).find(|r| r.has_stops(stops)).map(|r| r.id);
+    let route_class = RouteClass::of(longest_market_km(data, stops), &data.rules.service.route_class);
     let default_service_preset = world
         .airline(airline)
         .map_or_else(ServicePreset::default, |a| a.service_defaults.preset(route_class));
-    let problem = match (&markets, existing_route) {
-        (Err(e), _) => Some(e.clone()),
+    let problem = match (geometry, existing_route) {
+        (Err(e), _) => Some(e),
         (Ok(_), Some(id)) => Some(CommandError::DuplicateRoute(id)),
         (Ok(_), None) => None,
     };
+    let (min_bp, max_bp) = fare_level_band(data);
     Some(MarketInfo {
-        origin,
-        destination,
-        origin_code: oa.iata_code.clone(),
-        destination_code: da.iata_code.clone(),
-        origin_city_name: oc.map(|c| data.city(c).name.clone()),
-        destination_city_name: dc.map(|c| data.city(c).name.clone()),
-        distance_km,
+        stops: stops.to_vec(),
+        stop_codes: stop_codes(stops, data),
+        city_names: cities.iter().map(|c| c.map(|c| data.city(c).name.clone())).collect(),
+        distance_km: leg_km.iter().sum(),
+        configs: config_options(world, data, airline, &leg_km, &[]),
+        leg_km,
         problem,
-        demand_out: out.total().round() as u32,
-        demand_back: back.total().round() as u32,
-        business_share_bp: if total > 0.0 {
-            ((out.business + back.business) / total * 10000.0).round() as u32
-        } else {
-            0
-        },
-        suggested_fare_cents: suggested,
-        min_fare_cents: min,
-        max_fare_cents: max,
+        markets,
+        min_fare_level_bp: min_bp,
+        max_fare_level_bp: max_bp,
+        max_stops: data.rules.network.max_route_airports as u32,
         existing_route,
         route_class,
         default_service_preset,
-        types: data
-            .aircraft_types
-            .iter()
-            .map(|t| {
-                let block = block_minutes(distance_km, t, ops.taxi_minutes);
-                TypeFit {
-                    aircraft_type: t.id,
-                    in_range: t.range_km >= distance_km,
-                    block_minutes: block,
-                    round_trips_per_aircraft_per_week: weekly_round_trip_capacity(block, t.min_turnaround_minutes, ops),
-                }
-            })
-            .collect(),
     })
 }
 
@@ -963,10 +1431,8 @@ pub fn market_info(
 pub struct ReportRoute {
     /// The route.
     pub route: RouteId,
-    /// IATA code of the first airport.
-    pub origin_code: String,
-    /// IATA code of the second airport.
-    pub destination_code: String,
+    /// IATA codes of its airports in outbound order.
+    pub stop_codes: Vec<String>,
     /// The month's results.
     pub month: RouteMonth,
 }
@@ -1035,8 +1501,7 @@ pub fn monthly_report(
         .filter_map(|r| {
             Some(ReportRoute {
                 route: r.route,
-                origin_code: data.airport(r.origin).iata_code.clone(),
-                destination_code: data.airport(r.destination).iata_code.clone(),
+                stop_codes: stop_codes(&r.stops, data),
                 month: route_month(report, r.route)?,
             })
         })
@@ -1056,6 +1521,7 @@ pub fn monthly_report(
         .filter(|e| match e {
             TurnEvent::AircraftDelivered { aircraft }
             | TurnEvent::PurchaseBalancePaid { aircraft, .. }
+            | TurnEvent::ModificationDone { aircraft }
             | TurnEvent::LeaseExtended { aircraft, .. }
             | TurnEvent::RotationReset { aircraft } => owns_aircraft(*aircraft),
             TurnEvent::TripsNotScheduled { route, .. } => owns_route(*route),

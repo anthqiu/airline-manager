@@ -36,7 +36,13 @@ use thiserror::Error;
 /// Version of the save format this build writes. Increase it whenever the
 /// tables or the encoding of a stored type change, and add a step to
 /// [`migrate`].
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
+
+/// Oldest save format version this build reads. Version 2 changed the
+/// stored world (cabin configurations, multi-stop routes, fare levels) in
+/// ways that cannot be filled in from version 1, so version 1 saves are
+/// refused with [`SaveError::TooOld`].
+pub const OLDEST_READABLE_VERSION: u32 = 2;
 
 /// zstd compression level: a fast level, saves are small.
 const ZSTD_LEVEL: i32 = 3;
@@ -96,6 +102,15 @@ pub enum SaveError {
         found: u32,
         /// Newest version this build reads.
         supported: u32,
+    },
+    /// The file was written by an older version of the game whose format
+    /// this build no longer reads.
+    #[error("the save uses format version {found}, but this build reads from version {oldest}")]
+    TooOld {
+        /// Version in the file.
+        found: u32,
+        /// Oldest version this build reads.
+        oldest: u32,
     },
     /// The file is not a save or is damaged.
     #[error("the save is damaged: {0}")]
@@ -246,9 +261,9 @@ pub fn read_meta(path: &Path) -> Result<SaveMeta, SaveError> {
 
 /// Upgrades the stored data of an older format version in memory.
 ///
-/// Version 1 is the first format, so there is nothing to upgrade yet. Each
-/// later version adds one step here that turns the previous version's data
-/// into its own.
+/// Version 2 is the oldest readable format, so there is nothing to upgrade
+/// yet. Each later version adds one step here that turns the previous
+/// version's data into its own.
 fn migrate(save: SaveGame) -> Result<SaveGame, SaveError> {
     match save.meta.format_version {
         FORMAT_VERSION => Ok(save),
@@ -260,12 +275,19 @@ fn migrate(save: SaveGame) -> Result<SaveGame, SaveError> {
 ///
 /// # Errors
 /// [`SaveError::TooNew`] for a save from a newer build,
+/// [`SaveError::TooOld`] for a save in a format this build no longer reads,
 /// [`SaveError::Corrupt`] if the stored world does not match its recorded
 /// state hash or a table is missing, and other [`SaveError`]s for IO and
 /// decoding failures.
 pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
     let conn = open_read_only(path)?;
     let meta = read_meta_from(&conn)?;
+    if meta.format_version < OLDEST_READABLE_VERSION {
+        return Err(SaveError::TooOld {
+            found: meta.format_version,
+            oldest: OLDEST_READABLE_VERSION,
+        });
+    }
     let world_bytes: Vec<u8> = conn.query_row("SELECT world FROM snapshot WHERE id = 1", [], |row| row.get(0))?;
     let world: World = decompress(&world_bytes)?;
     if world.state_hash().to_hex() != meta.state_hash {

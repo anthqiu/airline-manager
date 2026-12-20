@@ -8,6 +8,10 @@
 use serde::Deserialize;
 use thiserror::Error;
 
+use crate::aircraft_type::AircraftType;
+use crate::cabin::{
+    AircraftConfig, CabinLayout, LayoutPreset, LayoutPurpose, Retrofits, preset_layout, suggested_preset,
+};
 use crate::calendar::GameDate;
 use crate::command::{Command, CommandError, apply};
 use crate::economy::{EconomyState, Volatility};
@@ -15,9 +19,11 @@ use crate::error::DataError;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use crate::rules::Rules;
 use crate::schedule::RotationMode;
 use crate::world::{
-    Aircraft, AircraftStatus, Airline, Ownership, RouteClass, ServiceDefaults, ServicePreset, World, WorldSettings,
+    Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, RouteClass, ServiceDefaults, ServicePreset, World,
+    WorldSettings,
 };
 
 /// A scenario file.
@@ -93,6 +99,28 @@ pub struct ScenarioFleetEntry {
     /// Lease months left at the start (leases only). Unit: turns.
     #[serde(default)]
     pub lease_turns_remaining: u32,
+    /// Purpose of the cabin layout preset; omitted means the type's suggested one.
+    #[serde(default)]
+    pub layout_purpose: Option<LayoutPurpose>,
+    /// Route class of the cabin layout preset; omitted means the type's suggested one.
+    #[serde(default)]
+    pub layout_route_class: Option<RouteClass>,
+}
+
+/// The cabin layout of a starting fleet entry: its preset, or the type's
+/// suggested preset for the parts it leaves out.
+pub fn fleet_entry_layout(
+    entry: &ScenarioFleetEntry,
+    aircraft_type: &AircraftType,
+    defaults: &ServiceDefaults,
+    rules: &Rules,
+) -> CabinLayout {
+    let suggested = suggested_preset(aircraft_type, defaults, rules);
+    let preset = LayoutPreset::new(
+        entry.layout_purpose.unwrap_or(suggested.purpose),
+        entry.layout_route_class.unwrap_or(suggested.route_class),
+    );
+    preset_layout(aircraft_type, preset, rules)
 }
 
 /// A route of the starting network.
@@ -101,14 +129,19 @@ pub struct ScenarioFleetEntry {
 pub struct ScenarioRoute {
     /// IATA code of the first airport.
     pub origin: String,
-    /// IATA code of the second airport.
+    /// IATA codes of the intermediate stops, in outbound order; empty for a nonstop route.
+    #[serde(default)]
+    pub via: Vec<String>,
+    /// IATA code of the last airport.
     pub destination: String,
-    /// Code of the aircraft type that flies it.
+    /// Code of the aircraft type that flies it, in the configuration of the
+    /// first starting fleet entry of that type.
     pub aircraft_type: String,
     /// Round trips per week.
     pub weekly_round_trips: u16,
-    /// Base fare in cents; omitted means the suggested fare.
-    pub base_fare_cents: Option<i64>,
+    /// Fare level in basis points of the suggested fare; omitted means 10000.
+    #[serde(default)]
+    pub fare_level_bp: Option<u16>,
     /// Service preset; omitted means the airline's default for the route class.
     #[serde(default)]
     pub service_preset: Option<ServicePreset>,
@@ -125,7 +158,9 @@ pub struct ScriptEntry {
 }
 
 /// A player action written with codes instead of IDs. Routes are found by
-/// their two airports among the player airline's open routes.
+/// their airports (`origin`, `via`, `destination`, in either direction)
+/// among the player airline's open routes. An aircraft type stands for its
+/// configuration in the starting fleet, or its suggested preset layout.
 #[allow(missing_docs)] // Field meanings match the Command variants they become.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -133,36 +168,55 @@ pub enum ScriptAction {
     /// Becomes [`Command::OpenRoute`].
     OpenRoute {
         origin: String,
+        #[serde(default)]
+        via: Vec<String>,
         destination: String,
         aircraft_type: String,
         weekly_round_trips: u16,
-        base_fare_cents: Option<i64>,
+        #[serde(default)]
+        fare_level_bp: Option<u16>,
         #[serde(default)]
         service_preset: Option<ServicePreset>,
     },
     /// Becomes [`Command::CloseRoute`].
-    CloseRoute { origin: String, destination: String },
-    /// Becomes [`Command::SetFrequency`].
+    CloseRoute {
+        origin: String,
+        #[serde(default)]
+        via: Vec<String>,
+        destination: String,
+    },
+    /// Becomes [`Command::SetRouteFleet`] with one configuration: the given
+    /// type's, or the route's first one.
     SetFrequency {
         origin: String,
+        #[serde(default)]
+        via: Vec<String>,
         destination: String,
+        #[serde(default)]
+        aircraft_type: Option<String>,
         weekly_round_trips: u16,
     },
-    /// Becomes [`Command::SetBaseFare`].
-    SetBaseFare {
+    /// Becomes [`Command::SetFareLevel`].
+    SetFareLevel {
         origin: String,
+        #[serde(default)]
+        via: Vec<String>,
         destination: String,
-        base_fare_cents: i64,
+        fare_level_bp: u16,
     },
     /// Becomes [`Command::SetProtection`].
     SetProtection {
         origin: String,
+        #[serde(default)]
+        via: Vec<String>,
         destination: String,
         protection_bp: u16,
     },
     /// Becomes [`Command::SetOverbooking`].
     SetOverbooking {
         origin: String,
+        #[serde(default)]
+        via: Vec<String>,
         destination: String,
         overbooking_bp: u16,
     },
@@ -187,6 +241,8 @@ pub enum ScriptAction {
     /// Becomes [`Command::SetRouteService`].
     SetRouteService {
         origin: String,
+        #[serde(default)]
+        via: Vec<String>,
         destination: String,
         preset: ServicePreset,
     },
@@ -209,15 +265,13 @@ pub enum ScenarioError {
     #[error("unknown aircraft type code {0}")]
     UnknownAircraftType(String),
     /// A script action names a route the airline does not fly.
-    #[error("no open route between {0} and {1}")]
-    UnknownRoute(String, String),
+    #[error("no open route through {0}")]
+    UnknownRoute(String),
     /// A starting route breaks a rule.
-    #[error("starting route {origin}-{destination}: {error}")]
+    #[error("starting route {stops}: {error}")]
     InvalidRoute {
-        /// First airport code.
-        origin: String,
-        /// Second airport code.
-        destination: String,
+        /// Airport codes joined by dashes.
+        stops: String,
         /// The rule it breaks.
         error: CommandError,
     },
@@ -339,6 +393,7 @@ impl Scenario {
         for entry in &self.fleet {
             let type_id = aircraft_type(data, &entry.aircraft_type)?;
             let t = data.aircraft_type(type_id);
+            let cabin = fleet_entry_layout(entry, t, &defaults, rules);
             let ownership = match entry.ownership {
                 ScenarioOwnership::Owned => Ownership::Owned {
                     book_value_cents: book_value_at_age_cents(t, entry.age_months, rules),
@@ -359,23 +414,27 @@ impl Scenario {
                     status: AircraftStatus::Active,
                     rotation_mode: RotationMode::Auto,
                     rotation: Vec::new(),
+                    cabin,
+                    retrofits: Retrofits::default(),
                 });
             }
         }
         for route in &self.routes {
+            let stops = stop_ids(data, &route.origin, &route.via, &route.destination)?;
+            let config = self.type_config(&world, data, &route.aircraft_type)?;
             let command = Command::OpenRoute {
                 airline: PLAYER,
-                origin: airport(data, &route.origin)?,
-                destination: airport(data, &route.destination)?,
-                aircraft_type: aircraft_type(data, &route.aircraft_type)?,
-                weekly_round_trips: route.weekly_round_trips,
-                base_fare_cents: route.base_fare_cents,
+                stops,
+                assignments: vec![RouteAssignment {
+                    config,
+                    weekly_round_trips: route.weekly_round_trips,
+                }],
+                fare_level_bp: route.fare_level_bp,
                 service_preset: route.service_preset,
             };
             // Launch charges are not booked: the network exists before the game starts.
             let applied = apply(&mut world, data, &command).map_err(|error| ScenarioError::InvalidRoute {
-                origin: route.origin.clone(),
-                destination: route.destination.clone(),
+                stops: stop_label(&route.origin, &route.via, &route.destination),
                 error,
             })?;
             if let Some(id) = applied.new_route {
@@ -398,77 +457,113 @@ impl Scenario {
         let turn_number = world.date.turn_index() + 1;
         let mut commands = Vec::new();
         for entry in self.script.iter().filter(|e| e.turn == turn_number) {
-            let route = |origin: &str, destination: &str| find_route(world, data, origin, destination);
+            let route =
+                |origin: &str, via: &[String], destination: &str| find_route(world, data, origin, via, destination);
             commands.push(match &entry.action {
                 ScriptAction::OpenRoute {
                     origin,
+                    via,
                     destination,
                     aircraft_type: t,
                     weekly_round_trips,
-                    base_fare_cents,
+                    fare_level_bp,
                     service_preset,
                 } => Command::OpenRoute {
                     airline: PLAYER,
-                    origin: airport(data, origin)?,
-                    destination: airport(data, destination)?,
-                    aircraft_type: aircraft_type(data, t)?,
-                    weekly_round_trips: *weekly_round_trips,
-                    base_fare_cents: *base_fare_cents,
+                    stops: stop_ids(data, origin, via, destination)?,
+                    assignments: vec![RouteAssignment {
+                        config: self.type_config(world, data, t)?,
+                        weekly_round_trips: *weekly_round_trips,
+                    }],
+                    fare_level_bp: *fare_level_bp,
                     service_preset: *service_preset,
                 },
-                ScriptAction::CloseRoute { origin, destination } => Command::CloseRoute {
-                    route: route(origin, destination)?,
+                ScriptAction::CloseRoute {
+                    origin,
+                    via,
+                    destination,
+                } => Command::CloseRoute {
+                    route: route(origin, via, destination)?,
                 },
                 ScriptAction::SetFrequency {
                     origin,
+                    via,
                     destination,
+                    aircraft_type: t,
                     weekly_round_trips,
-                } => Command::SetFrequency {
-                    route: route(origin, destination)?,
-                    weekly_round_trips: *weekly_round_trips,
-                },
-                ScriptAction::SetBaseFare {
+                } => {
+                    let id = route(origin, via, destination)?;
+                    let config = match t {
+                        Some(code) => self.type_config(world, data, code)?,
+                        None => world.routes[id.index()]
+                            .assignments
+                            .first()
+                            .map(|a| a.config)
+                            .ok_or_else(|| ScenarioError::UnknownRoute(stop_label(origin, via, destination)))?,
+                    };
+                    Command::SetRouteFleet {
+                        route: id,
+                        assignments: vec![RouteAssignment {
+                            config,
+                            weekly_round_trips: *weekly_round_trips,
+                        }],
+                    }
+                }
+                ScriptAction::SetFareLevel {
                     origin,
+                    via,
                     destination,
-                    base_fare_cents,
-                } => Command::SetBaseFare {
-                    route: route(origin, destination)?,
-                    base_fare_cents: *base_fare_cents,
+                    fare_level_bp,
+                } => Command::SetFareLevel {
+                    route: route(origin, via, destination)?,
+                    fare_level_bp: *fare_level_bp,
                 },
                 ScriptAction::SetProtection {
                     origin,
+                    via,
                     destination,
                     protection_bp,
                 } => Command::SetProtection {
-                    route: route(origin, destination)?,
+                    route: route(origin, via, destination)?,
                     protection_bp: *protection_bp,
                 },
                 ScriptAction::SetOverbooking {
                     origin,
+                    via,
                     destination,
                     overbooking_bp,
                 } => Command::SetOverbooking {
-                    route: route(origin, destination)?,
+                    route: route(origin, via, destination)?,
                     overbooking_bp: *overbooking_bp,
                 },
                 ScriptAction::LeaseAircraft {
                     aircraft_type: t,
                     term_turns,
                     age_years,
-                } => Command::LeaseAircraft {
-                    airline: PLAYER,
-                    aircraft_type: aircraft_type(data, t)?,
-                    term_turns: *term_turns,
-                    age_years: *age_years,
-                },
+                } => {
+                    let config = self.type_config(world, data, t)?;
+                    Command::LeaseAircraft {
+                        airline: PLAYER,
+                        aircraft_type: config.aircraft_type,
+                        term_turns: *term_turns,
+                        age_years: *age_years,
+                        cabin: Some(config.cabin),
+                        retrofits: config.retrofits,
+                    }
+                }
                 ScriptAction::BuyAircraft {
                     aircraft_type: t,
                     age_years,
-                } => Command::BuyAircraft {
-                    airline: PLAYER,
-                    aircraft_type: aircraft_type(data, t)?,
-                    age_years: *age_years,
-                },
+                } => {
+                    let config = self.type_config(world, data, t)?;
+                    Command::BuyAircraft {
+                        airline: PLAYER,
+                        aircraft_type: config.aircraft_type,
+                        age_years: *age_years,
+                        cabin: Some(config.cabin),
+                        retrofits: config.retrofits,
+                    }
+                }
                 ScriptAction::SetServiceDefault { route_class, preset } => Command::SetServiceDefault {
                     airline: PLAYER,
                     route_class: *route_class,
@@ -476,10 +571,11 @@ impl Scenario {
                 },
                 ScriptAction::SetRouteService {
                     origin,
+                    via,
                     destination,
                     preset,
                 } => Command::SetRouteService {
-                    route: route(origin, destination)?,
+                    route: route(origin, via, destination)?,
                     preset: *preset,
                 },
                 ScriptAction::Borrow { amount_cents } => Command::Borrow {
@@ -494,6 +590,26 @@ impl Scenario {
         }
         Ok(commands)
     }
+
+    /// The configuration an aircraft type code stands for: the type with the
+    /// layout of its first starting fleet entry, or its suggested preset.
+    fn type_config(&self, world: &World, data: &GameData, code: &str) -> Result<AircraftConfig, ScenarioError> {
+        let id = aircraft_type(data, code)?;
+        let t = data.aircraft_type(id);
+        let defaults = world
+            .airlines
+            .get(PLAYER.index())
+            .map_or(self.airline.service_defaults, |a| a.service_defaults);
+        let cabin = match self.fleet.iter().find(|e| e.aircraft_type == code) {
+            Some(entry) => fleet_entry_layout(entry, t, &self.airline.service_defaults, &data.rules),
+            None => preset_layout(t, suggested_preset(t, &defaults, &data.rules), &data.rules),
+        };
+        Ok(AircraftConfig {
+            aircraft_type: id,
+            cabin,
+            retrofits: Retrofits::default(),
+        })
+    }
 }
 
 fn airport(data: &GameData, code: &str) -> Result<AirportId, ScenarioError> {
@@ -506,11 +622,35 @@ fn aircraft_type(data: &GameData, code: &str) -> Result<AircraftTypeId, Scenario
         .ok_or_else(|| ScenarioError::UnknownAircraftType(code.into()))
 }
 
-fn find_route(world: &World, data: &GameData, origin: &str, destination: &str) -> Result<RouteId, ScenarioError> {
-    let (o, d) = (airport(data, origin)?, airport(data, destination)?);
+/// The airports of a route written as origin, intermediate stops and destination.
+fn stop_ids(data: &GameData, origin: &str, via: &[String], destination: &str) -> Result<Vec<AirportId>, ScenarioError> {
+    std::iter::once(origin)
+        .chain(via.iter().map(String::as_str))
+        .chain(std::iter::once(destination))
+        .map(|code| airport(data, code))
+        .collect()
+}
+
+/// A route's airport codes joined by dashes, for messages.
+fn stop_label(origin: &str, via: &[String], destination: &str) -> String {
+    std::iter::once(origin)
+        .chain(via.iter().map(String::as_str))
+        .chain(std::iter::once(destination))
+        .collect::<Vec<_>>()
+        .join("-")
+}
+
+fn find_route(
+    world: &World,
+    data: &GameData,
+    origin: &str,
+    via: &[String],
+    destination: &str,
+) -> Result<RouteId, ScenarioError> {
+    let stops = stop_ids(data, origin, via, destination)?;
     world
         .open_routes(PLAYER)
-        .find(|r| (r.origin, r.destination) == (o, d) || (r.origin, r.destination) == (d, o))
+        .find(|r| r.has_stops(&stops))
         .map(|r| r.id)
-        .ok_or_else(|| ScenarioError::UnknownRoute(origin.into(), destination.into()))
+        .ok_or_else(|| ScenarioError::UnknownRoute(stop_label(origin, via, destination)))
 }

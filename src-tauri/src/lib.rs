@@ -57,6 +57,8 @@ pub fn run() {
             commands::get_routes,
             commands::get_route_detail,
             commands::get_fleet,
+            commands::get_fleet_configs,
+            commands::get_cabin_preview,
             commands::get_schedule,
             commands::get_market,
             commands::get_pending,

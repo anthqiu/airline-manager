@@ -8,6 +8,7 @@ use sim_core::command::Command;
 use sim_core::game_data::{DataSources, GameData};
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::session::Session;
+use sim_core::world::RouteAssignment;
 use sim_save::{FORMAT_VERSION, SaveError, SaveGame, SaveMeta, read_meta, read_save, write_save};
 
 const SOURCES: DataSources<'static> = DataSources {
@@ -46,15 +47,14 @@ fn a_loaded_game_plays_on_identically() {
     for _ in 0..6 {
         session.end_turn(&data, &mut |_| {});
     }
-    let route = session.world().open_routes(PLAYER).next().unwrap().id;
+    let route = session.world().open_routes(PLAYER).next().unwrap();
+    let assignments = vec![RouteAssignment {
+        config: route.assignments[0].config,
+        weekly_round_trips: 3,
+    }];
+    let route = route.id;
     session
-        .submit(
-            &data,
-            Command::SetFrequency {
-                route,
-                weekly_round_trips: 3,
-            },
-        )
+        .submit(&data, Command::SetRouteFleet { route, assignments })
         .unwrap();
 
     let dir = tempfile::tempdir().unwrap();
@@ -102,6 +102,16 @@ fn damaged_and_foreign_files_are_rejected() {
             .unwrap();
     }
     assert!(matches!(read_save(&path), Err(SaveError::TooNew { found: 999, .. })));
+
+    // Version 1 saves predate cabin configurations and are refused.
+    let path = dir.path().join("old.airsave");
+    write_save(&path, &save_of(&session)).unwrap();
+    {
+        let conn = rusqlite_for_test(&path);
+        conn.execute("UPDATE meta SET value = '1' WHERE key = 'format_version'", [])
+            .unwrap();
+    }
+    assert!(matches!(read_save(&path), Err(SaveError::TooOld { found: 1, .. })));
 
     let path = dir.path().join("tampered.airsave");
     write_save(&path, &save_of(&session)).unwrap();

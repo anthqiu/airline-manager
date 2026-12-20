@@ -13,6 +13,7 @@
 
 use std::sync::OnceLock;
 
+use sim_core::cabin::Retrofits;
 use sim_core::command::{Command, CommandError, RateField};
 use sim_core::game_data::{DataSources, GameData};
 use sim_core::ids::{AircraftId, AirlineId, AirportId, RouteId};
@@ -21,7 +22,7 @@ use sim_core::report::{CommandOutcome, TurnEvent, TurnReport};
 use sim_core::scenario::{PLAYER, Scenario, ScenarioError, StartChoices};
 use sim_core::session::{Session, SessionError};
 use sim_core::turn::{TurnStage, advance_month};
-use sim_core::world::{AircraftStatus, Airline, World};
+use sim_core::world::{AircraftStatus, Airline, RouteAssignment, World};
 
 const SOURCES: DataSources<'static> = DataSources {
     airports_csv: include_str!("../../../data/airports.csv"),
@@ -65,35 +66,39 @@ fn undo_and_redo_rebuild_the_preview() {
     let world = m1_world();
     let route = first_route(&world);
     let mut session = Session::new(world.clone(), PLAYER, Vec::new());
-    let fare = world.routes[route.index()].base_fare_cents;
+    let level = world.routes[route.index()].fare_level_bp;
+    let config = world.routes[route.index()].assignments[0].config;
 
     session
         .submit(
             data,
-            Command::SetBaseFare {
+            Command::SetFareLevel {
                 route,
-                base_fare_cents: fare + 1000,
+                fare_level_bp: level + 500,
             },
         )
         .unwrap();
     session
         .submit(
             data,
-            Command::SetFrequency {
+            Command::SetRouteFleet {
                 route,
-                weekly_round_trips: 1,
+                assignments: vec![RouteAssignment {
+                    config,
+                    weekly_round_trips: 1,
+                }],
             },
         )
         .unwrap();
-    assert_eq!(session.preview().routes[route.index()].base_fare_cents, fare + 1000);
+    assert_eq!(session.preview().routes[route.index()].fare_level_bp, level + 500);
     assert_eq!(session.world(), &world, "submitting never touches the committed world");
 
     assert!(session.undo(data));
     assert_eq!(session.pending().len(), 1);
-    assert_ne!(session.preview().routes[route.index()].weekly_round_trips, 1);
+    assert_ne!(session.preview().routes[route.index()].weekly_round_trips(), 1);
     assert!(session.can_redo());
     assert!(session.redo(data).unwrap());
-    assert_eq!(session.preview().routes[route.index()].weekly_round_trips, 1);
+    assert_eq!(session.preview().routes[route.index()].weekly_round_trips(), 1);
 
     assert!(session.undo(data));
     assert!(session.undo(data));
@@ -169,15 +174,17 @@ fn ending_a_turn_matches_advance_month() {
     let world = m1_world();
     let route = first_route(&world);
     let commands = vec![
-        Command::SetBaseFare {
+        Command::SetFareLevel {
             route,
-            base_fare_cents: world.routes[route.index()].base_fare_cents - 500,
+            fare_level_bp: world.routes[route.index()].fare_level_bp - 500,
         },
         Command::LeaseAircraft {
             airline: PLAYER,
             aircraft_type: type_id("A19N"),
             term_turns: 24,
             age_years: 0,
+            cabin: None,
+            retrofits: Retrofits::default(),
         },
     ];
     let mut expected_world = world.clone();
@@ -235,6 +242,8 @@ fn bought_aircraft_are_paid_and_delivered() {
                 airline: PLAYER,
                 aircraft_type: n150,
                 age_years: 0,
+                cabin: None,
+                retrofits: Retrofits::default(),
             },
         )
         .unwrap()
@@ -281,12 +290,16 @@ fn used_aircraft_are_offered_only_within_their_age_range() {
             airline: PLAYER,
             aircraft_type: classic,
             age_years: 0,
+            cabin: None,
+            retrofits: Retrofits::default(),
         },
         Command::LeaseAircraft {
             airline: PLAYER,
             aircraft_type: classic,
             term_turns: 24,
             age_years: 0,
+            cabin: None,
+            retrofits: Retrofits::default(),
         },
     ] {
         let error = session.submit(data, command).unwrap_err();
@@ -299,6 +312,8 @@ fn used_aircraft_are_offered_only_within_their_age_range() {
                 airline: PLAYER,
                 aircraft_type: classic,
                 age_years: t.used_max_age_years + 1,
+                cabin: None,
+                retrofits: Retrofits::default(),
             },
         )
         .unwrap_err();
@@ -317,6 +332,8 @@ fn used_aircraft_are_offered_only_within_their_age_range() {
                 aircraft_type: classic,
                 term_turns: 24,
                 age_years,
+                cabin: None,
+                retrofits: Retrofits::default(),
             },
         )
         .unwrap()
@@ -338,6 +355,8 @@ fn used_aircraft_are_offered_only_within_their_age_range() {
                 airline: PLAYER,
                 aircraft_type: classic,
                 age_years,
+                cabin: None,
+                retrofits: Retrofits::default(),
             },
         )
         .unwrap()
@@ -373,6 +392,8 @@ fn buying_needs_the_deposit_in_cash() {
                 airline: PLAYER,
                 aircraft_type: type_id("A19N"),
                 age_years: 0,
+                cabin: None,
+                retrofits: Retrofits::default(),
             },
         )
         .unwrap_err();
@@ -399,10 +420,7 @@ fn selling_books_proceeds_and_the_loss() {
     };
     let mut session = Session::new(world.clone(), PLAYER, Vec::new());
     // Free the aircraft: close every route of its type.
-    for route in world
-        .open_routes(PLAYER)
-        .filter(|r| r.aircraft_type == owned.aircraft_type)
-    {
+    for route in world.open_routes(PLAYER).filter(|r| r.is_flown_by(&owned.config())) {
         session.submit(data, Command::CloseRoute { route: route.id }).unwrap();
     }
     let cash_before = session.world().airlines[0].cash_cents;
@@ -428,14 +446,14 @@ fn estimates_react_to_fares_and_change_nothing() {
     let world = m1_world();
     let route = first_route(&world);
     let session = Session::new(world.clone(), PLAYER, Vec::new());
-    let (_, min, max) = sim_core::command::fare_band(world.routes[route.index()].distance_km, data);
+    let (min, max) = sim_core::command::fare_level_band(data);
 
     let cheap = session
         .estimate(
             data,
-            &Command::SetBaseFare {
+            &Command::SetFareLevel {
                 route,
-                base_fare_cents: min,
+                fare_level_bp: min,
             },
             Some(route),
         )
@@ -443,9 +461,9 @@ fn estimates_react_to_fares_and_change_nothing() {
     let dear = session
         .estimate(
             data,
-            &Command::SetBaseFare {
+            &Command::SetFareLevel {
                 route,
-                base_fare_cents: max,
+                fare_level_bp: max,
             },
             Some(route),
         )
@@ -460,9 +478,9 @@ fn estimates_react_to_fares_and_change_nothing() {
     let again = session
         .estimate(
             data,
-            &Command::SetBaseFare {
+            &Command::SetFareLevel {
                 route,
-                base_fare_cents: min,
+                fare_level_bp: min,
             },
             Some(route),
         )
@@ -472,16 +490,16 @@ fn estimates_react_to_fares_and_change_nothing() {
     let error = session
         .estimate(
             data,
-            &Command::SetBaseFare {
+            &Command::SetFareLevel {
                 route,
-                base_fare_cents: max + 1,
+                fare_level_bp: max + 1,
             },
             Some(route),
         )
         .unwrap_err();
     assert!(matches!(
         error,
-        SessionError::Command(CommandError::FareOutOfBand { .. })
+        SessionError::Command(CommandError::FareLevelOutOfBand { .. })
     ));
 }
 
@@ -517,24 +535,33 @@ fn queries_describe_a_new_network() {
     let world = sandbox().build_world_with(data, 5, &choices).unwrap();
     let mut session = Session::new(world, PLAYER, Vec::new());
 
-    let market = query::market_info(session.preview(), data, PLAYER, airport("SIN"), airport("KUL")).unwrap();
+    let market = query::market_info(session.preview(), data, PLAYER, &[airport("SIN"), airport("KUL")]).unwrap();
     assert!(market.problem.is_none(), "{:?}", market.problem);
-    assert!(market.demand_out > 0 && market.demand_back > 0);
-    assert!(market.min_fare_cents < market.suggested_fare_cents);
+    assert_eq!(market.markets.len(), 1);
+    assert!(market.markets[0].demand_out > 0 && market.markets[0].demand_back > 0);
+    assert!(market.min_fare_level_bp < 10000 && market.max_fare_level_bp > 10000);
     let n150 = type_id("A19N");
-    let fit = market.types.iter().find(|t| t.aircraft_type == n150).unwrap();
-    assert!(fit.in_range && fit.round_trips_per_aircraft_per_week > 0);
+    let fit = market
+        .configs
+        .iter()
+        .find(|c| c.config.config.aircraft_type == n150)
+        .unwrap();
+    assert!(fit.available == 2 && fit.round_trips_per_aircraft_per_week > 0);
+    // Only configurations the airline has are offered.
+    assert!(market.configs.iter().all(|c| c.available > 0));
+    let config = fit.config.config;
 
     let estimate = session
         .estimate(
             data,
             &Command::OpenRoute {
                 airline: PLAYER,
-                origin: airport("SIN"),
-                destination: airport("KUL"),
-                aircraft_type: n150,
-                weekly_round_trips: 14,
-                base_fare_cents: None,
+                stops: vec![airport("SIN"), airport("KUL")],
+                assignments: vec![RouteAssignment {
+                    config,
+                    weekly_round_trips: 14,
+                }],
+                fare_level_bp: None,
                 service_preset: None,
             },
             None,
@@ -548,11 +575,12 @@ fn queries_describe_a_new_network() {
             data,
             Command::OpenRoute {
                 airline: PLAYER,
-                origin: airport("SIN"),
-                destination: airport("KUL"),
-                aircraft_type: n150,
-                weekly_round_trips: 14,
-                base_fare_cents: None,
+                stops: vec![airport("SIN"), airport("KUL")],
+                assignments: vec![RouteAssignment {
+                    config,
+                    weekly_round_trips: 14,
+                }],
+                fare_level_bp: None,
                 service_preset: None,
             },
         )
@@ -567,7 +595,7 @@ fn queries_describe_a_new_network() {
     assert!(rows[0].is_ramping_up);
     assert!(rows[0].last_month.is_none());
 
-    let market = query::market_info(session.preview(), data, PLAYER, airport("KUL"), airport("SIN")).unwrap();
+    let market = query::market_info(session.preview(), data, PLAYER, &[airport("KUL"), airport("SIN")]).unwrap();
     assert_eq!(market.existing_route, Some(route));
     assert_eq!(market.problem, Some(CommandError::DuplicateRoute(route)));
 

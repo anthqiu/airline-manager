@@ -30,23 +30,25 @@ pub struct AirportMarker {
     pub lat_deg: f64,
 }
 
-/// A route as drawn on the map: a sampled great-circle arc.
+/// A route as drawn on the map: a sampled great-circle arc per leg.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct RouteArc {
     /// Route ID.
     pub id: RouteId,
-    /// Origin airport.
+    /// First airport.
     pub origin: AirportId,
-    /// Destination airport.
+    /// Last airport.
     pub destination: AirportId,
-    /// Great-circle distance, rounded to whole kilometres.
+    /// Every airport in outbound order, the first and last included.
+    pub stops: Vec<AirportId>,
+    /// Length flown one way over every leg, rounded to whole kilometres.
     pub distance_km: u32,
     /// Arc parts within the latitudes a Web Mercator map can show, as
     /// `[lon_deg, lat_deg]` points with longitudes unwrapped across the
-    /// antimeridian (see [`crate::geo::great_circle_arc`]). Most routes have
-    /// one part; a route over a pole has two.
+    /// antimeridian (see [`crate::geo::great_circle_arc`]). Each leg has one
+    /// part, or two if it crosses a pole.
     pub path_parts: Vec<Vec<[f64; 2]>>,
     /// Arc parts over a polar cap, beyond ±85.05° latitude. They join the
     /// ends of `path_parts` exactly; only the globe view can draw them (see
@@ -77,7 +79,7 @@ pub struct RouteNetwork {
 /// by ID. Arc points are spaced by `[map] arc_step_km` in `rules.toml`.
 pub fn route_network(world: &World, data: &GameData, airline: AirlineId) -> RouteNetwork {
     let routes: Vec<&Route> = world.open_routes(airline).collect();
-    let served: BTreeSet<AirportId> = routes.iter().flat_map(|r| [r.origin, r.destination]).collect();
+    let served: BTreeSet<AirportId> = routes.iter().flat_map(|r| r.stops.iter().copied()).collect();
     let airports = served
         .iter()
         .map(|&id| {
@@ -95,19 +97,26 @@ pub fn route_network(world: &World, data: &GameData, airline: AirlineId) -> Rout
     let routes = routes
         .iter()
         .map(|r| {
-            let arc = great_circle_arc(
-                data.airport(r.origin).position,
-                data.airport(r.destination).position,
-                arc_step_km,
-            );
-            let split = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+            let mut path_parts = Vec::new();
+            let mut polar_parts = Vec::new();
+            for leg in r.stops.windows(2) {
+                let arc = great_circle_arc(
+                    data.airport(leg[0]).position,
+                    data.airport(leg[1]).position,
+                    arc_step_km,
+                );
+                let split = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+                path_parts.extend(split.inside);
+                polar_parts.extend(split.outside);
+            }
             RouteArc {
                 id: r.id,
-                origin: r.origin,
-                destination: r.destination,
-                distance_km: r.distance_km,
-                path_parts: split.inside,
-                polar_parts: split.outside,
+                origin: r.origin(),
+                destination: r.destination(),
+                stops: r.stops.clone(),
+                distance_km: r.flown_km(),
+                path_parts,
+                polar_parts,
             }
         })
         .collect();

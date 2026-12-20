@@ -10,7 +10,8 @@ use crate::booking::MonthSettlement;
 use crate::calendar::GameDate;
 use crate::command::{Applied, CommandError};
 use crate::finance::Ledger;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, MarketId, RouteId};
+use crate::ids::{AircraftId, AirlineId, AirportId, MarketId, RouteId};
+use crate::schedule::Direction;
 
 /// Everything that happened in one simulated month.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -85,35 +86,105 @@ pub struct RouteReport {
     pub route: RouteId,
     /// Operating airline.
     pub airline: AirlineId,
-    /// First airport.
-    pub origin: AirportId,
-    /// Second airport.
-    pub destination: AirportId,
-    /// Aircraft type flying the route.
-    pub aircraft_type: AircraftTypeId,
-    /// Outbound (index 0) and inbound (index 1) results.
-    pub directions: [DirectionReport; 2],
+    /// Airports in outbound order.
+    pub stops: Vec<AirportId>,
+    /// Every segment in round-trip order.
+    pub segments: Vec<SegmentReport>,
+    /// Every market served, outbound first, in stop order.
+    pub markets: Vec<MarketReport>,
     /// Route revenue and costs, including its block-time share of aircraft
     /// ownership and overhead.
     pub ledger: Ledger,
 }
 
-/// Monthly results of one direction of a route.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+impl RouteReport {
+    /// Passengers flown in all markets.
+    pub fn passengers(&self) -> u32 {
+        self.markets.iter().map(MarketReport::boarded).sum()
+    }
+
+    /// Seats flown over all segments.
+    pub fn seats(&self) -> u32 {
+        self.segments.iter().map(|s| s.seats.iter().sum::<u32>()).sum()
+    }
+
+    /// Departures over all segments.
+    pub fn departures(&self) -> u32 {
+        self.segments.iter().map(|s| s.departures).sum()
+    }
+
+    /// Passenger load factor (passenger-km over seat-km). Unit: basis points.
+    pub fn load_factor_bp(&self) -> u32 {
+        let (mut seat_km, mut passenger_km) = (0u64, 0u64);
+        for s in &self.segments {
+            seat_km += u64::from(s.seats.iter().sum::<u32>()) * u64::from(s.distance_km);
+            passenger_km += u64::from(s.boarded.iter().sum::<u32>()) * u64::from(s.distance_km);
+        }
+        (passenger_km * 10000).checked_div(seat_km).unwrap_or(0) as u32
+    }
+
+    /// Passengers denied boarding.
+    pub fn denied(&self) -> u32 {
+        self.markets.iter().map(|m| m.economy.denied).sum()
+    }
+}
+
+/// Monthly results of one route segment.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct DirectionReport {
-    /// The city-pair market this direction serves.
+#[serde(rename_all = "camelCase")]
+pub struct SegmentReport {
+    /// Segment number in round-trip order.
+    pub segment: u8,
+    /// Length. Unit: km.
+    pub distance_km: u32,
+    /// Departures flown.
+    pub departures: u32,
+    /// Seats flown this month per cabin class (first, business, premium economy, economy).
+    pub seats: [u32; 4],
+    /// Passengers on board this month per cabin class.
+    pub boarded: [u32; 4],
+}
+
+/// Monthly results of one market a route serves.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct MarketReport {
+    /// Outbound or back.
+    pub direction: Direction,
+    /// Stop index the passengers board at.
+    pub from_stop: u8,
+    /// Stop index the passengers leave at.
+    pub to_stop: u8,
+    /// The city-pair market.
     pub market: MarketId,
+    /// Airport-to-airport distance. Unit: km.
+    pub distance_km: u32,
     /// Total market demand this month, all carriers and the outside option.
     pub market_demand: u32,
     /// Passengers who chose this route (after ramp-up), before capacity limits.
     pub route_demand: u32,
-    /// Departures flown.
+    /// Departures that fly the whole market.
     pub departures: u32,
-    /// Installed seats per departure.
-    pub seats: u32,
-    /// Tickets, no-shows, boardings and ticket revenue.
-    pub settlement: MonthSettlement,
+    /// Economy tickets, no-shows, boardings and ticket revenue.
+    pub economy: MonthSettlement,
+    /// Passengers flown in first, business and premium economy.
+    pub premium_boarded: [u32; 3],
+    /// Ticket revenue of first, business and premium economy. Unit: cents.
+    pub premium_revenue_cents: i64,
+}
+
+impl MarketReport {
+    /// Passengers flown in all cabins.
+    pub fn boarded(&self) -> u32 {
+        self.economy.boarded + self.premium_boarded.iter().sum::<u32>()
+    }
+
+    /// Ticket revenue of all cabins. Unit: cents.
+    pub fn ticket_revenue_cents(&self) -> i64 {
+        self.economy.ticket_revenue_cents + self.premium_revenue_cents
+    }
 }
 
 /// The result of one submitted command.
@@ -150,6 +221,11 @@ pub enum TurnEvent {
         /// Amount paid. Unit: cents.
         cents: i64,
     },
+    /// An aircraft came back from a cabin refit or retrofit.
+    ModificationDone {
+        /// The aircraft.
+        aircraft: AircraftId,
+    },
     /// A lease reached its end and was extended by the minimum term.
     LeaseExtended {
         /// The aircraft.
@@ -165,7 +241,7 @@ pub enum TurnEvent {
         /// Round trips per week left out.
         round_trips: u32,
     },
-    /// A manual rotation used a route that closed or changed aircraft type,
+    /// A manual rotation used a route that closed or no longer flies the aircraft's configuration,
     /// so the aircraft went back to automatic planning.
     RotationReset {
         /// The aircraft.

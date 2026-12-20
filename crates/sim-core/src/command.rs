@@ -10,32 +10,34 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::aircraft_type::AircraftType;
+use crate::cabin::{
+    AircraftConfig, CabinError, CabinLayout, Retrofits, check_layout, preset_layout, range_km, refit_price_cents,
+    retrofit_price_cents, suggested_preset,
+};
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
-use crate::world::{Aircraft, AircraftStatus, Ownership, Route, RouteClass, ServicePreset, World};
+use crate::world::{Aircraft, AircraftStatus, Ownership, Route, RouteAssignment, RouteClass, ServicePreset, World};
 
 /// A change requested by a player or an AI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Command {
-    /// Opens a route between two airports.
+    /// Opens a route through a list of airports, flown out and back.
     OpenRoute {
         /// Operating airline.
         airline: AirlineId,
-        /// First airport.
-        origin: AirportId,
-        /// Second airport.
-        destination: AirportId,
-        /// Aircraft type that flies the route.
-        aircraft_type: AircraftTypeId,
-        /// Round trips per week (at least 1).
-        weekly_round_trips: u16,
-        /// Base fare in cents; `None` uses the suggested fare.
-        base_fare_cents: Option<i64>,
+        /// Airports in outbound order: two for a nonstop route, up to the
+        /// rules' maximum for a route with stops.
+        stops: Vec<AirportId>,
+        /// Configurations flying the route and their weekly round trips.
+        assignments: Vec<RouteAssignment>,
+        /// Fare level in basis points of the suggested fare; `None` uses the
+        /// suggested fare (10000).
+        fare_level_bp: Option<u16>,
         /// Service preset; `None` uses the airline's default for the route class.
         #[serde(default)]
         service_preset: Option<ServicePreset>,
@@ -45,27 +47,22 @@ pub enum Command {
         /// The route.
         route: RouteId,
     },
-    /// Changes how many round trips a route flies per week.
-    SetFrequency {
+    /// Replaces the configurations flying a route and their weekly round
+    /// trips. Manual rotations of aircraft whose configuration no longer
+    /// flies the route go back to automatic planning.
+    SetRouteFleet {
         /// The route.
         route: RouteId,
-        /// Round trips per week (at least 1).
-        weekly_round_trips: u16,
+        /// The new assignments; at least one, no configuration twice.
+        assignments: Vec<RouteAssignment>,
     },
-    /// Moves a route to another aircraft type. Manual rotations that use
-    /// the route go back to automatic planning.
-    SetRouteAircraftType {
+    /// Changes the fare level of every market of a route.
+    SetFareLevel {
         /// The route.
         route: RouteId,
-        /// The new type.
-        aircraft_type: AircraftTypeId,
-    },
-    /// Changes a route's economy base fare.
-    SetBaseFare {
-        /// The route.
-        route: RouteId,
-        /// New base fare. Unit: cents. Must be within the allowed band around the suggested fare.
-        base_fare_cents: i64,
+        /// Base fare as a share of the suggested fare. Unit: basis points,
+        /// within the allowed band around 10000.
+        fare_level_bp: u16,
     },
     /// Changes the seats protected for the top fare buckets.
     SetProtection {
@@ -88,7 +85,8 @@ pub enum Command {
         /// The new preset.
         preset: ServicePreset,
     },
-    /// Dry-leases one aircraft at the market rent; it arrives after the delivery delay.
+    /// Leases one aircraft at the market rent; it arrives after the lease
+    /// delivery delay. Every lease is a dry lease.
     LeaseAircraft {
         /// Leasing airline.
         airline: AirlineId,
@@ -100,30 +98,52 @@ pub enum Command {
         /// of a used one within the type's used age range. Unit: years.
         #[serde(default)]
         age_years: u32,
+        /// Cabin layout; `None` uses the suggested preset of the type.
+        #[serde(default)]
+        cabin: Option<CabinLayout>,
+        /// Retrofits fitted before delivery, paid as a one-off charge now.
+        #[serde(default)]
+        retrofits: Retrofits,
     },
     /// Returns a leased aircraft; early returns pay a penalty.
     ReturnAircraft {
         /// The aircraft.
         aircraft: AircraftId,
     },
-    /// Orders one new aircraft from the manufacturer. A deposit is paid now
-    /// and the balance on delivery, after the order lead time (gameplay
-    /// design doc, "Fleet management").
+    /// Buys one aircraft: new from the manufacturer or used from the market.
+    /// A deposit is paid now and the balance on delivery (gameplay design
+    /// doc, "Fleet management").
     BuyAircraft {
         /// Buying airline.
         airline: AirlineId,
-        /// Type to order.
+        /// Type to buy.
         aircraft_type: AircraftTypeId,
         /// 0 to order a new aircraft (types in production only), otherwise the
         /// age of a used one within the type's used age range; a used aircraft
         /// costs its book value at that age and arrives sooner. Unit: years.
         #[serde(default)]
         age_years: u32,
+        /// Cabin layout; `None` uses the suggested preset of the type.
+        #[serde(default)]
+        cabin: Option<CabinLayout>,
+        /// Retrofits fitted before delivery; their price is added to the aircraft's.
+        #[serde(default)]
+        retrofits: Retrofits,
     },
     /// Sells a delivered owned aircraft at its book value less the resale discount.
     SellAircraft {
         /// The aircraft.
         aircraft: AircraftId,
+    },
+    /// Refits an aircraft's cabin and adds retrofits. The aircraft is out of
+    /// service for the rules' downtime and becomes another configuration.
+    ModifyAircraft {
+        /// The aircraft; delivered and not already in the hangar.
+        aircraft: AircraftId,
+        /// The new cabin layout (the current one to keep it).
+        cabin: CabinLayout,
+        /// The retrofits after the change; must include every current one.
+        retrofits: Retrofits,
     },
     /// Changes the service preset an airline gives new routes of one class.
     /// Existing routes keep theirs.
@@ -192,23 +212,35 @@ pub enum CommandError {
     /// An airport is not linked to any city, so it has no demand.
     #[error("airport {0:?} does not serve a city")]
     AirportWithoutCity(AirportId),
-    /// Both airports serve the same city.
-    #[error("both airports serve the same city")]
+    /// Two stops of the route serve the same city.
+    #[error("two stops serve the same city")]
     SameCity,
-    /// The city pair has no demand (too close, too far, or too small).
-    #[error("the city pair is not a market")]
+    /// No pair of the route's stops is a market (too close, too far, or too small).
+    #[error("the route serves no market")]
     NotAMarket,
-    /// The airline already flies this airport pair.
-    #[error("the airline already flies route {0:?} between these airports")]
+    /// Fewer than two or more than the allowed number of stops.
+    #[error("a route needs 2 to {max} airports")]
+    StopCount {
+        /// Most airports allowed.
+        max: u32,
+    },
+    /// The airline already flies a route through the same airports.
+    #[error("the airline already flies route {0:?} through these airports")]
     DuplicateRoute(RouteId),
-    /// The route is longer than the type's range.
-    #[error("{distance_km} km is beyond the type's range of {range_km} km")]
+    /// A leg of the route is longer than a configuration's range.
+    #[error("{distance_km} km is beyond the range of {range_km} km")]
     OutOfRange {
-        /// Route distance. Unit: km.
+        /// Longest leg. Unit: km.
         distance_km: u32,
-        /// Type range. Unit: km.
+        /// Range of the configuration. Unit: km.
         range_km: u32,
     },
+    /// A route without any configuration.
+    #[error("a route needs at least one aircraft configuration")]
+    NoAssignments,
+    /// The same configuration is listed twice on a route.
+    #[error("a configuration is listed twice")]
+    DuplicateConfiguration,
     /// A frequency of zero round trips per week.
     #[error("weekly round trips must be at least 1")]
     ZeroFrequency,
@@ -223,15 +255,15 @@ pub enum CommandError {
     /// A manual rotation breaks a scheduling constraint.
     #[error("invalid rotation: {0}")]
     InvalidRotation(RotationError),
-    /// A fare outside the allowed band around the suggested fare.
-    #[error("fare {fare_cents} is outside {min_cents}..={max_cents}")]
-    FareOutOfBand {
-        /// Requested fare. Unit: cents.
-        fare_cents: i64,
-        /// Lowest allowed fare. Unit: cents.
-        min_cents: i64,
-        /// Highest allowed fare. Unit: cents.
-        max_cents: i64,
+    /// A fare level outside the allowed band around the suggested fare.
+    #[error("fare level {fare_level_bp} bp is outside {min_bp}..={max_bp}")]
+    FareLevelOutOfBand {
+        /// Requested level. Unit: basis points.
+        fare_level_bp: u16,
+        /// Lowest allowed level. Unit: basis points.
+        min_bp: u16,
+        /// Highest allowed level. Unit: basis points.
+        max_bp: u16,
     },
     /// A percentage outside its valid range.
     #[error("{field:?} must be at most {max_bp} bp")]
@@ -258,6 +290,18 @@ pub enum CommandError {
         /// Oldest offered. Unit: years.
         max_years: u32,
     },
+    /// A cabin layout that does not fit the type.
+    #[error("invalid cabin: {0}")]
+    InvalidCabin(CabinError),
+    /// Retrofits cannot be removed.
+    #[error("retrofits cannot be removed")]
+    RetrofitRemoved,
+    /// A modification that changes nothing.
+    #[error("the modification changes nothing")]
+    NothingToModify,
+    /// Only delivered aircraft that are not in the hangar can be modified.
+    #[error("aircraft {0:?} cannot be modified now")]
+    NotModifiable(AircraftId),
     /// Only leased, delivered aircraft can be returned.
     #[error("aircraft {0:?} is not a delivered leased aircraft")]
     NotReturnable(AircraftId),
@@ -320,7 +364,7 @@ pub enum Charge {
         /// Amount. Unit: cents.
         cents: i64,
     },
-    /// Deposit paid from cash when ordering an aircraft (a capital payment,
+    /// Deposit paid from cash when buying an aircraft (a capital payment,
     /// not a cost). [`apply`] already took it from the airline's cash.
     AircraftDeposit {
         /// Paying airline.
@@ -337,6 +381,14 @@ pub enum Charge {
         proceeds_cents: i64,
         /// Book value written off minus the proceeds (a non-cash loss). Unit: cents.
         loss_cents: i64,
+    },
+    /// Cabin refit or retrofits of an aircraft (or retrofits fitted to a
+    /// leased aircraft before delivery), booked as a cost this month.
+    AircraftModification {
+        /// Paying airline.
+        airline: AirlineId,
+        /// Amount. Unit: cents.
+        cents: i64,
     },
 }
 
@@ -367,14 +419,14 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::Borrow { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
-        | Command::SetFrequency { route, .. }
-        | Command::SetRouteAircraftType { route, .. }
-        | Command::SetBaseFare { route, .. }
+        | Command::SetRouteFleet { route, .. }
+        | Command::SetFareLevel { route, .. }
         | Command::SetProtection { route, .. }
         | Command::SetOverbooking { route, .. }
         | Command::SetRouteService { route, .. } => world.route(*route).map(|r| r.airline),
         Command::ReturnAircraft { aircraft }
         | Command::SellAircraft { aircraft }
+        | Command::ModifyAircraft { aircraft, .. }
         | Command::SetRotation { aircraft, .. }
         | Command::SetAutoRotation { aircraft } => world.aircraft.get(aircraft.index()).map(|a| a.airline),
     }
@@ -430,26 +482,32 @@ fn check_type(data: &GameData, id: AircraftTypeId) -> Result<(), CommandError> {
 }
 
 /// Checks that an aircraft of `aircraft_type` is offered at `age_years`
-/// (0 = new) and returns the delivery delay. Unit: turns.
-fn check_offer(
-    data: &GameData,
-    aircraft_type: AircraftTypeId,
-    age_years: u32,
-    new_delivery_turns: u32,
-) -> Result<u32, CommandError> {
+/// (0 = new).
+fn check_offer(data: &GameData, aircraft_type: AircraftTypeId, age_years: u32) -> Result<(), CommandError> {
     let t = data.aircraft_type(aircraft_type);
     if age_years == 0 {
         return if t.in_production {
-            Ok(new_delivery_turns)
+            Ok(())
         } else {
             Err(CommandError::NotInProduction(aircraft_type))
         };
     }
     let (min_years, max_years) = used_age_range(t, data);
     if (min_years..=max_years).contains(&age_years) {
-        Ok(data.rules.fleet.used_delivery_turns)
+        Ok(())
     } else {
         Err(CommandError::UsedAgeNotOffered { min_years, max_years })
+    }
+}
+
+/// Turns from signing to delivery: leases arrive after the lease delay, new
+/// aircraft after the order lead time, used purchases after the used delay.
+pub fn delivery_turns(is_lease: bool, age_years: u32, data: &GameData) -> u32 {
+    let f = &data.rules.fleet;
+    match (is_lease, age_years) {
+        (true, _) => f.dry_lease_delivery_turns,
+        (false, 0) => f.purchase_delivery_turns,
+        (false, _) => f.used_delivery_turns,
     }
 }
 
@@ -465,44 +523,148 @@ pub fn used_age_range(aircraft_type: &AircraftType, data: &GameData) -> (u32, u3
     )
 }
 
-fn check_range(data: &GameData, aircraft_type: AircraftTypeId, distance_km: u32) -> Result<(), CommandError> {
-    let range_km = data.aircraft_type(aircraft_type).range_km;
-    if distance_km > range_km {
-        Err(CommandError::OutOfRange { distance_km, range_km })
-    } else {
-        Ok(())
-    }
+/// The cabin an acquisition asks for, or the type's suggested preset layout.
+fn acquisition_cabin(
+    world: &World,
+    data: &GameData,
+    airline: AirlineId,
+    aircraft_type: AircraftTypeId,
+    cabin: Option<CabinLayout>,
+) -> Result<CabinLayout, CommandError> {
+    let t = data.aircraft_type(aircraft_type);
+    let layout = cabin.unwrap_or_else(|| {
+        let defaults = world.airlines[airline.index()].service_defaults;
+        preset_layout(t, suggested_preset(t, &defaults, &data.rules), &data.rules)
+    });
+    check_layout(t, &layout, &data.rules).map_err(CommandError::InvalidCabin)?;
+    Ok(layout)
 }
 
-/// The band of base fares a route may charge.
-pub fn fare_band(distance_km: u32, data: &GameData) -> (i64, i64, i64) {
-    let suggested = data.rules.reference_fare_cents(f64::from(distance_km));
+/// The band of fare levels a route may charge, in basis points of the
+/// suggested fare: `(min, max)`.
+pub fn fare_level_band(data: &GameData) -> (u16, u16) {
     let adjustment = data.rules.fares.max_adjustment;
-    let min = (suggested as f64 * (1.0 - adjustment)).ceil() as i64;
-    let max = (suggested as f64 * (1.0 + adjustment)).floor() as i64;
-    (suggested, min, max)
+    (
+        (10000.0 * (1.0 - adjustment)).ceil() as u16,
+        (10000.0 * (1.0 + adjustment)).floor() as u16,
+    )
 }
 
-fn check_fare(fare_cents: i64, distance_km: u32, data: &GameData) -> Result<(), CommandError> {
-    let (_, min_cents, max_cents) = fare_band(distance_km, data);
-    if (min_cents..=max_cents).contains(&fare_cents) {
+/// Suggested base fare of a market of this length, before the fare level. Unit: cents.
+pub fn suggested_fare_cents(distance_km: u32, data: &GameData) -> i64 {
+    data.rules.reference_fare_cents(f64::from(distance_km))
+}
+
+/// Base fare of a market at a fare level: the suggested fare times the
+/// level, rounded to whole cents. Unit: cents.
+pub fn market_base_fare_cents(distance_km: u32, fare_level_bp: u16, data: &GameData) -> i64 {
+    (suggested_fare_cents(distance_km, data) as f64 * f64::from(fare_level_bp) / 10000.0).round() as i64
+}
+
+fn check_fare_level(fare_level_bp: u16, data: &GameData) -> Result<(), CommandError> {
+    let (min_bp, max_bp) = fare_level_band(data);
+    if (min_bp..=max_bp).contains(&fare_level_bp) {
         Ok(())
     } else {
-        Err(CommandError::FareOutOfBand {
-            fare_cents,
-            min_cents,
-            max_cents,
+        Err(CommandError::FareLevelOutOfBand {
+            fare_level_bp,
+            min_bp,
+            max_bp,
         })
     }
+}
+
+/// Checks a route's assignments: at least one, no configuration twice, at
+/// least one round trip each, valid cabins and enough range for every leg.
+fn check_assignments(data: &GameData, assignments: &[RouteAssignment], leg_km: &[u32]) -> Result<(), CommandError> {
+    if assignments.is_empty() {
+        return Err(CommandError::NoAssignments);
+    }
+    let longest = leg_km.iter().copied().max().unwrap_or(0);
+    for (i, assignment) in assignments.iter().enumerate() {
+        if assignments[..i].iter().any(|a| a.config == assignment.config) {
+            return Err(CommandError::DuplicateConfiguration);
+        }
+        if assignment.weekly_round_trips == 0 {
+            return Err(CommandError::ZeroFrequency);
+        }
+        let config = &assignment.config;
+        check_type(data, config.aircraft_type)?;
+        let t = data.aircraft_type(config.aircraft_type);
+        check_layout(t, &config.cabin, &data.rules).map_err(CommandError::InvalidCabin)?;
+        let range_km = range_km(t, config.retrofits, &data.rules);
+        if longest > range_km {
+            return Err(CommandError::OutOfRange {
+                distance_km: longest,
+                range_km,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Range of a configuration. Unit: km.
+pub fn config_range_km(config: &AircraftConfig, data: &GameData) -> u32 {
+    range_km(data.aircraft_type(config.aircraft_type), config.retrofits, &data.rules)
+}
+
+/// The cities and leg distances of a list of stops, checked for a route.
+///
+/// # Returns
+/// The city of every stop and the great-circle distance of every leg, rounded.
+///
+/// # Errors
+/// [`CommandError::StopCount`], [`CommandError::UnknownAirport`],
+/// [`CommandError::AirportWithoutCity`], [`CommandError::SameCity`] and
+/// [`CommandError::NotAMarket`] when no pair of stops is a market.
+pub fn route_geometry(data: &GameData, stops: &[AirportId]) -> Result<(Vec<CityId>, Vec<u32>), CommandError> {
+    let max = data.rules.network.max_route_airports;
+    if !(2..=max).contains(&stops.len()) {
+        return Err(CommandError::StopCount { max: max as u32 });
+    }
+    let mut cities = Vec::with_capacity(stops.len());
+    for &airport in stops {
+        if airport.index() >= data.airports.len() {
+            return Err(CommandError::UnknownAirport(airport));
+        }
+        let city = data.airport_city[airport.index()].ok_or(CommandError::AirportWithoutCity(airport))?;
+        if cities.contains(&city) {
+            return Err(CommandError::SameCity);
+        }
+        cities.push(city);
+    }
+    let has_market = (0..cities.len()).any(|i| {
+        (i + 1..cities.len())
+            .any(|j| data.market_id(cities[i], cities[j]).is_some() && data.market_id(cities[j], cities[i]).is_some())
+    });
+    if !has_market {
+        return Err(CommandError::NotAMarket);
+    }
+    let leg_km = stops
+        .windows(2)
+        .map(|w| great_circle_km(data.airport(w[0]).position, data.airport(w[1]).position).round() as u32)
+        .collect();
+    Ok((cities, leg_km))
+}
+
+/// Longest great-circle distance between any two stops: the distance that
+/// sets the route class. Unit: km.
+pub fn longest_market_km(data: &GameData, stops: &[AirportId]) -> u32 {
+    let mut longest = 0u32;
+    for (i, &a) in stops.iter().enumerate() {
+        for &b in &stops[i + 1..] {
+            let km = great_circle_km(data.airport(a).position, data.airport(b).position).round() as u32;
+            longest = longest.max(km);
+        }
+    }
+    longest
 }
 
 /// Rejects commands after which the planner cannot fly every round trip.
 fn check_schedule(world: &World, data: &GameData, command: &Command) -> Result<(), CommandError> {
     let airline = match command {
         Command::OpenRoute { airline, .. } => *airline,
-        Command::SetFrequency { route, .. } | Command::SetRouteAircraftType { route, .. } => {
-            world.routes[route.index()].airline
-        }
+        Command::SetRouteFleet { route, .. } => world.routes[route.index()].airline,
         Command::ReturnAircraft { aircraft }
         | Command::SellAircraft { aircraft }
         | Command::SetRotation { aircraft, .. }
@@ -515,12 +677,23 @@ fn check_schedule(world: &World, data: &GameData, command: &Command) -> Result<(
     }
 }
 
-/// Puts aircraft whose manual rotation uses `route` back on automatic planning.
-fn reset_rotations_using(world: &mut World, route: RouteId) {
-    for aircraft in &mut world.aircraft {
-        if aircraft.rotation_mode == RotationMode::Manual && aircraft.rotation.iter().any(|l| l.route == route) {
-            aircraft.rotation_mode = RotationMode::Auto;
-            aircraft.rotation.clear();
+/// Puts aircraft whose manual rotation uses a route their configuration
+/// does not fly (closed, or no longer assigned) back on automatic planning.
+fn reset_stale_rotations(world: &mut World) {
+    let World { aircraft, routes, .. } = world;
+    for a in aircraft.iter_mut() {
+        if a.rotation_mode != RotationMode::Manual {
+            continue;
+        }
+        let config = a.config();
+        let stale = a.rotation.iter().any(|l| {
+            routes
+                .get(l.route.index())
+                .is_none_or(|r| !r.is_open || !r.is_flown_by(&config) || usize::from(l.segment) >= r.segment_count())
+        });
+        if stale {
+            a.rotation_mode = RotationMode::Auto;
+            a.rotation.clear();
         }
     }
 }
@@ -539,68 +712,36 @@ fn fleet_aircraft(world: &World, id: AircraftId) -> Result<&Aircraft, CommandErr
 fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Result<Applied, CommandError> {
     let rules = &data.rules;
     let mut applied = Applied::default();
-    match *command {
+    match command {
         Command::OpenRoute {
             airline,
-            origin,
-            destination,
-            aircraft_type,
-            weekly_round_trips,
-            base_fare_cents,
+            stops,
+            assignments,
+            fare_level_bp,
             service_preset,
         } => {
+            let airline = *airline;
             active_airline(world, airline)?;
-            check_type(data, aircraft_type)?;
-            for airport in [origin, destination] {
-                if airport.index() >= data.airports.len() {
-                    return Err(CommandError::UnknownAirport(airport));
-                }
-            }
-            let city_of = |a: AirportId| data.airport_city[a.index()].ok_or(CommandError::AirportWithoutCity(a));
-            let (origin_city, destination_city) = (city_of(origin)?, city_of(destination)?);
-            if origin_city == destination_city {
-                return Err(CommandError::SameCity);
-            }
-            let market_out = data
-                .market_id(origin_city, destination_city)
-                .ok_or(CommandError::NotAMarket)?;
-            let market_back = data
-                .market_id(destination_city, origin_city)
-                .ok_or(CommandError::NotAMarket)?;
-            if let Some(existing) = world.open_routes(airline).find(|r| {
-                (r.origin, r.destination) == (origin, destination) || (r.origin, r.destination) == (destination, origin)
-            }) {
+            let (stop_cities, leg_km) = route_geometry(data, stops)?;
+            if let Some(existing) = world.open_routes(airline).find(|r| r.has_stops(stops)) {
                 return Err(CommandError::DuplicateRoute(existing.id));
             }
-            if weekly_round_trips == 0 {
-                return Err(CommandError::ZeroFrequency);
-            }
-            let distance_km =
-                great_circle_km(data.airport(origin).position, data.airport(destination).position).round() as u32;
-            check_range(data, aircraft_type, distance_km)?;
-            let (suggested, _, _) = fare_band(distance_km, data);
-            let fare = base_fare_cents.unwrap_or(suggested);
-            check_fare(fare, distance_km, data)?;
+            check_assignments(data, assignments, &leg_km)?;
+            let fare_level_bp = fare_level_bp.unwrap_or(10000);
+            check_fare_level(fare_level_bp, data)?;
+            let class = RouteClass::of(longest_market_km(data, stops), &rules.service.route_class);
             let id = RouteId(world.routes.len() as u32);
             world.routes.push(Route {
                 id,
                 airline,
-                origin,
-                destination,
-                origin_city,
-                destination_city,
-                market_out,
-                market_back,
-                distance_km,
-                aircraft_type,
-                weekly_round_trips,
-                base_fare_cents: fare,
+                stops: stops.clone(),
+                stop_cities,
+                leg_km,
+                assignments: assignments.clone(),
+                fare_level_bp,
                 protection_bp: rules.booking.default_protection_bp,
-                service_preset: service_preset.unwrap_or_else(|| {
-                    world.airlines[airline.index()]
-                        .service_defaults
-                        .preset(RouteClass::of(distance_km, &rules.service.route_class))
-                }),
+                service_preset: service_preset
+                    .unwrap_or_else(|| world.airlines[airline.index()].service_defaults.preset(class)),
                 overbooking_bp: rules.booking.default_overbooking_bp,
                 established: false,
                 months_operated: 0,
@@ -613,74 +754,78 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             });
         }
         Command::CloseRoute { route } => {
-            open_route_mut(world, route)?.is_open = false;
-            reset_rotations_using(world, route);
+            open_route_mut(world, *route)?.is_open = false;
+            reset_stale_rotations(world);
         }
-        Command::SetFrequency {
-            route,
-            weekly_round_trips,
-        } => {
-            if weekly_round_trips == 0 {
-                return Err(CommandError::ZeroFrequency);
-            }
-            open_route_mut(world, route)?.weekly_round_trips = weekly_round_trips;
+        Command::SetRouteFleet { route, assignments } => {
+            let r = open_route_mut(world, *route)?;
+            check_assignments(data, assignments, &r.leg_km)?;
+            r.assignments = assignments.clone();
+            reset_stale_rotations(world);
         }
-        Command::SetRouteAircraftType { route, aircraft_type } => {
-            check_type(data, aircraft_type)?;
-            let r = open_route_mut(world, route)?;
-            check_range(data, aircraft_type, r.distance_km)?;
-            r.aircraft_type = aircraft_type;
-            reset_rotations_using(world, route);
-        }
-        Command::SetBaseFare { route, base_fare_cents } => {
-            let r = open_route_mut(world, route)?;
-            check_fare(base_fare_cents, r.distance_km, data)?;
-            r.base_fare_cents = base_fare_cents;
+        Command::SetFareLevel { route, fare_level_bp } => {
+            check_fare_level(*fare_level_bp, data)?;
+            open_route_mut(world, *route)?.fare_level_bp = *fare_level_bp;
         }
         Command::SetProtection { route, protection_bp } => {
-            if protection_bp > 10000 {
+            if *protection_bp > 10000 {
                 return Err(CommandError::RateOutOfRange {
                     field: RateField::Protection,
                     max_bp: 10000,
                 });
             }
-            open_route_mut(world, route)?.protection_bp = protection_bp;
+            open_route_mut(world, *route)?.protection_bp = *protection_bp;
         }
         Command::SetOverbooking { route, overbooking_bp } => {
             let max_bp = rules.booking.max_overbooking_bp;
-            if overbooking_bp > max_bp {
+            if *overbooking_bp > max_bp {
                 return Err(CommandError::RateOutOfRange {
                     field: RateField::Overbooking,
                     max_bp,
                 });
             }
-            open_route_mut(world, route)?.overbooking_bp = overbooking_bp;
+            open_route_mut(world, *route)?.overbooking_bp = *overbooking_bp;
         }
         Command::SetRouteService { route, preset } => {
-            open_route_mut(world, route)?.service_preset = preset;
+            open_route_mut(world, *route)?.service_preset = *preset;
         }
         Command::LeaseAircraft {
             airline,
             aircraft_type,
             term_turns,
             age_years,
+            cabin,
+            retrofits,
         } => {
+            let (airline, aircraft_type, age_years) = (*airline, *aircraft_type, *age_years);
             active_airline(world, airline)?;
             check_type(data, aircraft_type)?;
             let min_turns = rules.fleet.dry_lease_min_term_turns;
-            if term_turns < min_turns {
+            if *term_turns < min_turns {
                 return Err(CommandError::LeaseTooShort { min_turns });
             }
-            let delivery_turns = check_offer(data, aircraft_type, age_years, rules.fleet.dry_lease_delivery_turns)?;
+            check_offer(data, aircraft_type, age_years)?;
+            let cabin = acquisition_cabin(world, data, airline, aircraft_type, *cabin)?;
+            let t = data.aircraft_type(aircraft_type);
+            let modification = retrofit_price_cents(t, *retrofits, rules);
+            let cash_cents = world.airlines[airline.index()].cash_cents;
+            if modification > cash_cents {
+                return Err(CommandError::NotEnoughCash {
+                    needed_cents: modification,
+                    cash_cents,
+                });
+            }
             let age_months = age_years * 12;
-            let delivery_turn = world.date.turn_index() + delivery_turns;
+            let delivery_turn = world.date.turn_index() + delivery_turns(true, age_years, data);
             let id = AircraftId(world.aircraft.len() as u32);
             world.aircraft.push(Aircraft {
                 id,
                 airline,
                 aircraft_type,
+                cabin,
+                retrofits: *retrofits,
                 ownership: Ownership::DryLease {
-                    rent_cents_per_month: lease_rent_at_age_cents(data.aircraft_type(aircraft_type), age_months, rules),
+                    rent_cents_per_month: lease_rent_at_age_cents(t, age_months, rules),
                     lease_end_turn: delivery_turn + term_turns - 1,
                 },
                 age_months,
@@ -692,8 +837,15 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 rotation: Vec::new(),
             });
             applied.new_aircraft = Some(id);
+            if modification > 0 {
+                applied.charges.push(Charge::AircraftModification {
+                    airline,
+                    cents: modification,
+                });
+            }
         }
         Command::ReturnAircraft { aircraft } => {
+            let aircraft = *aircraft;
             let turn = world.date.turn_index();
             let a = fleet_aircraft(world, aircraft)?;
             let (rent, end) = match (a.ownership, a.status) {
@@ -725,12 +877,17 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             airline,
             aircraft_type,
             age_years,
+            cabin,
+            retrofits,
         } => {
+            let (airline, aircraft_type, age_years) = (*airline, *aircraft_type, *age_years);
             active_airline(world, airline)?;
             check_type(data, aircraft_type)?;
-            let delivery_turns = check_offer(data, aircraft_type, age_years, rules.fleet.purchase_delivery_turns)?;
+            check_offer(data, aircraft_type, age_years)?;
+            let cabin = acquisition_cabin(world, data, airline, aircraft_type, *cabin)?;
+            let t = data.aircraft_type(aircraft_type);
             let age_months = age_years * 12;
-            let price = book_value_at_age_cents(data.aircraft_type(aircraft_type), age_months, rules);
+            let price = book_value_at_age_cents(t, age_months, rules) + retrofit_price_cents(t, *retrofits, rules);
             let deposit = purchase_deposit_cents(price, data);
             let cash_cents = world.airlines[airline.index()].cash_cents;
             if deposit > cash_cents {
@@ -739,12 +896,14 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                     cash_cents,
                 });
             }
-            let delivery_turn = world.date.turn_index() + delivery_turns;
+            let delivery_turn = world.date.turn_index() + delivery_turns(false, age_years, data);
             let id = AircraftId(world.aircraft.len() as u32);
             world.aircraft.push(Aircraft {
                 id,
                 airline,
                 aircraft_type,
+                cabin,
+                retrofits: *retrofits,
                 ownership: Ownership::Owned {
                     book_value_cents: price,
                 },
@@ -766,6 +925,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             }
         }
         Command::SellAircraft { aircraft } => {
+            let aircraft = *aircraft;
             let a = fleet_aircraft(world, aircraft)?;
             let book_value = match (a.ownership, a.status) {
                 (Ownership::Owned { book_value_cents }, AircraftStatus::Active) => book_value_cents,
@@ -785,15 +945,57 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 loss_cents: book_value - proceeds,
             });
         }
-        Command::SetRotation { aircraft, ref legs } => {
-            let a = fleet_aircraft(world, aircraft)?;
+        Command::ModifyAircraft {
+            aircraft,
+            cabin,
+            retrofits,
+        } => {
+            let id = *aircraft;
+            let a = fleet_aircraft(world, id)?;
+            if a.status != AircraftStatus::Active {
+                return Err(CommandError::NotModifiable(id));
+            }
+            if !retrofits.contains(a.retrofits) {
+                return Err(CommandError::RetrofitRemoved);
+            }
+            let t = data.aircraft_type(a.aircraft_type);
+            check_layout(t, cabin, rules).map_err(CommandError::InvalidCabin)?;
+            let added = retrofits.added_to(a.retrofits);
+            let refit = *cabin != a.cabin;
+            if !refit && added.is_empty() {
+                return Err(CommandError::NothingToModify);
+            }
+            let cost = modification_price_cents(t, a, cabin, *retrofits, data);
+            let airline = a.airline;
+            let cash_cents = world.airlines[airline.index()].cash_cents;
+            if cost > cash_cents {
+                return Err(CommandError::NotEnoughCash {
+                    needed_cents: cost,
+                    cash_cents,
+                });
+            }
+            let return_turn = world.date.turn_index() + rules.retrofit.downtime_turns;
+            let a = &mut world.aircraft[id.index()];
+            a.cabin = *cabin;
+            a.retrofits = *retrofits;
+            if return_turn > world.date.turn_index() {
+                a.status = AircraftStatus::Modification { return_turn };
+            }
+            a.rotation_mode = RotationMode::Auto;
+            a.rotation.clear();
+            applied
+                .charges
+                .push(Charge::AircraftModification { airline, cents: cost });
+        }
+        Command::SetRotation { aircraft, legs } => {
+            let a = fleet_aircraft(world, *aircraft)?;
             let sorted = check_rotation(world, data, a, legs).map_err(CommandError::InvalidRotation)?;
             let a = &mut world.aircraft[aircraft.index()];
             a.rotation_mode = RotationMode::Manual;
             a.rotation = sorted;
         }
         Command::SetAutoRotation { aircraft } => {
-            fleet_aircraft(world, aircraft)?;
+            fleet_aircraft(world, *aircraft)?;
             let a = &mut world.aircraft[aircraft.index()];
             a.rotation_mode = RotationMode::Auto;
             a.rotation.clear();
@@ -803,12 +1005,13 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             route_class,
             preset,
         } => {
-            active_airline(world, airline)?;
+            active_airline(world, *airline)?;
             world.airlines[airline.index()]
                 .service_defaults
-                .set(route_class, preset);
+                .set(*route_class, *preset);
         }
         Command::Borrow { airline, amount_cents } => {
+            let (airline, amount_cents) = (*airline, *amount_cents);
             active_airline(world, airline)?;
             if amount_cents <= 0 {
                 return Err(CommandError::InvalidAmount(AmountProblem::NotPositive));
@@ -822,6 +1025,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             a.cash_cents += amount_cents;
         }
         Command::Repay { airline, amount_cents } => {
+            let (airline, amount_cents) = (*airline, *amount_cents);
             active_airline(world, airline)?;
             let a = &mut world.airlines[airline.index()];
             if amount_cents <= 0 || amount_cents > a.debt_cents || amount_cents > a.cash_cents {
@@ -836,6 +1040,24 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         }
     }
     Ok(applied)
+}
+
+/// Price of modifying an aircraft to a cabin layout and retrofits: the
+/// cabin refit if the layout changes, plus the retrofits it does not have
+/// yet. Unit: cents.
+pub fn modification_price_cents(
+    aircraft_type: &AircraftType,
+    aircraft: &Aircraft,
+    cabin: &CabinLayout,
+    retrofits: Retrofits,
+    data: &GameData,
+) -> i64 {
+    let refit = if *cabin != aircraft.cabin {
+        refit_price_cents(aircraft_type, cabin, &data.rules)
+    } else {
+        0
+    };
+    refit + retrofit_price_cents(aircraft_type, retrofits.added_to(aircraft.retrofits), &data.rules)
 }
 
 /// Deposit paid when ordering a new aircraft at this list price: the rules'
@@ -856,7 +1078,7 @@ pub fn credit_limit_cents(world: &World, data: &GameData, airline: AirlineId) ->
     let owned_value: i64 = world
         .aircraft
         .iter()
-        .filter(|a| a.airline == airline && a.status == AircraftStatus::Active)
+        .filter(|a| a.airline == airline && a.is_in_fleet())
         .map(|a| match a.ownership {
             Ownership::Owned { book_value_cents } => book_value_cents,
             Ownership::DryLease { .. } => 0,

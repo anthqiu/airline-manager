@@ -8,9 +8,11 @@
 //! economics` prints it for tuning.
 
 use crate::aircraft_type::AircraftType;
+pub use crate::cabin::typical_stage_km;
+use crate::cabin::{CabinClass, CabinLayout, reference_layout, seats};
 use crate::finance::{
     Ledger, LegActivity, book_value_at_age_cents, lease_rent_at_age_cents, leg_ledger, monthly_depreciation_cents,
-    residual_value_cents,
+    residual_value_cents, sales_ledger,
 };
 use crate::game_data::GameData;
 use crate::rules::Rules;
@@ -37,6 +39,8 @@ pub enum Holding {
 pub struct FleetEntry<'a> {
     /// The type.
     pub aircraft_type: &'a AircraftType,
+    /// Cabin layout of each aircraft.
+    pub cabin: CabinLayout,
     /// Number of aircraft.
     pub count: u32,
     /// Age of each aircraft. Unit: months.
@@ -49,18 +53,9 @@ pub struct FleetEntry<'a> {
     pub preset: ServicePreset,
 }
 
-/// A typical route length for a type: regional, continental or long haul
-/// by its range. Unit: km.
-pub fn typical_stage_km(aircraft_type: &AircraftType) -> u32 {
-    match aircraft_type.range_km {
-        0..3000 => 450,
-        3000..9000 => 1200,
-        _ => 7000,
-    }
-}
-
-/// A scenario's starting fleet, each type flying its typical stage length
-/// with the airline's default service for that route class.
+/// A scenario's starting fleet, each type in its reference layout
+/// ([`reference_layout`]) flying its typical stage length with the
+/// airline's default service for that route class.
 ///
 /// # Errors
 /// [`ScenarioError::UnknownAircraftType`] for a type code not in the data.
@@ -78,8 +73,10 @@ pub fn scenario_fleet<'a>(
                 .ok_or_else(|| ScenarioError::UnknownAircraftType(entry.aircraft_type.clone()))?;
             let aircraft_type = data.aircraft_type(id);
             let stage_km = typical_stage_km(aircraft_type);
+            let cabin = reference_layout(aircraft_type, &data.rules);
             Ok(FleetEntry {
                 aircraft_type,
+                cabin,
                 count: entry.count,
                 age_months: entry.age_months,
                 holding: holding.unwrap_or(match entry.ownership {
@@ -100,7 +97,7 @@ pub fn scenario_fleet<'a>(
 /// the market query estimates it ([`weekly_round_trip_capacity`]).
 pub fn round_trips_per_week(aircraft_type: &AircraftType, stage_km: u32, rules: &Rules) -> u32 {
     let block = block_minutes(stage_km, aircraft_type, rules.ops.taxi_minutes);
-    weekly_round_trip_capacity(block, aircraft_type.min_turnaround_minutes, &rules.ops)
+    weekly_round_trip_capacity(&[block, block], aircraft_type.min_turnaround_minutes, &rules.ops)
 }
 
 /// One month of a fleet flying at a fixed load factor and average fare.
@@ -123,19 +120,28 @@ pub fn fleet_month(fleet: &[FleetEntry<'_>], load_factor: f64, yield_share: f64,
         let t = entry.aircraft_type;
         let trips = f64::from(round_trips_per_week(t, entry.stage_km, rules)) * weeks_per_month;
         let departures = (trips * 2.0).round() as u32 * entry.count;
-        let seats = t.seats_standard;
-        let boarded = (f64::from(departures) * f64::from(seats) * load_factor).round() as u32;
+        let seats = seats(t, &entry.cabin);
+        let boarded = seats.map(|s| (f64::from(departures) * f64::from(s) * load_factor).round() as u32);
+        let route_class = RouteClass::of(entry.stage_km, &rules.service.route_class);
+        let premium = rules.cabin.fare_multipliers(route_class);
         let fare = rules.reference_fare_cents(f64::from(entry.stage_km)) as f64 * yield_share;
+        let ticket_revenue: f64 = CabinClass::ALL
+            .iter()
+            .map(|&class| {
+                let multiplier = premium.get(class.index()).copied().unwrap_or(1.0);
+                f64::from(boarded[class.index()]) * fare * multiplier
+            })
+            .sum();
+        ledger.add(&sales_ledger(ticket_revenue.round() as i64, 0, rules));
         ledger.add(&leg_ledger(
             &LegActivity {
                 departures,
                 block_minutes: block_minutes(entry.stage_km, t, rules.ops.taxi_minutes),
                 distance_km: entry.stage_km,
                 aircraft_type: t,
+                fuel_burn_factor: 1.0,
                 seats,
                 boarded,
-                denied: 0,
-                ticket_revenue_cents: (f64::from(boarded) * fare).round() as i64,
             },
             1.0,
             entry.preset.rules(&rules.service),
