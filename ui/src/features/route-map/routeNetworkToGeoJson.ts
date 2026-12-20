@@ -1,4 +1,5 @@
 import type { FeatureCollection, MultiLineString, Point } from 'geojson';
+import type { AirportInfo } from '../../bindings/AirportInfo';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
 
 /** Properties of a route feature on the map. */
@@ -61,5 +62,42 @@ export function routeNetworkToGeoJson(network: RouteNetwork): {
         properties: { id: airport.id, iataCode: airport.iataCode, name: airport.name },
       })),
     },
+  };
+}
+
+/** Properties of a feature in the all-airports layer. */
+export type AirportPickProperties = AirportFeatureProperties & {
+  /** City name, if the airport serves a city in the game. */
+  cityName: string;
+};
+
+/**
+ * Converts the full airport list into GeoJSON for the clickable airport layer.
+ *
+ * @remarks
+ * Airports without a city cannot host routes; they are left out so the
+ * player cannot pick them.
+ *
+ * @param airports - Every airport, as listed by the core.
+ * @returns One point feature per airport that serves a city.
+ */
+export function airportsToGeoJson(
+  airports: AirportInfo[],
+): FeatureCollection<Point, AirportPickProperties> {
+  return {
+    type: 'FeatureCollection',
+    features: airports
+      .filter((airport) => airport.city !== null)
+      .map((airport) => ({
+        type: 'Feature',
+        id: airport.id,
+        geometry: { type: 'Point', coordinates: [airport.lonDeg, airport.latDeg] },
+        properties: {
+          id: airport.id,
+          iataCode: airport.iataCode,
+          name: airport.name,
+          cityName: airport.cityName ?? '',
+        },
+      })),
   };
 }

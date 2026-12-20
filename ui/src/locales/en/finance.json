@@ -1,0 +1,27 @@
+{
+  "title": "Finance",
+  "cash": "Cash",
+  "debt": "Debt",
+  "creditLimit": "Credit limit",
+  "headroom": "{{amount}} still available",
+  "interest": "Interest rate",
+  "perYear": "per year",
+  "scores": "Service / brand",
+  "loans": "Loans",
+  "amount": "Amount (USD)",
+  "borrow": "Borrow",
+  "repay": "Repay",
+  "loanHint": "Borrowing is limited by the credit limit, which grows with the value of the aircraft you own. Interest is charged monthly.",
+  "servicePreset": "Service level",
+  "presetHint": {
+    "low_cost": "Lowest service cost; passengers rate you lower and your brand grows slowly.",
+    "standard": "Balanced service cost and passenger appeal.",
+    "premium": "Higher service cost; better passenger appeal and brand."
+  },
+  "balanceChart": "Cash and debt",
+  "resultsChart": "Revenue, costs and profit",
+  "noHistory": "Charts appear after your first month.",
+  "revenue": "Revenue",
+  "costs": "Costs",
+  "profit": "Profit"
+}

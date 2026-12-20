@@ -1,0 +1,31 @@
+{
+  "title": "Route map",
+  "pickFirst": "Click an airport to start planning a route. Dots are airports that serve a city; your home base has a green ring.",
+  "pickSecond": "{{code}} · {{name}} selected. Click a second airport.",
+  "clearPick": "Clear selection",
+  "projection": {
+    "label": "Projection",
+    "mercator": "Flat",
+    "globe": "Globe"
+  },
+  "market": {
+    "distance": "Distance",
+    "demandOut": "Demand out (per month)",
+    "demandBack": "Demand back (per month)",
+    "businessShare": "Business travellers",
+    "suggestedFare": "Suggested base fare",
+    "demandHint": "Demand counts all passengers in the market this month, at the suggested fare.",
+    "showRoute": "Show your route"
+  },
+  "open": {
+    "title": "Open a route",
+    "noTypeInRange": "None of the aircraft types can fly this far.",
+    "aircraftType": "Aircraft type",
+    "typeOption": "{{type}} ({{owned}} in fleet)",
+    "typeFit": "Block time {{block}} each way; one aircraft flies about {{trips}} round trips a week.",
+    "weeklyRoundTrips": "Round trips per week",
+    "submit": "Open route",
+    "hint": "The route opens when you end the month. Launch marketing is charged then.",
+    "queued": "{{origin}}–{{destination}} will open when the month ends."
+  }
+}

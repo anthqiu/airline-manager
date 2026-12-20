@@ -1,0 +1,31 @@
+{
+  "title": "航线地图",
+  "pickFirst": "点击一个机场开始规划航线。圆点是服务城市的机场，带绿圈的是你的主基地。",
+  "pickSecond": "已选 {{code}} · {{name}}。再点击另一个机场。",
+  "clearPick": "清除选择",
+  "projection": {
+    "label": "投影",
+    "mercator": "平面",
+    "globe": "地球"
+  },
+  "market": {
+    "distance": "距离",
+    "demandOut": "去程需求（每月）",
+    "demandBack": "回程需求（每月）",
+    "businessShare": "商务旅客占比",
+    "suggestedFare": "建议基准票价",
+    "demandHint": "需求为本月该市场按建议票价的全部旅客。",
+    "showRoute": "查看你的航线"
+  },
+  "open": {
+    "title": "开通航线",
+    "noTypeInRange": "没有机型能飞这么远。",
+    "aircraftType": "机型",
+    "typeOption": "{{type}}（机队 {{owned}} 架）",
+    "typeFit": "单程轮挡时间 {{block}}；一架飞机每周约飞 {{trips}} 班往返。",
+    "weeklyRoundTrips": "每周往返班次",
+    "submit": "开通航线",
+    "hint": "航线在结束本月时开通，届时收取开航营销费用。",
+    "queued": "{{origin}}–{{destination}} 将在本月结束时开通。"
+  }
+}

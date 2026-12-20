@@ -1,0 +1,37 @@
+{
+  "title": "Routes",
+  "openOnMap": "Plan a new route on the map",
+  "empty": "No routes yet. Pick two airports on the map to open one.",
+  "lastMonthHint": "Passengers, load factor and profit are from last month.",
+  "columns": {
+    "route": "Route",
+    "distance": "Distance",
+    "type": "Aircraft",
+    "frequency": "Weekly round trips",
+    "fare": "Base fare",
+    "passengers": "Passengers",
+    "loadFactor": "Load factor",
+    "profit": "Profit"
+  },
+  "rampingUp": "New",
+  "rampingUpHint": "Demand is still building up on this new route.",
+  "underScheduledHint": "Not all round trips fit on your aircraft: scheduled / wanted.",
+  "summary": "{{distance}} km · block time {{block}}",
+  "averageFare": "Average fare paid",
+  "routeDemand": "Demand captured / market",
+  "deniedBoardings": "Denied boardings",
+  "settings": "Settings",
+  "buckets": "Fare buckets: {{fares}}",
+  "protection": "Protected seats",
+  "protectionHint": "Seats kept back for late, higher-paying passengers.",
+  "overbooking": "Overbooking",
+  "overbookingHint": "Extra tickets sold to cover no-shows. Too many means denied boardings and compensation.",
+  "apply": "Apply",
+  "history": "History",
+  "chart": {
+    "revenue": "Revenue",
+    "profit": "Profit"
+  },
+  "closeConfirm": "Close this route at the end of the month?",
+  "closeRoute": "Close route"
+}

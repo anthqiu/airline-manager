@@ -1,0 +1,42 @@
+{
+  "title": "机队",
+  "acquire": "租赁或购买飞机",
+  "empty": "没有飞机。",
+  "hint": "租赁的飞机在交付期后到达，可以提前退租但要付违约金。自有飞机可以低于账面价出售。",
+  "columns": {
+    "id": "飞机",
+    "type": "机型",
+    "ownership": "合同",
+    "age": "机龄",
+    "use": "使用情况"
+  },
+  "owned": "自有 · 账面价 {{value}}",
+  "dryLease": "租赁 · 每月 {{rent}}，至 {{end}}",
+  "ageYears": "{{years}} 年",
+  "onOrder": "{{date}} 到达",
+  "weeklyUse": "每周 {{legs}} 段，{{block}}（{{mode}}）",
+  "rotation": {
+    "auto": "自动",
+    "manual": "手动"
+  },
+  "sell": "出售得 {{proceeds}}",
+  "return": "退租",
+  "returnWithPenalty": "退租（违约金 {{penalty}}）",
+  "confirm": "确认：{{action}}",
+  "terms": "租赁飞机 {{leaseDelivery}} 个月后到达，最短租期 {{minTerm}} 个月。新飞机 {{buyDelivery}} 个月后到达；下单时付 {{deposit}} 定金，交付时付清余款。",
+  "leaseQueued": "已加入本月调整：租赁 {{type}}。",
+  "buyQueued": "已加入本月调整：订购 {{type}}。",
+  "spec": {
+    "seats": "座位",
+    "range": "航程",
+    "speed": "巡航速度",
+    "turnaround": "最短过站时间",
+    "family": "系列",
+    "rent": "每月租金",
+    "price": "新机价格"
+  },
+  "minutes_other": "{{count}} 分钟",
+  "termTurns": "租期（月）",
+  "lease": "租赁",
+  "buy": "购买（定金 {{deposit}}）"
+}

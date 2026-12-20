@@ -1,29 +1,30 @@
 {
   "appTitle": "航空公司经理",
-  "milestone": "M1 模拟核心",
-  "loading": "正在加载航线网络…",
-  "loadError": "无法加载航线网络：{{message}}",
+  "loading": "加载中…",
   "notInTauri": "此页面需要在桌面应用中运行，请用“pnpm tauri dev”启动。",
-  "stats": {
-    "routes": "航线",
-    "airports": "机场",
-    "arcPoints": "航线点数",
-    "fps": "帧率",
-    "loadTime": "加载耗时",
-    "platform": "平台",
-    "version": "版本"
+  "attribution": "地图与城市：Natural Earth。机场：OurAirports。均为公有领域。收入与旅游指数：世界银行（CC BY 4.0）。",
+  "close": "关闭",
+  "cancel": "取消",
+  "gameDate": "第 {{year}} 年 {{month}} 月",
+  "shortDate": "{{year}}年{{month}}月",
+  "servicePreset": {
+    "low_cost": "低成本",
+    "standard": "标准",
+    "premium": "高端"
   },
-  "projection": {
-    "label": "投影",
-    "mercator": "平面",
-    "globe": "地球"
+  "estimate": {
+    "caption": "下月预计",
+    "loading": "正在估算…",
+    "now": "当前",
+    "after": "调整后",
+    "passengers": "旅客",
+    "loadFactor": "客座率",
+    "revenue": "航线收入",
+    "routeProfit": "航线利润",
+    "airlineProfit": "公司利润"
   },
-  "determinism": {
-    "title": "确定性校验",
-    "run": "运行 {{turns}} 回合",
-    "running": "运行中…",
-    "finalHash": "第 {{year}} 年 {{month}} 月后的状态哈希",
-    "hint": "在任何电脑和操作系统上，这个哈希都必须完全相同。"
-  },
-  "attribution": "地图与城市：Natural Earth。机场：OurAirports。均为公有领域。收入与旅游指数：世界银行（CC BY 4.0）。"
+  "fare": {
+    "label": "基准票价",
+    "reset": "恢复为 {{fare}}"
+  }
 }

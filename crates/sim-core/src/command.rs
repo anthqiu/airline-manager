@@ -641,7 +641,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             active_airline(world, airline)?;
             check_type(data, aircraft_type)?;
             let price = data.aircraft_type(aircraft_type).list_price_cents;
-            let deposit = (price as f64 * rules.fleet.purchase_deposit_share).round() as i64;
+            let deposit = purchase_deposit_cents(price, data);
             let cash_cents = world.airlines[airline.index()].cash_cents;
             if deposit > cash_cents {
                 return Err(CommandError::NotEnoughCash {
@@ -740,6 +740,12 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         }
     }
     Ok(applied)
+}
+
+/// Deposit paid when ordering a new aircraft at this list price: the rules'
+/// deposit share, rounded to whole cents.
+pub fn purchase_deposit_cents(list_price_cents: i64, data: &GameData) -> i64 {
+    (list_price_cents as f64 * data.rules.fleet.purchase_deposit_share).round() as i64
 }
 
 /// Cash an owned aircraft with this book value sells for: the book value

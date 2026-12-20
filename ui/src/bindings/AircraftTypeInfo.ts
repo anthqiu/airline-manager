@@ -44,4 +44,8 @@ listPriceCents: number,
 /**
  * Dry-lease rent. Unit: cents per month.
  */
-dryLeaseCentsPerMonth: number, };
+dryLeaseCentsPerMonth: number, 
+/**
+ * Deposit paid when ordering one new. Unit: cents.
+ */
+purchaseDepositCents: number, };

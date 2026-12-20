@@ -1,0 +1,27 @@
+{
+  "tagline": "Build an airline, one month at a time.",
+  "tabs": {
+    "new": "New game",
+    "load": "Load game"
+  },
+  "scenario": "Scenario",
+  "airlineName": "Airline name",
+  "homeBase": "Home base",
+  "searchAirport": "Search by code, airport or city",
+  "fixedStart": "This scenario starts with a fixed airline, base and network.",
+  "start": "Start game",
+  "starting": "Starting…",
+  "noSaves": "No saved games yet.",
+  "autosave": "Autosave",
+  "load": "Load",
+  "delete": "Delete",
+  "confirmDelete": "Delete for good",
+  "diagnostics": {
+    "title": "Diagnostics",
+    "build": "Version {{version}} · {{os}} / {{arch}}",
+    "run": "Run determinism check ({{turns}} turns)",
+    "running": "Running…",
+    "finalHash": "State hash after year {{year}}, month {{month}} ({{ms}} ms):",
+    "hint": "The hash must be identical on every computer and operating system. Include it when you report a bug."
+  }
+}

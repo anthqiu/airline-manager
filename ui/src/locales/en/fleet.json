@@ -1,0 +1,43 @@
+{
+  "title": "Fleet",
+  "acquire": "Lease or buy aircraft",
+  "empty": "No aircraft.",
+  "hint": "Leased aircraft arrive after the delivery time and can be returned early for a penalty. Owned aircraft can be sold below book value.",
+  "columns": {
+    "id": "Aircraft",
+    "type": "Type",
+    "ownership": "Contract",
+    "age": "Age",
+    "use": "Use"
+  },
+  "owned": "Owned · book value {{value}}",
+  "dryLease": "Leased · {{rent}}/month until {{end}}",
+  "ageYears": "{{years}} years",
+  "onOrder": "Arrives {{date}}",
+  "weeklyUse": "{{legs}} legs, {{block}} a week ({{mode}})",
+  "rotation": {
+    "auto": "automatic",
+    "manual": "manual"
+  },
+  "sell": "Sell for {{proceeds}}",
+  "return": "Return",
+  "returnWithPenalty": "Return (penalty {{penalty}})",
+  "confirm": "Confirm: {{action}}",
+  "terms": "Leased aircraft arrive after {{leaseDelivery}} months, with a minimum term of {{minTerm}} months. New aircraft arrive after {{buyDelivery}} months; a {{deposit}} deposit is paid when ordering and the rest on delivery.",
+  "leaseQueued": "{{type}} lease queued for this month.",
+  "buyQueued": "{{type}} order queued for this month.",
+  "spec": {
+    "seats": "Seats",
+    "range": "Range",
+    "speed": "Cruise speed",
+    "turnaround": "Minimum turnaround",
+    "family": "Family",
+    "rent": "Lease rent per month",
+    "price": "New price"
+  },
+  "minutes_one": "{{count}} minute",
+  "minutes_other": "{{count}} minutes",
+  "termTurns": "Lease months",
+  "lease": "Lease",
+  "buy": "Buy (deposit {{deposit}})"
+}

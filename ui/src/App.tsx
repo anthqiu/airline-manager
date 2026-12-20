@@ -1,52 +1,35 @@
-import { useEffect, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BuildInfo } from './bindings/BuildInfo';
-import { MapStatsPanel } from './features/route-map/MapStatsPanel';
-import { RouteMap, type MapProjection } from './features/route-map/RouteMap';
-import { useRouteNetwork } from './hooks/useRouteNetwork';
+import { GameShell } from './features/game/GameShell';
+import { StartScreen } from './features/start/StartScreen';
 import { coreApi } from './services/coreApi';
+import { useUiStore } from './stores/uiStore';
 
 /**
- * Root component until the game screens arrive: a full-window route map with an
- * overlay panel.
+ * Creates the query client: core results only change through commands, so
+ * queries never refetch on focus, and core errors are final, so no retries.
  */
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, refetchOnWindowFocus: false, staleTime: Infinity },
+      mutations: { retry: false },
+    },
+  });
+}
+
+/** Root component: the start screen, or the game shell once a game is running. */
 export default function App() {
   const { t } = useTranslation();
+  const [queryClient] = useState(createQueryClient);
+  const isInGame = useUiStore((s) => s.isInGame);
   if (!coreApi.isAvailable()) {
     return <div className="status">{t('notInTauri')}</div>;
   }
-  return <MapScreen />;
-}
-
-function MapScreen() {
-  const { t } = useTranslation();
-  const networkState = useRouteNetwork();
-  const [projection, setProjection] = useState<MapProjection>('mercator');
-  const [buildInfo, setBuildInfo] = useState<BuildInfo | null>(null);
-  const [mapError, setMapError] = useState<string | null>(null);
-
-  useEffect(() => {
-    coreApi.getBuildInfo().then(setBuildInfo, () => setBuildInfo(null));
-  }, []);
-
-  if (networkState.status === 'loading') {
-    return <div className="status">{t('loading')}</div>;
-  }
-  if (networkState.status === 'error') {
-    return <div className="status">{t('loadError', { message: networkState.message })}</div>;
-  }
   return (
-    <div className="app">
-      <RouteMap network={networkState.network} projection={projection} onError={setMapError} />
-      <MapStatsPanel
-        network={networkState.network}
-        loadMs={networkState.loadMs}
-        buildInfo={buildInfo}
-        projection={projection}
-        onProjectionChange={setProjection}
-      />
-      {mapError && <div className="status">{t('loadError', { message: mapError })}</div>}
-      <div className="attribution">{t('attribution')}</div>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      {isInGame ? <GameShell /> : <StartScreen />}
+    </QueryClientProvider>
   );
 }

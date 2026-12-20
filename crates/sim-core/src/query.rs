@@ -9,7 +9,7 @@
 use serde::Serialize;
 
 use crate::calendar::GameDate;
-use crate::command::{CommandError, credit_limit_cents, fare_band, sale_proceeds_cents};
+use crate::command::{CommandError, credit_limit_cents, fare_band, purchase_deposit_cents, sale_proceeds_cents};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
 use crate::estimate::RouteOutlook;
 use crate::finance::Ledger;
@@ -95,6 +95,8 @@ pub struct AircraftTypeInfo {
     pub list_price_cents: i64,
     /// Dry-lease rent. Unit: cents per month.
     pub dry_lease_cents_per_month: i64,
+    /// Deposit paid when ordering one new. Unit: cents.
+    pub purchase_deposit_cents: i64,
 }
 
 /// Contract terms for leasing and buying aircraft, from the rules.
@@ -149,6 +151,7 @@ pub fn aircraft_catalog(data: &GameData) -> AircraftCatalog {
                 min_turnaround_minutes: t.min_turnaround_minutes,
                 list_price_cents: t.list_price_cents,
                 dry_lease_cents_per_month: t.dry_lease_cents_per_month,
+                purchase_deposit_cents: purchase_deposit_cents(t.list_price_cents, data),
             })
             .collect(),
         terms: FleetTerms {

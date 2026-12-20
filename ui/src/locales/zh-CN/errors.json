@@ -1,0 +1,40 @@
+{
+  "data": "游戏数据无效：{{value}}",
+  "no_game": "当前没有进行中的游戏。",
+  "unknown_scenario": "未知剧本：{{value}}",
+  "scenario": "剧本无法开始：{{value}}",
+  "not_found": "该存档已不存在。",
+  "invalid_save_name": "存档名只能包含字母、数字、空格、短横线或下划线。",
+  "save": "无法读写存档：{{value}}",
+  "invalid_argument": "输入无效：{{value}}",
+  "session": {
+    "not_player_command": "这项调整属于其他航空公司。",
+    "game_over": "公司已破产，游戏结束。"
+  },
+  "command": {
+    "unknown_airline": "未知航空公司。",
+    "airline_bankrupt": "公司已破产。",
+    "unknown_airport": "未知机场。",
+    "unknown_aircraft_type": "未知机型。",
+    "unknown_route": "该航线已不存在。",
+    "unknown_aircraft": "该飞机已不存在。",
+    "airport_without_city": "该机场不服务游戏中的城市。",
+    "same_city": "两个机场服务同一个城市。",
+    "not_a_market": "这两个城市之间没有客运市场。",
+    "duplicate_route": "你已经在飞这条航线。",
+    "out_of_range": "超出该机型航程：{{distance_km}} 公里，航程 {{range_km}} 公里。",
+    "zero_frequency": "每周至少飞一班往返。",
+    "not_enough_aircraft": "飞机不够：有 {{round_trips}} 班每周往返排不进。请租赁或购买飞机，或降低班次。",
+    "invalid_rotation": "排班在第 {{leg}} 段违反规则（{{kind}}）。",
+    "fare_out_of_band": "票价必须在 {{min_cents}} 到 {{max_cents}} 之间。",
+    "rate_out_of_range": "{{field}} 比例最多为 {{max_bp}}。",
+    "lease_too_short": "租期至少 {{min_turns}} 个月。",
+    "not_returnable": "这架飞机不是可退租的租赁飞机。",
+    "not_sellable": "只有在役的自有飞机可以出售。",
+    "invalid_amount": "金额无效。",
+    "invalid_amount_not_positive": "请输入大于零的金额。",
+    "invalid_amount_above_credit_limit": "这会使负债超过授信额度。",
+    "invalid_amount_above_debt_or_cash": "还款不能超过负债或现有现金。",
+    "not_enough_cash": "现金不足：需要 {{needed_cents}}，现有 {{cash_cents}}。"
+  }
+}

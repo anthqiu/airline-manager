@@ -11,6 +11,9 @@ export const MAP_COLORS = {
   routeLong: '#f0883e',
   routeHover: '#ffffff',
   airport: '#e6edf3',
+  airportMinor: '#6e8296',
+  picked: '#f2cc60',
+  homeBase: '#3fb950',
 } as const;
 
 /** Route distances (km) at the two ends of the short-to-long colour ramp. */

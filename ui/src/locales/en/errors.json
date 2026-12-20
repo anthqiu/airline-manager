@@ -1,0 +1,40 @@
+{
+  "data": "The game data is invalid: {{value}}",
+  "no_game": "No game is running.",
+  "unknown_scenario": "Unknown scenario: {{value}}",
+  "scenario": "The scenario cannot start: {{value}}",
+  "not_found": "That save file no longer exists.",
+  "invalid_save_name": "Use letters, digits, spaces, dashes or underscores for the save name.",
+  "save": "The save file could not be read or written: {{value}}",
+  "invalid_argument": "Invalid input: {{value}}",
+  "session": {
+    "not_player_command": "That change belongs to another airline.",
+    "game_over": "The airline is bankrupt; the game is over."
+  },
+  "command": {
+    "unknown_airline": "Unknown airline.",
+    "airline_bankrupt": "The airline is bankrupt.",
+    "unknown_airport": "Unknown airport.",
+    "unknown_aircraft_type": "Unknown aircraft type.",
+    "unknown_route": "That route no longer exists.",
+    "unknown_aircraft": "That aircraft no longer exists.",
+    "airport_without_city": "This airport does not serve a city in the game.",
+    "same_city": "Both airports serve the same city.",
+    "not_a_market": "There is no passenger market between these cities.",
+    "duplicate_route": "You already fly this route.",
+    "out_of_range": "Too far for this aircraft: {{distance_km}} km, range {{range_km}} km.",
+    "zero_frequency": "Fly at least one round trip a week.",
+    "not_enough_aircraft": "Not enough aircraft: {{round_trips}} weekly round trips would not fit. Lease or buy aircraft, or lower frequencies.",
+    "invalid_rotation": "The rotation breaks a rule at leg {{leg}} ({{kind}}).",
+    "fare_out_of_band": "The fare must be between {{min_cents}} and {{max_cents}}.",
+    "rate_out_of_range": "The {{field}} rate can be at most {{max_bp}}.",
+    "lease_too_short": "Leases run for at least {{min_turns}} months.",
+    "not_returnable": "This aircraft is not on a lease that can be returned.",
+    "not_sellable": "Only owned aircraft in service can be sold.",
+    "invalid_amount": "Invalid amount.",
+    "invalid_amount_not_positive": "Enter an amount above zero.",
+    "invalid_amount_above_credit_limit": "That would take the debt above the credit limit.",
+    "invalid_amount_above_debt_or_cash": "You cannot repay more than the debt or the cash you have.",
+    "not_enough_cash": "Not enough cash: {{needed_cents}} needed, {{cash_cents}} available."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "每周排班",
+  "days": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+  "unscheduledTitle": "排不进的班次",
+  "unscheduled_other": "{{route}}：每周 {{count}} 班往返",
+  "unscheduledHint": "增加飞机，或降低这些航线的班次。",
+  "empty": "还没有投入运营的飞机。",
+  "hint": "时间为 UTC。每月会根据航线和机队自动编排。",
+  "utilization": "每天 {{hours}} 小时",
+  "backToAuto": "恢复自动排班"
+}
