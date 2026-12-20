@@ -1,0 +1,180 @@
+# M1 test scenario: one airline, one region (Europe), no AI.
+#
+# Used by `sim-cli run` and the determinism tests to exercise demand, share,
+# booking and finance over 60 turns. Airline name is fictional. Money is in
+# cents. Airports and aircraft types are referenced by their codes.
+
+name = "M1 Europe test network"
+description = "A Berlin-based airline with 18 routes; the script opens, resizes and closes routes and leases aircraft."
+# Default master seed. Range: any u64.
+seed = 20261220
+# Economic swings: "none", "mild" or "severe".
+volatility = "mild"
+bankruptcy_enabled = true
+
+[airline]
+name = "Meridian Air"
+# IATA code of the home base.
+home_base = "BER"
+# Starting cash and debt. Unit: cents.
+cash_cents = 5000000000
+debt_cents = 0
+# "low_cost", "standard" or "premium".
+service_preset = "standard"
+
+# Starting fleet. age_months is the age at the start of the game;
+# lease_turns_remaining applies to dry leases only.
+[[fleet]]
+aircraft_type = "N180"
+count = 5
+ownership = "dry_lease"
+age_months = 36
+lease_turns_remaining = 72
+
+[[fleet]]
+aircraft_type = "N150"
+count = 2
+ownership = "owned"
+age_months = 96
+
+[[fleet]]
+aircraft_type = "T72"
+count = 3
+ownership = "dry_lease"
+age_months = 48
+lease_turns_remaining = 60
+
+# Starting network. Each route is flown in both directions; weekly_round_trips
+# is per week. Fares default to the suggested fare.
+[[routes]]
+origin = "BER"
+destination = "LHR"
+aircraft_type = "N180"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "BER"
+destination = "CDG"
+aircraft_type = "N180"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "MAD"
+aircraft_type = "N180"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "BER"
+destination = "BCN"
+aircraft_type = "N180"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "BER"
+destination = "FCO"
+aircraft_type = "N180"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "BER"
+destination = "PMI"
+aircraft_type = "N180"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "BER"
+destination = "AMS"
+aircraft_type = "N180"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "IST"
+aircraft_type = "N180"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "BER"
+destination = "LIS"
+aircraft_type = "N180"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "BER"
+destination = "VIE"
+aircraft_type = "N150"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "ZRH"
+aircraft_type = "N150"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "MXP"
+aircraft_type = "N150"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "ATH"
+aircraft_type = "N150"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "BER"
+destination = "CPH"
+aircraft_type = "T72"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "PRG"
+aircraft_type = "T72"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "WAW"
+aircraft_type = "T72"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "HAM"
+aircraft_type = "T72"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BER"
+destination = "VNO"
+aircraft_type = "T72"
+weekly_round_trips = 7
+
+# Scripted player actions. turn counts the first month as turn 1.
+[[script]]
+turn = 12
+action = { type = "lease_aircraft", aircraft_type = "N150", term_turns = 72 }
+
+[[script]]
+turn = 13
+action = { type = "open_route", origin = "BER", destination = "DUB", aircraft_type = "N150", weekly_round_trips = 7 }
+
+[[script]]
+turn = 18
+action = { type = "set_frequency", origin = "BER", destination = "PMI", weekly_round_trips = 10 }
+
+[[script]]
+turn = 24
+action = { type = "set_overbooking", origin = "BER", destination = "LHR", overbooking_bp = 500 }
+
+[[script]]
+turn = 30
+action = { type = "close_route", origin = "BER", destination = "VNO" }
+
+[[script]]
+turn = 30
+action = { type = "open_route", origin = "BER", destination = "KRK", aircraft_type = "T72", weekly_round_trips = 7 }

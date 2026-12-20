@@ -1,0 +1,56 @@
+city_code,name,iso_country,region,latitude_deg,longitude_deg,population_thousands,income_index,business_index,tourism_index,season_curve,airport_codes
+AMS,Amsterdam,NL,europe,52.368,4.904,2500,1.20,1.30,1.30,europe_city,AMS
+ATH,Athens,GR,europe,37.984,23.728,3700,0.70,0.80,1.40,europe_med,ATH
+BCN,Barcelona,ES,europe,41.385,2.173,5600,0.95,1.00,1.60,europe_med,BCN
+BEG,Belgrade,RS,europe,44.787,20.457,1700,0.55,0.60,0.60,europe_city,BEG
+BER,Berlin,DE,europe,52.520,13.405,6100,1.05,1.10,1.20,europe_city,BER
+BHX,Birmingham,GB,europe,52.486,-1.890,2900,0.90,0.80,0.50,europe_north,BHX
+BLQ,Bologna,IT,europe,44.494,11.343,1000,1.00,0.80,0.80,europe_city,BLQ
+BRU,Brussels,BE,europe,50.850,4.352,2100,1.15,1.40,0.80,europe_city,BRU
+BUD,Budapest,HU,europe,47.498,19.040,3000,0.80,0.80,1.20,europe_city,BUD
+BUH,Bucharest,RO,europe,44.427,26.103,2300,0.70,0.80,0.60,europe_city,OTP
+CGN,Cologne,DE,europe,50.938,6.960,2100,1.10,1.00,0.70,europe_city,CGN
+CPH,Copenhagen,DK,europe,55.676,12.568,2100,1.25,1.10,1.00,europe_north,CPH
+DUB,Dublin,IE,europe,53.350,-6.260,2100,1.40,1.20,1.10,europe_north,DUB
+DUS,Düsseldorf,DE,europe,51.227,6.773,3000,1.15,1.10,0.50,europe_city,DUS
+EDI,Edinburgh,GB,europe,55.953,-3.189,900,1.05,0.80,1.10,europe_north,EDI
+FAO,Faro,PT,europe,37.019,-7.930,470,0.75,0.20,2.00,europe_resort,FAO
+FRA,Frankfurt,DE,europe,50.110,8.682,2700,1.25,1.50,0.70,europe_city,FRA
+GOT,Gothenburg,SE,europe,57.709,11.975,1100,1.10,0.80,0.60,europe_north,GOT
+GVA,Geneva,CH,europe,46.204,6.143,1000,1.45,1.30,0.90,europe_city,GVA
+HAM,Hamburg,DE,europe,53.551,9.993,3400,1.15,1.10,0.80,europe_north,HAM
+HEL,Helsinki,FI,europe,60.170,24.938,1600,1.10,1.00,0.70,europe_north,HEL
+HER,Heraklion,GR,europe,35.339,25.144,300,0.70,0.20,2.00,europe_resort,HER
+IST,Istanbul,TR,europe,41.008,28.978,15600,0.65,1.00,1.40,europe_med,IST SAW
+KEF,Reykjavík,IS,europe,64.147,-21.943,240,1.20,0.60,1.30,europe_north,KEF
+KRK,Kraków,PL,europe,50.065,19.945,1500,0.75,0.60,1.20,europe_city,KRK
+LIS,Lisbon,PT,europe,38.722,-9.139,2900,0.80,0.80,1.40,europe_med,LIS
+LON,London,GB,europe,51.507,-0.128,14800,1.15,1.60,1.50,europe_city,LHR LGW STN
+LYS,Lyon,FR,europe,45.764,4.836,2300,1.00,0.90,0.80,europe_city,LYS
+MAD,Madrid,ES,europe,40.417,-3.704,6800,0.95,1.20,1.20,europe_city,MAD
+MAN,Manchester,GB,europe,53.481,-2.243,2900,0.95,0.90,0.70,europe_north,MAN
+MIL,Milan,IT,europe,45.464,9.190,7400,1.05,1.30,1.00,europe_city,MXP LIN BGY
+MRS,Marseille,FR,europe,43.296,5.370,1900,0.90,0.70,1.00,europe_med,MRS
+MUC,Munich,DE,europe,48.137,11.576,2900,1.25,1.30,1.00,europe_city,MUC
+NAP,Naples,IT,europe,40.852,14.268,3100,0.70,0.60,1.10,europe_med,NAP
+NCE,Nice,FR,europe,43.710,7.262,1000,0.95,0.60,1.60,europe_med,NCE
+OPO,Porto,PT,europe,41.158,-8.629,1700,0.75,0.60,1.10,europe_med,OPO
+OSL,Oslo,NO,europe,59.914,10.752,1600,1.45,1.10,0.80,europe_north,OSL
+PAR,Paris,FR,europe,48.857,2.352,13100,1.10,1.50,1.60,europe_city,CDG ORY
+PMI,Palma de Mallorca,ES,europe,39.570,2.650,1000,0.95,0.30,2.20,europe_resort,PMI
+PRG,Prague,CZ,europe,50.075,14.438,2700,0.90,0.90,1.30,europe_city,PRG
+RIX,Riga,LV,europe,56.949,24.105,1000,0.70,0.60,0.70,europe_north,RIX
+ROM,Rome,IT,europe,41.903,12.496,4300,0.90,1.00,1.60,europe_med,FCO CIA
+SOF,Sofia,BG,europe,42.698,23.322,1700,0.60,0.60,0.60,europe_city,SOF
+SPU,Split,HR,europe,43.508,16.440,350,0.70,0.20,1.80,europe_resort,SPU
+STO,Stockholm,SE,europe,59.329,18.069,2400,1.20,1.10,0.90,europe_north,ARN
+STR,Stuttgart,DE,europe,48.776,9.183,2800,1.20,1.10,0.50,europe_city,STR
+TLL,Tallinn,EE,europe,59.437,24.754,600,0.80,0.70,0.80,europe_north,TLL
+TLS,Toulouse,FR,europe,43.605,1.444,1400,0.95,0.80,0.60,europe_city,TLS
+VCE,Venice,IT,europe,45.441,12.316,850,0.95,0.50,2.00,europe_med,VCE
+VIE,Vienna,AT,europe,48.208,16.373,2900,1.15,1.10,1.10,europe_city,VIE
+VLC,Valencia,ES,europe,39.470,-0.376,1800,0.85,0.60,1.10,europe_med,VLC
+VNO,Vilnius,LT,europe,54.687,25.280,800,0.75,0.60,0.60,europe_north,VNO
+WAW,Warsaw,PL,europe,52.230,21.012,3100,0.85,1.00,0.70,europe_city,WAW
+ZAG,Zagreb,HR,europe,45.815,15.982,1100,0.70,0.60,0.60,europe_city,ZAG
+ZRH,Zurich,CH,europe,47.377,8.540,1900,1.50,1.40,0.90,europe_city,ZRH
