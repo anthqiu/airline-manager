@@ -1,0 +1,89 @@
+# Airline Manager
+
+An open-source, single-player, turn-based airline management simulation for desktop.
+
+> **Status:** pre-alpha, design phase. There is no playable build yet.
+
+## About the game
+
+- **Turn-based:** one turn is one month. Plan, then press *End Turn* to let the simulation run the month.
+- **Sandbox:** inspired by Cities: Skylines and NIMBY Rails. The in-game calendar starts at Year 1 and the economy is
+  simulated internally, with no tie to real-world dates, prices or news. Play is endless by default; challenge scenarios are optional.
+- **What you manage:**
+  - Airports and slots (slot seasons with use-it-or-lose-it rules), bases and hubs
+  - Fleet: buy, lease, refit, retire; C/D checks
+  - Route planning and network design
+  - Weekly aircraft scheduling and hub banks
+  - Service levels (presets, partly automated)
+  - Fares and revenue management (fare ladders, seat protection, overbooking)
+- **World:** a global map with real geography. Airlines and aircraft types are fictional.
+- **Competition:** AI airlines with different strategies (low-cost, full-service, regional).
+- **Automation:** each system can be handed to an AI "VP" so you can focus on what you enjoy.
+- **Modding:** data-only mods (CSV/TOML) for cities, airports, aircraft types, rules and scenarios.
+
+## Platforms
+
+| OS | Architectures | Channels |
+| --- | --- | --- |
+| Windows 10/11 | x64, arm64 | Steam |
+| macOS 12+ | Apple Silicon, Intel | Steam, Mac App Store |
+| Linux | x64, arm64 | Steam |
+
+The source code is free. Store builds are a way to support development.
+
+## Tech stack
+
+- **Simulation core:** Rust (deterministic, headless, testable via a CLI)
+- **Desktop shell:** Tauri 2
+- **UI:** TypeScript, React, Vite, MapLibre GL JS, ECharts, TanStack Table
+- **Saves:** SQLite + zstd snapshots
+- **Game data:** CSV and TOML
+
+All game logic lives in Rust; the UI only displays state and sends commands.
+
+## Design documents
+
+The design documents are currently written in Chinese.
+
+- [Gameplay design](https://claude.ai/artifact/WHN2ooJPvTaugvpUougZKp): airline operations facts and game rules
+- [Program design](https://claude.ai/artifact/DcRb6Epa1Qw7DM3bEvACvC): architecture, data model, turn pipeline, testing and release plan
+
+## Repository layout (planned)
+
+```
+crates/sim-core   Simulation: world state, commands, monthly turn pipeline
+crates/sim-ai     AI airlines and automation
+crates/sim-save   Save files and migrations
+crates/sim-cli    Headless runner for balance and determinism tests
+src-tauri/        Tauri desktop app
+ui/               React front end
+data/             Base game data
+docs/             Developer documentation
+```
+
+## Building
+
+Build instructions will be added once the first milestone (M0: technical prototype) lands. You will need:
+
+- Rust (stable)
+- Node.js LTS and pnpm
+- The [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) first. It defines the architecture rules, naming and comment conventions, and testing
+requirements for both human contributors and AI coding agents. In short:
+
+- All code, comments, commits and docs in the repository are written in **English**.
+- No game logic in the front end.
+- Simulation code must stay deterministic across platforms.
+- Public APIs are documented with rustdoc (Rust) and TSDoc (TypeScript).
+
+## Data sources
+
+- Coastlines and borders: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
+- Airports: [OurAirports](https://ourairports.com/data/) (public domain)
+
+## License
+
+[GPL-3.0](LICENSE)
