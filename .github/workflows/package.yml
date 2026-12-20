@@ -68,7 +68,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist-installers
-          find target -path '*/release/bundle/*' -type f \
+          # Only the app's own installers; the bundle folder also holds build tools (linuxdeploy).
+          find target -path '*/release/bundle/*' -type f -name 'Airline Manager*' \
             \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) \
             -exec cp {} dist-installers/ \;
           ls -la dist-installers
