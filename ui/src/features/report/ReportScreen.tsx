@@ -103,7 +103,7 @@ function ReportBody({ report }: { report: MonthlyReport }) {
       {routes.map((r) => (
         <li key={r.route}>
           <button type="button" className="link-button" onClick={() => openRoute(r.route)}>
-            {r.originCode}–{r.destinationCode}
+            {r.stopCodes.join('–')}
           </button>
           <span className="hint">{formatPercentBp(r.month.outlook.loadFactorBp, locale, 0)}</span>
           <span className={r.month.outlook.profitCents < 0 ? 'tone-negative' : 'tone-positive'}>

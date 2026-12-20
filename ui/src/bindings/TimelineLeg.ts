@@ -11,7 +11,11 @@ export type TimelineLeg = {
  */
 route: RouteId, 
 /**
- * Which way.
+ * Segment of the route, in round-trip order.
+ */
+segment: number, 
+/**
+ * Outbound or back.
  */
 direction: Direction, 
 /**

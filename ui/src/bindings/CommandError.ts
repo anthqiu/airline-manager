@@ -4,6 +4,7 @@ import type { AircraftTypeId } from "./AircraftTypeId";
 import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { AmountProblem } from "./AmountProblem";
+import type { CabinError } from "./CabinError";
 import type { RateField } from "./RateField";
 import type { RotationError } from "./RotationError";
 import type { RouteId } from "./RouteId";
@@ -14,15 +15,19 @@ import type { RouteId } from "./RouteId";
  * Serialised adjacently tagged (`{ "kind": ..., "detail": ... }`) so
  * variants that wrap a single value can be sent to the UI.
  */
-export type CommandError = { "kind": "unknown_airline", "detail": AirlineId } | { "kind": "airline_bankrupt", "detail": AirlineId } | { "kind": "unknown_airport", "detail": AirportId } | { "kind": "unknown_aircraft_type", "detail": AircraftTypeId } | { "kind": "unknown_route", "detail": RouteId } | { "kind": "unknown_aircraft", "detail": AircraftId } | { "kind": "airport_without_city", "detail": AirportId } | { "kind": "same_city" } | { "kind": "not_a_market" } | { "kind": "duplicate_route", "detail": RouteId } | { "kind": "out_of_range", "detail": { 
+export type CommandError = { "kind": "unknown_airline", "detail": AirlineId } | { "kind": "airline_bankrupt", "detail": AirlineId } | { "kind": "unknown_airport", "detail": AirportId } | { "kind": "unknown_aircraft_type", "detail": AircraftTypeId } | { "kind": "unknown_route", "detail": RouteId } | { "kind": "unknown_aircraft", "detail": AircraftId } | { "kind": "airport_without_city", "detail": AirportId } | { "kind": "same_city" } | { "kind": "not_a_market" } | { "kind": "stop_count", "detail": { 
 /**
- * Route distance. Unit: km.
+ * Most airports allowed.
+ */
+max: number, } } | { "kind": "duplicate_route", "detail": RouteId } | { "kind": "out_of_range", "detail": { 
+/**
+ * Longest leg. Unit: km.
  */
 distance_km: number, 
 /**
- * Type range. Unit: km.
+ * Range of the configuration. Unit: km.
  */
-range_km: number, } } | { "kind": "zero_frequency" } | { "kind": "not_enough_aircraft", "detail": { 
+range_km: number, } } | { "kind": "no_assignments" } | { "kind": "duplicate_configuration" } | { "kind": "zero_frequency" } | { "kind": "not_enough_aircraft", "detail": { 
 /**
  * The first route that cannot be fully flown.
  */
@@ -30,19 +35,19 @@ route: RouteId,
 /**
  * Round trips per week left out.
  */
-round_trips: number, } } | { "kind": "invalid_rotation", "detail": RotationError } | { "kind": "fare_out_of_band", "detail": { 
+round_trips: number, } } | { "kind": "invalid_rotation", "detail": RotationError } | { "kind": "fare_level_out_of_band", "detail": { 
 /**
- * Requested fare. Unit: cents.
+ * Requested level. Unit: basis points.
  */
-fare_cents: number, 
+fare_level_bp: number, 
 /**
- * Lowest allowed fare. Unit: cents.
+ * Lowest allowed level. Unit: basis points.
  */
-min_cents: number, 
+min_bp: number, 
 /**
- * Highest allowed fare. Unit: cents.
+ * Highest allowed level. Unit: basis points.
  */
-max_cents: number, } } | { "kind": "rate_out_of_range", "detail": { 
+max_bp: number, } } | { "kind": "rate_out_of_range", "detail": { 
 /**
  * Which setting.
  */
@@ -62,7 +67,7 @@ min_years: number,
 /**
  * Oldest offered. Unit: years.
  */
-max_years: number, } } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_enough_cash", "detail": { 
+max_years: number, } } | { "kind": "invalid_cabin", "detail": CabinError } | { "kind": "retrofit_removed" } | { "kind": "nothing_to_modify" } | { "kind": "not_modifiable", "detail": AircraftId } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_enough_cash", "detail": { 
 /**
  * Payment due now. Unit: cents.
  */

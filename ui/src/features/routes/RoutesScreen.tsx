@@ -8,6 +8,7 @@ import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
+import { configLabel } from '../fleet/configLabel';
 import { RouteDetailPanel } from './RouteDetailPanel';
 
 const column = createColumnHelper<RouteRow>();
@@ -23,7 +24,7 @@ export function RoutesScreen() {
 
   const columns = useMemo(
     () => [
-      column.accessor((r) => `${r.originCode}–${r.destinationCode}`, {
+      column.accessor((r) => r.stopCodes.join('–'), {
         id: 'route',
         header: t('columns.route'),
         cell: (info) => (
@@ -42,7 +43,25 @@ export function RoutesScreen() {
         cell: (info) => `${formatCount(info.getValue(), locale)} km`,
         meta: { isNumeric: true },
       }),
-      column.accessor('aircraftTypeCode', { header: t('columns.type') }),
+      column.accessor(
+        (r) => [...new Set(r.assignments.map((a) => a.config.aircraftTypeCode))].join(', '),
+        {
+          id: 'aircraft',
+          header: t('columns.type'),
+          cell: (info) => {
+            const assignments = info.row.original.assignments;
+            return (
+              <span
+                title={assignments
+                  .map((a) => `${configLabel(a.config, t)}: ${a.weeklyRoundTrips}`)
+                  .join('\n')}
+              >
+                {info.getValue()}
+              </span>
+            );
+          },
+        },
+      ),
       column.accessor('servicePreset', {
         header: t('columns.service'),
         cell: (info) => t(`common:servicePreset.${info.getValue()}`),
@@ -61,9 +80,9 @@ export function RoutesScreen() {
         },
         meta: { isNumeric: true },
       }),
-      column.accessor('baseFareCents', {
+      column.accessor('fareLevelBp', {
         header: t('columns.fare'),
-        cell: (info) => formatMoney(info.getValue(), locale),
+        cell: (info) => formatPercentBp(info.getValue(), locale, 0),
         meta: { isNumeric: true },
       }),
       column.accessor((r) => r.lastMonth?.outlook.passengers ?? -1, {

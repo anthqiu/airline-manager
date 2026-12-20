@@ -357,6 +357,8 @@ pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults) -> Aircraft
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct CabinPreview {
+    /// The layout previewed: the one given, with economy refilled if asked.
+    pub layout: CabinLayout,
     /// Seats per class (first, business, premium economy, economy).
     pub seats: [u32; 4],
     /// All seats.
@@ -383,6 +385,8 @@ pub struct CabinPreview {
 /// Previews a cabin layout and retrofits on a type, or on one aircraft.
 ///
 /// # Arguments
+/// * `fill_economy` - Replace the economy rows by as many as fit after the
+///   premium cabins ([`crate::cabin::fill_economy`]), as the cabin editor does.
 /// * `aircraft` - An aircraft to price the modification for; its type
 ///   replaces `aircraft_type`.
 ///
@@ -393,6 +397,7 @@ pub fn cabin_preview(
     aircraft_type: AircraftTypeId,
     cabin: &CabinLayout,
     retrofits: Retrofits,
+    fill_economy: bool,
     aircraft: Option<AircraftId>,
 ) -> Option<CabinPreview> {
     let rules = &data.rules;
@@ -402,7 +407,13 @@ pub fn cabin_preview(
     };
     let type_id = existing.map_or(aircraft_type, |a| a.aircraft_type);
     let t = data.aircraft_types.get(type_id.index())?;
+    let mut layout = *cabin;
+    if fill_economy {
+        crate::cabin::fill_economy(t, &mut layout, rules);
+    }
+    let cabin = &layout;
     Some(CabinPreview {
+        layout,
         seats: seats(t, cabin),
         total_seats: total_seats(t, cabin),
         used_length_in: used_length_in(t, cabin, rules),
@@ -417,12 +428,14 @@ pub fn cabin_preview(
 }
 
 /// An aircraft configuration as shown in lists.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ConfigView {
     /// The configuration.
     pub config: AircraftConfig,
+    /// Code of its type.
+    pub aircraft_type_code: String,
     /// Seats per class (first, business, premium economy, economy).
     pub seats: [u32; 4],
     /// All seats.
@@ -435,6 +448,7 @@ fn config_view(config: AircraftConfig, data: &GameData) -> ConfigView {
     let t = data.aircraft_type(config.aircraft_type);
     ConfigView {
         config,
+        aircraft_type_code: t.type_code.clone(),
         seats: seats(t, &config.cabin),
         total_seats: total_seats(t, &config.cabin),
         range_km: config_range_km(&config, data),
@@ -604,7 +618,7 @@ fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
 }
 
 /// One configuration flying a route.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct AssignmentRow {
@@ -1092,7 +1106,7 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
 }
 
 /// The aircraft of one configuration in an airline's fleet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ConfigSummary {

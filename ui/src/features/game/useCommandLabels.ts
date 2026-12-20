@@ -14,9 +14,7 @@ export function useCommandLabels(): CommandLabels {
   return useMemo(() => {
     const airportCodes = new Map((airports.data ?? []).map((a) => [a.id, a.iataCode]));
     const typeCodes = new Map((catalog.data?.aircraftTypes ?? []).map((a) => [a.id, a.typeCode]));
-    const routeLabels = new Map(
-      (routes.data ?? []).map((r) => [r.id, `${r.originCode}–${r.destinationCode}`]),
-    );
+    const routeLabels = new Map((routes.data ?? []).map((r) => [r.id, r.stopCodes.join('–')]));
     return {
       airport: (id) => airportCodes.get(id) ?? `#${id}`,
       aircraftType: (id) => typeCodes.get(id) ?? `#${id}`,

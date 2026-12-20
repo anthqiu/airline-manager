@@ -18,7 +18,11 @@ aircraft: AircraftId,
 /**
  * Amount paid. Unit: cents.
  */
-cents: number, } | { "kind": "lease_extended", 
+cents: number, } | { "kind": "modification_done", 
+/**
+ * The aircraft.
+ */
+aircraft: AircraftId, } | { "kind": "lease_extended", 
 /**
  * The aircraft.
  */

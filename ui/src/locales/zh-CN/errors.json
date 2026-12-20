@@ -21,12 +21,11 @@
     "airport_without_city": "该机场不服务游戏中的城市。",
     "same_city": "两个机场服务同一个城市。",
     "not_a_market": "这两个城市之间没有客运市场。",
-    "duplicate_route": "你已经在飞这条航线。",
-    "out_of_range": "超出该机型航程：{{distance_km}} 公里，航程 {{range_km}} 公里。",
+    "duplicate_route": "你已经有一条经停这些机场的航线。",
+    "out_of_range": "超出该机型航程：航段 {{distance_km}} 公里，航程 {{range_km}} 公里。",
     "zero_frequency": "每周至少飞一班往返。",
     "not_enough_aircraft": "飞机不够：有 {{round_trips}} 班每周往返排不进。请租赁或购买飞机，或降低班次。",
     "invalid_rotation": "排班在第 {{leg}} 段违反规则（{{kind}}）。",
-    "fare_out_of_band": "票价必须在 {{min_cents}} 到 {{max_cents}} 之间。",
     "rate_out_of_range": "{{field}} 比例最多为 {{max_bp}}。",
     "lease_too_short": "租期至少 {{min_turns}} 个月。",
     "not_returnable": "这架飞机不是可退租的租赁飞机。",
@@ -37,6 +36,19 @@
     "invalid_amount_above_debt_or_cash": "还款不能超过负债或现有现金。",
     "not_enough_cash": "现金不足：需要 {{needed_cents}}，现有 {{cash_cents}}。",
     "not_in_production": "该机型已停产，请选择二手飞机。",
-    "used_age_not_offered": "该机型二手飞机的机龄为 {{min_years}} 到 {{max_years}} 年。"
+    "used_age_not_offered": "该机型二手飞机的机龄为 {{min_years}} 到 {{max_years}} 年。",
+    "stop_count": "一条航线包含 2 到 {{max}} 个机场。",
+    "no_assignments": "至少选择一种飞机构型执飞这条航线。",
+    "duplicate_configuration": "同一构型在一条航线上只能列一次。",
+    "fare_level_out_of_band": "票价水平必须在 {{min_bp}} 到 {{max_bp}} 之间。",
+    "invalid_cabin": {
+      "first_on_narrow_body": "窄体机不能设头等舱。",
+      "too_long": "客舱放不下：这些座椅排需要 {{used_in}} 英寸，飞机只有 {{length_in}} 英寸。",
+      "too_many_seats": "座位过多：{{seats}} 座，最多 {{max}} 座。",
+      "no_seats": "客舱至少需要一个座位。"
+    },
+    "retrofit_removed": "改装项目加装后不能拆除。",
+    "nothing_to_modify": "新的客舱和改装与当前相同。",
+    "not_modifiable": "只有在役的飞机可以改装。"
   }
 }

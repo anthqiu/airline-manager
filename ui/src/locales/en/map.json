@@ -1,7 +1,7 @@
 {
   "title": "Route map",
-  "pickFirst": "Click an airport or search for one to start planning a route. Bigger dots are busier airports; your home base has a green ring.",
-  "pickSecond": "{{code}} · {{name}} selected. Click a second airport.",
+  "pickFirst": "Click airports in order, or search for them, to plan a route through them. Bigger dots are busier airports; your home base has a green ring.",
+  "pickSecond": "{{code}} · {{name}} selected. Click the next airport of the route.",
   "clearPick": "Clear selection",
   "projection": {
     "label": "Projection",
@@ -9,25 +9,22 @@
     "globe": "Globe"
   },
   "market": {
-    "distance": "Distance",
+    "distance": "Distance flown one way",
     "demandOut": "Demand out (per month)",
     "demandBack": "Demand back (per month)",
     "businessShare": "Business travellers",
     "suggestedFare": "Suggested base fare",
-    "demandHint": "Demand counts all passengers in the market this month, at the suggested fare.",
-    "showRoute": "Show your route"
+    "demandHint": "Demand counts all passengers in each market this month, at the suggested fare.",
+    "showRoute": "Show your route",
+    "market": "Market"
   },
   "open": {
     "title": "Open a route",
-    "noTypeInRange": "None of the aircraft types can fly this far.",
-    "aircraftType": "Aircraft type",
-    "typeOption": "{{type}} ({{owned}} in fleet)",
-    "typeFit": "Block time {{block}} each way; one aircraft flies about {{trips}} round trips a week.",
-    "weeklyRoundTrips": "Round trips per week",
     "submit": "Open route",
     "hint": "The route opens when you end the month. Launch marketing is charged then.",
-    "queued": "{{origin}}–{{destination}} will open when the month ends.",
-    "service": "Service ({{class}} route)"
+    "queued": "{{route}} will open when the month ends.",
+    "service": "Service ({{class}} route)",
+    "aircraft": "Aircraft"
   },
   "search": "Find an airport: code, name or city",
   "legend": {
@@ -40,5 +37,10 @@
     "worldTop": "World top 100 airport",
     "worldMajor": "World top 300 airport",
     "other": "Other airport"
+  },
+  "plan": {
+    "addStop": "Click another airport to add a stop (up to {{max}} airports). The route is flown out through the stops and back the same way; every pair of stops is a market.",
+    "fullStops": "The route has the most stops allowed ({{max}} airports).",
+    "removeStop": "Remove {{code}}"
   }
 }

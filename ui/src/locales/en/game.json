@@ -55,14 +55,11 @@
     "clear": "Discard all"
   },
   "commands": {
-    "open_route": "Open {{origin}}–{{destination}} with {{type}}, {{trips}}× weekly",
+    "open_route": "Open {{route}} with {{types}}",
     "close_route": "Close {{route}}",
-    "set_frequency": "{{route}}: {{trips}} round trips a week",
-    "set_route_aircraft_type": "{{route}}: fly with {{type}}",
-    "set_base_fare": "{{route}}: base fare {{fare}}",
     "set_protection": "{{route}}: protect {{rate}} of seats",
     "set_overbooking": "{{route}}: overbook {{rate}}",
-    "lease_aircraft": "Lease a {{type}} for {{turns}} months",
+    "lease_aircraft": "Lease a new {{type}} for {{turns}} months",
     "return_aircraft": "Return aircraft #{{aircraft}}",
     "buy_aircraft": "Order a new {{type}}",
     "sell_aircraft": "Sell aircraft #{{aircraft}}",
@@ -73,6 +70,9 @@
     "set_service_default": "New {{class}} routes: {{preset}} service",
     "set_route_service": "{{route}}: {{preset}} service",
     "lease_aircraft_used": "Lease a {{age}}-year-old {{type}} for {{turns}} months",
-    "buy_aircraft_used": "Buy a {{age}}-year-old {{type}}"
+    "buy_aircraft_used": "Buy a {{age}}-year-old {{type}}",
+    "set_route_fleet": "{{route}}: fly with {{types}}",
+    "set_fare_level": "{{route}}: fares at {{level}} of suggested",
+    "modify_aircraft": "Modify aircraft #{{aircraft}}"
   }
 }

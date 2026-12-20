@@ -15,15 +15,16 @@ date: GameDate,
  */
 outlook: RouteOutlook, 
 /**
- * Market demand, both directions, all carriers. Unit: passengers per month.
+ * Demand of every market the route serves, both directions, all
+ * carriers. Unit: passengers per month.
  */
 marketDemand: number, 
 /**
- * Passengers who chose this route before capacity limits, both directions.
+ * Passengers who chose this route before capacity limits, all markets.
  */
 routeDemand: number, 
 /**
- * Departures, both directions.
+ * Departures over all segments.
  */
 departures: number, 
 /**

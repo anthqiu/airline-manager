@@ -17,8 +17,8 @@ export type MapScreenProps = {
 };
 
 /**
- * The world map with the player's network. Clicking two airports opens the
- * market between them; clicking a route opens its detail. A search box
+ * The world map with the player's network. Clicking airports in order plans
+ * a route through them (two or more stops); clicking a route opens its detail. A search box
  * finds an airport, flies the camera there and picks it.
  */
 export function MapScreen({ overview }: MapScreenProps) {
@@ -65,13 +65,8 @@ export function MapScreen({ overview }: MapScreenProps) {
             pickAirport(airport.id);
           }}
         />
-        {picked.length === 2 ? (
-          <MarketPanel
-            overview={overview}
-            origin={picked[0]}
-            destination={picked[1]}
-            onClose={clearPick}
-          />
+        {picked.length >= 2 ? (
+          <MarketPanel overview={overview} stops={picked} onClose={clearPick} />
         ) : (
           <>
             <h2>{t('title')}</h2>

@@ -1,14 +1,14 @@
 {
   "title": "Routes",
   "openOnMap": "Plan a new route on the map",
-  "empty": "No routes yet. Pick two airports on the map to open one.",
+  "empty": "No routes yet. Pick two or more airports on the map to open one.",
   "lastMonthHint": "Passengers, load factor and profit are from last month.",
   "columns": {
     "route": "Route",
     "distance": "Distance",
     "type": "Aircraft",
     "frequency": "Weekly round trips",
-    "fare": "Base fare",
+    "fare": "Fare level",
     "passengers": "Passengers",
     "loadFactor": "Load factor",
     "profit": "Profit",
@@ -17,12 +17,11 @@
   "rampingUp": "New",
   "rampingUpHint": "Demand is still building up on this new route.",
   "underScheduledHint": "Not all round trips fit on your aircraft: scheduled / wanted.",
-  "summary": "{{distance}} km · block time {{block}}",
+  "summary": "{{distance}} km one way ({{legs}} km)",
   "averageFare": "Average fare paid",
   "routeDemand": "Demand captured / market",
   "deniedBoardings": "Denied boardings",
   "settings": "Settings",
-  "buckets": "Fare buckets: {{fares}}",
   "protection": "Protected seats",
   "protectionHint": "Seats kept back for late, higher-paying passengers.",
   "overbooking": "Overbooking",
@@ -35,5 +34,32 @@
   },
   "closeConfirm": "Close this route at the end of the month?",
   "closeRoute": "Close route",
-  "service": "Service ({{class}} route)"
+  "service": "Service ({{class}} route)",
+  "aircraft": "Aircraft",
+  "underScheduled": "Not all round trips fit on your aircraft (scheduled/wanted): {{trips}}.",
+  "markets": {
+    "title": "Markets",
+    "market": "Market",
+    "baseFare": "Economy base fare",
+    "premiumFares": "Premium fares",
+    "passengers": "Passengers / demand",
+    "buckets": "Economy fare buckets: {{fares}}",
+    "hint": "Every pair of stops is a market, both ways. Passengers and demand are from last month."
+  },
+  "segments": {
+    "title": "Legs last month",
+    "segment": "Leg",
+    "seats": "Seats",
+    "boarded": "Passengers on board"
+  },
+  "assignments": {
+    "empty": "No aircraft fly this route yet.",
+    "fit": "{{available}} in service · block {{block}} · one aircraft flies about {{trips}} round trips a week",
+    "trips": "Round trips a week",
+    "remove": "Remove",
+    "pick": "Aircraft configuration",
+    "option": "{{config}} ({{available}} in service)",
+    "add": "Add",
+    "noOptions": "No aircraft in your fleet can fly this route: lease or buy one with the range for the longest leg."
+  }
 }

@@ -1,12 +1,17 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type { AircraftCatalog } from '../bindings/AircraftCatalog';
+import type { AircraftId } from '../bindings/AircraftId';
+import type { AircraftTypeId } from '../bindings/AircraftTypeId';
 import type { AirportId } from '../bindings/AirportId';
 import type { AirportInfo } from '../bindings/AirportInfo';
 import type { BuildInfo } from '../bindings/BuildInfo';
+import type { CabinLayout } from '../bindings/CabinLayout';
+import type { CabinPreview } from '../bindings/CabinPreview';
 import type { ChangeEstimate } from '../bindings/ChangeEstimate';
 import type { Command } from '../bindings/Command';
 import type { CompanyOverview } from '../bindings/CompanyOverview';
+import type { ConfigSummary } from '../bindings/ConfigSummary';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
 import type { FleetRow } from '../bindings/FleetRow';
 import type { HistoryPoint } from '../bindings/HistoryPoint';
@@ -14,6 +19,7 @@ import type { LoadResult } from '../bindings/LoadResult';
 import type { MarketInfo } from '../bindings/MarketInfo';
 import type { MonthlyReport } from '../bindings/MonthlyReport';
 import type { PendingState } from '../bindings/PendingState';
+import type { Retrofits } from '../bindings/Retrofits';
 import type { RouteDetail } from '../bindings/RouteDetail';
 import type { RouteId } from '../bindings/RouteId';
 import type { RouteNetwork } from '../bindings/RouteNetwork';
@@ -76,6 +82,36 @@ export const coreApi = {
     return invoke('get_aircraft_catalog');
   },
 
+  /**
+   * Previews a cabin layout and retrofits.
+   *
+   * @param aircraftType - The type; ignored when `aircraft` is given.
+   * @param cabin - The layout; with `fillEconomy` its economy rows are replaced.
+   * @param retrofits - The retrofits.
+   * @param fillEconomy - Let the core fill the rest of the cabin with economy rows.
+   * @param aircraft - An aircraft of the player, to price changing it.
+   */
+  getCabinPreview(
+    aircraftType: AircraftTypeId,
+    cabin: CabinLayout,
+    retrofits: Retrofits,
+    fillEconomy: boolean,
+    aircraft?: AircraftId,
+  ): Promise<CabinPreview> {
+    return invoke('get_cabin_preview', {
+      aircraftType,
+      cabin,
+      retrofits,
+      fillEconomy,
+      aircraft: aircraft ?? null,
+    });
+  },
+
+  /** @returns The configurations of the player's fleet. */
+  getFleetConfigs(): Promise<ConfigSummary[]> {
+    return invoke('get_fleet_configs');
+  },
+
   /** @returns The company overview, including pending changes. */
   getOverview(): Promise<CompanyOverview> {
     return invoke('get_overview');
@@ -101,9 +137,9 @@ export const coreApi = {
     return invoke('get_schedule');
   },
 
-  /** @returns The market between two airports. */
-  getMarket(origin: AirportId, destination: AirportId): Promise<MarketInfo> {
-    return invoke('get_market', { origin, destination });
+  /** @returns The route planner view of a route through these airports, in order. */
+  getMarket(stops: AirportId[]): Promise<MarketInfo> {
+    return invoke('get_market', { stops });
   },
 
   /** @returns The pending command queue. */

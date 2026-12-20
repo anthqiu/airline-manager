@@ -246,7 +246,8 @@ pub fn get_aircraft_catalog(state: State<'_, AppState>) -> Result<AircraftCatalo
 }
 
 /// Previews a cabin layout and retrofits on a type, or on one of the
-/// player's aircraft (then also pricing the change).
+/// player's aircraft (then also pricing the change). With `fill_economy`
+/// the economy rows are refilled to use the rest of the cabin.
 ///
 /// # Errors
 /// [`AppError::NotFound`] for an unknown type or aircraft.
@@ -255,6 +256,7 @@ pub fn get_cabin_preview(
     aircraft_type: AircraftTypeId,
     cabin: CabinLayout,
     retrofits: Retrofits,
+    fill_economy: bool,
     aircraft: Option<AircraftId>,
     state: State<'_, AppState>,
 ) -> Result<CabinPreview, AppError> {
@@ -268,8 +270,16 @@ pub fn get_cabin_preview(
         {
             return Err(AppError::NotFound);
         }
-        query::cabin_preview(s.preview(), &data.game, aircraft_type, &cabin, retrofits, aircraft)
-            .ok_or(AppError::NotFound)
+        query::cabin_preview(
+            s.preview(),
+            &data.game,
+            aircraft_type,
+            &cabin,
+            retrofits,
+            fill_economy,
+            aircraft,
+        )
+        .ok_or(AppError::NotFound)
     })
 }
 

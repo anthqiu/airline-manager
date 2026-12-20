@@ -50,13 +50,14 @@
   "noEvents": "Nothing else happened.",
   "events": {
     "aircraft_delivered": "Aircraft #{{aircraft}} was delivered.",
-    "rotation_reset": "The manual rotation of #{{aircraft}} used a route that closed or changed aircraft type; it is planned automatically again.",
+    "rotation_reset": "The manual rotation of #{{aircraft}} used a route that closed or no longer uses its configuration; it is planned automatically again.",
     "purchase_balance_paid": "Paid the balance of {{amount}} for aircraft #{{aircraft}}.",
     "lease_extended": "The lease of #{{aircraft}} reached its end and was extended by the minimum term.",
     "trips_not_scheduled_one": "{{route}}: {{count}} weekly round trip did not fit on your aircraft.",
     "trips_not_scheduled_other": "{{route}}: {{count}} weekly round trips did not fit on your aircraft.",
     "negative_cash_one": "Cash has been negative for {{count}} month.",
     "negative_cash_other": "Cash has been negative for {{count}} months.",
-    "bankrupt": "The airline went bankrupt."
+    "bankrupt": "The airline went bankrupt.",
+    "modification_done": "Aircraft #{{aircraft}} is back from the hangar with its new cabin or retrofits."
   }
 }

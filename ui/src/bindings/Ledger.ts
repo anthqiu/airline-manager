@@ -76,4 +76,8 @@ interest_cents: number,
  * Book value written off when selling aircraft, minus the sale
  * proceeds (not a cash cost). Absent in reports written before M2.
  */
-aircraft_sale_loss_cents: number, };
+aircraft_sale_loss_cents: number, 
+/**
+ * Cabin refits and retrofits paid this period.
+ */
+modification_cents: number, };

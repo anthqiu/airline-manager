@@ -17,6 +17,6 @@ priceCents: number,
  */
 depositCents: number, 
 /**
- * Dry-lease rent. Unit: cents per month.
+ * Lease rent. Unit: cents per month.
  */
 dryLeaseCentsPerMonth: number, };

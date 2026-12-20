@@ -1,7 +1,7 @@
 {
   "title": "航线地图",
-  "pickFirst": "点击或搜索一个机场开始规划航线。圆点越大表示客流越高，带绿圈的是你的主基地。",
-  "pickSecond": "已选 {{code}} · {{name}}。再点击另一个机场。",
+  "pickFirst": "按顺序点击或搜索机场，规划经停这些机场的航线。圆点越大表示客流越高，带绿圈的是你的主基地。",
+  "pickSecond": "已选 {{code}} · {{name}}。点击航线的下一个机场。",
   "clearPick": "清除选择",
   "projection": {
     "label": "投影",
@@ -9,25 +9,22 @@
     "globe": "地球"
   },
   "market": {
-    "distance": "距离",
+    "distance": "单程飞行距离",
     "demandOut": "去程需求（每月）",
     "demandBack": "回程需求（每月）",
     "businessShare": "商务旅客占比",
     "suggestedFare": "建议基准票价",
-    "demandHint": "需求为本月该市场按建议票价的全部旅客。",
-    "showRoute": "查看你的航线"
+    "demandHint": "需求为本月各市场按建议票价的全部旅客。",
+    "showRoute": "查看你的航线",
+    "market": "市场"
   },
   "open": {
     "title": "开通航线",
-    "noTypeInRange": "没有机型能飞这么远。",
-    "aircraftType": "机型",
-    "typeOption": "{{type}}（机队 {{owned}} 架）",
-    "typeFit": "单程轮挡时间 {{block}}；一架飞机每周约飞 {{trips}} 班往返。",
-    "weeklyRoundTrips": "每周往返班次",
     "submit": "开通航线",
     "hint": "航线在结束本月时开通，届时收取开航营销费用。",
-    "queued": "{{origin}}–{{destination}} 将在本月结束时开通。",
-    "service": "服务水平（{{class}}）"
+    "queued": "{{route}} 将在本月结束时开通。",
+    "service": "服务水平（{{class}}）",
+    "aircraft": "机型"
   },
   "search": "查找机场：三字码、名称或城市",
   "legend": {
@@ -40,5 +37,10 @@
     "worldTop": "世界前 100 机场",
     "worldMajor": "世界前 300 机场",
     "other": "其它机场"
+  },
+  "plan": {
+    "addStop": "再点击一个机场可添加经停（最多 {{max}} 个机场）。航线按经停顺序去程、原路返回；任意两站之间都是一个市场。",
+    "fullStops": "航线经停已达上限（{{max}} 个机场）。",
+    "removeStop": "移除 {{code}}"
   }
 }

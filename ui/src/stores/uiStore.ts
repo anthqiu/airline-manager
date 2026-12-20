@@ -3,6 +3,12 @@ import type { AirportId } from '../bindings/AirportId';
 import type { RouteId } from '../bindings/RouteId';
 import type { TurnProgress } from '../bindings/TurnProgress';
 
+/**
+ * Most airports the map pick holds. The core's own limit (`maxStops` of the
+ * route planner) can be lower; the planner then reports the problem.
+ */
+export const MAX_PICKED_AIRPORTS = 6;
+
 /** Screens of the game shell. */
 export type GameScreen = 'map' | 'routes' | 'fleet' | 'schedule' | 'report' | 'finance';
 
@@ -14,7 +20,7 @@ export type UiState = {
   screen: GameScreen;
   /** Route selected on the routes screen. */
   selectedRoute: RouteId | null;
-  /** Airports picked on the map, in click order (at most two). */
+  /** Airports picked on the map, in click order: the stops of a planned route. */
   pickedAirports: AirportId[];
   /** Progress of the turn being settled, or `null` when no turn is running. */
   turnProgress: TurnProgress | null;
@@ -34,8 +40,13 @@ export type UiState = {
   setScreen: (screen: GameScreen) => void;
   /** Selects a route and opens the routes screen. */
   openRoute: (route: RouteId | null) => void;
-  /** Adds an airport to the map pick, starting over after two. */
+  /**
+   * Adds an airport as the next stop of the map pick. Picking the last stop
+   * again removes it; picking an earlier stop, or a full pick, starts over.
+   */
   pickAirport: (airport: AirportId) => void;
+  /** Removes one stop from the map pick. */
+  removePick: (index: number) => void;
   /** Clears the map pick. */
   clearPick: () => void;
   /** Sets the turn progress. */
@@ -63,11 +74,16 @@ export const useUiStore = create<UiState>()((set) => ({
   pickAirport: (airport) =>
     set((state) => {
       const picked = state.pickedAirports;
-      if (picked.length >= 2 || picked.includes(airport)) {
+      if (picked[picked.length - 1] === airport) {
+        return { pickedAirports: picked.slice(0, -1) };
+      }
+      if (picked.length >= MAX_PICKED_AIRPORTS || picked.includes(airport)) {
         return { pickedAirports: [airport] };
       }
       return { pickedAirports: [...picked, airport] };
     }),
+  removePick: (index) =>
+    set((state) => ({ pickedAirports: state.pickedAirports.filter((_, i) => i !== index) })),
   clearPick: () => set({ pickedAirports: [] }),
   setTurnProgress: (turnProgress) => set({ turnProgress }),
   setReportIndex: (reportIndex) => set({ reportIndex }),

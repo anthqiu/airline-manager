@@ -24,8 +24,9 @@
     "airlineProfit": "公司利润"
   },
   "fare": {
-    "label": "基准票价",
-    "reset": "恢复为 {{fare}}"
+    "label": "票价水平",
+    "reset": "恢复为建议票价",
+    "hint": "按各市场建议票价的百分比，统一设定本航线所有市场的基准票价。"
   },
   "routeClass": {
     "regional": "区域支线",

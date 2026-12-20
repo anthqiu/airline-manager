@@ -1,19 +1,29 @@
 {
   "title": "Fleet",
-  "acquire": "Lease or buy aircraft",
+  "aircraftTitle": "Aircraft",
+  "acquire": "Get aircraft",
   "empty": "No aircraft.",
-  "hint": "Leased aircraft arrive after the delivery time and can be returned early for a penalty. Owned aircraft can be sold below book value.",
+  "hint": "Leased aircraft can be returned early for a penalty. Owned aircraft can be sold below book value. Changing a cabin or adding a retrofit takes the aircraft out of service for a while.",
   "columns": {
     "id": "Aircraft",
     "type": "Type",
+    "config": "Configuration",
     "ownership": "Contract",
     "age": "Age",
     "use": "Use"
   },
+  "configs": {
+    "title": "Configurations",
+    "available": "In service",
+    "coming": "On order or in the hangar",
+    "assigned": "Weekly round trips on routes"
+  },
   "owned": "Owned · book value {{value}}",
   "dryLease": "Leased · {{rent}}/month until {{end}}",
   "ageYears": "{{years}} years",
+  "ageNew": "New",
   "onOrder": "Arrives {{date}}",
+  "inHangar": "In the hangar until {{date}}",
   "weeklyUse": "{{legs}} legs, {{block}} a week ({{mode}})",
   "rotation": {
     "auto": "automatic",
@@ -23,30 +33,110 @@
   "return": "Return",
   "returnWithPenalty": "Return (penalty {{penalty}})",
   "confirm": "Confirm: {{action}}",
-  "terms": "Only types still in production can be had new. New leased aircraft arrive after {{leaseDelivery}} months, with a minimum term of {{minTerm}} months. New aircraft bought arrive after {{buyDelivery}} months; a {{deposit}} deposit is paid when ordering and the rest on delivery.",
   "leaseQueued": "{{type}} lease queued for this month.",
   "buyQueued": "{{type}} order queued for this month.",
+  "pickType": "Pick a type to configure its cabin and order it.",
+  "mode": {
+    "label": "How to get aircraft",
+    "new": "Buy new",
+    "used": "Buy used",
+    "lease": "Lease"
+  },
+  "terms": {
+    "new_one": "Types still in production, built to order. The aircraft arrives next month; a deposit is paid when ordering and the rest on delivery.",
+    "new_other": "Types still in production, built to order. The aircraft arrives after {{count}} months; a deposit is paid when ordering and the rest on delivery.",
+    "used_one": "Used aircraft cost their book value at that age and arrive next month. Older aircraft lower your service score.",
+    "used_other": "Used aircraft cost their book value at that age and arrive after {{count}} months. Older aircraft lower your service score.",
+    "lease_one": "Leased aircraft, new or used, arrive next month and fly from then on. Leases run at least {{minTerm}} months.",
+    "lease_other": "Leased aircraft, new or used, arrive after {{count}} months. Leases run at least {{minTerm}} months."
+  },
   "spec": {
     "seats": "Seats",
     "range": "Range",
     "speed": "Cruise speed",
     "turnaround": "Minimum turnaround",
-    "family": "Family",
+    "cabinClasses": "Cabin",
     "rent": "Lease rent per month",
     "price": "New price",
-    "usedPrice": "Price at this age"
+    "usedPrice": "Price at this age",
+    "usedPrices": "Used prices"
+  },
+  "body": {
+    "narrow": "Narrow body: business, premium economy, economy",
+    "wide": "Wide body: first, business, premium economy, economy"
   },
   "minutes_one": "{{count}} minute",
   "minutes_other": "{{count}} minutes",
   "termTurns": "Lease months",
-  "lease": "Lease",
-  "buy": "Buy (deposit {{deposit}})",
-  "market": {
-    "label": "Market",
-    "new": "New aircraft",
-    "used": "Used aircraft"
-  },
   "age": "Age",
-  "usedTerms_one": "Used aircraft arrive next month. They cost their book value at that age and rent for less, but older aircraft lower your service score. Leases run at least {{minTerm}} months; a {{deposit}} deposit is paid when buying and the rest on delivery.",
-  "usedTerms_other": "Used aircraft arrive after {{count}} months. They cost their book value at that age and rent for less, but older aircraft lower your service score. Leases run at least {{minTerm}} months; a {{deposit}} deposit is paid when buying and the rest on delivery."
+  "cabinClass": {
+    "F": "First",
+    "J": "Business",
+    "W": "Premium economy",
+    "Y": "Economy"
+  },
+  "legroom": {
+    "compact": "Compact",
+    "standard": "Standard",
+    "spacious": "Spacious"
+  },
+  "cabin": {
+    "title": "Cabin",
+    "preset": "Layout",
+    "custom": "Custom layout",
+    "presetOption": "{{purpose}} · {{class}} · {{seats}}",
+    "suggested": "(suggested)",
+    "purpose": {
+      "business": "Business routes",
+      "leisure": "Leisure routes"
+    },
+    "legroom": "Economy legroom",
+    "pitches": "Seat pitch: first {{first}}, business {{business}}, premium economy {{premium}}.",
+    "endOf": "End of {{class}}",
+    "rows": "{{class}} rows",
+    "economyRows": "Economy fills the rest: {{rows}} rows.",
+    "summary": "{{seats}} · {{total}} seats (at most {{max}} all economy)",
+    "fuelBurn": "Fuel burn",
+    "monthlyFee": "Retrofit fees per month",
+    "retrofitPrice": "Retrofits",
+    "modificationPrice": "Price of the change"
+  },
+  "retrofit": {
+    "title": "Retrofits",
+    "fitted": "fitted",
+    "efficientEngines": {
+      "name": "Fuel-efficient engines",
+      "short": "New engines",
+      "effect": "{{fuel}} less fuel, {{range}} more range."
+    },
+    "longRangeTank": {
+      "name": "Long-range fuel tank",
+      "short": "Long-range tank",
+      "effect": "{{range}} more range, {{fuel}} more fuel."
+    },
+    "wifi": {
+      "name": "Onboard internet",
+      "short": "Wi-Fi",
+      "effect": "Passengers much prefer it (+{{quality}} service quality); {{fee}} a month."
+    }
+  },
+  "order": {
+    "cost": "Cost",
+    "retrofitsNow": "Retrofits, paid now",
+    "deposit": "Deposit when ordering",
+    "submit": {
+      "new": "Order",
+      "used": "Buy",
+      "lease": "Lease"
+    }
+  },
+  "modify": {
+    "open": "Modify",
+    "title": "Modify #{{aircraft}} ({{type}})",
+    "current": "Now: {{config}}",
+    "hint_one": "The aircraft is in the hangar for {{count}} month and flies none of its routes then. Retrofits cannot be removed.",
+    "hint_other": "The aircraft is in the hangar for {{count}} months and flies none of its routes then. Retrofits cannot be removed.",
+    "submit": "Modify",
+    "queued": "Modification of #{{aircraft}} queued for this month."
+  }
 }

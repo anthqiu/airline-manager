@@ -24,8 +24,9 @@
     "airlineProfit": "Airline profit"
   },
   "fare": {
-    "label": "Base fare",
-    "reset": "Reset to {{fare}}"
+    "label": "Fare level",
+    "reset": "Reset to suggested fares",
+    "hint": "Sets the base fare of every market on the route as a share of its suggested fare."
   },
   "routeClass": {
     "regional": "Regional",

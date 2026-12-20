@@ -3,7 +3,10 @@ import type { AircraftId } from "./AircraftId";
 import type { AircraftTypeId } from "./AircraftTypeId";
 import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
+import type { CabinLayout } from "./CabinLayout";
+import type { Retrofits } from "./Retrofits";
 import type { RotationLeg } from "./RotationLeg";
+import type { RouteAssignment } from "./RouteAssignment";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
 import type { ServicePreset } from "./ServicePreset";
@@ -17,25 +20,19 @@ export type Command = { "type": "open_route",
  */
 airline: AirlineId, 
 /**
- * First airport.
+ * Airports in outbound order: two for a nonstop route, up to the
+ * rules' maximum for a route with stops.
  */
-origin: AirportId, 
+stops: Array<AirportId>, 
 /**
- * Second airport.
+ * Configurations flying the route and their weekly round trips.
  */
-destination: AirportId, 
+assignments: Array<RouteAssignment>, 
 /**
- * Aircraft type that flies the route.
+ * Fare level in basis points of the suggested fare; `None` uses the
+ * suggested fare (10000).
  */
-aircraft_type: AircraftTypeId, 
-/**
- * Round trips per week (at least 1).
- */
-weekly_round_trips: number, 
-/**
- * Base fare in cents; `None` uses the suggested fare.
- */
-base_fare_cents: number | null, 
+fare_level_bp: number | null, 
 /**
  * Service preset; `None` uses the airline's default for the route class.
  */
@@ -43,31 +40,24 @@ service_preset: ServicePreset | null, } | { "type": "close_route",
 /**
  * The route.
  */
-route: RouteId, } | { "type": "set_frequency", 
+route: RouteId, } | { "type": "set_route_fleet", 
 /**
  * The route.
  */
 route: RouteId, 
 /**
- * Round trips per week (at least 1).
+ * The new assignments; at least one, no configuration twice.
  */
-weekly_round_trips: number, } | { "type": "set_route_aircraft_type", 
+assignments: Array<RouteAssignment>, } | { "type": "set_fare_level", 
 /**
  * The route.
  */
 route: RouteId, 
 /**
- * The new type.
+ * Base fare as a share of the suggested fare. Unit: basis points,
+ * within the allowed band around 10000.
  */
-aircraft_type: AircraftTypeId, } | { "type": "set_base_fare", 
-/**
- * The route.
- */
-route: RouteId, 
-/**
- * New base fare. Unit: cents. Must be within the allowed band around the suggested fare.
- */
-base_fare_cents: number, } | { "type": "set_protection", 
+fare_level_bp: number, } | { "type": "set_protection", 
 /**
  * The route.
  */
@@ -108,7 +98,15 @@ term_turns: number,
  * 0 for a new aircraft (types in production only), otherwise the age
  * of a used one within the type's used age range. Unit: years.
  */
-age_years: number, } | { "type": "return_aircraft", 
+age_years: number, 
+/**
+ * Cabin layout; `None` uses the suggested preset of the type.
+ */
+cabin: CabinLayout | null, 
+/**
+ * Retrofits fitted before delivery, paid as a one-off charge now.
+ */
+retrofits: Retrofits, } | { "type": "return_aircraft", 
 /**
  * The aircraft.
  */
@@ -118,7 +116,7 @@ aircraft: AircraftId, } | { "type": "buy_aircraft",
  */
 airline: AirlineId, 
 /**
- * Type to order.
+ * Type to buy.
  */
 aircraft_type: AircraftTypeId, 
 /**
@@ -126,11 +124,31 @@ aircraft_type: AircraftTypeId,
  * age of a used one within the type's used age range; a used aircraft
  * costs its book value at that age and arrives sooner. Unit: years.
  */
-age_years: number, } | { "type": "sell_aircraft", 
+age_years: number, 
+/**
+ * Cabin layout; `None` uses the suggested preset of the type.
+ */
+cabin: CabinLayout | null, 
+/**
+ * Retrofits fitted before delivery; their price is added to the aircraft's.
+ */
+retrofits: Retrofits, } | { "type": "sell_aircraft", 
 /**
  * The aircraft.
  */
-aircraft: AircraftId, } | { "type": "set_service_default", 
+aircraft: AircraftId, } | { "type": "modify_aircraft", 
+/**
+ * The aircraft; delivered and not already in the hangar.
+ */
+aircraft: AircraftId, 
+/**
+ * The new cabin layout (the current one to keep it).
+ */
+cabin: CabinLayout, 
+/**
+ * The retrofits after the change; must include every current one.
+ */
+retrofits: Retrofits, } | { "type": "set_service_default", 
 /**
  * The airline.
  */
