@@ -1,9 +1,33 @@
-import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
+import type {
+  CustomLayerInterface,
+  CustomRenderMethodInput,
+  Map as MapLibreMap,
+} from 'maplibre-gl';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
-import { MAP_COLORS, ROUTE_COLOR_RANGE_KM, ROUTE_OPACITY } from './mapStyle';
+import { MAP_COLORS, ROUTE_COLOR_RANGE_KM, ROUTE_OPACITY, ROUTE_WIDTH_PX } from './mapStyle';
 
-/** Floats per vertex: mercator x, y, route ID, then RGB. */
-const VERTEX_FLOATS = 6;
+/** Floats per vertex: this end (mercator x, y), other end (x, y), side, route ID, RGB. */
+const VERTEX_FLOATS = 9;
+
+/** Corners of the two triangles of a segment quad: [use far end?, side]. */
+const QUAD_CORNERS: ReadonlyArray<[boolean, number]> = [
+  [false, -1],
+  [false, 1],
+  [true, 1],
+  [false, -1],
+  [true, 1],
+  [true, -1],
+];
+
+/** Distance from the cursor, in CSS pixels, within which a polar segment counts as hovered. */
+const PICK_RADIUS_PX = 5;
+
+/** Route data needed for hover picking. */
+type PolarRoute = {
+  id: number;
+  /** Polar parts as `[lon, lat]` points. */
+  parts: [number, number][][];
+};
 
 /**
  * Draws the parts of routes that cross a polar cap in the globe view.
@@ -17,8 +41,14 @@ const VERTEX_FLOATS = 6;
  * the tile range) onto the sphere. It only draws in the globe view: the flat
  * map cannot show the caps.
  *
- * Cost: one `LINES` draw call over a few hundred vertices (only routes that
- * reach above 85.05°), so it does not affect frame rate.
+ * Lines are drawn as screen-space quads so their width matches the
+ * `routes` line layer (WebGL `LINES` are always one device pixel wide).
+ * MapLibre's `queryRenderedFeatures` cannot see custom layers, so
+ * {@link PolarRouteLayer.pick} does the hover hit test.
+ *
+ * Cost: one draw call over a few thousand vertices (only routes that reach
+ * above 85.05°), and a hit test over a few hundred points per mouse move, so
+ * it does not affect frame rate.
  */
 export class PolarRouteLayer implements CustomLayerInterface {
   readonly id = 'polar-routes';
@@ -27,6 +57,7 @@ export class PolarRouteLayer implements CustomLayerInterface {
 
   private readonly vertices: Float32Array;
   private readonly vertexCount: number;
+  private readonly routes: PolarRoute[] = [];
   private hoveredRouteId = -1;
   private buffer: WebGLBuffer | null = null;
   private programs = new Map<string, ProgramInfo>();
@@ -35,17 +66,70 @@ export class PolarRouteLayer implements CustomLayerInterface {
   constructor(network: RouteNetwork) {
     const data: number[] = [];
     for (const route of network.routes) {
+      if (route.polarParts.length === 0) {
+        continue;
+      }
+      this.routes.push({ id: route.id, parts: route.polarParts });
       const [r, g, b] = routeColor(route.distanceKm);
       for (const part of route.polarParts) {
         for (let i = 1; i < part.length; i += 1) {
-          for (const [lon, lat] of [part[i - 1], part[i]]) {
-            data.push(mercatorX(lon), mercatorY(lat), route.id, r, g, b);
+          const a = [mercatorX(part[i - 1][0]), mercatorY(part[i - 1][1])];
+          const z = [mercatorX(part[i][0]), mercatorY(part[i][1])];
+          for (const [isFar, side] of QUAD_CORNERS) {
+            const [self, other] = isFar ? [z, a] : [a, z];
+            // `side` is flipped at the far end so both ends offset to the same side.
+            data.push(
+              self[0],
+              self[1],
+              other[0],
+              other[1],
+              isFar ? -side : side,
+              route.id,
+              r,
+              g,
+              b,
+            );
           }
         }
       }
     }
     this.vertices = new Float32Array(data);
     this.vertexCount = data.length / VERTEX_FLOATS;
+  }
+
+  /**
+   * Finds the polar route segment under a screen point.
+   *
+   * @param map - The map the layer is on; must be in the globe view.
+   * @param point - Cursor position in CSS pixels relative to the map canvas.
+   * @returns The ID of the nearest route within a few pixels, or `undefined`.
+   */
+  pick(map: MapLibreMap, point: { x: number; y: number }): number | undefined {
+    if (this.routes.length === 0 || map.getProjection().type !== 'globe') {
+      return undefined;
+    }
+    const center = map.getCenter();
+    const view = unitVector(center.lng, center.lat);
+    let best: { id: number; distance: number } | undefined;
+    for (const route of this.routes) {
+      for (const part of route.parts) {
+        let prev: { x: number; y: number } | null = null;
+        for (const [lon, lat] of part) {
+          // Skip points on the far side of the globe.
+          const v = unitVector(lon, lat);
+          const isVisible = v[0] * view[0] + v[1] * view[1] + v[2] * view[2] > 0.15;
+          const screen = isVisible ? map.project([lon, lat]) : null;
+          if (prev && screen) {
+            const distance = distanceToSegment(point, prev, screen);
+            if (distance <= PICK_RADIUS_PX && (!best || distance < best.distance)) {
+              best = { id: route.id, distance };
+            }
+          }
+          prev = screen;
+        }
+      }
+    }
+    return best?.id;
   }
 
   /** Highlights a route like the hovered GeoJSON line; pass `undefined` to clear. */
@@ -86,19 +170,28 @@ export class PolarRouteLayer implements CustomLayerInterface {
     gl.uniform1f(info.uniforms.transition, projection.projectionTransition);
     gl.uniform1f(info.uniforms.hoveredRoute, this.hoveredRouteId);
     gl.uniform1f(info.uniforms.opacity, ROUTE_OPACITY.normal);
+    gl.uniform1f(info.uniforms.hoveredOpacity, ROUTE_OPACITY.hovered);
+    // Widths are in CSS pixels in the style; the shader works in device pixels.
+    const pixelRatio = window.devicePixelRatio || 1;
+    gl.uniform1f(info.uniforms.width, ROUTE_WIDTH_PX.normal * pixelRatio);
+    gl.uniform1f(info.uniforms.hoveredWidth, ROUTE_WIDTH_PX.hovered * pixelRatio);
+    gl.uniform2f(info.uniforms.viewport, gl.drawingBufferWidth, gl.drawingBufferHeight);
 
     const stride = VERTEX_FLOATS * 4;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    gl.enableVertexAttribArray(info.attributes.pos);
-    gl.vertexAttribPointer(info.attributes.pos, 2, gl.FLOAT, false, stride, 0);
-    gl.enableVertexAttribArray(info.attributes.route);
-    gl.vertexAttribPointer(info.attributes.route, 1, gl.FLOAT, false, stride, 8);
-    gl.enableVertexAttribArray(info.attributes.color);
-    gl.vertexAttribPointer(info.attributes.color, 3, gl.FLOAT, false, stride, 12);
+    const attribute = (location: number, size: number, offsetFloats: number) => {
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offsetFloats * 4);
+    };
+    attribute(info.attributes.pos, 2, 0);
+    attribute(info.attributes.other, 2, 2);
+    attribute(info.attributes.side, 1, 4);
+    attribute(info.attributes.route, 1, 5);
+    attribute(info.attributes.color, 3, 6);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawArrays(gl.LINES, 0, this.vertexCount);
+    gl.drawArrays(gl.TRIANGLES, 0, this.vertexCount);
   }
 
   /** Compiles (once per projection variant) the shader that uses MapLibre's projection prelude. */
@@ -114,15 +207,31 @@ export class PolarRouteLayer implements CustomLayerInterface {
 ${shaderData.vertexShaderPrelude}
 ${shaderData.define}
 in vec2 a_pos;
+in vec2 a_other;
+in float a_side;
 in float a_route;
 in vec3 a_color;
 uniform float u_hovered_route;
 uniform float u_opacity;
+uniform float u_hovered_opacity;
+uniform float u_width;
+uniform float u_hovered_width;
+uniform vec2 u_viewport;
 out vec4 v_color;
 void main() {
-  gl_Position = projectTile(a_pos);
+  vec4 self = projectTile(a_pos);
+  vec4 other = projectTile(a_other);
   bool hovered = abs(a_route - u_hovered_route) < 0.5;
-  float alpha = hovered ? 1.0 : u_opacity;
+  // Offset perpendicular to the segment in screen space, by half the line width.
+  vec2 selfPx = self.xy / self.w * u_viewport * 0.5;
+  vec2 otherPx = other.xy / other.w * u_viewport * 0.5;
+  vec2 dir = otherPx - selfPx;
+  dir = length(dir) > 1e-6 ? normalize(dir) : vec2(1.0, 0.0);
+  vec2 normal = vec2(-dir.y, dir.x);
+  float halfWidth = 0.5 * (hovered ? u_hovered_width : u_width);
+  self.xy += normal * a_side * halfWidth * 2.0 / u_viewport * self.w;
+  gl_Position = self;
+  float alpha = hovered ? u_hovered_opacity : u_opacity;
   vec3 rgb = hovered ? vec3(1.0) : a_color;
   v_color = vec4(rgb * alpha, alpha);
 }`;
@@ -142,6 +251,8 @@ void main() {
       program,
       attributes: {
         pos: gl.getAttribLocation(program, 'a_pos'),
+        other: gl.getAttribLocation(program, 'a_other'),
+        side: gl.getAttribLocation(program, 'a_side'),
         route: gl.getAttribLocation(program, 'a_route'),
         color: gl.getAttribLocation(program, 'a_color'),
       },
@@ -155,6 +266,10 @@ void main() {
         transition: uniform('u_projection_transition'),
         hoveredRoute: uniform('u_hovered_route'),
         opacity: uniform('u_opacity'),
+        hoveredOpacity: uniform('u_hovered_opacity'),
+        width: uniform('u_width'),
+        hoveredWidth: uniform('u_hovered_width'),
+        viewport: uniform('u_viewport'),
       },
     };
     this.programs.set(shaderData.variantName, info);
@@ -164,7 +279,7 @@ void main() {
 
 type ProgramInfo = {
   program: WebGLProgram;
-  attributes: { pos: number; route: number; color: number };
+  attributes: { pos: number; other: number; side: number; route: number; color: number };
   uniforms: Record<
     | 'matrix'
     | 'fallbackMatrix'
@@ -174,7 +289,11 @@ type ProgramInfo = {
     | 'tileOriginPosition'
     | 'transition'
     | 'hoveredRoute'
-    | 'opacity',
+    | 'opacity'
+    | 'hoveredOpacity'
+    | 'width'
+    | 'hoveredWidth'
+    | 'viewport',
     WebGLUniformLocation | null
   >;
 };
@@ -222,6 +341,27 @@ function mercatorX(lonDeg: number): number {
 function mercatorY(latDeg: number): number {
   const lat = (latDeg * Math.PI) / 180;
   return 0.5 - Math.log(Math.tan(Math.PI / 4 + lat / 2)) / (2 * Math.PI);
+}
+
+/** Unit vector of a point on the sphere, for visibility tests. */
+function unitVector(lonDeg: number, latDeg: number): [number, number, number] {
+  const lon = (lonDeg * Math.PI) / 180;
+  const lat = (latDeg * Math.PI) / 180;
+  return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+}
+
+/** Distance in pixels from point `p` to segment `a`-`b`. */
+function distanceToSegment(
+  p: { x: number; y: number },
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy;
+  const t =
+    lengthSq > 0 ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq)) : 0;
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
 /** Same colour ramp as the `routes` line layer: blue for short routes, orange for long ones. */

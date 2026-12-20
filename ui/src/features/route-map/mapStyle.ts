@@ -16,6 +16,9 @@ export const MAP_COLORS = {
 /** Route distances (km) at the two ends of the short-to-long colour ramp. */
 export const ROUTE_COLOR_RANGE_KM = [500, 12000] as const;
 
+/** Width of route lines in CSS pixels: normal and hovered. */
+export const ROUTE_WIDTH_PX = { normal: 1, hovered: 2.5 } as const;
+
 /** Opacity of route lines: normal and hovered. */
 export const ROUTE_OPACITY = { normal: 0.45, hovered: 1 } as const;
 

@@ -1,13 +1,19 @@
 import {
   type ErrorEvent,
   Map as MapLibreMap,
-  type MapLayerMouseEvent,
+  type MapMouseEvent,
   NavigationControl,
   Popup,
 } from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
-import { MAP_COLORS, ROUTE_COLOR_RANGE_KM, ROUTE_OPACITY, buildBaseStyle } from './mapStyle';
+import {
+  MAP_COLORS,
+  ROUTE_COLOR_RANGE_KM,
+  ROUTE_OPACITY,
+  ROUTE_WIDTH_PX,
+  buildBaseStyle,
+} from './mapStyle';
 import { PolarRouteLayer } from './polarRouteLayer';
 import { registerOfflineBasemap } from './offlineBasemap';
 import { routeNetworkToGeoJson } from './routeNetworkToGeoJson';
@@ -120,7 +126,12 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
           MAP_COLORS.routeLong,
         ],
       ],
-      'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 1],
+      'line-width': [
+        'case',
+        ['boolean', ['feature-state', 'hover'], false],
+        ROUTE_WIDTH_PX.hovered,
+        ROUTE_WIDTH_PX.normal,
+      ],
       'line-opacity': [
         'case',
         ['boolean', ['feature-state', 'hover'], false],
@@ -143,48 +154,54 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
   });
 
   const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-  let hoveredId: string | number | undefined;
-  const clearHover = () => {
-    if (hoveredId !== undefined) {
-      map.setFeatureState({ source: 'routes', id: hoveredId }, { hover: false });
-      hoveredId = undefined;
-      polarRoutes.setHoveredRoute(undefined);
-      map.triggerRepaint();
-    }
-    popup.remove();
-    map.getCanvas().style.cursor = '';
-  };
-
-  map.on('mousemove', 'routes', (event: MapLayerMouseEvent) => {
-    const feature = event.features?.[0];
-    if (!feature || feature.id === undefined) {
+  const routeLabels = new Map(
+    routes.features.map((f) => [
+      f.properties.id,
+      `${f.properties.origin} – ${f.properties.destination} · ${f.properties.distanceKm.toLocaleString()} km`,
+    ]),
+  );
+  let hoveredId: number | undefined;
+  const setHoveredRoute = (id: number | undefined) => {
+    if (id === hoveredId) {
       return;
     }
-    if (hoveredId !== feature.id) {
-      clearHover();
-      hoveredId = feature.id;
-      map.setFeatureState({ source: 'routes', id: hoveredId }, { hover: true });
-      polarRoutes.setHoveredRoute(Number(hoveredId));
-      map.triggerRepaint();
+    if (hoveredId !== undefined) {
+      map.setFeatureState({ source: 'routes', id: hoveredId }, { hover: false });
     }
-    const { origin, destination, distanceKm } = feature.properties as {
-      origin: string;
-      destination: string;
-      distanceKm: number;
-    };
-    map.getCanvas().style.cursor = 'pointer';
-    popup
-      .setLngLat(event.lngLat)
-      .setText(`${origin} – ${destination} · ${distanceKm.toLocaleString()} km`)
-      .addTo(map);
-  });
-  map.on('mouseleave', 'routes', clearHover);
+    if (id !== undefined) {
+      map.setFeatureState({ source: 'routes', id }, { hover: true });
+    }
+    hoveredId = id;
+    polarRoutes.setHoveredRoute(id);
+    map.triggerRepaint();
+  };
 
-  map.on('mousemove', 'airports', (event: MapLayerMouseEvent) => {
-    const feature = event.features?.[0];
-    if (feature) {
-      const { iataCode, name } = feature.properties as { iataCode: string; name: string };
-      popup.setLngLat(event.lngLat).setText(`${iataCode} · ${name}`).addTo(map);
+  // One handler for all hover targets: MapLibre's per-layer events cannot see
+  // the custom polar layer, which does its own hit test.
+  map.on('mousemove', (event: MapMouseEvent) => {
+    const airport = map.queryRenderedFeatures(event.point, { layers: ['airports'] })[0];
+    const routeFeature = map.queryRenderedFeatures(event.point, { layers: ['routes'] })[0];
+    const routeId =
+      routeFeature?.id !== undefined ? Number(routeFeature.id) : polarRoutes.pick(map, event.point);
+    setHoveredRoute(airport ? undefined : routeId);
+
+    let label: string | undefined;
+    if (airport) {
+      const { iataCode, name } = airport.properties as { iataCode: string; name: string };
+      label = `${iataCode} · ${name}`;
+    } else if (routeId !== undefined) {
+      label = routeLabels.get(routeId);
     }
+    if (label) {
+      map.getCanvas().style.cursor = 'pointer';
+      popup.setLngLat(event.lngLat).setText(label).addTo(map);
+    } else {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+    }
+  });
+  map.on('mouseout', () => {
+    setHoveredRoute(undefined);
+    popup.remove();
   });
 }
