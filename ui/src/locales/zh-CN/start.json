@@ -1,0 +1,27 @@
+{
+  "tagline": "一个月一个月地经营你的航空公司。",
+  "tabs": {
+    "new": "新游戏",
+    "load": "读取存档"
+  },
+  "scenario": "剧本",
+  "airlineName": "公司名称",
+  "homeBase": "主基地",
+  "searchAirport": "按代码、机场或城市搜索",
+  "fixedStart": "此剧本的公司、基地和航线网络是固定的。",
+  "start": "开始游戏",
+  "starting": "正在开始…",
+  "noSaves": "还没有存档。",
+  "autosave": "自动存档",
+  "load": "读取",
+  "delete": "删除",
+  "confirmDelete": "确认删除",
+  "diagnostics": {
+    "title": "诊断信息",
+    "build": "版本 {{version}} · {{os}} / {{arch}}",
+    "run": "运行确定性校验（{{turns}} 回合）",
+    "running": "运行中…",
+    "finalHash": "第 {{year}} 年 {{month}} 月后的状态哈希（{{ms}} 毫秒）：",
+    "hint": "在任何电脑和操作系统上，这个哈希都必须完全相同。报告问题时请附上它。"
+  }
+}

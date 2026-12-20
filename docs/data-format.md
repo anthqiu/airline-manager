@@ -8,7 +8,8 @@ column names; TOML files document each key in a comment above it.
 One row per airport, sorted by `iata_code`. Generated from
 [OurAirports](https://ourairports.com/data/) (public domain) by
 `tools/data-gen` (see its README): airports of type `large_airport` or
-`medium_airport` with scheduled service and an IATA code.
+`medium_airport` with scheduled service and an IATA code. The runway columns
+feed the map's airport importance ranking (`[map.importance]` in `rules.toml`).
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
@@ -20,6 +21,9 @@ One row per airport, sorted by `iata_code`. Generated from
 | `latitude_deg` | float | -90..=90 | Latitude of the airport reference point, degrees north |
 | `longitude_deg` | float | -180..=180 | Longitude, degrees east |
 | `elevation_ft` | integer | may be empty | Field elevation in feet |
+| `size` | string | `large` or `medium` | OurAirports airport type (`large_airport` / `medium_airport`) |
+| `longest_runway_ft` | integer | may be empty | Longest open runway (OurAirports `runways.csv`), feet |
+| `long_runway_count` | integer | >= 0 | Open runways at least `long_runway_min_ft` (data-gen config, 6,000 ft) long |
 
 ## `cities.csv`
 
@@ -55,12 +59,15 @@ leisure demand on a city pair uses the mean of the two cities' curves.
 
 ## `aircraft_types.csv`
 
-One row per aircraft type. Names are fictional; parameters are modelled on
-real aircraft.
+One row per aircraft type: real passenger aircraft that still fly (no
+freighters), keyed by ICAO type designator (`A21N-XLR` stands in for the
+A321XLR, which shares `A21N`). Figures are game approximations. Types still built can
+be had new; every type can be had used within its age range, capped by
+`[fleet] used_max_age_years` in `rules.toml`.
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
-| `type_code` | string | unique | Type key used by scenarios |
+| `type_code` | string | unique | Type key used by scenarios: the ICAO type designator |
 | `name` | string | | Display name |
 | `family` | string | | Family key; each family in a fleet adds a fixed monthly cost |
 | `seats_max` | integer | >= seats_standard | Most seats the cabin can hold |
@@ -73,7 +80,10 @@ real aircraft.
 | `min_turnaround_minutes` | integer | minutes | Shortest turnaround |
 | `maintenance_cents_per_block_hour` | integer | cents | Maintenance cost per block hour |
 | `list_price_cents` | integer | cents, > 0 | New-aircraft price |
-| `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent |
+| `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent of a new aircraft |
+| `in_production` | bool | `true` / `false` | Whether new aircraft can be leased or bought |
+| `used_min_age_years` | integer | years, >= 1 | Youngest used aircraft on offer |
+| `used_max_age_years` | integer | years, >= used_min_age_years | Oldest used aircraft on offer (the oldest airframes still flying) |
 
 ## `rules.toml`
 

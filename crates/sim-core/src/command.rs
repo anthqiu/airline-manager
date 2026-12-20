@@ -9,11 +9,13 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::aircraft_type::AircraftType;
+use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
-use crate::world::{Aircraft, AircraftStatus, Ownership, Route, ServicePreset, World};
+use crate::world::{Aircraft, AircraftStatus, Ownership, Route, RouteClass, ServicePreset, World};
 
 /// A change requested by a player or an AI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +36,9 @@ pub enum Command {
         weekly_round_trips: u16,
         /// Base fare in cents; `None` uses the suggested fare.
         base_fare_cents: Option<i64>,
+        /// Service preset; `None` uses the airline's default for the route class.
+        #[serde(default)]
+        service_preset: Option<ServicePreset>,
     },
     /// Closes a route.
     CloseRoute {
@@ -76,6 +81,13 @@ pub enum Command {
         /// Overbooking rate. Unit: basis points, up to the rules' maximum.
         overbooking_bp: u16,
     },
+    /// Changes the service preset of one route.
+    SetRouteService {
+        /// The route.
+        route: RouteId,
+        /// The new preset.
+        preset: ServicePreset,
+    },
     /// Dry-leases one aircraft at the market rent; it arrives after the delivery delay.
     LeaseAircraft {
         /// Leasing airline.
@@ -84,6 +96,10 @@ pub enum Command {
         aircraft_type: AircraftTypeId,
         /// Lease term. Unit: turns; at least the rules' minimum.
         term_turns: u32,
+        /// 0 for a new aircraft (types in production only), otherwise the age
+        /// of a used one within the type's used age range. Unit: years.
+        #[serde(default)]
+        age_years: u32,
     },
     /// Returns a leased aircraft; early returns pay a penalty.
     ReturnAircraft {
@@ -98,17 +114,25 @@ pub enum Command {
         airline: AirlineId,
         /// Type to order.
         aircraft_type: AircraftTypeId,
+        /// 0 to order a new aircraft (types in production only), otherwise the
+        /// age of a used one within the type's used age range; a used aircraft
+        /// costs its book value at that age and arrives sooner. Unit: years.
+        #[serde(default)]
+        age_years: u32,
     },
     /// Sells a delivered owned aircraft at its book value less the resale discount.
     SellAircraft {
         /// The aircraft.
         aircraft: AircraftId,
     },
-    /// Changes an airline's service preset.
-    SetServicePreset {
+    /// Changes the service preset an airline gives new routes of one class.
+    /// Existing routes keep theirs.
+    SetServiceDefault {
         /// The airline.
         airline: AirlineId,
-        /// The new preset.
+        /// The route class.
+        route_class: RouteClass,
+        /// The new default preset.
         preset: ServicePreset,
     },
     /// Gives an aircraft a manual weekly rotation.
@@ -223,6 +247,17 @@ pub enum CommandError {
         /// Minimum term. Unit: turns.
         min_turns: u32,
     },
+    /// The type is out of production, so it cannot be had new.
+    #[error("aircraft type {0:?} is no longer built")]
+    NotInProduction(AircraftTypeId),
+    /// No used aircraft of the type is offered at that age.
+    #[error("used aircraft of this type are offered from {min_years} to {max_years} years old")]
+    UsedAgeNotOffered {
+        /// Youngest offered. Unit: years.
+        min_years: u32,
+        /// Oldest offered. Unit: years.
+        max_years: u32,
+    },
     /// Only leased, delivered aircraft can be returned.
     #[error("aircraft {0:?} is not a delivered leased aircraft")]
     NotReturnable(AircraftId),
@@ -328,7 +363,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         Command::OpenRoute { airline, .. }
         | Command::LeaseAircraft { airline, .. }
         | Command::BuyAircraft { airline, .. }
-        | Command::SetServicePreset { airline, .. }
+        | Command::SetServiceDefault { airline, .. }
         | Command::Borrow { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
@@ -336,7 +371,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetRouteAircraftType { route, .. }
         | Command::SetBaseFare { route, .. }
         | Command::SetProtection { route, .. }
-        | Command::SetOverbooking { route, .. } => world.route(*route).map(|r| r.airline),
+        | Command::SetOverbooking { route, .. }
+        | Command::SetRouteService { route, .. } => world.route(*route).map(|r| r.airline),
         Command::ReturnAircraft { aircraft }
         | Command::SellAircraft { aircraft }
         | Command::SetRotation { aircraft, .. }
@@ -391,6 +427,42 @@ fn check_type(data: &GameData, id: AircraftTypeId) -> Result<(), CommandError> {
     } else {
         Err(CommandError::UnknownAircraftType(id))
     }
+}
+
+/// Checks that an aircraft of `aircraft_type` is offered at `age_years`
+/// (0 = new) and returns the delivery delay. Unit: turns.
+fn check_offer(
+    data: &GameData,
+    aircraft_type: AircraftTypeId,
+    age_years: u32,
+    new_delivery_turns: u32,
+) -> Result<u32, CommandError> {
+    let t = data.aircraft_type(aircraft_type);
+    if age_years == 0 {
+        return if t.in_production {
+            Ok(new_delivery_turns)
+        } else {
+            Err(CommandError::NotInProduction(aircraft_type))
+        };
+    }
+    let (min_years, max_years) = used_age_range(t, data);
+    if (min_years..=max_years).contains(&age_years) {
+        Ok(data.rules.fleet.used_delivery_turns)
+    } else {
+        Err(CommandError::UsedAgeNotOffered { min_years, max_years })
+    }
+}
+
+/// Ages of used aircraft of a type on the market: the type's own range,
+/// capped by the rules' oldest age. Unit: years. The range may be empty
+/// (min > max) when the cap is below the type's youngest used aircraft.
+pub fn used_age_range(aircraft_type: &AircraftType, data: &GameData) -> (u32, u32) {
+    (
+        aircraft_type.used_min_age_years,
+        aircraft_type
+            .used_max_age_years
+            .min(data.rules.fleet.used_max_age_years),
+    )
 }
 
 fn check_range(data: &GameData, aircraft_type: AircraftTypeId, distance_km: u32) -> Result<(), CommandError> {
@@ -475,6 +547,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             aircraft_type,
             weekly_round_trips,
             base_fare_cents,
+            service_preset,
         } => {
             active_airline(world, airline)?;
             check_type(data, aircraft_type)?;
@@ -523,6 +596,11 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 weekly_round_trips,
                 base_fare_cents: fare,
                 protection_bp: rules.booking.default_protection_bp,
+                service_preset: service_preset.unwrap_or_else(|| {
+                    world.airlines[airline.index()]
+                        .service_defaults
+                        .preset(RouteClass::of(distance_km, &rules.service.route_class))
+                }),
                 overbooking_bp: rules.booking.default_overbooking_bp,
                 established: false,
                 months_operated: 0,
@@ -578,10 +656,14 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             }
             open_route_mut(world, route)?.overbooking_bp = overbooking_bp;
         }
+        Command::SetRouteService { route, preset } => {
+            open_route_mut(world, route)?.service_preset = preset;
+        }
         Command::LeaseAircraft {
             airline,
             aircraft_type,
             term_turns,
+            age_years,
         } => {
             active_airline(world, airline)?;
             check_type(data, aircraft_type)?;
@@ -589,17 +671,19 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             if term_turns < min_turns {
                 return Err(CommandError::LeaseTooShort { min_turns });
             }
-            let delivery_turn = world.date.turn_index() + rules.fleet.dry_lease_delivery_turns;
+            let delivery_turns = check_offer(data, aircraft_type, age_years, rules.fleet.dry_lease_delivery_turns)?;
+            let age_months = age_years * 12;
+            let delivery_turn = world.date.turn_index() + delivery_turns;
             let id = AircraftId(world.aircraft.len() as u32);
             world.aircraft.push(Aircraft {
                 id,
                 airline,
                 aircraft_type,
                 ownership: Ownership::DryLease {
-                    rent_cents_per_month: data.aircraft_type(aircraft_type).dry_lease_cents_per_month,
+                    rent_cents_per_month: lease_rent_at_age_cents(data.aircraft_type(aircraft_type), age_months, rules),
                     lease_end_turn: delivery_turn + term_turns - 1,
                 },
-                age_months: 0,
+                age_months,
                 status: AircraftStatus::OnOrder {
                     delivery_turn,
                     balance_due_cents: 0,
@@ -637,11 +721,17 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 });
             }
         }
-        Command::BuyAircraft { airline, aircraft_type } => {
+        Command::BuyAircraft {
+            airline,
+            aircraft_type,
+            age_years,
+        } => {
             active_airline(world, airline)?;
             check_type(data, aircraft_type)?;
-            let price = data.aircraft_type(aircraft_type).list_price_cents;
-            let deposit = (price as f64 * rules.fleet.purchase_deposit_share).round() as i64;
+            let delivery_turns = check_offer(data, aircraft_type, age_years, rules.fleet.purchase_delivery_turns)?;
+            let age_months = age_years * 12;
+            let price = book_value_at_age_cents(data.aircraft_type(aircraft_type), age_months, rules);
+            let deposit = purchase_deposit_cents(price, data);
             let cash_cents = world.airlines[airline.index()].cash_cents;
             if deposit > cash_cents {
                 return Err(CommandError::NotEnoughCash {
@@ -649,7 +739,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                     cash_cents,
                 });
             }
-            let delivery_turn = world.date.turn_index() + rules.fleet.purchase_delivery_turns;
+            let delivery_turn = world.date.turn_index() + delivery_turns;
             let id = AircraftId(world.aircraft.len() as u32);
             world.aircraft.push(Aircraft {
                 id,
@@ -658,7 +748,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 ownership: Ownership::Owned {
                     book_value_cents: price,
                 },
-                age_months: 0,
+                age_months,
                 status: AircraftStatus::OnOrder {
                     delivery_turn,
                     balance_due_cents: price - deposit,
@@ -708,9 +798,15 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             a.rotation_mode = RotationMode::Auto;
             a.rotation.clear();
         }
-        Command::SetServicePreset { airline, preset } => {
+        Command::SetServiceDefault {
+            airline,
+            route_class,
+            preset,
+        } => {
             active_airline(world, airline)?;
-            world.airlines[airline.index()].service_preset = preset;
+            world.airlines[airline.index()]
+                .service_defaults
+                .set(route_class, preset);
         }
         Command::Borrow { airline, amount_cents } => {
             active_airline(world, airline)?;
@@ -740,6 +836,12 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         }
     }
     Ok(applied)
+}
+
+/// Deposit paid when ordering a new aircraft at this list price: the rules'
+/// deposit share, rounded to whole cents.
+pub fn purchase_deposit_cents(list_price_cents: i64, data: &GameData) -> i64 {
+    (list_price_cents as f64 * data.rules.fleet.purchase_deposit_share).round() as i64
 }
 
 /// Cash an owned aircraft with this book value sells for: the book value

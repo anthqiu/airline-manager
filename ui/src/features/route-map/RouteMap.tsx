@@ -1,51 +1,132 @@
 import {
   type ErrorEvent,
+  type ExpressionSpecification,
+  type GeoJSONSource,
+  type MapGeoJSONFeature,
   Map as MapLibreMap,
   type MapMouseEvent,
   NavigationControl,
   Popup,
 } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AirportId } from '../../bindings/AirportId';
+import type { AirportInfo } from '../../bindings/AirportInfo';
+import type { RouteId } from '../../bindings/RouteId';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
+import { AirportLabelOverlay, type LabelEmphasis, labelCandidates } from './airportLabels';
 import {
+  AIRPORT_RADIUS_PX,
   MAP_COLORS,
-  ROUTE_COLOR_RANGE_KM,
+  NETWORK_AIRPORT_EXTRA_PX,
   ROUTE_OPACITY,
-  ROUTE_WIDTH_PX,
   buildBaseStyle,
 } from './mapStyle';
-import { PolarRouteLayer } from './polarRouteLayer';
+import { PolarRouteLayer, hexToRgb } from './polarRouteLayer';
 import { registerOfflineBasemap } from './offlineBasemap';
-import { routeNetworkToGeoJson } from './routeNetworkToGeoJson';
+import {
+  DEFAULT_ROUTE_STYLE,
+  ROUTE_HOVER_EXTRA_PX,
+  ROUTE_PROFIT_COLORS,
+  type RouteStyleInput,
+  profitState,
+  routeColorExpression,
+  routeWidthExpression,
+  routeWidthPx,
+} from './routeStyle';
+import { airportsToGeoJson, routeNetworkToGeoJson } from './routeNetworkToGeoJson';
 
 /** Map projection offered by the map screen. */
 export type MapProjection = 'mercator' | 'globe';
 
+/** A place to move the camera to; a new `key` moves it again to the same place. */
+export type MapFocus = {
+  /** Longitude, degrees. */
+  lon: number;
+  /** Latitude, degrees. */
+  lat: number;
+  /** Changes on every request. */
+  key: number;
+};
+
 /** Props of {@link RouteMap}. */
 export type RouteMapProps = {
-  /** Network to draw. */
+  /** The player's network to draw. */
   network: RouteNetwork;
+  /** Frequency and last month's profit by route ID, for line width and colour. */
+  routeStyles: Map<number, RouteStyleInput>;
+  /** Every airport; those serving a city can be clicked. */
+  airports: AirportInfo[];
+  /** Airports the player has picked, highlighted. */
+  pickedAirports: AirportId[];
+  /** The player's home base, drawn with a ring; `null` before a game starts. */
+  homeBase: AirportId | null;
   /** Projection to use; can change while the map is shown. */
   projection: MapProjection;
+  /** Where to fly the camera, e.g. after a search. */
+  focus?: MapFocus | null;
+  /** Called when the player clicks an airport. */
+  onAirportClick?: (airport: AirportId) => void;
+  /** Called when the player clicks a route. */
+  onRouteClick?: (route: RouteId) => void;
   /** Called with a message if the map fails to load. */
   onError?: (message: string) => void;
 };
 
+/** How far from an airport dot a click or hover still hits it. Unit: CSS pixels. */
+const AIRPORT_HIT_RADIUS_PX = 6;
+
+/** Zoom the camera flies to for a searched airport, at least. */
+const FOCUS_ZOOM = 5;
+
 /**
- * Shows the offline world basemap with the route network on top.
+ * Shows the offline world basemap with the player's network on top.
  *
- * Routes are coloured from short (blue) to long (orange) and highlighted on
- * hover with a popup naming the city pair. Airports are drawn as dots.
+ * Airport dots are sized by importance tier (world top 100, top 300, rest), with the player's airports
+ * brighter and larger; picked airports are yellow and the home base has a
+ * green ring. Route lines are as wide as their weekly frequency and coloured
+ * by last month's result (green profit, red loss, grey not flown yet).
+ * IATA codes are labelled with level of detail by importance tier.
+ *
+ * @remarks
+ * The map is created once; later changes to the props update the GeoJSON
+ * sources, filters and labels in place, so the camera does not reset.
  */
-export function RouteMap({ network, projection, onError }: RouteMapProps) {
+export function RouteMap({
+  network,
+  routeStyles,
+  airports,
+  pickedAirports,
+  homeBase,
+  projection,
+  focus,
+  onAirportClick,
+  onRouteClick,
+  onError,
+}: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const labelsRef = useRef<AirportLabelOverlay | null>(null);
+  const polarRef = useRef<PolarRouteLayer | null>(null);
+  const routeLabelsRef = useRef(new Map<number, string>());
   const projectionRef = useRef(projection);
-  const onErrorRef = useRef(onError);
+  const handlersRef = useRef({ onAirportClick, onRouteClick, onError });
+  const [isReady, setIsReady] = useState(false);
+
+  const networkAirports = useMemo(() => network.airports.map((a) => a.id), [network]);
+  const emphasis = useMemo(() => {
+    const marks = new Map<number, LabelEmphasis>(networkAirports.map((id) => [id, 'network']));
+    if (homeBase !== null) {
+      marks.set(homeBase, 'home');
+    }
+    for (const id of pickedAirports) {
+      marks.set(id, 'picked');
+    }
+    return marks;
+  }, [networkAirports, homeBase, pickedAirports]);
 
   useEffect(() => {
-    onErrorRef.current = onError;
-  }, [onError]);
+    handlersRef.current = { onAirportClick, onRouteClick, onError };
+  }, [onAirportClick, onRouteClick, onError]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -66,100 +147,199 @@ export function RouteMap({ network, projection, onError }: RouteMapProps) {
           center: [20, 25],
           zoom: 1.4,
           minZoom: 0.5,
-          maxZoom: 8,
+          maxZoom: 9,
           attributionControl: false,
           renderWorldCopies: true,
         });
         mapRef.current = map;
         map.addControl(new NavigationControl({ showCompass: true }), 'top-right');
-        map.on('error', (event: ErrorEvent) => onErrorRef.current?.(event.error.message));
+        map.on('error', (event: ErrorEvent) => handlersRef.current.onError?.(event.error.message));
         map.on('style.load', () => {
           if (map) {
             map.setProjection({ type: projectionRef.current });
-            addNetworkLayers(map, network);
+            addLayers(map, polarRef, routeLabelsRef.current, handlersRef);
+            labelsRef.current = new AirportLabelOverlay(map);
+            setIsReady(true);
           }
         });
       })
-      .catch((error: unknown) => onErrorRef.current?.(String(error)));
+      .catch((error: unknown) => handlersRef.current.onError?.(String(error)));
 
     return () => {
       isDisposed = true;
+      labelsRef.current?.remove();
+      labelsRef.current = null;
       map?.remove();
       mapRef.current = null;
+      setIsReady(false);
     };
-  }, [network]);
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!isReady || !map) {
+      return;
+    }
+    const routes = routeNetworkToGeoJson(network, routeStyles);
+    (map.getSource('routes') as GeoJSONSource).setData(routes);
+    routeLabelsRef.current.clear();
+    for (const feature of routes.features) {
+      const { id, origin, destination, distanceKm } = feature.properties;
+      routeLabelsRef.current.set(
+        id,
+        `${origin} – ${destination} · ${distanceKm.toLocaleString()} km`,
+      );
+    }
+    if (map.getLayer('polar-routes')) {
+      map.removeLayer('polar-routes');
+    }
+    const polar = new PolarRouteLayer(network, (id) => {
+      const style = routeStyles.get(id) ?? DEFAULT_ROUTE_STYLE;
+      return {
+        rgb: hexToRgb(ROUTE_PROFIT_COLORS[profitState(style.profitCents)]),
+        widthPx: routeWidthPx(style.weeklyRoundTrips),
+      };
+    });
+    polarRef.current = polar;
+    map.addLayer(polar, 'all-airports');
+  }, [isReady, network, routeStyles]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (isReady && map) {
+      (map.getSource('all-airports') as GeoJSONSource).setData(airportsToGeoJson(airports));
+    }
+  }, [isReady, airports]);
+
+  useEffect(() => {
+    labelsRef.current?.setCandidates(labelCandidates(airports, emphasis));
+  }, [isReady, airports, emphasis]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!isReady || !map) {
+      return;
+    }
+    map.setFilter('network-airports', ['in', ['get', 'id'], ['literal', networkAirports]]);
+    map.setFilter('picked-airports', ['in', ['get', 'id'], ['literal', pickedAirports]]);
+    map.setFilter('home-base', ['==', ['get', 'id'], homeBase ?? -1]);
+  }, [isReady, networkAirports, pickedAirports, homeBase]);
 
   useEffect(() => {
     projectionRef.current = projection;
     const map = mapRef.current;
-    if (map?.isStyleLoaded()) {
+    if (isReady && map) {
       map.setProjection({ type: projection });
     }
-  }, [projection]);
+  }, [isReady, projection]);
 
-  return <div ref={containerRef} className="route-map" />;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (isReady && map && focus) {
+      map.flyTo({ center: [focus.lon, focus.lat], zoom: Math.max(map.getZoom(), FOCUS_ZOOM) });
+    }
+  }, [isReady, focus]);
+
+  return <div ref={containerRef} className="route-map" data-testid="route-map" />;
 }
 
-/** Adds the route and airport layers plus hover interaction to a loaded map. */
-function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
-  const { routes, airports } = routeNetworkToGeoJson(network);
-  map.addSource('routes', { type: 'geojson', data: routes });
-  map.addSource('airports', { type: 'geojson', data: airports });
+/** Circle radius by importance tier, interpolated over zoom, plus `extra` pixels. */
+function airportRadius(extra: number): ExpressionSpecification {
+  const bySize = (zoomIndex: 0 | 1): ExpressionSpecification => [
+    'match',
+    ['get', 'tier'],
+    'world_top',
+    AIRPORT_RADIUS_PX.world_top[zoomIndex] + extra,
+    'world_major',
+    AIRPORT_RADIUS_PX.world_major[zoomIndex] + extra,
+    AIRPORT_RADIUS_PX.other[zoomIndex] + extra,
+  ];
+  return ['interpolate', ['linear'], ['zoom'], 1, bySize(0), 6, bySize(1)];
+}
 
+/** Adds the empty sources, the layers and the pointer interaction to a loaded map. */
+function addLayers(
+  map: MapLibreMap,
+  polarRef: { current: PolarRouteLayer | null },
+  routeLabels: Map<number, string>,
+  handlersRef: {
+    current: Pick<RouteMapProps, 'onAirportClick' | 'onRouteClick'>;
+  },
+): void {
+  for (const id of ['routes', 'all-airports']) {
+    map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  }
+  const isHovered: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
   map.addLayer({
     id: 'routes',
     type: 'line',
     source: 'routes',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': [
-        'case',
-        ['boolean', ['feature-state', 'hover'], false],
-        MAP_COLORS.routeHover,
-        [
-          'interpolate',
-          ['linear'],
-          ['get', 'distanceKm'],
-          ROUTE_COLOR_RANGE_KM[0],
-          MAP_COLORS.routeShort,
-          ROUTE_COLOR_RANGE_KM[1],
-          MAP_COLORS.routeLong,
-        ],
-      ],
+      'line-color': ['case', isHovered, MAP_COLORS.routeHover, routeColorExpression()],
       'line-width': [
         'case',
-        ['boolean', ['feature-state', 'hover'], false],
-        ROUTE_WIDTH_PX.hovered,
-        ROUTE_WIDTH_PX.normal,
+        isHovered,
+        ['+', routeWidthExpression(), ROUTE_HOVER_EXTRA_PX],
+        routeWidthExpression(),
       ],
-      'line-opacity': [
-        'case',
-        ['boolean', ['feature-state', 'hover'], false],
-        ROUTE_OPACITY.hovered,
-        ROUTE_OPACITY.normal,
-      ],
+      'line-opacity': ['case', isHovered, ROUTE_OPACITY.hovered, ROUTE_OPACITY.normal],
     },
   });
-  const polarRoutes = new PolarRouteLayer(network);
-  map.addLayer(polarRoutes);
   map.addLayer({
-    id: 'airports',
+    id: 'all-airports',
     type: 'circle',
-    source: 'airports',
+    source: 'all-airports',
     paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.5, 6, 4],
+      'circle-radius': airportRadius(0),
+      'circle-color': [
+        'match',
+        ['get', 'tier'],
+        'world_top',
+        MAP_COLORS.airportTop,
+        'world_major',
+        MAP_COLORS.airportMajor,
+        MAP_COLORS.airportMinor,
+      ],
+      'circle-opacity': 0.8,
+    },
+  });
+  map.addLayer({
+    id: 'network-airports',
+    type: 'circle',
+    source: 'all-airports',
+    filter: ['in', ['get', 'id'], ['literal', []]],
+    paint: {
+      'circle-radius': airportRadius(NETWORK_AIRPORT_EXTRA_PX),
       'circle-color': MAP_COLORS.airport,
-      'circle-opacity': 0.85,
+      'circle-stroke-color': MAP_COLORS.ocean,
+      'circle-stroke-width': 1,
+    },
+  });
+  map.addLayer({
+    id: 'home-base',
+    type: 'circle',
+    source: 'all-airports',
+    filter: ['==', ['get', 'id'], -1],
+    paint: {
+      'circle-radius': airportRadius(4),
+      'circle-color': 'rgba(0,0,0,0)',
+      'circle-stroke-color': MAP_COLORS.homeBase,
+      'circle-stroke-width': 2,
+    },
+  });
+  map.addLayer({
+    id: 'picked-airports',
+    type: 'circle',
+    source: 'all-airports',
+    filter: ['in', ['get', 'id'], ['literal', []]],
+    paint: {
+      'circle-radius': airportRadius(2.5),
+      'circle-color': MAP_COLORS.picked,
     },
   });
 
   const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-  const routeLabels = new Map(
-    routes.features.map((f) => [
-      f.properties.id,
-      `${f.properties.origin} – ${f.properties.destination} · ${f.properties.distanceKm.toLocaleString()} km`,
-    ]),
-  );
   let hoveredId: number | undefined;
   const setHoveredRoute = (id: number | undefined) => {
     if (id === hoveredId) {
@@ -172,29 +352,69 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
       map.setFeatureState({ source: 'routes', id }, { hover: true });
     }
     hoveredId = id;
-    polarRoutes.setHoveredRoute(id);
+    polarRef.current?.setHoveredRoute(id);
     map.triggerRepaint();
+  };
+
+  /**
+   * Finds the airport or route under the pointer; airports win. Airport dots
+   * are only a few pixels wide, so the nearest one within a small box counts.
+   */
+  const hitTest = (event: MapMouseEvent) => {
+    const { x, y } = event.point;
+    const r = AIRPORT_HIT_RADIUS_PX;
+    let airport: MapGeoJSONFeature | undefined;
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const feature of map.queryRenderedFeatures(
+      [
+        [x - r, y - r],
+        [x + r, y + r],
+      ],
+      { layers: ['all-airports'] },
+    )) {
+      if (feature.geometry.type !== 'Point') {
+        continue;
+      }
+      const at = map.project(feature.geometry.coordinates as [number, number]);
+      const distance = Math.hypot(at.x - x, at.y - y);
+      if (distance < nearest) {
+        nearest = distance;
+        airport = feature;
+      }
+    }
+    if (airport) {
+      const { id, iataCode, name, cityName } = airport.properties as {
+        id: number;
+        iataCode: string;
+        name: string;
+        cityName?: string;
+      };
+      return {
+        airport: id,
+        route: undefined,
+        label: cityName ? `${iataCode} · ${name} (${cityName})` : `${iataCode} · ${name}`,
+      };
+    }
+    const routeFeature = map.queryRenderedFeatures(event.point, { layers: ['routes'] })[0];
+    const route =
+      routeFeature?.id !== undefined
+        ? Number(routeFeature.id)
+        : polarRef.current?.pick(map, event.point);
+    return {
+      airport: undefined,
+      route,
+      label: route !== undefined ? routeLabels.get(route) : undefined,
+    };
   };
 
   // One handler for all hover targets: MapLibre's per-layer events cannot see
   // the custom polar layer, which does its own hit test.
   map.on('mousemove', (event: MapMouseEvent) => {
-    const airport = map.queryRenderedFeatures(event.point, { layers: ['airports'] })[0];
-    const routeFeature = map.queryRenderedFeatures(event.point, { layers: ['routes'] })[0];
-    const routeId =
-      routeFeature?.id !== undefined ? Number(routeFeature.id) : polarRoutes.pick(map, event.point);
-    setHoveredRoute(airport ? undefined : routeId);
-
-    let label: string | undefined;
-    if (airport) {
-      const { iataCode, name } = airport.properties as { iataCode: string; name: string };
-      label = `${iataCode} · ${name}`;
-    } else if (routeId !== undefined) {
-      label = routeLabels.get(routeId);
-    }
-    if (label) {
+    const hit = hitTest(event);
+    setHoveredRoute(hit.route);
+    if (hit.label) {
       map.getCanvas().style.cursor = 'pointer';
-      popup.setLngLat(event.lngLat).setText(label).addTo(map);
+      popup.setLngLat(event.lngLat).setText(hit.label).addTo(map);
     } else {
       map.getCanvas().style.cursor = '';
       popup.remove();
@@ -203,5 +423,13 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
   map.on('mouseout', () => {
     setHoveredRoute(undefined);
     popup.remove();
+  });
+  map.on('click', (event: MapMouseEvent) => {
+    const hit = hitTest(event);
+    if (hit.airport !== undefined) {
+      handlersRef.current.onAirportClick?.(hit.airport);
+    } else if (hit.route !== undefined) {
+      handlersRef.current.onRouteClick?.(hit.route);
+    }
   });
 }

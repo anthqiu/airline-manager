@@ -11,6 +11,7 @@ use serde::Deserialize;
 #[serde(deny_unknown_fields)]
 pub struct Config {
     pub airport_types: Vec<String>,
+    pub long_runway_min_ft: u32,
     pub min_population: u64,
     pub merge_radius_km: f64,
     pub airport_radius_km: f64,

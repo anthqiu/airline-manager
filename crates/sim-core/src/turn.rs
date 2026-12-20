@@ -297,7 +297,8 @@ pub(crate) fn run_month(
         let reference = market.reference_fare_cents as f64;
         Offer {
             weekly_frequency: f64::from(leg.departures) / weeks,
-            quality: world.airlines[route.airline.index()].quality(),
+            quality: world.airlines[route.airline.index()]
+                .route_quality(route.service_preset.rules(&rules.service).score),
             fare_ratio: SegmentDemand {
                 business: fares[rules.share.business.perceived_bucket] as f64 / reference,
                 leisure: fares[rules.share.leisure.perceived_bucket] as f64 / reference,
@@ -400,8 +401,7 @@ pub(crate) fn run_month(
     let mut stats = vec![AirlineStats::default(); airline_count];
     for (leg, settlement) in legs.iter().zip(&settlements) {
         let route = &world.routes[leg.route.index()];
-        let airline = &world.airlines[route.airline.index()];
-        let preset = airline.service_preset.rules(&rules.service);
+        let preset = route.service_preset.rules(&rules.service);
         let ledger = leg_ledger(
             &LegActivity {
                 departures: leg.departures,
@@ -423,6 +423,7 @@ pub(crate) fn run_month(
         *route_block_minutes.entry(route.id).or_default() += block;
         let s = &mut stats[route.airline.index()];
         s.passengers += settlement.boarded;
+        s.preset_score_passengers += u64::from(preset.score) * u64::from(settlement.boarded);
         s.denied += settlement.denied;
         s.departures += leg.departures;
         s.block_minutes += block;
@@ -490,7 +491,13 @@ pub(crate) fn run_month(
         }
         airline.cash_cents += ledgers[a].cash_flow() - balances_due[a];
         let s = &stats[a];
-        let preset = airline.service_preset.rules(&rules.service);
+        // The passenger-weighted preset score of the routes flown; with no
+        // passengers the last score's preset part carries over.
+        let preset_score = if s.passengers > 0 {
+            s.preset_score_passengers as f64 / f64::from(s.passengers)
+        } else {
+            f64::from(airline.service_score) + f64::from(airline.service_penalty)
+        };
         let denied_percent = if s.passengers + s.denied > 0 {
             f64::from(s.denied) * 100.0 / f64::from(s.passengers + s.denied)
         } else {
@@ -499,9 +506,9 @@ pub(crate) fn run_month(
         let denied_penalty = denied_percent * f64::from(rules.service_score.denied_boarding_penalty_per_percent);
         let age_over = (fleet_age_years[a] - f64::from(rules.service_score.age_penalty_from_years)).max(0.0);
         let age_penalty = age_over * f64::from(rules.service_score.age_penalty_per_year);
-        let score = (f64::from(preset.score) - denied_penalty - age_penalty)
-            .round()
-            .clamp(0.0, 1000.0) as u16;
+        let penalty = (denied_penalty + age_penalty).round().clamp(0.0, 1000.0);
+        let score = (preset_score - penalty).round().clamp(0.0, 1000.0) as u16;
+        airline.service_penalty = penalty as u16;
         airline.service_score = score;
         airline.service_history.push(score);
         if airline.service_history.len() > window {
@@ -616,6 +623,8 @@ pub(crate) fn run_month(
 #[derive(Debug, Clone, Copy, Default)]
 struct AirlineStats {
     passengers: u32,
+    /// Sum over legs of the route preset score times boarded passengers.
+    preset_score_passengers: u64,
     denied: u32,
     departures: u32,
     block_minutes: u64,

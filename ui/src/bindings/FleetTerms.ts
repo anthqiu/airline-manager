@@ -17,6 +17,10 @@ dryLeaseMinTermTurns: number,
  */
 purchaseDeliveryTurns: number, 
 /**
+ * Turns from signing for a used aircraft to delivery.
+ */
+usedDeliveryTurns: number, 
+/**
  * Deposit paid when ordering. Unit: basis points of the list price.
  */
 purchaseDepositBp: number, 

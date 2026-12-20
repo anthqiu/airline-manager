@@ -8,6 +8,7 @@ use sim_core::geo::LatLon;
 /// One row of OurAirports `airports.csv` (only the columns used here).
 #[derive(Debug, Deserialize)]
 struct SourceRow {
+    ident: String,
     #[serde(rename = "type")]
     kind: String,
     name: String,
@@ -33,6 +34,45 @@ pub struct AirportRow {
     pub elevation_ft: Option<i32>,
     /// Whether OurAirports classifies it as `large_airport`.
     pub is_large: bool,
+    /// OurAirports `ident`, the key of runways.csv.
+    pub ident: String,
+    /// Longest open runway, if any is listed. Unit: feet.
+    pub longest_runway_ft: Option<u32>,
+    /// Open runways at least `long_runway_min_ft` long.
+    pub long_runway_count: u32,
+}
+
+/// One row of OurAirports `runways.csv` (only the columns used here).
+#[derive(Debug, Deserialize)]
+struct RunwayRow {
+    airport_ident: String,
+    length_ft: Option<u32>,
+    closed: Option<u8>,
+}
+
+/// Fills in the runway columns of the selected airports from OurAirports
+/// `runways.csv`. Closed runways and runways without a length are ignored.
+///
+/// # Errors
+/// A readable message if the CSV cannot be parsed.
+pub fn add_runways(airports: &mut [AirportRow], text: &str, long_runway_min_ft: u32) -> Result<(), String> {
+    let index: BTreeMap<String, usize> = airports.iter().enumerate().map(|(i, a)| (a.ident.clone(), i)).collect();
+    let mut reader = csv::Reader::from_reader(text.as_bytes());
+    for row in reader.deserialize::<RunwayRow>() {
+        let row = row.map_err(|e| format!("runways.csv: {e}"))?;
+        let (Some(&i), Some(length_ft)) = (index.get(&row.airport_ident), row.length_ft) else {
+            continue;
+        };
+        if row.closed == Some(1) {
+            continue;
+        }
+        let airport = &mut airports[i];
+        airport.longest_runway_ft = Some(airport.longest_runway_ft.unwrap_or(0).max(length_ft));
+        if length_ft >= long_runway_min_ft {
+            airport.long_runway_count += 1;
+        }
+    }
+    Ok(())
 }
 
 /// Keeps airports of the given types with scheduled service and a valid IATA
@@ -66,6 +106,9 @@ pub fn read_ourairports(text: &str, types: &[String]) -> Result<Vec<AirportRow>,
             },
             elevation_ft: row.elevation_ft,
             is_large: row.kind == "large_airport",
+            ident: row.ident,
+            longest_runway_ft: None,
+            long_runway_count: 0,
         };
         match by_code.get(&row.iata_code) {
             Some(existing) if existing.is_large || !candidate.is_large => {
@@ -95,6 +138,9 @@ pub fn to_csv(airports: &[AirportRow]) -> Result<String, String> {
             "latitude_deg",
             "longitude_deg",
             "elevation_ft",
+            "size",
+            "longest_runway_ft",
+            "long_runway_count",
         ])
         .map_err(|e| e.to_string())?;
     for a in airports {
@@ -108,6 +154,9 @@ pub fn to_csv(airports: &[AirportRow]) -> Result<String, String> {
                 &format!("{:.6}", a.position.lat_deg),
                 &format!("{:.6}", a.position.lon_deg),
                 &a.elevation_ft.map(|e| e.to_string()).unwrap_or_default(),
+                if a.is_large { "large" } else { "medium" },
+                &a.longest_runway_ft.map(|l| l.to_string()).unwrap_or_default(),
+                &a.long_runway_count.to_string(),
             ])
             .map_err(|e| e.to_string())?;
     }

@@ -12,11 +12,13 @@ use crate::calendar::GameDate;
 use crate::command::{Command, CommandError, apply};
 use crate::economy::{EconomyState, Volatility};
 use crate::error::DataError;
-use crate::finance::{monthly_depreciation_cents, residual_value_cents};
+use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
 use crate::schedule::RotationMode;
-use crate::world::{Aircraft, AircraftStatus, Airline, Ownership, ServicePreset, World, WorldSettings};
+use crate::world::{
+    Aircraft, AircraftStatus, Airline, Ownership, RouteClass, ServiceDefaults, ServicePreset, World, WorldSettings,
+};
 
 /// A scenario file.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -62,8 +64,8 @@ pub struct ScenarioAirline {
     pub cash_cents: i64,
     /// Starting debt. Unit: cents.
     pub debt_cents: i64,
-    /// Service preset.
-    pub service_preset: ServicePreset,
+    /// Service preset of new routes by route class.
+    pub service_defaults: ServiceDefaults,
 }
 
 /// Starting ownership of a fleet entry.
@@ -107,6 +109,9 @@ pub struct ScenarioRoute {
     pub weekly_round_trips: u16,
     /// Base fare in cents; omitted means the suggested fare.
     pub base_fare_cents: Option<i64>,
+    /// Service preset; omitted means the airline's default for the route class.
+    #[serde(default)]
+    pub service_preset: Option<ServicePreset>,
 }
 
 /// A scripted action and the turn it happens in.
@@ -132,6 +137,8 @@ pub enum ScriptAction {
         aircraft_type: String,
         weekly_round_trips: u16,
         base_fare_cents: Option<i64>,
+        #[serde(default)]
+        service_preset: Option<ServicePreset>,
     },
     /// Becomes [`Command::CloseRoute`].
     CloseRoute { origin: String, destination: String },
@@ -160,11 +167,29 @@ pub enum ScriptAction {
         overbooking_bp: u16,
     },
     /// Becomes [`Command::LeaseAircraft`].
-    LeaseAircraft { aircraft_type: String, term_turns: u32 },
+    LeaseAircraft {
+        aircraft_type: String,
+        term_turns: u32,
+        #[serde(default)]
+        age_years: u32,
+    },
     /// Becomes [`Command::BuyAircraft`].
-    BuyAircraft { aircraft_type: String },
-    /// Becomes [`Command::SetServicePreset`].
-    SetServicePreset { preset: ServicePreset },
+    BuyAircraft {
+        aircraft_type: String,
+        #[serde(default)]
+        age_years: u32,
+    },
+    /// Becomes [`Command::SetServiceDefault`].
+    SetServiceDefault {
+        route_class: RouteClass,
+        preset: ServicePreset,
+    },
+    /// Becomes [`Command::SetRouteService`].
+    SetRouteService {
+        origin: String,
+        destination: String,
+        preset: ServicePreset,
+    },
     /// Becomes [`Command::Borrow`].
     Borrow { amount_cents: i64 },
     /// Becomes [`Command::Repay`].
@@ -281,8 +306,9 @@ impl Scenario {
             .filter(|n| !n.is_empty())
             .unwrap_or(&self.airline.name)
             .to_string();
-        let preset = self.airline.service_preset;
-        let score = preset.rules(&rules.service).score;
+        let defaults = self.airline.service_defaults;
+        // Until routes fly, the score is the continental default's.
+        let score = defaults.continental.rules(&rules.service).score;
         let mut world = World {
             seed,
             date: GameDate::START,
@@ -299,7 +325,8 @@ impl Scenario {
                 is_player: true,
                 cash_cents: self.airline.cash_cents,
                 debt_cents: self.airline.debt_cents,
-                service_preset: preset,
+                service_defaults: defaults,
+                service_penalty: 0,
                 service_score: score,
                 brand_score: score,
                 service_history: vec![score],
@@ -313,14 +340,11 @@ impl Scenario {
             let type_id = aircraft_type(data, &entry.aircraft_type)?;
             let t = data.aircraft_type(type_id);
             let ownership = match entry.ownership {
-                ScenarioOwnership::Owned => {
-                    let depreciated = monthly_depreciation_cents(t, rules) * i64::from(entry.age_months);
-                    Ownership::Owned {
-                        book_value_cents: (t.list_price_cents - depreciated).max(residual_value_cents(t, rules)),
-                    }
-                }
+                ScenarioOwnership::Owned => Ownership::Owned {
+                    book_value_cents: book_value_at_age_cents(t, entry.age_months, rules),
+                },
                 ScenarioOwnership::DryLease => Ownership::DryLease {
-                    rent_cents_per_month: t.dry_lease_cents_per_month,
+                    rent_cents_per_month: lease_rent_at_age_cents(t, entry.age_months, rules),
                     lease_end_turn: entry.lease_turns_remaining.max(1) - 1,
                 },
             };
@@ -346,6 +370,7 @@ impl Scenario {
                 aircraft_type: aircraft_type(data, &route.aircraft_type)?,
                 weekly_round_trips: route.weekly_round_trips,
                 base_fare_cents: route.base_fare_cents,
+                service_preset: route.service_preset,
             };
             // Launch charges are not booked: the network exists before the game starts.
             let applied = apply(&mut world, data, &command).map_err(|error| ScenarioError::InvalidRoute {
@@ -381,6 +406,7 @@ impl Scenario {
                     aircraft_type: t,
                     weekly_round_trips,
                     base_fare_cents,
+                    service_preset,
                 } => Command::OpenRoute {
                     airline: PLAYER,
                     origin: airport(data, origin)?,
@@ -388,6 +414,7 @@ impl Scenario {
                     aircraft_type: aircraft_type(data, t)?,
                     weekly_round_trips: *weekly_round_trips,
                     base_fare_cents: *base_fare_cents,
+                    service_preset: *service_preset,
                 },
                 ScriptAction::CloseRoute { origin, destination } => Command::CloseRoute {
                     route: route(origin, destination)?,
@@ -427,17 +454,32 @@ impl Scenario {
                 ScriptAction::LeaseAircraft {
                     aircraft_type: t,
                     term_turns,
+                    age_years,
                 } => Command::LeaseAircraft {
                     airline: PLAYER,
                     aircraft_type: aircraft_type(data, t)?,
                     term_turns: *term_turns,
+                    age_years: *age_years,
                 },
-                ScriptAction::BuyAircraft { aircraft_type: t } => Command::BuyAircraft {
+                ScriptAction::BuyAircraft {
+                    aircraft_type: t,
+                    age_years,
+                } => Command::BuyAircraft {
                     airline: PLAYER,
                     aircraft_type: aircraft_type(data, t)?,
+                    age_years: *age_years,
                 },
-                ScriptAction::SetServicePreset { preset } => Command::SetServicePreset {
+                ScriptAction::SetServiceDefault { route_class, preset } => Command::SetServiceDefault {
                     airline: PLAYER,
+                    route_class: *route_class,
+                    preset: *preset,
+                },
+                ScriptAction::SetRouteService {
+                    origin,
+                    destination,
+                    preset,
+                } => Command::SetRouteService {
+                    route: route(origin, destination)?,
                     preset: *preset,
                 },
                 ScriptAction::Borrow { amount_cents } => Command::Borrow {

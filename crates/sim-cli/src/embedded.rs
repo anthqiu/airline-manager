@@ -16,7 +16,13 @@ pub const BASE_DATA: DataSources<'static> = DataSources {
 };
 
 /// Embedded scenarios: file name and contents.
-pub const SCENARIOS: &[(&str, &str)] = &[("m1_europe.toml", include_str!("../../../data/scenarios/m1_europe.toml"))];
+pub const SCENARIOS: &[(&str, &str)] = &[
+    ("m1_europe.toml", include_str!("../../../data/scenarios/m1_europe.toml")),
+    (
+        "sandbox_start.toml",
+        include_str!("../../../data/scenarios/sandbox_start.toml"),
+    ),
+];
 
 /// Looks up an embedded scenario by name, with or without the `.toml` suffix.
 pub fn scenario(name: &str) -> Option<(&'static str, &'static str)> {

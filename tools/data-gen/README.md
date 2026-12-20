@@ -10,6 +10,7 @@ edit the CSV files by hand.
 | File | Source | License |
 | --- | --- | --- |
 | `airports.csv` | [OurAirports](https://ourairports.com/data/), `https://davidmegginson.github.io/ourairports-data/airports.csv` | Public domain |
+| `runways.csv` | [OurAirports](https://ourairports.com/data/), `https://davidmegginson.github.io/ourairports-data/runways.csv` | Public domain |
 | `ne/ne_10m_populated_places.dbf` | [Natural Earth](https://www.naturalearthdata.com/) 1:10m populated places 5.1.2, `https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places.zip` | Public domain |
 | `wb_gdp/API_NY.GDP.PCAP.PP.KD_*.csv`, `wb_gdp/Metadata_Country_*.csv` | World Bank WDI, GDP per capita, PPP (constant international $), `https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.PP.KD?downloadformat=csv` | CC BY 4.0 |
 | `wb_arr/API_ST.INT.ARVL_*.csv` | World Bank WDI, international tourism, number of arrivals, `https://api.worldbank.org/v2/en/indicator/ST.INT.ARVL?downloadformat=csv` | CC BY 4.0 |
@@ -21,6 +22,7 @@ The committed data was generated from downloads made on 2026-12-20.
 ```sh
 mkdir -p /tmp/data-src && cd /tmp/data-src
 curl -sSfL -o airports.csv https://davidmegginson.github.io/ourairports-data/airports.csv
+curl -sSfL -o runways.csv https://davidmegginson.github.io/ourairports-data/runways.csv
 curl -sSfL -o ne.zip https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places.zip
 curl -sSfL -o gdp.zip "https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.PP.KD?downloadformat=csv"
 curl -sSfL -o arr.zip "https://api.worldbank.org/v2/en/indicator/ST.INT.ARVL?downloadformat=csv"

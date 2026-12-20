@@ -1,29 +1,35 @@
 {
   "appTitle": "Airline Manager",
-  "milestone": "M1 simulation core",
-  "loading": "Loading route network…",
-  "loadError": "Could not load the route network: {{message}}",
+  "loading": "Loading…",
   "notInTauri": "This page needs the desktop app. Start it with “pnpm tauri dev”.",
-  "stats": {
-    "routes": "Routes",
-    "airports": "Airports",
-    "arcPoints": "Arc points",
-    "fps": "Frame rate",
-    "loadTime": "Load time",
-    "platform": "Platform",
-    "version": "Version"
+  "attribution": "Map and cities: Natural Earth. Airports: OurAirports. Both public domain. Income and tourism indices: World Bank (CC BY 4.0).",
+  "close": "Close",
+  "cancel": "Cancel",
+  "gameDate": "Year {{year}}, Month {{month}}",
+  "shortDate": "Y{{year}} M{{month}}",
+  "servicePreset": {
+    "low_cost": "Low cost",
+    "standard": "Standard",
+    "premium": "Premium"
   },
-  "projection": {
-    "label": "Projection",
-    "mercator": "Flat",
-    "globe": "Globe"
+  "estimate": {
+    "caption": "Expected next month",
+    "loading": "Estimating…",
+    "now": "Now",
+    "after": "After change",
+    "passengers": "Passengers",
+    "loadFactor": "Load factor",
+    "revenue": "Route revenue",
+    "routeProfit": "Route profit",
+    "airlineProfit": "Airline profit"
   },
-  "determinism": {
-    "title": "Determinism check",
-    "run": "Run {{turns}} turns",
-    "running": "Running…",
-    "finalHash": "State hash after year {{year}}, month {{month}}",
-    "hint": "The hash must be identical on every computer and operating system."
+  "fare": {
+    "label": "Base fare",
+    "reset": "Reset to {{fare}}"
   },
-  "attribution": "Map and cities: Natural Earth. Airports: OurAirports. Both public domain. Income and tourism indices: World Bank (CC BY 4.0)."
+  "routeClass": {
+    "regional": "Regional",
+    "continental": "Continental",
+    "long_haul": "Long haul"
+  }
 }

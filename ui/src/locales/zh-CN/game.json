@@ -1,0 +1,77 @@
+{
+  "droppedCommands_other": "有 {{count}} 项待执行的调整已不再适用，已被移除。",
+  "nav": {
+    "label": "界面",
+    "map": "地图",
+    "routes": "航线",
+    "fleet": "机队",
+    "schedule": "排班",
+    "report": "月报",
+    "finance": "财务"
+  },
+  "turn": {
+    "title": "正在结算本月…",
+    "stage": "第 {{number}}/{{count}} 步",
+    "stages": {
+      "commands": "执行你的调整",
+      "ai_decisions": "竞争对手决策",
+      "environment": "经济与油价",
+      "fleet_changes": "交付与维修",
+      "schedule_expansion": "编排航班",
+      "demand": "旅客需求",
+      "share_and_booking": "市场份额与订座",
+      "operations": "执行航班",
+      "finance": "记账",
+      "report": "生成月报"
+    }
+  },
+  "save": {
+    "title": "保存游戏",
+    "name": "存档名称",
+    "hint": "同名存档会被覆盖。",
+    "submit": "保存",
+    "done": "已保存为 {{fileName}}。"
+  },
+  "top": {
+    "cash": "现金",
+    "debt": "负债",
+    "fleet": "飞机",
+    "routes": "航线",
+    "bankrupt": "已破产",
+    "negativeCash": "现金已为负 {{months}}/{{limit}} 个月",
+    "pending": "调整（{{n}}）",
+    "undo": "撤销",
+    "redo": "重做",
+    "save": "保存",
+    "menu": "主菜单",
+    "confirmMenu": "确定离开？",
+    "endTurn": "结束本月"
+  },
+  "pending": {
+    "title": "本月调整",
+    "empty": "没有待执行的调整。",
+    "hint": "调整会在结束本月时生效。撤销会移除最后一项。",
+    "clear": "全部放弃"
+  },
+  "commands": {
+    "open_route": "开通 {{origin}}–{{destination}}，机型 {{type}}，每周 {{trips}} 班往返",
+    "close_route": "关闭 {{route}}",
+    "set_frequency": "{{route}}：每周 {{trips}} 班往返",
+    "set_route_aircraft_type": "{{route}}：改用 {{type}}",
+    "set_base_fare": "{{route}}：基准票价 {{fare}}",
+    "set_protection": "{{route}}：保留 {{rate}} 座位",
+    "set_overbooking": "{{route}}：超售 {{rate}}",
+    "lease_aircraft": "租赁一架 {{type}}，{{turns}} 个月",
+    "return_aircraft": "退租飞机 #{{aircraft}}",
+    "buy_aircraft": "订购一架新 {{type}}",
+    "sell_aircraft": "出售飞机 #{{aircraft}}",
+    "set_rotation": "#{{aircraft}} 手动排班",
+    "set_auto_rotation": "#{{aircraft}} 自动排班",
+    "borrow": "借款 {{amount}}",
+    "repay": "还款 {{amount}}",
+    "set_service_default": "新{{class}}：{{preset}}服务",
+    "set_route_service": "{{route}}：{{preset}}服务",
+    "lease_aircraft_used": "租赁一架 {{age}} 年机龄的 {{type}}，{{turns}} 个月",
+    "buy_aircraft_used": "购买一架 {{age}} 年机龄的 {{type}}"
+  }
+}

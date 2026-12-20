@@ -9,6 +9,9 @@
 # ---------------------------------------------------------------------------
 # OurAirports airport types to keep. Values: large_airport, medium_airport, small_airport.
 airport_types = ["large_airport", "medium_airport"]
+# Runways at least this long count towards `long_runway_count` in airports.csv
+# (OurAirports runways.csv, open runways only). Unit: feet. Range: >= 0.
+long_runway_min_ft = 6000
 
 # ---------------------------------------------------------------------------
 # Cities (Natural Earth populated places)

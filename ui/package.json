@@ -14,16 +14,22 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-table": "^8.21.3",
     "@tauri-apps/api": "2.13.0",
+    "echarts": "^6.1.0",
     "i18next": "^27.2.15",
     "maplibre-gl": "^6.23.0",
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.4"
+    "react-i18next": "^18.0.4",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/geojson": "^7946.0.16",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -31,6 +37,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.76.0",

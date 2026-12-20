@@ -1,0 +1,39 @@
+{
+  "title": "航线",
+  "openOnMap": "在地图上规划新航线",
+  "empty": "还没有航线。在地图上选两个机场来开通。",
+  "lastMonthHint": "旅客、客座率和利润为上月数据。",
+  "columns": {
+    "route": "航线",
+    "distance": "距离",
+    "type": "机型",
+    "frequency": "每周往返",
+    "fare": "基准票价",
+    "passengers": "旅客",
+    "loadFactor": "客座率",
+    "profit": "利润",
+    "service": "服务"
+  },
+  "rampingUp": "新",
+  "rampingUpHint": "新航线的需求仍在培育中。",
+  "underScheduledHint": "部分班次排不进飞机：已排/计划。",
+  "summary": "{{distance}} 公里 · 轮挡时间 {{block}}",
+  "averageFare": "平均实收票价",
+  "routeDemand": "本航线需求 / 市场",
+  "deniedBoardings": "拒载人数",
+  "settings": "设置",
+  "buckets": "票价舱位：{{fares}}",
+  "protection": "保留座位",
+  "protectionHint": "为临近起飞、出价更高的旅客保留的座位。",
+  "overbooking": "超售",
+  "overbookingHint": "为抵消未登机旅客而多卖的票。过多会导致拒载和赔偿。",
+  "apply": "应用",
+  "history": "历史",
+  "chart": {
+    "revenue": "收入",
+    "profit": "利润"
+  },
+  "closeConfirm": "在本月结束时关闭这条航线？",
+  "closeRoute": "关闭航线",
+  "service": "服务水平（{{class}}）"
+}

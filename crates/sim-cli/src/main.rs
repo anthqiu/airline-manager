@@ -2,6 +2,7 @@
 //!
 //! ```text
 //! sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
+//! sim-cli economics [<type_code>]
 //! ```
 //!
 //! `run` plays a scenario from the embedded base data, prints one line per
@@ -9,6 +10,10 @@
 //! metrics as CSV. `--check` fails the run when the results fall outside the
 //! plausibility ranges in [`checks`]. CI compares the printed lines across
 //! platforms byte for byte.
+//!
+//! `economics` prints each aircraft type's monthly margin at 70% and 100%
+//! load factor when it flies as much as the curfew allows (see
+//! [`sim_core::economics`]), for balance tuning.
 
 mod checks;
 mod embedded;
@@ -23,7 +28,8 @@ use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::turn::advance_month;
 
 const USAGE: &str = "usage:
-  sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]";
+  sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
+  sim-cli economics [<type_code>]";
 
 /// Options of the `run` subcommand.
 struct RunArgs {
@@ -247,8 +253,118 @@ fn route_csv(reports: &[TurnReport], data: &GameData) -> String {
     out
 }
 
+/// Prints the margin table of the `economics` subcommand, or with a type
+/// code, that type's leased ledger by category at 70% and 100%.
+fn economics(detail: Option<&str>) -> Result<(), String> {
+    use sim_core::economics::{
+        FleetEntry, Holding, TYPICAL_YIELD_SHARE, fleet_month, margin, round_trips_per_week, scenario_fleet,
+        typical_stage_km,
+    };
+    use sim_core::world::ServicePreset;
+    let data = GameData::load(&embedded::BASE_DATA).map_err(|e| e.to_string())?;
+    let rules = &data.rules;
+    let pct = |m: f64| format!("{:>6.1}%", m * 100.0);
+    if let Some(code) = detail {
+        let t = data
+            .aircraft_types
+            .iter()
+            .find(|t| t.type_code == code)
+            .ok_or_else(|| format!("unknown aircraft type {code}"))?;
+        let entry = FleetEntry {
+            aircraft_type: t,
+            count: 1,
+            age_months: if t.in_production { 0 } else { t.used_min_age_years * 12 },
+            holding: Holding::Leased,
+            stage_km: typical_stage_km(t),
+            preset: ServicePreset::Standard,
+        };
+        for lf in [0.7, 1.0] {
+            let l = fleet_month(&[entry], lf, TYPICAL_YIELD_SHARE, rules);
+            let share = |c: i64| pct(c as f64 / l.revenue().max(1) as f64);
+            println!(
+                "# load factor {lf}: revenue {} margin {}",
+                money(l.revenue()),
+                pct(margin(&l))
+            );
+            for (name, c) in [
+                ("fuel", l.fuel_cents),
+                ("airport_fees", l.airport_fees_cents),
+                ("navigation", l.navigation_cents),
+                ("handling", l.handling_cents),
+                ("crew", l.crew_cents),
+                ("maintenance", l.maintenance_cents),
+                ("service", l.service_cents),
+                ("distribution", l.distribution_cents),
+                ("aircraft_rent", l.aircraft_rent_cents),
+                ("overhead", l.overhead_cents),
+            ] {
+                println!("{name:<14} {:>14} {}", money(c), share(c));
+            }
+        }
+        return Ok(());
+    }
+    println!(
+        "# type  stage_km trips/wk  lease70 lease100   own70  own100  (one aircraft, its family, no airline overhead)"
+    );
+    for t in &data.aircraft_types {
+        let stage_km = typical_stage_km(t);
+        let age_months = if t.in_production { 0 } else { t.used_min_age_years * 12 };
+        let entry = |holding| FleetEntry {
+            aircraft_type: t,
+            count: 1,
+            age_months,
+            holding,
+            stage_km,
+            preset: ServicePreset::Standard,
+        };
+        let row = |holding, lf| {
+            let mut ledger = fleet_month(&[entry(holding)], lf, TYPICAL_YIELD_SHARE, rules);
+            ledger.overhead_cents -= rules.costs.overhead_cents_per_month;
+            margin(&ledger)
+        };
+        println!(
+            "{:<6} {:>8} {:>8} {} {} {} {}",
+            t.type_code,
+            stage_km,
+            round_trips_per_week(t, stage_km, rules),
+            pct(row(Holding::Leased, 0.7)),
+            pct(row(Holding::Leased, 1.0)),
+            pct(row(Holding::Owned, 0.7)),
+            pct(row(Holding::Owned, 1.0)),
+        );
+    }
+    for (file, text) in embedded::SCENARIOS {
+        let scenario = Scenario::from_toml(file, text).map_err(|e| e.to_string())?;
+        for (label, holding) in [
+            ("as given", None),
+            ("all leased", Some(Holding::Leased)),
+            ("all owned", Some(Holding::Owned)),
+        ] {
+            let fleet = scenario_fleet(&scenario, &data, holding).map_err(|e| e.to_string())?;
+            let at = |lf| margin(&fleet_month(&fleet, lf, TYPICAL_YIELD_SHARE, rules));
+            println!(
+                "# {file} start fleet, {label}: {} at 70%, {} at 100%",
+                pct(at(0.7)),
+                pct(at(1.0))
+            );
+        }
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
-    let result = parse_args(std::env::args().skip(1)).and_then(run);
+    let mut args = std::env::args().skip(1).peekable();
+    if args.peek().map(String::as_str) == Some("economics") {
+        let detail = args.nth(1);
+        return match economics(detail.as_deref()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(message) => {
+                eprintln!("{message}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    let result = parse_args(args).and_then(run);
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {

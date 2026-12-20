@@ -1,0 +1,12 @@
+{
+  "title": "Weekly schedule",
+  "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  "unscheduledTitle": "Round trips that do not fit",
+  "unscheduled_one": "{{route}}: {{count}} round trip a week",
+  "unscheduled_other": "{{route}}: {{count}} round trips a week",
+  "unscheduledHint": "Add aircraft or lower the frequency of these routes.",
+  "empty": "No aircraft in service yet.",
+  "hint": "Times are UTC. Schedules are planned automatically each month from your routes and fleet.",
+  "utilization": "{{hours}} h/day",
+  "backToAuto": "Back to automatic"
+}

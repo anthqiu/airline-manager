@@ -19,26 +19,27 @@ home_base = "BER"
 # Starting cash and debt. Unit: cents.
 cash_cents = 5000000000
 debt_cents = 0
-# "low_cost", "standard" or "premium".
-service_preset = "standard"
+# Service preset of new routes by class ("low_cost", "standard" or "premium");
+# see [service.route_class] in rules.toml for the distance limits.
+service_defaults = { regional = "standard", continental = "standard", long_haul = "standard" }
 
 # Starting fleet. age_months is the age at the start of the game;
 # lease_turns_remaining applies to dry leases only.
 [[fleet]]
-aircraft_type = "N180"
+aircraft_type = "A20N"
 count = 5
 ownership = "dry_lease"
 age_months = 36
 lease_turns_remaining = 72
 
 [[fleet]]
-aircraft_type = "N150"
+aircraft_type = "A19N"
 count = 2
 ownership = "owned"
 age_months = 96
 
 [[fleet]]
-aircraft_type = "T72"
+aircraft_type = "AT76"
 count = 3
 ownership = "dry_lease"
 age_months = 48
@@ -49,119 +50,119 @@ lease_turns_remaining = 60
 [[routes]]
 origin = "BER"
 destination = "LHR"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 21
 
 [[routes]]
 origin = "BER"
 destination = "CDG"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "MAD"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 7
 
 [[routes]]
 origin = "BER"
 destination = "BCN"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 10
 
 [[routes]]
 origin = "BER"
 destination = "FCO"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 10
 
 [[routes]]
 origin = "BER"
 destination = "PMI"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 7
 
 [[routes]]
 origin = "BER"
 destination = "AMS"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "IST"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 7
 
 [[routes]]
 origin = "BER"
 destination = "LIS"
-aircraft_type = "N180"
+aircraft_type = "A20N"
 weekly_round_trips = 5
 
 [[routes]]
 origin = "BER"
 destination = "VIE"
-aircraft_type = "N150"
+aircraft_type = "A19N"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "ZRH"
-aircraft_type = "N150"
+aircraft_type = "A19N"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "MXP"
-aircraft_type = "N150"
+aircraft_type = "A19N"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "ATH"
-aircraft_type = "N150"
+aircraft_type = "A19N"
 weekly_round_trips = 7
 
 [[routes]]
 origin = "BER"
 destination = "CPH"
-aircraft_type = "T72"
+aircraft_type = "AT76"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "PRG"
-aircraft_type = "T72"
+aircraft_type = "AT76"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "WAW"
-aircraft_type = "T72"
+aircraft_type = "AT76"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "HAM"
-aircraft_type = "T72"
+aircraft_type = "AT76"
 weekly_round_trips = 14
 
 [[routes]]
 origin = "BER"
 destination = "VNO"
-aircraft_type = "T72"
+aircraft_type = "AT76"
 weekly_round_trips = 7
 
 # Scripted player actions. turn counts the first month as turn 1.
 [[script]]
 turn = 12
-action = { type = "lease_aircraft", aircraft_type = "N150", term_turns = 72 }
+action = { type = "lease_aircraft", aircraft_type = "A19N", term_turns = 72 }
 
 [[script]]
 turn = 13
-action = { type = "open_route", origin = "BER", destination = "DUB", aircraft_type = "N150", weekly_round_trips = 7 }
+action = { type = "open_route", origin = "BER", destination = "DUB", aircraft_type = "A19N", weekly_round_trips = 7 }
 
 [[script]]
 turn = 18
@@ -177,4 +178,4 @@ action = { type = "close_route", origin = "BER", destination = "VNO" }
 
 [[script]]
 turn = 30
-action = { type = "open_route", origin = "BER", destination = "KRK", aircraft_type = "T72", weekly_round_trips = 7 }
+action = { type = "open_route", origin = "BER", destination = "KRK", aircraft_type = "AT76", weekly_round_trips = 7 }

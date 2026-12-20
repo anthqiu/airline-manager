@@ -12,6 +12,7 @@ use crate::city::{City, parse_cities_csv};
 use crate::demand::{Market, build_markets};
 use crate::error::DataError;
 use crate::ids::{AircraftTypeId, AirportId, CityId, MarketId};
+use crate::importance::{AirportImportance, rank_airports};
 use crate::rules::Rules;
 use crate::seasonality::{SeasonCurve, parse_seasonality_csv};
 
@@ -47,6 +48,8 @@ pub struct GameData {
     pub rules: Rules,
     /// Every directional city-pair market, indexed by [`MarketId`].
     pub markets: Vec<Market>,
+    /// Estimated traffic, world rank and map tier of each airport, indexed by [`AirportId`].
+    pub airport_importance: Vec<AirportImportance>,
     /// The city each airport serves, if any.
     pub airport_city: Vec<Option<CityId>>,
     airport_by_code: BTreeMap<String, AirportId>,
@@ -83,6 +86,7 @@ impl GameData {
             }
         }
         let markets = build_markets(&cities, &rules);
+        let airport_importance = rank_airports(&airports, &airport_city, &cities, &rules.map.importance);
         Ok(GameData {
             airports,
             cities,
@@ -91,6 +95,7 @@ impl GameData {
             business_curve,
             rules,
             markets,
+            airport_importance,
             airport_city,
             airport_by_code,
             type_by_code,

@@ -1,0 +1,78 @@
+{
+  "droppedCommands_one": "{{count}} queued change no longer applied and was dropped.",
+  "droppedCommands_other": "{{count}} queued changes no longer applied and were dropped.",
+  "nav": {
+    "label": "Screens",
+    "map": "Map",
+    "routes": "Routes",
+    "fleet": "Fleet",
+    "schedule": "Schedule",
+    "report": "Report",
+    "finance": "Finance"
+  },
+  "turn": {
+    "title": "Ending the month…",
+    "stage": "Stage {{number}} of {{count}}",
+    "stages": {
+      "commands": "Applying your changes",
+      "ai_decisions": "Competitor decisions",
+      "environment": "Economy and fuel",
+      "fleet_changes": "Deliveries and maintenance",
+      "schedule_expansion": "Building the schedule",
+      "demand": "Passenger demand",
+      "share_and_booking": "Market share and bookings",
+      "operations": "Flying the schedule",
+      "finance": "Accounts",
+      "report": "Writing the report"
+    }
+  },
+  "save": {
+    "title": "Save game",
+    "name": "Save name",
+    "hint": "A save with the same name is replaced.",
+    "submit": "Save",
+    "done": "Saved as {{fileName}}."
+  },
+  "top": {
+    "cash": "Cash",
+    "debt": "Debt",
+    "fleet": "Aircraft",
+    "routes": "Routes",
+    "bankrupt": "Bankrupt",
+    "negativeCash": "Cash negative for {{months}} of {{limit}} months",
+    "pending": "Changes ({{n}})",
+    "undo": "Undo",
+    "redo": "Redo",
+    "save": "Save",
+    "menu": "Main menu",
+    "confirmMenu": "Leave game?",
+    "endTurn": "End month"
+  },
+  "pending": {
+    "title": "Changes this month",
+    "empty": "No changes queued.",
+    "hint": "Changes take effect when you end the month. Undo removes the last one.",
+    "clear": "Discard all"
+  },
+  "commands": {
+    "open_route": "Open {{origin}}–{{destination}} with {{type}}, {{trips}}× weekly",
+    "close_route": "Close {{route}}",
+    "set_frequency": "{{route}}: {{trips}} round trips a week",
+    "set_route_aircraft_type": "{{route}}: fly with {{type}}",
+    "set_base_fare": "{{route}}: base fare {{fare}}",
+    "set_protection": "{{route}}: protect {{rate}} of seats",
+    "set_overbooking": "{{route}}: overbook {{rate}}",
+    "lease_aircraft": "Lease a {{type}} for {{turns}} months",
+    "return_aircraft": "Return aircraft #{{aircraft}}",
+    "buy_aircraft": "Order a new {{type}}",
+    "sell_aircraft": "Sell aircraft #{{aircraft}}",
+    "set_rotation": "Manual rotation for #{{aircraft}}",
+    "set_auto_rotation": "Automatic rotation for #{{aircraft}}",
+    "borrow": "Borrow {{amount}}",
+    "repay": "Repay {{amount}}",
+    "set_service_default": "New {{class}} routes: {{preset}} service",
+    "set_route_service": "{{route}}: {{preset}} service",
+    "lease_aircraft_used": "Lease a {{age}}-year-old {{type}} for {{turns}} months",
+    "buy_aircraft_used": "Buy a {{age}}-year-old {{type}}"
+  }
+}

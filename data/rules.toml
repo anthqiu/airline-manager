@@ -123,8 +123,8 @@ time_factor = 1.1
 # ---------------------------------------------------------------------------
 [fares]
 # Reference one-way economy fare: base + per_km * distance. Unit: cents, cents per km.
-reference_base_cents = 6000
-reference_cents_per_km = 6.2
+reference_base_cents = 9500
+reference_cents_per_km = 9.5
 # The player may set a base fare within this fraction of the suggested fare. Range: 0.0..=1.0.
 max_adjustment = 0.3
 # Fare ladder: multipliers of the base fare for the four economy buckets
@@ -180,28 +180,35 @@ airport_close_minute = 1380
 # ---------------------------------------------------------------------------
 [costs]
 # Jet fuel price at fuel index 1.0. Unit: cents per kg.
-fuel_cents_per_kg = 90
+fuel_cents_per_kg = 120
+# Share of the fuel burn that follows the load factor: burn per block hour is
+# fuel_kg_per_hour * (1 - share + share * load_factor). A game simplification
+# (real burn varies far less with payload) that ties more of the cost to
+# passengers carried. Range: 0.0..=1.0.
+fuel_load_share = 0.85
 # Landing fee per departure per tonne of MTOW. Unit: cents per tonne.
 landing_cents_per_tonne = 900
 # Passenger service charge per departing passenger. Unit: cents.
-passenger_fee_cents = 1200
+passenger_fee_cents = 4100
 # En-route navigation charge per 100 km, scaled by sqrt(MTOW / 50 t). Unit: cents.
 navigation_cents_per_100km = 6000
 # Ground handling per departure per installed seat (turnaround work scales with
 # aircraft size). Unit: cents.
-handling_cents_per_seat = 450
+handling_cents_per_seat = 150
+# Ground handling per boarded passenger (check-in, bags, boarding). Unit: cents.
+handling_cents_per_passenger = 300
 # Cockpit crew cost per block hour. Unit: cents.
 cockpit_cents_per_block_hour = 40000
 # Cabin crew cost per block hour per installed seat. Unit: cents.
 cabin_cents_per_block_hour_per_seat = 100
 # Distribution cost as a fraction of ticket revenue. Range: 0.0..=0.3.
-distribution_share = 0.06
+distribution_share = 0.17
 # Fixed overhead per airline per month. Unit: cents.
-overhead_cents_per_month = 50000000
+overhead_cents_per_month = 10000000
 # Overhead per aircraft in the fleet per month. Unit: cents.
-overhead_cents_per_aircraft = 5000000
+overhead_cents_per_aircraft = 3000000
 # Fixed cost per aircraft family in the fleet per month (fleet commonality). Unit: cents.
-overhead_cents_per_family = 10000000
+overhead_cents_per_family = 5000000
 # One-off marketing cost when a route opens. Unit: cents.
 route_launch_cents = 10000000
 
@@ -222,6 +229,14 @@ ancillary_cents_per_passenger = 900
 score = 750
 service_cents_per_passenger = 2000
 ancillary_cents_per_passenger = 400
+
+# Route classes by great-circle distance. Each airline has a default service
+# preset per class for new routes (regional, continental such as coast to
+# coast, long haul such as ocean crossings); every route can be changed.
+# Unit: km. Range: 0 < regional_max_km < continental_max_km.
+[service.route_class]
+regional_max_km = 1500
+continental_max_km = 4500
 
 [service_score]
 # Service score lost per 1% of boarded passengers denied boarding. Unit: per mille.
@@ -253,6 +268,15 @@ purchase_delivery_turns = 12
 purchase_deposit_share = 0.2
 # Discount on book value when selling an owned aircraft. Range: 0.0..=1.0.
 resale_discount = 0.15
+# Oldest used aircraft offered on the market. Unit: years. Range: 1..=40.
+used_max_age_years = 30
+# Dry-lease rent of a used aircraft falls by this share of the new rent per year
+# of age, down to used_rent_floor_share. Range: 0.0..=0.2.
+used_rent_decline_per_year = 0.035
+# Lowest used rent as a share of the new rent. Range: 0.0..=1.0.
+used_rent_floor_share = 0.3
+# Turns from signing for a used aircraft (lease or purchase) to delivery. Range: 0..=12.
+used_delivery_turns = 1
 
 # ---------------------------------------------------------------------------
 # Finance.
@@ -301,3 +325,33 @@ volatility_severe = 2.0
 [map]
 # Spacing of points along a drawn great-circle arc. Unit: km. Range: 10..=1000.
 arc_step_km = 100.0
+
+# Airport importance on the map: dot size and which IATA codes are labelled first.
+# A city's traffic score is
+#   population_millions ^ city_population_exponent * income_index ^ city_income_exponent
+#   * (business_index + tourism_index) / 2;
+# it is split between the city's airports by weight
+#   (longest_runway_ft / 10000) ^ runway_length_exponent
+#   * (1 + extra_long_runway_weight * (long_runway_count - 1))
+#   * (medium_airport_weight for OurAirports medium airports, else 1),
+# and the airport's score is its share times weight ^ hub_exponent (big
+# multi-runway hubs carry more than their city's own traffic). Airports are
+# ranked worldwide by score.
+[map.importance]
+# Exponent on city population in the traffic score. Range: 0.0..=2.0.
+city_population_exponent = 1.0
+# Exponent on the income index in the traffic score. Range: 0.0..=3.0.
+city_income_exponent = 0.5
+# Exponent on the airport's own runway weight in its score. Range: 0.0..=3.0.
+hub_exponent = 1.0
+# Exponent on the longest runway. Range: 0.0..=5.0.
+runway_length_exponent = 2.0
+# Extra weight per long runway after the first. Range: 0.0..=2.0.
+extra_long_runway_weight = 0.5
+# Weight multiplier of medium airports. Range: 0.0..=1.0.
+medium_airport_weight = 0.3
+# Airports ranked at or above this are tier "world_top". Range: >= 1.
+world_top_rank = 100
+# Airports ranked at or above this (and below world_top_rank) are tier "world_major".
+# Range: >= world_top_rank.
+world_major_rank = 300

@@ -4,10 +4,14 @@ import type {
   Map as MapLibreMap,
 } from 'maplibre-gl';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
-import { MAP_COLORS, ROUTE_COLOR_RANGE_KM, ROUTE_OPACITY, ROUTE_WIDTH_PX } from './mapStyle';
+import { ROUTE_OPACITY } from './mapStyle';
+import { ROUTE_HOVER_EXTRA_PX } from './routeStyle';
 
-/** Floats per vertex: this end (mercator x, y), other end (x, y), side, route ID, RGB. */
-const VERTEX_FLOATS = 9;
+/** Floats per vertex: this end (mercator x, y), other end (x, y), side, route ID, RGB, width. */
+const VERTEX_FLOATS = 10;
+
+/** Colour (0..1 RGB) and width (CSS pixels) of one route. */
+export type PolarRouteStyle = { rgb: [number, number, number]; widthPx: number };
 
 /** Corners of the two triangles of a segment quad: [use far end?, side]. */
 const QUAD_CORNERS: ReadonlyArray<[boolean, number]> = [
@@ -62,15 +66,21 @@ export class PolarRouteLayer implements CustomLayerInterface {
   private buffer: WebGLBuffer | null = null;
   private programs = new Map<string, ProgramInfo>();
 
-  /** @param network - Network whose `polarParts` are drawn. */
-  constructor(network: RouteNetwork) {
+  /**
+   * @param network - Network whose `polarParts` are drawn.
+   * @param styleOf - Colour and width of each route, as in the line layer.
+   */
+  constructor(network: RouteNetwork, styleOf: (routeId: number) => PolarRouteStyle) {
     const data: number[] = [];
     for (const route of network.routes) {
       if (route.polarParts.length === 0) {
         continue;
       }
       this.routes.push({ id: route.id, parts: route.polarParts });
-      const [r, g, b] = routeColor(route.distanceKm);
+      const {
+        rgb: [r, g, b],
+        widthPx,
+      } = styleOf(route.id);
       for (const part of route.polarParts) {
         for (let i = 1; i < part.length; i += 1) {
           const a = [mercatorX(part[i - 1][0]), mercatorY(part[i - 1][1])];
@@ -88,6 +98,7 @@ export class PolarRouteLayer implements CustomLayerInterface {
               r,
               g,
               b,
+              widthPx,
             );
           }
         }
@@ -172,9 +183,8 @@ export class PolarRouteLayer implements CustomLayerInterface {
     gl.uniform1f(info.uniforms.opacity, ROUTE_OPACITY.normal);
     gl.uniform1f(info.uniforms.hoveredOpacity, ROUTE_OPACITY.hovered);
     // Widths are in CSS pixels in the style; the shader works in device pixels.
-    const pixelRatio = window.devicePixelRatio || 1;
-    gl.uniform1f(info.uniforms.width, ROUTE_WIDTH_PX.normal * pixelRatio);
-    gl.uniform1f(info.uniforms.hoveredWidth, ROUTE_WIDTH_PX.hovered * pixelRatio);
+    gl.uniform1f(info.uniforms.pixelRatio, window.devicePixelRatio || 1);
+    gl.uniform1f(info.uniforms.hoveredExtra, ROUTE_HOVER_EXTRA_PX);
     gl.uniform2f(info.uniforms.viewport, gl.drawingBufferWidth, gl.drawingBufferHeight);
 
     const stride = VERTEX_FLOATS * 4;
@@ -188,6 +198,7 @@ export class PolarRouteLayer implements CustomLayerInterface {
     attribute(info.attributes.side, 1, 4);
     attribute(info.attributes.route, 1, 5);
     attribute(info.attributes.color, 3, 6);
+    attribute(info.attributes.width, 1, 9);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -211,11 +222,12 @@ in vec2 a_other;
 in float a_side;
 in float a_route;
 in vec3 a_color;
+in float a_width;
 uniform float u_hovered_route;
 uniform float u_opacity;
 uniform float u_hovered_opacity;
-uniform float u_width;
-uniform float u_hovered_width;
+uniform float u_pixel_ratio;
+uniform float u_hovered_extra;
 uniform vec2 u_viewport;
 out vec4 v_color;
 void main() {
@@ -228,7 +240,7 @@ void main() {
   vec2 dir = otherPx - selfPx;
   dir = length(dir) > 1e-6 ? normalize(dir) : vec2(1.0, 0.0);
   vec2 normal = vec2(-dir.y, dir.x);
-  float halfWidth = 0.5 * (hovered ? u_hovered_width : u_width);
+  float halfWidth = 0.5 * (a_width + (hovered ? u_hovered_extra : 0.0)) * u_pixel_ratio;
   self.xy += normal * a_side * halfWidth * 2.0 / u_viewport * self.w;
   gl_Position = self;
   float alpha = hovered ? u_hovered_opacity : u_opacity;
@@ -255,6 +267,7 @@ void main() {
         side: gl.getAttribLocation(program, 'a_side'),
         route: gl.getAttribLocation(program, 'a_route'),
         color: gl.getAttribLocation(program, 'a_color'),
+        width: gl.getAttribLocation(program, 'a_width'),
       },
       uniforms: {
         matrix: uniform('u_projection_matrix'),
@@ -267,8 +280,8 @@ void main() {
         hoveredRoute: uniform('u_hovered_route'),
         opacity: uniform('u_opacity'),
         hoveredOpacity: uniform('u_hovered_opacity'),
-        width: uniform('u_width'),
-        hoveredWidth: uniform('u_hovered_width'),
+        pixelRatio: uniform('u_pixel_ratio'),
+        hoveredExtra: uniform('u_hovered_extra'),
         viewport: uniform('u_viewport'),
       },
     };
@@ -279,7 +292,14 @@ void main() {
 
 type ProgramInfo = {
   program: WebGLProgram;
-  attributes: { pos: number; other: number; side: number; route: number; color: number };
+  attributes: {
+    pos: number;
+    other: number;
+    side: number;
+    route: number;
+    color: number;
+    width: number;
+  };
   uniforms: Record<
     | 'matrix'
     | 'fallbackMatrix'
@@ -291,8 +311,8 @@ type ProgramInfo = {
     | 'hoveredRoute'
     | 'opacity'
     | 'hoveredOpacity'
-    | 'width'
-    | 'hoveredWidth'
+    | 'pixelRatio'
+    | 'hoveredExtra'
     | 'viewport',
     WebGLUniformLocation | null
   >;
@@ -364,16 +384,8 @@ function distanceToSegment(
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
-/** Same colour ramp as the `routes` line layer: blue for short routes, orange for long ones. */
-function routeColor(distanceKm: number): [number, number, number] {
-  const [minKm, maxKm] = ROUTE_COLOR_RANGE_KM;
-  const t = Math.min(1, Math.max(0, (distanceKm - minKm) / (maxKm - minKm)));
-  const a = hexToRgb(MAP_COLORS.routeShort);
-  const b = hexToRgb(MAP_COLORS.routeLong);
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
-function hexToRgb(hex: string): [number, number, number] {
+/** Converts `#rrggbb` to 0..1 RGB for the shader. */
+export function hexToRgb(hex: string): [number, number, number] {
   const value = Number.parseInt(hex.slice(1), 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }

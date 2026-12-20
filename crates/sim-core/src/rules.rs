@@ -160,10 +160,12 @@ pub struct OpsRules {
 #[serde(deny_unknown_fields)]
 pub struct CostRules {
     pub fuel_cents_per_kg: i64,
+    pub fuel_load_share: f64,
     pub landing_cents_per_tonne: i64,
     pub passenger_fee_cents: i64,
     pub navigation_cents_per_100km: i64,
     pub handling_cents_per_seat: i64,
+    pub handling_cents_per_passenger: i64,
     pub cockpit_cents_per_block_hour: i64,
     pub cabin_cents_per_block_hour_per_seat: i64,
     pub distribution_share: f64,
@@ -181,6 +183,16 @@ pub struct ServicePresets {
     pub low_cost: ServicePresetRules,
     pub standard: ServicePresetRules,
     pub premium: ServicePresetRules,
+    pub route_class: RouteClassRules,
+}
+
+/// Distance limits of the route classes (`[service.route_class]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RouteClassRules {
+    pub regional_max_km: u32,
+    pub continental_max_km: u32,
 }
 
 /// Effects of one service preset.
@@ -217,6 +229,10 @@ pub struct FleetRules {
     pub purchase_delivery_turns: u32,
     pub purchase_deposit_share: f64,
     pub resale_discount: f64,
+    pub used_max_age_years: u32,
+    pub used_rent_decline_per_year: f64,
+    pub used_rent_floor_share: f64,
+    pub used_delivery_turns: u32,
 }
 
 /// Finance rules (`[finance]`).
@@ -255,6 +271,22 @@ pub struct EconomyRules {
 #[serde(deny_unknown_fields)]
 pub struct MapRules {
     pub arc_step_km: f64,
+    pub importance: ImportanceRules,
+}
+
+/// How airports are ranked for the map (`[map.importance]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImportanceRules {
+    pub runway_length_exponent: f64,
+    pub extra_long_runway_weight: f64,
+    pub medium_airport_weight: f64,
+    pub world_top_rank: u32,
+    pub world_major_rank: u32,
+    pub city_population_exponent: f64,
+    pub city_income_exponent: f64,
+    pub hub_exponent: f64,
 }
 
 impl Rules {
@@ -291,6 +323,27 @@ impl Rules {
             (10.0..=1000.0).contains(&self.map.arc_step_km),
             "map.arc_step_km",
             "must be within 10..=1000",
+        )?;
+        check(
+            (0.0..=1.0).contains(&self.costs.fuel_load_share) && (0.0..=0.3).contains(&self.costs.distribution_share),
+            "costs.fuel_load_share",
+            "fuel_load_share must be within 0..=1 and distribution_share within 0..=0.3",
+        )?;
+        let imp = &self.map.importance;
+        check(
+            (0.0..=5.0).contains(&imp.runway_length_exponent)
+                && (0.0..=2.0).contains(&imp.extra_long_runway_weight)
+                && (0.0..=1.0).contains(&imp.medium_airport_weight)
+                && (0.0..=2.0).contains(&imp.city_population_exponent)
+                && (0.0..=3.0).contains(&imp.city_income_exponent)
+                && (0.0..=3.0).contains(&imp.hub_exponent),
+            "map.importance",
+            "a weight or exponent is outside its documented range",
+        )?;
+        check(
+            imp.world_top_rank >= 1 && imp.world_major_rank >= imp.world_top_rank,
+            "map.importance.world_major_rank",
+            "must satisfy 1 <= world_top_rank <= world_major_rank",
         )?;
         let d = &self.demand;
         check(
@@ -382,6 +435,19 @@ impl Rules {
             "purchase_deposit_share and resale_discount must be within 0..=1",
         )?;
         check(
+            (1..=40).contains(&self.fleet.used_max_age_years)
+                && (0.0..=0.2).contains(&self.fleet.used_rent_decline_per_year)
+                && (0.0..=1.0).contains(&self.fleet.used_rent_floor_share)
+                && self.fleet.used_delivery_turns <= 12,
+            "fleet",
+            "a used-aircraft setting is outside its documented range",
+        )?;
+        check(
+            self.service.route_class.regional_max_km < self.service.route_class.continental_max_km,
+            "service.route_class",
+            "regional_max_km must be below continental_max_km",
+        )?;
+        check(
             self.finance.bankruptcy_after_negative_turns >= 1,
             "finance.bankruptcy_after_negative_turns",
             "must be >= 1",
@@ -422,7 +488,8 @@ mod tests {
     fn base_rules_parse_and_validate() {
         let rules = Rules::from_toml(RULES_TOML).unwrap();
         assert_eq!(rules.fares.ladder.len(), 4);
-        assert_eq!(rules.reference_fare_cents(1000.0), 6000 + 6200);
+        let expected = rules.fares.reference_base_cents + (rules.fares.reference_cents_per_km * 1000.0).round() as i64;
+        assert_eq!(rules.reference_fare_cents(1000.0), expected);
     }
 
     #[test]

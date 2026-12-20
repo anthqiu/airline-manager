@@ -163,7 +163,15 @@ pub fn leg_ledger(leg: &LegActivity<'_>, fuel_index: f64, preset: &ServicePreset
     let block_minutes_total = departures * i64::from(leg.block_minutes);
     let block_hours = block_minutes_total as f64 / 60.0;
     let boarded = i64::from(leg.boarded);
-    let fuel_kg = block_hours * f64::from(t.fuel_kg_per_hour);
+    // Part of the burn follows the payload: fuller aircraft burn more.
+    let seats_flown = departures * i64::from(leg.seats);
+    let load_factor = if seats_flown > 0 {
+        (boarded as f64 / seats_flown as f64).min(1.0)
+    } else {
+        0.0
+    };
+    let load_scale = 1.0 - c.fuel_load_share + c.fuel_load_share * load_factor;
+    let fuel_kg = block_hours * f64::from(t.fuel_kg_per_hour) * load_scale;
     let mtow_tonnes = f64::from(t.mtow_kg) / 1000.0;
     let navigation_per_departure =
         f64::from(leg.distance_km) / 100.0 * c.navigation_cents_per_100km as f64 * libm::sqrt(mtow_tonnes / 50.0);
@@ -174,7 +182,7 @@ pub fn leg_ledger(leg: &LegActivity<'_>, fuel_index: f64, preset: &ServicePreset
         airport_fees_cents: cents(departures as f64 * mtow_tonnes * c.landing_cents_per_tonne as f64)
             + boarded * c.passenger_fee_cents,
         navigation_cents: cents(departures as f64 * navigation_per_departure),
-        handling_cents: departures * i64::from(leg.seats) * c.handling_cents_per_seat,
+        handling_cents: seats_flown * c.handling_cents_per_seat + boarded * c.handling_cents_per_passenger,
         crew_cents: cents(
             block_hours
                 * (c.cockpit_cents_per_block_hour + c.cabin_cents_per_block_hour_per_seat * i64::from(leg.seats))
@@ -202,6 +210,28 @@ pub fn monthly_depreciation_cents(aircraft_type: &AircraftType, rules: &Rules) -
 /// Residual (floor) book value of an owned aircraft of this type.
 pub fn residual_value_cents(aircraft_type: &AircraftType, rules: &Rules) -> i64 {
     cents(aircraft_type.list_price_cents as f64 * rules.fleet.residual_share)
+}
+
+/// Book value of an owned aircraft of this type at an age: straight-line
+/// depreciation from the list price, not below the residual value. Also the
+/// price of a used aircraft of that age.
+///
+/// # Arguments
+/// * `age_months` - Age of the airframe. Unit: months.
+pub fn book_value_at_age_cents(aircraft_type: &AircraftType, age_months: u32, rules: &Rules) -> i64 {
+    let depreciated = monthly_depreciation_cents(aircraft_type, rules) * i64::from(age_months);
+    (aircraft_type.list_price_cents - depreciated).max(residual_value_cents(aircraft_type, rules))
+}
+
+/// Market dry-lease rent of an aircraft of this type at an age: the new rent
+/// less `used_rent_decline_per_year` per year, not below the floor share.
+///
+/// # Arguments
+/// * `age_months` - Age of the airframe. Unit: months.
+pub fn lease_rent_at_age_cents(aircraft_type: &AircraftType, age_months: u32, rules: &Rules) -> i64 {
+    let f = &rules.fleet;
+    let share = (1.0 - f.used_rent_decline_per_year * f64::from(age_months) / 12.0).max(f.used_rent_floor_share);
+    cents(aircraft_type.dry_lease_cents_per_month as f64 * share)
 }
 
 /// Interest for one month on `debt_cents`.
@@ -235,7 +265,7 @@ mod tests {
     fn a_narrowbody_leg_costs_a_plausible_amount() {
         let rules = Rules::from_toml(RULES_TOML).unwrap();
         let types = parse_aircraft_types_csv(TYPES_CSV).unwrap();
-        let n180 = types.iter().find(|t| t.type_code == "N180").unwrap();
+        let n180 = types.iter().find(|t| t.type_code == "A20N").unwrap();
         let leg = LegActivity {
             departures: 1,
             block_minutes: 92,
@@ -244,12 +274,14 @@ mod tests {
             seats: 180,
             boarded: 150,
             denied: 0,
-            ticket_revenue_cents: 150 * 9000,
+            ticket_revenue_cents: 150 * 16000,
         };
         let ledger = leg_ledger(&leg, 1.0, &rules.service.standard, &rules);
         let per_seat_km = ledger.cash_costs() as f64 / (180.0 * 1000.0);
-        // Direct operating cost of 3-10 cents per seat-km before ownership and overhead.
-        assert!((3.0..10.0).contains(&per_seat_km), "{per_seat_km}");
+        // Direct operating cost of 4-15 cents per seat-km before ownership and
+        // overhead: above real-world levels, because the game tunes fares and
+        // passenger costs up so that profit follows the load factor gently.
+        assert!((4.0..15.0).contains(&per_seat_km), "{per_seat_km}");
         assert!(ledger.fuel_cents > 0 && ledger.navigation_cents > 0);
     }
 }

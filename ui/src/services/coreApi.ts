@@ -1,7 +1,28 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import type { AircraftCatalog } from '../bindings/AircraftCatalog';
+import type { AirportId } from '../bindings/AirportId';
+import type { AirportInfo } from '../bindings/AirportInfo';
 import type { BuildInfo } from '../bindings/BuildInfo';
+import type { ChangeEstimate } from '../bindings/ChangeEstimate';
+import type { Command } from '../bindings/Command';
+import type { CompanyOverview } from '../bindings/CompanyOverview';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
+import type { FleetRow } from '../bindings/FleetRow';
+import type { HistoryPoint } from '../bindings/HistoryPoint';
+import type { LoadResult } from '../bindings/LoadResult';
+import type { MarketInfo } from '../bindings/MarketInfo';
+import type { MonthlyReport } from '../bindings/MonthlyReport';
+import type { PendingState } from '../bindings/PendingState';
+import type { RouteDetail } from '../bindings/RouteDetail';
+import type { RouteId } from '../bindings/RouteId';
 import type { RouteNetwork } from '../bindings/RouteNetwork';
+import type { RouteRow } from '../bindings/RouteRow';
+import type { SaveSummary } from '../bindings/SaveSummary';
+import type { ScenarioSummary } from '../bindings/ScenarioSummary';
+import type { ScheduleView } from '../bindings/ScheduleView';
+import type { StartChoices } from '../bindings/StartChoices';
+import type { TurnProgress } from '../bindings/TurnProgress';
 
 /**
  * Typed wrappers around the Tauri commands exposed by `src-tauri`.
@@ -9,7 +30,8 @@ import type { RouteNetwork } from '../bindings/RouteNetwork';
  * @remarks
  * This module is the only place that calls `invoke`. Each wrapper's name and
  * arguments match the Rust command in `src-tauri/src/commands.rs`; result
- * types are generated from Rust into `../bindings/`.
+ * types are generated from Rust into `../bindings/`. Every command rejects
+ * with an `AppError` object (`{ kind, detail }`).
  */
 export const coreApi = {
   /** @returns Whether the page runs inside the Tauri desktop shell. */
@@ -22,13 +44,158 @@ export const coreApi = {
     return invoke<BuildInfo>('get_build_info');
   },
 
-  /** @returns The player's route network to draw on the map. */
+  /** @returns The scenarios a new game can start from; the first is the default. */
+  listScenarios(): Promise<ScenarioSummary[]> {
+    return invoke('list_scenarios');
+  },
+
+  /**
+   * Starts a new game, replacing the one in progress.
+   *
+   * @param scenario - Scenario key.
+   * @param choices - Airline name and home base, if the scenario allows them.
+   * @param seed - Master seed; omit to let the core pick one.
+   */
+  newGame(scenario: string, choices: StartChoices, seed?: number): Promise<CompanyOverview> {
+    return invoke('new_game', { scenario, choices, seed: seed ?? null });
+  },
+
+  /** @returns The player's route network (or the reference network before a game starts). */
   getRouteNetwork(): Promise<RouteNetwork> {
     return invoke<RouteNetwork>('get_route_network');
   },
 
+  /** @returns Every airport, in ID order. */
+  listAirports(): Promise<AirportInfo[]> {
+    return invoke('list_airports');
+  },
+
+  /** @returns Aircraft types with lease and purchase terms. */
+  getAircraftCatalog(): Promise<AircraftCatalog> {
+    return invoke('get_aircraft_catalog');
+  },
+
+  /** @returns The company overview, including pending changes. */
+  getOverview(): Promise<CompanyOverview> {
+    return invoke('get_overview');
+  },
+
+  /** @returns The player's open routes. */
+  getRoutes(): Promise<RouteRow[]> {
+    return invoke('get_routes');
+  },
+
+  /** @param route - An open route of the player. */
+  getRouteDetail(route: RouteId): Promise<RouteDetail> {
+    return invoke('get_route_detail', { route });
+  },
+
+  /** @returns The player's fleet. */
+  getFleet(): Promise<FleetRow[]> {
+    return invoke('get_fleet');
+  },
+
+  /** @returns The weekly schedule of every aircraft. */
+  getSchedule(): Promise<ScheduleView> {
+    return invoke('get_schedule');
+  },
+
+  /** @returns The market between two airports. */
+  getMarket(origin: AirportId, destination: AirportId): Promise<MarketInfo> {
+    return invoke('get_market', { origin, destination });
+  },
+
+  /** @returns The pending command queue. */
+  getPending(): Promise<PendingState> {
+    return invoke('get_pending');
+  },
+
   /**
-   * Runs the starting scenario and returns its final state hash.
+   * Validates a command and queues it for this turn.
+   *
+   * @throws An `AppError` of kind `session` if the command breaks a rule.
+   */
+  submitCommand(command: Command): Promise<PendingState> {
+    return invoke('submit_command', { command });
+  },
+
+  /** Removes the last queued command. */
+  undo(): Promise<PendingState> {
+    return invoke('undo');
+  },
+
+  /** Queues the last undone command again. */
+  redo(): Promise<PendingState> {
+    return invoke('redo');
+  },
+
+  /** Drops every queued command. */
+  clearPending(): Promise<PendingState> {
+    return invoke('clear_pending');
+  },
+
+  /**
+   * Estimates next month's results with and without a command.
+   *
+   * @param route - Route to report on; omit for the route an `open_route` creates.
+   */
+  estimate(command: Command, route?: RouteId): Promise<ChangeEstimate> {
+    return invoke('estimate', { command, route: route ?? null });
+  },
+
+  /** Ends the turn and returns the month's report. */
+  endTurn(): Promise<MonthlyReport> {
+    return invoke('end_turn');
+  },
+
+  /**
+   * @param index - Month number from 0; omit for the latest.
+   * @returns The report, or `null` if there is none.
+   */
+  getReport(index?: number): Promise<MonthlyReport | null> {
+    return invoke('get_report', { index: index ?? null });
+  },
+
+  /** @returns Results month by month, oldest first. */
+  getHistory(): Promise<HistoryPoint[]> {
+    return invoke('get_history');
+  },
+
+  /**
+   * Saves the game under a name.
+   *
+   * @returns The file name written.
+   */
+  saveGame(name: string): Promise<string> {
+    return invoke('save_game', { name });
+  },
+
+  /** @returns Save files, newest first. */
+  listSaves(): Promise<SaveSummary[]> {
+    return invoke('list_saves');
+  },
+
+  /** Loads a save, replacing the game in progress. */
+  loadGame(fileName: string): Promise<LoadResult> {
+    return invoke('load_game', { fileName });
+  },
+
+  /** Deletes a save file. */
+  deleteSave(fileName: string): Promise<void> {
+    return invoke('delete_save', { fileName });
+  },
+
+  /**
+   * Subscribes to turn progress while a turn is being settled.
+   *
+   * @returns A function that ends the subscription.
+   */
+  onTurnProgress(handler: (progress: TurnProgress) => void): Promise<UnlistenFn> {
+    return listen<TurnProgress>('turn-progress', (event) => handler(event.payload));
+  },
+
+  /**
+   * Runs the reference scenario and returns its final state hash.
    *
    * @param turns - Number of monthly turns to simulate (1-1200).
    * @throws An `AppError` if `turns` is out of range.
