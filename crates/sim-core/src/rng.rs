@@ -21,8 +21,12 @@ use sha2::{Digest, Sha256};
 pub enum Stage {
     /// World generation (no year/month; uses year 0, month 0).
     WorldSetup = 0,
+    /// Events and external environment: the internal economy model (stage 3).
+    Environment = 3,
     /// Demand calculation (stage 6 of the turn pipeline).
     Demand = 6,
+    /// Share allocation and booking simulation (stage 7).
+    Booking = 7,
 }
 
 /// Creates the random stream for one stage of one month.

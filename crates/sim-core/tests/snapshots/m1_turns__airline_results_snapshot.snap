@@ -1,0 +1,146 @@
+---
+source: crates/sim-core/tests/m1_turns.rs
+expression: picked
+---
+[
+  [
+    {
+      "year": 1,
+      "month": 1
+    },
+    [
+      {
+        "airline": 0,
+        "ledger": {
+          "ticket_revenue_cents": 1923108515,
+          "ancillary_revenue_cents": 169621200,
+          "fuel_cents": 485811456,
+          "airport_fees_cents": 326926500,
+          "navigation_cents": 112303364,
+          "handling_cents": 113740200,
+          "crew_cents": 148181534,
+          "maintenance_cents": 212785666,
+          "service_cents": 169621200,
+          "distribution_cents": 115386511,
+          "compensation_cents": 3350000,
+          "aircraft_rent_cents": 214000000,
+          "depreciation_cents": 48000000,
+          "overhead_cents": 120000000,
+          "marketing_cents": 0,
+          "lease_penalty_cents": 0,
+          "interest_cents": 0
+        },
+        "net_borrowing_cents": 0,
+        "cash_cents": 5070623284,
+        "debt_cents": 0,
+        "passengers": 188468,
+        "departures": 1832,
+        "block_minutes": 162572,
+        "seat_km": 250456592,
+        "passenger_km": 178770489,
+        "load_factor_bp": 7137,
+        "denied_boardings": 134,
+        "active_aircraft": 10,
+        "utilization_minutes_per_day": 524,
+        "service_score": 597,
+        "brand_score": 599
+      }
+    ],
+    []
+  ],
+  [
+    {
+      "year": 1,
+      "month": 12
+    },
+    [
+      {
+        "airline": 0,
+        "ledger": {
+          "ticket_revenue_cents": 1968712087,
+          "ancillary_revenue_cents": 173248200,
+          "fuel_cents": 458656648,
+          "airport_fees_cents": 331762500,
+          "navigation_cents": 112303364,
+          "handling_cents": 113740200,
+          "crew_cents": 148181534,
+          "maintenance_cents": 212785666,
+          "service_cents": 173248200,
+          "distribution_cents": 118122723,
+          "compensation_cents": 3700000,
+          "aircraft_rent_cents": 214000000,
+          "depreciation_cents": 48000000,
+          "overhead_cents": 120000000,
+          "marketing_cents": 0,
+          "lease_penalty_cents": 0,
+          "interest_cents": 0
+        },
+        "net_borrowing_cents": 0,
+        "cash_cents": 7841371428,
+        "debt_cents": 0,
+        "passengers": 192498,
+        "departures": 1832,
+        "block_minutes": 162572,
+        "seat_km": 250456592,
+        "passenger_km": 182302723,
+        "load_factor_bp": 7278,
+        "denied_boardings": 148,
+        "active_aircraft": 10,
+        "utilization_minutes_per_day": 524,
+        "service_score": 597,
+        "brand_score": 597
+      }
+    ],
+    []
+  ],
+  [
+    {
+      "year": 2,
+      "month": 1
+    },
+    [
+      {
+        "airline": 0,
+        "ledger": {
+          "ticket_revenue_cents": 2002854951,
+          "ancillary_revenue_cents": 175537800,
+          "fuel_cents": 517092874,
+          "airport_fees_cents": 339028200,
+          "navigation_cents": 118369364,
+          "handling_cents": 117757800,
+          "crew_cents": 154702280,
+          "maintenance_cents": 222974332,
+          "service_cents": 175537800,
+          "distribution_cents": 120171295,
+          "compensation_cents": 2850000,
+          "aircraft_rent_cents": 242000000,
+          "depreciation_cents": 48000000,
+          "overhead_cents": 125000000,
+          "marketing_cents": 10000000,
+          "lease_penalty_cents": 0,
+          "interest_cents": 0
+        },
+        "net_borrowing_cents": 0,
+        "cash_cents": 7874280234,
+        "debt_cents": 0,
+        "passengers": 195042,
+        "departures": 1894,
+        "block_minutes": 169764,
+        "seat_km": 262304048,
+        "passenger_km": 187147580,
+        "load_factor_bp": 7134,
+        "denied_boardings": 114,
+        "active_aircraft": 11,
+        "utilization_minutes_per_day": 497,
+        "service_score": 598,
+        "brand_score": 597
+      }
+    ],
+    [
+      {
+        "kind": "aircraft_delivered",
+        "aircraft": 10
+      }
+    ]
+  ]
+]

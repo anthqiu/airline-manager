@@ -28,6 +28,26 @@ entity_id!(
     AirportId
 );
 entity_id!(
-    /// Identifies a route between two airports.
+    /// Identifies a route between two airports (an M0 demo route or a [`Route`](crate::world::Route)).
     RouteId
+);
+entity_id!(
+    /// Identifies a [`City`](crate::city::City).
+    CityId
+);
+entity_id!(
+    /// Identifies an [`AircraftType`](crate::aircraft_type::AircraftType).
+    AircraftTypeId
+);
+entity_id!(
+    /// Identifies an individual [`Aircraft`](crate::world::Aircraft).
+    AircraftId
+);
+entity_id!(
+    /// Identifies an [`Airline`](crate::world::Airline).
+    AirlineId
+);
+entity_id!(
+    /// Identifies a directional city-pair [`Market`](crate::demand::Market).
+    MarketId
 );

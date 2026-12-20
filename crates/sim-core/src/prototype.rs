@@ -24,6 +24,7 @@ use sha2::{Digest, Sha256};
 use crate::airport::Airport;
 use crate::error::DataError;
 use crate::geo::{WEB_MERCATOR_MAX_LAT_DEG, great_circle_arc, great_circle_km, split_at_latitude_limit};
+pub use crate::hash::StateHash;
 use crate::ids::{AirportId, RouteId};
 use crate::rng::{Stage, below, stage_rng, standard_normal};
 use crate::view::{AirportMarker, RouteArc, RouteNetwork};
@@ -157,21 +158,6 @@ pub struct MonthSummary {
     pub passengers: u64,
     /// Revenue minus cost, in cents.
     pub profit_cents: i64,
-}
-
-/// A SHA-256 fingerprint of the simulation state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct StateHash(pub [u8; 32]);
-
-impl StateHash {
-    /// Formats the hash as 64 lowercase hexadecimal digits.
-    pub fn to_hex(&self) -> String {
-        use std::fmt::Write;
-        self.0.iter().fold(String::with_capacity(64), |mut out, byte| {
-            let _ = write!(out, "{byte:02x}");
-            out
-        })
-    }
 }
 
 /// The whole state of the M0 prototype simulation.

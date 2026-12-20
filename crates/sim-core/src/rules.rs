@@ -1,0 +1,410 @@
+//! Gameplay rules loaded from `rules.toml`.
+//!
+//! Every tunable number of the simulation lives here; the code reads these
+//! values and never embeds its own. Each field's unit and valid range are
+//! documented next to the key in `data/rules.toml`, which is the source of
+//! truth for those comments.
+
+use serde::Deserialize;
+
+use crate::error::DataError;
+
+const FILE: &str = "rules.toml";
+
+/// All gameplay rules.
+#[allow(missing_docs)] // Fields mirror `rules.toml`, where each key is documented.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rules {
+    pub demand: DemandRules,
+    pub share: ShareRules,
+    pub outside_option: OutsideOptionRules,
+    pub fares: FareRules,
+    pub booking: BookingRules,
+    pub ops: OpsRules,
+    pub costs: CostRules,
+    pub service: ServicePresets,
+    pub service_score: ServiceScoreRules,
+    pub fleet: FleetRules,
+    pub finance: FinanceRules,
+    pub economy: EconomyRules,
+}
+
+/// Gravity-model demand rules (`[demand]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DemandRules {
+    pub population_exponent: f64,
+    pub income_exponent: f64,
+    pub distance_exponent: f64,
+    pub min_distance_km: f64,
+    pub max_distance_km: f64,
+    pub min_population_product: f64,
+    pub short_haul_km: f64,
+    pub short_haul_elasticity_factor: f64,
+    pub short_haul_demand_exponent: f64,
+    pub growth_per_year: f64,
+    pub noise_sigma: f64,
+    pub ramp_up: Vec<f64>,
+    pub business: BusinessDemandRules,
+    pub leisure: LeisureDemandRules,
+}
+
+/// Business segment demand rules (`[demand.business]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BusinessDemandRules {
+    pub scale: f64,
+    pub elasticity: f64,
+    pub season_curve: String,
+    pub economy_sensitivity: f64,
+}
+
+/// Leisure segment demand rules (`[demand.leisure]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LeisureDemandRules {
+    pub scale: f64,
+    pub elasticity: f64,
+    pub economy_sensitivity: f64,
+}
+
+/// Market-share logit rules (`[share]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShareRules {
+    pub frequency_exponent: f64,
+    pub business: SegmentShareRules,
+    pub leisure: SegmentShareRules,
+}
+
+/// Logit coefficients of one passenger segment.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SegmentShareRules {
+    pub quality: f64,
+    pub price: f64,
+    pub time_per_hour: f64,
+    pub perceived_bucket: usize,
+}
+
+/// The outside option of the share model (`[outside_option]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OutsideOptionRules {
+    pub coverage: f64,
+    pub seats_per_departure: f64,
+    pub min_weekly_frequency: f64,
+    pub quality: f64,
+    pub business_fare_ratio: f64,
+    pub leisure_fare_ratio: f64,
+    pub time_factor: f64,
+}
+
+/// Reference fares and the fare ladder (`[fares]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FareRules {
+    pub reference_base_cents: i64,
+    pub reference_cents_per_km: f64,
+    pub max_adjustment: f64,
+    pub ladder: [f64; 4],
+}
+
+/// Booking simulation rules (`[booking]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BookingRules {
+    pub leisure_period_weights: [f64; 4],
+    pub business_period_weights: [f64; 4],
+    pub open_until_period: [usize; 4],
+    pub leisure_min_bucket: usize,
+    pub business_min_bucket: usize,
+    pub leisure_max_bucket: usize,
+    pub leisure_upsell_rate: f64,
+    pub saver_max_share: f64,
+    pub no_show_rate: [f64; 4],
+    pub refundable: [bool; 4],
+    pub default_protection_bp: u16,
+    pub default_overbooking_bp: u16,
+    pub max_overbooking_bp: u16,
+    pub denied_boarding_compensation_cents: i64,
+}
+
+/// Operations and scheduling rules (`[ops]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OpsRules {
+    pub taxi_minutes: u32,
+    pub operating_day_minutes: u32,
+    pub schedule_efficiency: f64,
+}
+
+/// Unit costs (`[costs]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CostRules {
+    pub fuel_cents_per_kg: i64,
+    pub landing_cents_per_tonne: i64,
+    pub passenger_fee_cents: i64,
+    pub navigation_cents_per_100km: i64,
+    pub handling_cents_per_seat: i64,
+    pub cockpit_cents_per_block_hour: i64,
+    pub cabin_cents_per_block_hour_per_seat: i64,
+    pub distribution_share: f64,
+    pub overhead_cents_per_month: i64,
+    pub overhead_cents_per_aircraft: i64,
+    pub overhead_cents_per_family: i64,
+    pub route_launch_cents: i64,
+}
+
+/// The three service presets (`[service.*]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServicePresets {
+    pub low_cost: ServicePresetRules,
+    pub standard: ServicePresetRules,
+    pub premium: ServicePresetRules,
+}
+
+/// Effects of one service preset.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServicePresetRules {
+    pub score: u16,
+    pub service_cents_per_passenger: i64,
+    pub ancillary_cents_per_passenger: i64,
+}
+
+/// Service and brand score rules (`[service_score]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceScoreRules {
+    pub denied_boarding_penalty_per_percent: u16,
+    pub age_penalty_from_years: u32,
+    pub age_penalty_per_year: u16,
+    pub brand_window_months: usize,
+}
+
+/// Fleet rules (`[fleet]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetRules {
+    pub dry_lease_delivery_turns: u32,
+    pub dry_lease_min_term_turns: u32,
+    pub early_return_penalty_share: f64,
+    pub depreciation_years: u32,
+    pub residual_share: f64,
+}
+
+/// Finance rules (`[finance]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FinanceRules {
+    pub debt_interest_per_year: f64,
+    pub base_credit_cents: i64,
+    pub loan_to_value: f64,
+    pub bankruptcy_after_negative_turns: u8,
+}
+
+/// Internal economy model (`[economy]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EconomyRules {
+    pub business_reversion: f64,
+    pub business_sigma: f64,
+    pub cycle_amplitude: f64,
+    pub cycle_period_months: u32,
+    pub fuel_reversion: f64,
+    pub fuel_sigma: f64,
+    pub fuel_business_correlation: f64,
+    pub index_floor: f64,
+    pub index_ceiling: f64,
+    pub volatility_none: f64,
+    pub volatility_mild: f64,
+    pub volatility_severe: f64,
+}
+
+impl Rules {
+    /// Parses and validates the contents of `rules.toml`.
+    ///
+    /// # Errors
+    /// [`DataError::Toml`] for syntax errors, unknown or missing keys, and
+    /// [`DataError::OutOfRange`] for values that break the documented ranges
+    /// in ways the simulation cannot handle.
+    pub fn from_toml(text: &str) -> Result<Self, DataError> {
+        let rules: Rules = toml::from_str(text).map_err(|source| DataError::Toml { file: FILE, source })?;
+        rules.validate()?;
+        Ok(rules)
+    }
+
+    fn validate(&self) -> Result<(), DataError> {
+        let check = |ok: bool, field: &str, reason: &str| {
+            if ok {
+                Ok(())
+            } else {
+                Err(DataError::OutOfRange {
+                    file: FILE,
+                    field: field.into(),
+                    reason: reason.into(),
+                })
+            }
+        };
+        let d = &self.demand;
+        check(
+            d.min_distance_km >= 0.0 && d.min_distance_km < d.max_distance_km,
+            "demand.min_distance_km",
+            "must be >= 0 and below max_distance_km",
+        )?;
+        check(
+            d.ramp_up.iter().all(|r| (0.0..=1.0).contains(r)),
+            "demand.ramp_up",
+            "entries must be within 0..=1",
+        )?;
+        check(
+            d.business.elasticity <= 0.0 && d.leisure.elasticity <= 0.0,
+            "demand.*.elasticity",
+            "must be <= 0",
+        )?;
+        check(
+            self.share.business.perceived_bucket < 4 && self.share.leisure.perceived_bucket < 4,
+            "share.*.perceived_bucket",
+            "must be 0..=3",
+        )?;
+        check(
+            self.outside_option.seats_per_departure >= 1.0 && self.outside_option.min_weekly_frequency > 0.0,
+            "outside_option",
+            "seats_per_departure must be >= 1 and min_weekly_frequency > 0",
+        )?;
+        check(
+            self.fares.ladder.windows(2).all(|w| w[0] < w[1]) && self.fares.ladder[0] > 0.0,
+            "fares.ladder",
+            "must be positive and strictly increasing",
+        )?;
+        check(
+            (0.0..=1.0).contains(&self.fares.max_adjustment),
+            "fares.max_adjustment",
+            "must be within 0..=1",
+        )?;
+        let b = &self.booking;
+        for (name, weights) in [
+            ("booking.leisure_period_weights", &b.leisure_period_weights),
+            ("booking.business_period_weights", &b.business_period_weights),
+        ] {
+            let sum: f64 = weights.iter().sum();
+            check(
+                weights.iter().all(|w| *w >= 0.0) && (sum - 1.0).abs() < 1e-6,
+                name,
+                "weights must be >= 0 and sum to 1",
+            )?;
+        }
+        check(
+            b.open_until_period.iter().all(|p| (1..=4).contains(p)),
+            "booking.open_until_period",
+            "entries must be 1..=4",
+        )?;
+        check(
+            b.leisure_min_bucket <= b.leisure_max_bucket && b.leisure_max_bucket < 4 && b.business_min_bucket < 4,
+            "booking.*_bucket",
+            "buckets must be 0..=3 and leisure_min_bucket <= leisure_max_bucket",
+        )?;
+        check(
+            b.no_show_rate.iter().all(|r| (0.0..=0.5).contains(r)),
+            "booking.no_show_rate",
+            "entries must be within 0..=0.5",
+        )?;
+        check(
+            b.default_overbooking_bp <= b.max_overbooking_bp && b.default_protection_bp <= 10000,
+            "booking.default_*_bp",
+            "defaults must be within their maxima",
+        )?;
+        check(
+            self.ops.operating_day_minutes > 0
+                && self.ops.operating_day_minutes <= 1440
+                && self.ops.schedule_efficiency > 0.0
+                && self.ops.schedule_efficiency <= 1.0,
+            "ops",
+            "operating_day_minutes must be 1..=1440 and schedule_efficiency within (0, 1]",
+        )?;
+        check(
+            self.service_score.brand_window_months >= 1,
+            "service_score.brand_window_months",
+            "must be >= 1",
+        )?;
+        check(
+            self.fleet.depreciation_years >= 1 && (0.0..=1.0).contains(&self.fleet.residual_share),
+            "fleet",
+            "depreciation_years must be >= 1 and residual_share within 0..=1",
+        )?;
+        check(
+            self.finance.bankruptcy_after_negative_turns >= 1,
+            "finance.bankruptcy_after_negative_turns",
+            "must be >= 1",
+        )?;
+        let e = &self.economy;
+        check(
+            e.index_floor > 0.0 && e.index_floor <= 1.0 && e.index_ceiling >= 1.0 && e.cycle_period_months >= 1,
+            "economy",
+            "index_floor must be within (0, 1], index_ceiling >= 1, cycle_period_months >= 1",
+        )?;
+        check(
+            (-1.0..=1.0).contains(&e.fuel_business_correlation),
+            "economy.fuel_business_correlation",
+            "must be within -1..=1",
+        )?;
+        Ok(())
+    }
+
+    /// Suggested one-way base fare for a distance, before player adjustment.
+    ///
+    /// # Arguments
+    /// * `distance_km` - Great-circle distance between the two airports.
+    ///
+    /// # Returns
+    /// The reference fare in cents, rounded to whole cents.
+    pub fn reference_fare_cents(&self, distance_km: f64) -> i64 {
+        self.fares.reference_base_cents + (self.fares.reference_cents_per_km * distance_km).round() as i64
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RULES_TOML: &str = include_str!("../../../data/rules.toml");
+
+    #[test]
+    fn base_rules_parse_and_validate() {
+        let rules = Rules::from_toml(RULES_TOML).unwrap();
+        assert_eq!(rules.fares.ladder.len(), 4);
+        assert_eq!(rules.reference_fare_cents(1000.0), 6000 + 6200);
+    }
+
+    #[test]
+    fn rejects_a_falling_fare_ladder() {
+        let text = RULES_TOML.replace("ladder = [0.6, 0.8, 1.0, 1.4]", "ladder = [0.6, 0.5, 1.0, 1.4]");
+        assert!(matches!(Rules::from_toml(&text), Err(DataError::OutOfRange { .. })));
+    }
+
+    #[test]
+    fn rejects_unknown_keys() {
+        let text = format!("{RULES_TOML}\n[surprise]\nvalue = 1\n");
+        assert!(matches!(Rules::from_toml(&text), Err(DataError::Toml { .. })));
+    }
+}
