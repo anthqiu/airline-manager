@@ -6,13 +6,14 @@
 //! the gameplay design doc, "Operations facts" (fuel, airport charges,
 //! distribution, maintenance, labour, aircraft ownership).
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::aircraft_type::AircraftType;
 use crate::rules::{Rules, ServicePresetRules};
 
 /// Revenue and costs of one period, by category. Unit: cents.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct Ledger {
     /// Ticket sales after refunds.
     pub ticket_revenue_cents: i64,
@@ -48,6 +49,10 @@ pub struct Ledger {
     pub lease_penalty_cents: i64,
     /// Interest on debt.
     pub interest_cents: i64,
+    /// Book value written off when selling aircraft, minus the sale
+    /// proceeds (not a cash cost). Absent in reports written before M2.
+    #[serde(default)]
+    pub aircraft_sale_loss_cents: i64,
 }
 
 impl Ledger {
@@ -56,9 +61,9 @@ impl Ledger {
         self.ticket_revenue_cents + self.ancillary_revenue_cents
     }
 
-    /// All costs, including depreciation.
+    /// All costs, including depreciation and losses on aircraft sales.
     pub fn costs(&self) -> i64 {
-        self.cash_costs() + self.depreciation_cents
+        self.cash_costs() + self.depreciation_cents + self.aircraft_sale_loss_cents
     }
 
     /// Costs paid in cash this period (all costs except depreciation).
@@ -108,6 +113,7 @@ impl Ledger {
         self.marketing_cents += other.marketing_cents;
         self.lease_penalty_cents += other.lease_penalty_cents;
         self.interest_cents += other.interest_cents;
+        self.aircraft_sale_loss_cents += other.aircraft_sale_loss_cents;
     }
 }
 

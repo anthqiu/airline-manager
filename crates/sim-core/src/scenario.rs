@@ -33,11 +33,17 @@ pub struct Scenario {
     pub volatility: Volatility,
     /// Whether the airline can go bankrupt.
     pub bankruptcy_enabled: bool,
+    /// Whether a new game may replace the home base and the airline name.
+    /// Only scenarios without starting routes may allow it, because
+    /// starting routes are tied to their airports.
+    #[serde(default)]
+    pub custom_start: bool,
     /// The player airline.
     pub airline: ScenarioAirline,
     /// Starting fleet.
     pub fleet: Vec<ScenarioFleetEntry>,
-    /// Routes flown from the first month (established, no ramp-up).
+    /// Routes flown from the first month (established, no ramp-up). May be omitted.
+    #[serde(default)]
     pub routes: Vec<ScenarioRoute>,
     /// Scripted actions.
     #[serde(default)]
@@ -155,6 +161,8 @@ pub enum ScriptAction {
     },
     /// Becomes [`Command::LeaseAircraft`].
     LeaseAircraft { aircraft_type: String, term_turns: u32 },
+    /// Becomes [`Command::BuyAircraft`].
+    BuyAircraft { aircraft_type: String },
     /// Becomes [`Command::SetServicePreset`].
     SetServicePreset { preset: ServicePreset },
     /// Becomes [`Command::Borrow`].
@@ -188,6 +196,27 @@ pub enum ScenarioError {
         /// The rule it breaks.
         error: CommandError,
     },
+    /// A new game asked for a custom home base or name, but the scenario
+    /// does not allow it.
+    #[error("this scenario does not allow choosing the home base or the airline name")]
+    CustomStartNotAllowed,
+    /// The chosen home base does not exist or serves no city.
+    #[error("airport {0:?} cannot be a home base")]
+    InvalidHomeBase(AirportId),
+    /// A scenario that allows a custom start has starting routes.
+    #[error("a scenario with custom_start must not have starting routes")]
+    CustomStartWithRoutes,
+}
+
+/// Choices the player makes when starting a new game.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct StartChoices {
+    /// Airline name; `None` keeps the scenario's.
+    pub airline_name: Option<String>,
+    /// Home base; `None` keeps the scenario's.
+    pub home_base: Option<AirportId>,
 }
 
 /// The only airline a scenario creates.
@@ -216,7 +245,42 @@ impl Scenario {
     /// [`ScenarioError`] for unknown codes or starting routes that break rules
     /// (range, capacity, market).
     pub fn build_world(&self, data: &GameData, seed: u64) -> Result<World, ScenarioError> {
+        self.build_world_with(data, seed, &StartChoices::default())
+    }
+
+    /// Builds the starting world with the player's choices applied.
+    ///
+    /// # Arguments
+    /// * `data` - Static game data.
+    /// * `seed` - Master seed.
+    /// * `choices` - Name and home base; both optional.
+    ///
+    /// # Errors
+    /// [`ScenarioError::CustomStartNotAllowed`] if a choice is made but the
+    /// scenario does not allow it, [`ScenarioError::InvalidHomeBase`] for an
+    /// airport that is unknown or serves no city, and the errors of
+    /// [`Scenario::build_world`].
+    pub fn build_world_with(&self, data: &GameData, seed: u64, choices: &StartChoices) -> Result<World, ScenarioError> {
         let rules = &data.rules;
+        if self.custom_start && !self.routes.is_empty() {
+            return Err(ScenarioError::CustomStartWithRoutes);
+        }
+        let is_custom = choices.airline_name.is_some() || choices.home_base.is_some();
+        if is_custom && !self.custom_start {
+            return Err(ScenarioError::CustomStartNotAllowed);
+        }
+        let home_base = match choices.home_base {
+            Some(id) if id.index() < data.airports.len() && data.airport_city[id.index()].is_some() => id,
+            Some(id) => return Err(ScenarioError::InvalidHomeBase(id)),
+            None => airport(data, &self.airline.home_base)?,
+        };
+        let name = choices
+            .airline_name
+            .as_deref()
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .unwrap_or(&self.airline.name)
+            .to_string();
         let preset = self.airline.service_preset;
         let score = preset.rules(&rules.service).score;
         let mut world = World {
@@ -230,8 +294,8 @@ impl Scenario {
             economy: EconomyState::default(),
             airlines: vec![Airline {
                 id: PLAYER,
-                name: self.airline.name.clone(),
-                home_base: airport(data, &self.airline.home_base)?,
+                name,
+                home_base,
                 is_player: true,
                 cash_cents: self.airline.cash_cents,
                 debt_cents: self.airline.debt_cents,
@@ -367,6 +431,10 @@ impl Scenario {
                     airline: PLAYER,
                     aircraft_type: aircraft_type(data, t)?,
                     term_turns: *term_turns,
+                },
+                ScriptAction::BuyAircraft { aircraft_type: t } => Command::BuyAircraft {
+                    airline: PLAYER,
+                    aircraft_type: aircraft_type(data, t)?,
                 },
                 ScriptAction::SetServicePreset { preset } => Command::SetServicePreset {
                     airline: PLAYER,

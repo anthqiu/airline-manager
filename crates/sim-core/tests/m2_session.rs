@@ -1,0 +1,540 @@
+//! Integration tests of the M2 game session on the real base data.
+//!
+//! * The pending queue: submit, undo, redo, and a turn that applies every
+//!   queued command exactly like `advance_month`.
+//! * Buying and selling aircraft, including the cash bookkeeping invariant
+//!   with capital flows.
+//! * Quick estimates leave the session unchanged and react to fares.
+//! * The screen queries on a custom sandbox start.
+//! * Reports and command errors survive a JSON round trip (saves store them).
+
+// Shared helpers outside #[test] functions also panic on bad test fixtures.
+#![allow(clippy::unwrap_used)]
+
+use std::sync::OnceLock;
+
+use sim_core::command::{Command, CommandError, RateField};
+use sim_core::game_data::{DataSources, GameData};
+use sim_core::ids::{AircraftId, AirlineId, AirportId, RouteId};
+use sim_core::query;
+use sim_core::report::{CommandOutcome, TurnEvent, TurnReport};
+use sim_core::scenario::{PLAYER, Scenario, ScenarioError, StartChoices};
+use sim_core::session::{Session, SessionError};
+use sim_core::turn::{TurnStage, advance_month};
+use sim_core::world::{AircraftStatus, Airline, World};
+
+const SOURCES: DataSources<'static> = DataSources {
+    airports_csv: include_str!("../../../data/airports.csv"),
+    cities_csv: include_str!("../../../data/cities.csv"),
+    aircraft_types_csv: include_str!("../../../data/aircraft_types.csv"),
+    seasonality_csv: include_str!("../../../data/seasonality.csv"),
+    rules_toml: include_str!("../../../data/rules.toml"),
+};
+const M1_TOML: &str = include_str!("../../../data/scenarios/m1_europe.toml");
+const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+
+fn data() -> &'static GameData {
+    static DATA: OnceLock<GameData> = OnceLock::new();
+    DATA.get_or_init(|| GameData::load(&SOURCES).unwrap())
+}
+
+fn m1_world() -> World {
+    let scenario = Scenario::from_toml("m1_europe.toml", M1_TOML).unwrap();
+    scenario.build_world(data(), scenario.seed).unwrap()
+}
+
+fn sandbox() -> Scenario {
+    Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap()
+}
+
+fn airport(code: &str) -> AirportId {
+    data().airport_id(code).unwrap()
+}
+
+fn type_id(code: &str) -> sim_core::ids::AircraftTypeId {
+    data().aircraft_type_id(code).unwrap()
+}
+
+fn first_route(world: &World) -> RouteId {
+    world.open_routes(PLAYER).next().unwrap().id
+}
+
+#[test]
+fn undo_and_redo_rebuild_the_preview() {
+    let data = data();
+    let world = m1_world();
+    let route = first_route(&world);
+    let mut session = Session::new(world.clone(), PLAYER, Vec::new());
+    let fare = world.routes[route.index()].base_fare_cents;
+
+    session
+        .submit(
+            data,
+            Command::SetBaseFare {
+                route,
+                base_fare_cents: fare + 1000,
+            },
+        )
+        .unwrap();
+    session
+        .submit(
+            data,
+            Command::SetFrequency {
+                route,
+                weekly_round_trips: 1,
+            },
+        )
+        .unwrap();
+    assert_eq!(session.preview().routes[route.index()].base_fare_cents, fare + 1000);
+    assert_eq!(session.world(), &world, "submitting never touches the committed world");
+
+    assert!(session.undo(data));
+    assert_eq!(session.pending().len(), 1);
+    assert_ne!(session.preview().routes[route.index()].weekly_round_trips, 1);
+    assert!(session.can_redo());
+    assert!(session.redo(data).unwrap());
+    assert_eq!(session.preview().routes[route.index()].weekly_round_trips, 1);
+
+    assert!(session.undo(data));
+    assert!(session.undo(data));
+    assert!(!session.undo(data));
+    assert_eq!(session.preview(), &world);
+
+    // A new submission clears the redo stack.
+    session.redo(data).unwrap();
+    session
+        .submit(
+            data,
+            Command::SetProtection {
+                route,
+                protection_bp: 0,
+            },
+        )
+        .unwrap();
+    assert!(!session.can_redo());
+}
+
+#[test]
+fn rejected_commands_are_not_queued() {
+    let data = data();
+    let world = m1_world();
+    let route = first_route(&world);
+    let mut session = Session::new(world, PLAYER, Vec::new());
+    let error = session
+        .submit(
+            data,
+            Command::SetProtection {
+                route,
+                protection_bp: 20000,
+            },
+        )
+        .unwrap_err();
+    assert_eq!(
+        error,
+        SessionError::Command(CommandError::RateOutOfRange {
+            field: RateField::Protection,
+            max_bp: 10000
+        })
+    );
+    assert!(session.pending().is_empty());
+}
+
+#[test]
+fn commands_for_other_airlines_are_refused() {
+    let data = data();
+    let mut world = m1_world();
+    let rival = AirlineId(1);
+    world.airlines.push(Airline {
+        id: rival,
+        name: "Rival".into(),
+        is_player: false,
+        ..world.airlines[0].clone()
+    });
+    let mut session = Session::new(world, PLAYER, Vec::new());
+    let error = session
+        .submit(
+            data,
+            Command::Borrow {
+                airline: rival,
+                amount_cents: 100,
+            },
+        )
+        .unwrap_err();
+    assert_eq!(error, SessionError::NotPlayerCommand);
+}
+
+#[test]
+fn ending_a_turn_matches_advance_month() {
+    let data = data();
+    let world = m1_world();
+    let route = first_route(&world);
+    let commands = vec![
+        Command::SetBaseFare {
+            route,
+            base_fare_cents: world.routes[route.index()].base_fare_cents - 500,
+        },
+        Command::LeaseAircraft {
+            airline: PLAYER,
+            aircraft_type: type_id("N150"),
+            term_turns: 24,
+        },
+    ];
+    let mut expected_world = world.clone();
+    let expected = advance_month(&mut expected_world, data, &commands);
+
+    let mut session = Session::new(world, PLAYER, Vec::new());
+    for c in &commands {
+        session.submit(data, c.clone()).unwrap();
+    }
+    let mut stages = Vec::new();
+    let report = session.end_turn(data, &mut |s| stages.push(s)).clone();
+    assert_eq!(report, expected);
+    assert!(
+        report
+            .commands
+            .iter()
+            .all(|o| matches!(o, CommandOutcome::Applied { .. })),
+        "queued commands are never rejected at turn end"
+    );
+    assert_eq!(session.world(), &expected_world);
+    assert_eq!(session.preview(), &expected_world);
+    assert!(session.pending().is_empty());
+    assert_eq!(session.reports().len(), 1);
+    assert_eq!(stages.len(), usize::from(TurnStage::COUNT));
+    assert_eq!(stages.first(), Some(&TurnStage::Commands));
+    assert_eq!(stages.last(), Some(&TurnStage::Report));
+}
+
+/// Cash at the end of a month equals cash at the start plus operating cash
+/// flow, net borrowing and aircraft sales, minus aircraft purchases.
+fn assert_cash_balances(before: i64, report: &TurnReport) {
+    let a = &report.airlines[PLAYER.index()];
+    assert_eq!(
+        a.cash_cents,
+        before + a.ledger.cash_flow() + a.net_borrowing_cents + a.aircraft_sales_cents - a.aircraft_purchases_cents,
+        "cash balance in {:?}",
+        report.date
+    );
+}
+
+#[test]
+fn bought_aircraft_are_paid_and_delivered() {
+    let data = data();
+    let terms = &data.rules.fleet;
+    let n150 = type_id("N150");
+    let price = data.aircraft_type(n150).list_price_cents;
+    let deposit = (price as f64 * terms.purchase_deposit_share).round() as i64;
+
+    let mut session = Session::new(m1_world(), PLAYER, Vec::new());
+    let cash_before = session.world().airlines[0].cash_cents;
+    let applied = session
+        .submit(
+            data,
+            Command::BuyAircraft {
+                airline: PLAYER,
+                aircraft_type: n150,
+            },
+        )
+        .unwrap()
+        .clone();
+    let id = applied.new_aircraft.unwrap();
+    assert_eq!(session.preview().airlines[0].cash_cents, cash_before - deposit);
+
+    let report = session.end_turn(data, &mut |_| {}).clone();
+    assert_eq!(report.airlines[0].aircraft_purchases_cents, deposit);
+    assert_cash_balances(cash_before, &report);
+
+    for _ in 1..terms.purchase_delivery_turns {
+        let before = session.world().airlines[0].cash_cents;
+        let report = session.end_turn(data, &mut |_| {}).clone();
+        assert_cash_balances(before, &report);
+        assert!(matches!(
+            session.world().aircraft[id.index()].status,
+            AircraftStatus::OnOrder { .. }
+        ));
+    }
+    let before = session.world().airlines[0].cash_cents;
+    let report = session.end_turn(data, &mut |_| {}).clone();
+    assert_cash_balances(before, &report);
+    assert_eq!(report.airlines[0].aircraft_purchases_cents, price - deposit);
+    assert!(report.events.contains(&TurnEvent::AircraftDelivered { aircraft: id }));
+    assert!(report.events.contains(&TurnEvent::PurchaseBalancePaid {
+        aircraft: id,
+        cents: price - deposit
+    }));
+    assert_eq!(session.world().aircraft[id.index()].status, AircraftStatus::Active);
+}
+
+#[test]
+fn buying_needs_the_deposit_in_cash() {
+    let data = data();
+    let mut world = m1_world();
+    world.airlines[0].cash_cents = 1;
+    let mut session = Session::new(world, PLAYER, Vec::new());
+    let error = session
+        .submit(
+            data,
+            Command::BuyAircraft {
+                airline: PLAYER,
+                aircraft_type: type_id("N150"),
+            },
+        )
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        SessionError::Command(CommandError::NotEnoughCash { .. })
+    ));
+}
+
+#[test]
+fn selling_books_proceeds_and_the_loss() {
+    let data = data();
+    let world = m1_world();
+    // The M1 fleet owns its N150s; sell one that is not needed after closing its routes.
+    let owned = world
+        .aircraft
+        .iter()
+        .find(|a| matches!(a.ownership, sim_core::world::Ownership::Owned { .. }))
+        .unwrap();
+    let id: AircraftId = owned.id;
+    let book = match owned.ownership {
+        sim_core::world::Ownership::Owned { book_value_cents } => book_value_cents,
+        sim_core::world::Ownership::DryLease { .. } => unreachable!(),
+    };
+    let mut session = Session::new(world.clone(), PLAYER, Vec::new());
+    // Free the aircraft: close every route of its type.
+    for route in world
+        .open_routes(PLAYER)
+        .filter(|r| r.aircraft_type == owned.aircraft_type)
+    {
+        session.submit(data, Command::CloseRoute { route: route.id }).unwrap();
+    }
+    let cash_before = session.world().airlines[0].cash_cents;
+    session.submit(data, Command::SellAircraft { aircraft: id }).unwrap();
+    let proceeds = sim_core::command::sale_proceeds_cents(book, data);
+    assert_eq!(session.preview().airlines[0].cash_cents, cash_before + proceeds);
+    let report = session.end_turn(data, &mut |_| {}).clone();
+    assert_eq!(report.airlines[0].aircraft_sales_cents, proceeds);
+    assert_eq!(report.airlines[0].ledger.aircraft_sale_loss_cents, book - proceeds);
+    assert_cash_balances(cash_before, &report);
+    assert_eq!(session.world().aircraft[id.index()].status, AircraftStatus::Gone);
+
+    // Sold aircraft cannot be sold again.
+    let error = session
+        .submit(data, Command::SellAircraft { aircraft: id })
+        .unwrap_err();
+    assert!(matches!(error, SessionError::Command(CommandError::UnknownAircraft(_))));
+}
+
+#[test]
+fn estimates_react_to_fares_and_change_nothing() {
+    let data = data();
+    let world = m1_world();
+    let route = first_route(&world);
+    let session = Session::new(world.clone(), PLAYER, Vec::new());
+    let (_, min, max) = sim_core::command::fare_band(world.routes[route.index()].distance_km, data);
+
+    let cheap = session
+        .estimate(
+            data,
+            &Command::SetBaseFare {
+                route,
+                base_fare_cents: min,
+            },
+            Some(route),
+        )
+        .unwrap();
+    let dear = session
+        .estimate(
+            data,
+            &Command::SetBaseFare {
+                route,
+                base_fare_cents: max,
+            },
+            Some(route),
+        )
+        .unwrap();
+    assert_eq!(cheap.route_before, dear.route_before);
+    let (cheap_after, dear_after) = (cheap.route_after.unwrap(), dear.route_after.unwrap());
+    assert!(cheap_after.passengers >= dear_after.passengers);
+    assert_eq!(session.world(), &world);
+    assert_eq!(session.preview(), &world);
+
+    // The same estimate twice gives the same numbers.
+    let again = session
+        .estimate(
+            data,
+            &Command::SetBaseFare {
+                route,
+                base_fare_cents: min,
+            },
+            Some(route),
+        )
+        .unwrap();
+    assert_eq!(again, cheap);
+
+    let error = session
+        .estimate(
+            data,
+            &Command::SetBaseFare {
+                route,
+                base_fare_cents: max + 1,
+            },
+            Some(route),
+        )
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        SessionError::Command(CommandError::FareOutOfBand { .. })
+    ));
+}
+
+#[test]
+fn sandbox_start_takes_the_players_choices() {
+    let data = data();
+    let scenario = sandbox();
+    let choices = StartChoices {
+        airline_name: Some("  Test Air ".into()),
+        home_base: Some(airport("SIN")),
+    };
+    let world = scenario.build_world_with(data, 99, &choices).unwrap();
+    assert_eq!(world.airlines[0].name, "Test Air");
+    assert_eq!(world.airlines[0].home_base, airport("SIN"));
+    assert_eq!(world.seed, 99);
+    assert!(world.routes.is_empty());
+
+    // M1 has fixed starting routes, so it refuses custom choices.
+    let m1 = Scenario::from_toml("m1_europe.toml", M1_TOML).unwrap();
+    assert!(matches!(
+        m1.build_world_with(data, 1, &choices),
+        Err(ScenarioError::CustomStartNotAllowed)
+    ));
+}
+
+#[test]
+fn queries_describe_a_new_network() {
+    let data = data();
+    let choices = StartChoices {
+        airline_name: None,
+        home_base: Some(airport("SIN")),
+    };
+    let world = sandbox().build_world_with(data, 5, &choices).unwrap();
+    let mut session = Session::new(world, PLAYER, Vec::new());
+
+    let market = query::market_info(session.preview(), data, PLAYER, airport("SIN"), airport("KUL")).unwrap();
+    assert!(market.problem.is_none(), "{:?}", market.problem);
+    assert!(market.demand_out > 0 && market.demand_back > 0);
+    assert!(market.min_fare_cents < market.suggested_fare_cents);
+    let n150 = type_id("N150");
+    let fit = market.types.iter().find(|t| t.aircraft_type == n150).unwrap();
+    assert!(fit.in_range && fit.round_trips_per_aircraft_per_week > 0);
+
+    let estimate = session
+        .estimate(
+            data,
+            &Command::OpenRoute {
+                airline: PLAYER,
+                origin: airport("SIN"),
+                destination: airport("KUL"),
+                aircraft_type: n150,
+                weekly_round_trips: 14,
+                base_fare_cents: None,
+            },
+            None,
+        )
+        .unwrap();
+    assert!(estimate.route_before.is_none());
+    assert!(estimate.route_after.unwrap().passengers > 0);
+
+    let applied = session
+        .submit(
+            data,
+            Command::OpenRoute {
+                airline: PLAYER,
+                origin: airport("SIN"),
+                destination: airport("KUL"),
+                aircraft_type: n150,
+                weekly_round_trips: 14,
+                base_fare_cents: None,
+            },
+        )
+        .unwrap()
+        .clone();
+    let route = applied.new_route.unwrap();
+    assert!(session.pending_charges_cents() > 0);
+
+    let rows = query::route_list(session.preview(), data, PLAYER, session.reports().last());
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].scheduled_round_trips, 14);
+    assert!(rows[0].is_ramping_up);
+    assert!(rows[0].last_month.is_none());
+
+    let market = query::market_info(session.preview(), data, PLAYER, airport("KUL"), airport("SIN")).unwrap();
+    assert_eq!(market.existing_route, Some(route));
+    assert_eq!(market.problem, Some(CommandError::DuplicateRoute(route)));
+
+    let schedule = query::schedule(session.preview(), data, PLAYER);
+    assert_eq!(schedule.aircraft.len(), 3);
+    assert!(schedule.unscheduled.is_empty());
+    let legs: usize = schedule.aircraft.iter().map(|a| a.legs.len()).sum();
+    assert_eq!(legs, 28);
+    for row in &schedule.aircraft {
+        for pair in row.legs.windows(2) {
+            assert!(pair[0].arrival_minute <= pair[1].departure_minute, "legs overlap");
+            assert_eq!(pair[0].to_code, pair[1].from_code, "legs connect");
+        }
+    }
+
+    let fleet = query::fleet(session.preview(), data, PLAYER);
+    assert_eq!(fleet.len(), 3);
+    assert!(
+        fleet
+            .iter()
+            .all(|f| f.return_penalty_cents.is_some() && f.sale_proceeds_cents.is_none())
+    );
+
+    let overview = query::company_overview(session.preview(), data, PLAYER, session.pending_charges_cents()).unwrap();
+    assert_eq!(overview.open_routes, 1);
+    assert_eq!(overview.active_aircraft, 3);
+
+    session.end_turn(data, &mut |_| {});
+    let report = query::monthly_report(session.world(), data, PLAYER, &session.reports()[0]).unwrap();
+    assert_eq!(report.routes.len(), 1);
+    assert!(report.passengers > 0);
+    assert_eq!(report.totals.profit_cents, report.ledger.profit());
+    let detail = query::route_detail(session.preview(), data, PLAYER, route, session.reports()).unwrap();
+    assert_eq!(detail.history.len(), 1);
+    assert!(detail.row.last_month.is_some());
+    assert_eq!(query::history(session.reports(), PLAYER).len(), 1);
+}
+
+#[test]
+fn reports_and_errors_round_trip_through_json() {
+    let data = data();
+    let world = m1_world();
+    let route = first_route(&world);
+    let mut copy = world.clone();
+    let report = advance_month(
+        &mut copy,
+        data,
+        &[
+            Command::SetProtection {
+                route,
+                protection_bp: 20000,
+            },
+            Command::Borrow {
+                airline: PLAYER,
+                amount_cents: 0,
+            },
+            Command::CloseRoute { route: RouteId(9999) },
+        ],
+    );
+    let json = serde_json::to_string(&report).unwrap();
+    let back: TurnReport = serde_json::from_str(&json).unwrap();
+    assert_eq!(back, report);
+    let commands = serde_json::to_string(&Command::SellAircraft {
+        aircraft: AircraftId(3),
+    })
+    .unwrap();
+    assert_eq!(commands, r#"{"type":"sell_aircraft","aircraft":3}"#);
+}

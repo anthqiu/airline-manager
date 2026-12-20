@@ -214,6 +214,9 @@ pub struct FleetRules {
     pub early_return_penalty_share: f64,
     pub depreciation_years: u32,
     pub residual_share: f64,
+    pub purchase_delivery_turns: u32,
+    pub purchase_deposit_share: f64,
+    pub resale_discount: f64,
 }
 
 /// Finance rules (`[finance]`).
@@ -371,6 +374,12 @@ impl Rules {
             self.fleet.depreciation_years >= 1 && (0.0..=1.0).contains(&self.fleet.residual_share),
             "fleet",
             "depreciation_years must be >= 1 and residual_share within 0..=1",
+        )?;
+        check(
+            (0.0..=1.0).contains(&self.fleet.purchase_deposit_share)
+                && (0.0..=1.0).contains(&self.fleet.resale_discount),
+            "fleet",
+            "purchase_deposit_share and resale_discount must be within 0..=1",
         )?;
         check(
             self.finance.bankruptcy_after_negative_turns >= 1,

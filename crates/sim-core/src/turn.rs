@@ -22,7 +22,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::booking::{FlightInput, book_flight, settle_month};
+use serde::{Deserialize, Serialize};
+
+use crate::booking::{FlightInput, book_flight, settle_month, settle_month_expected};
 use crate::calendar::departures_in_month;
 use crate::command::{Charge, Command, apply};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand, ramp_up_factor};
@@ -55,6 +57,54 @@ fn bucket_fares(base_fare_cents: i64, data: &GameData) -> [i64; 4] {
         .map(|multiplier| (base_fare_cents as f64 * multiplier).round() as i64)
 }
 
+/// A stage of the turn pipeline, reported to progress callbacks just before
+/// the stage runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum TurnStage {
+    /// Stage 1: apply the submitted commands.
+    Commands,
+    /// Stage 2: AI decisions.
+    AiDecisions,
+    /// Stage 3: events and the internal economy.
+    Environment,
+    /// Stage 4: deliveries and lease renewals.
+    FleetChanges,
+    /// Stage 5: expand weekly rotations to the month.
+    ScheduleExpansion,
+    /// Stage 6: market demand.
+    Demand,
+    /// Stage 7: share allocation and booking.
+    ShareAndBooking,
+    /// Stage 8: operations (delays, cancellations).
+    Operations,
+    /// Stage 9: costs, revenue and cash.
+    Finance,
+    /// Stage 10: periodic checks and the report.
+    Report,
+}
+
+impl TurnStage {
+    /// Number of stages.
+    pub const COUNT: u8 = 10;
+
+    /// One-based position of the stage in the pipeline.
+    pub fn number(self) -> u8 {
+        self as u8 + 1
+    }
+}
+
+/// Whether a month is simulated for real or as a quick estimate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SimMode {
+    /// The real turn: demand noise and no-shows are drawn at random.
+    Live,
+    /// Expected values: no demand noise, expected no-shows. Used by
+    /// [`crate::estimate`]; the result is never stored in a save.
+    Expected,
+}
+
 /// Simulates one month and advances the world's calendar.
 ///
 /// # Arguments
@@ -69,6 +119,33 @@ fn bucket_fares(base_fare_cents: i64, data: &GameData) -> [i64; 4] {
 /// # Determinism
 /// Same world, data and commands give a bit-identical world and report.
 pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -> TurnReport {
+    run_month(world, data, commands, SimMode::Live, &mut |_| {})
+}
+
+/// [`advance_month`] with a callback that is told each stage just before it runs.
+///
+/// The callback cannot change the simulation; the shell uses it to show
+/// progress while a turn is being settled.
+///
+/// # Determinism
+/// Same as [`advance_month`]: the callback does not affect the result.
+pub fn advance_month_with_progress(
+    world: &mut World,
+    data: &GameData,
+    commands: &[Command],
+    progress: &mut dyn FnMut(TurnStage),
+) -> TurnReport {
+    run_month(world, data, commands, SimMode::Live, progress)
+}
+
+/// The turn pipeline shared by real turns and quick estimates.
+pub(crate) fn run_month(
+    world: &mut World,
+    data: &GameData,
+    commands: &[Command],
+    mode: SimMode,
+    progress: &mut dyn FnMut(TurnStage),
+) -> TurnReport {
     let rules = &data.rules;
     let date = world.date;
     let turn = date.turn_index();
@@ -78,7 +155,13 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
     let mut ledgers = vec![Ledger::default(); airline_count];
 
     // Stage 1: commands.
+    progress(TurnStage::Commands);
     let cash_before: Vec<i64> = world.airlines.iter().map(|a| a.cash_cents).collect();
+    // Capital cash flows for the report. Deposits and sale proceeds move cash
+    // when the command is applied; balances due on delivery move it in stage 9.
+    let mut purchases = vec![0i64; airline_count];
+    let mut sales = vec![0i64; airline_count];
+    let mut balances_due = vec![0i64; airline_count];
     let mut outcomes = Vec::with_capacity(commands.len());
     for command in commands {
         match apply(world, data, command) {
@@ -89,6 +172,15 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
                         Charge::LeaseReturnPenalty { airline, cents } => {
                             ledgers[airline.index()].lease_penalty_cents += cents
                         }
+                        Charge::AircraftDeposit { airline, cents } => purchases[airline.index()] += cents,
+                        Charge::AircraftSale {
+                            airline,
+                            proceeds_cents,
+                            loss_cents,
+                        } => {
+                            sales[airline.index()] += proceeds_cents;
+                            ledgers[airline.index()].aircraft_sale_loss_cents += loss_cents;
+                        }
                     }
                 }
                 outcomes.push(CommandOutcome::Applied { applied });
@@ -96,17 +188,21 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
             Err(error) => outcomes.push(CommandOutcome::Rejected { error }),
         }
     }
-    // Only Borrow and Repay move cash during stage 1.
+    // Borrow, Repay, aircraft deposits and aircraft sales move cash during
+    // stage 1; the borrowing part is what remains after the capital flows.
     let net_borrowing: Vec<i64> = world
         .airlines
         .iter()
         .zip(&cash_before)
-        .map(|(a, before)| a.cash_cents - before)
+        .enumerate()
+        .map(|(a, (airline, before))| airline.cash_cents - before + purchases[a] - sales[a])
         .collect();
 
-    // Stage 2: AI decisions (none in M1).
+    // Stage 2: AI decisions (none yet).
+    progress(TurnStage::AiDecisions);
 
     // Stage 3: environment.
+    progress(TurnStage::Environment);
     let mut environment_rng = stage_rng(world.seed, date.year, date.month, Stage::Environment);
     let volatility = world.settings.volatility;
     world
@@ -114,12 +210,24 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
         .step(turn, volatility, &rules.economy, &mut environment_rng);
 
     // Stage 4: fleet changes.
+    progress(TurnStage::FleetChanges);
     for aircraft in &mut world.aircraft {
-        if let AircraftStatus::OnOrder { delivery_turn } = aircraft.status
+        if let AircraftStatus::OnOrder {
+            delivery_turn,
+            balance_due_cents,
+        } = aircraft.status
             && delivery_turn <= turn
         {
             aircraft.status = AircraftStatus::Active;
             events.push(TurnEvent::AircraftDelivered { aircraft: aircraft.id });
+            if balance_due_cents > 0 {
+                purchases[aircraft.airline.index()] += balance_due_cents;
+                balances_due[aircraft.airline.index()] += balance_due_cents;
+                events.push(TurnEvent::PurchaseBalancePaid {
+                    aircraft: aircraft.id,
+                    cents: balance_due_cents,
+                });
+            }
         }
         if aircraft.status == AircraftStatus::Active
             && let Ownership::DryLease { lease_end_turn, .. } = &mut aircraft.ownership
@@ -135,6 +243,7 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
 
     // Stage 5: schedule expansion. Automatic aircraft get this month's
     // rotations; every available aircraft's weekly legs repeat over the month.
+    progress(TurnStage::ScheduleExpansion);
     for airline in 0..airline_count {
         if world.airlines[airline].bankrupt {
             continue;
@@ -179,6 +288,7 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
     }
 
     // Stage 6: demand, for every market at least one leg serves.
+    progress(TurnStage::Demand);
     let weeks = f64::from(days) / 7.0;
     let offer_of = |leg: &Leg| {
         let route = &world.routes[leg.route.index()];
@@ -223,7 +333,10 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
         };
         let estimate = monthly_demand(market, origin, destination, outside_ratio, &conditions, rules);
         let fare_ratio = average_fare_ratio(&offers, estimate.total(), rules);
-        let noise = libm::exp(sigma * crate::rng::standard_normal(&mut demand_rng) - 0.5 * sigma * sigma);
+        let noise = match mode {
+            SimMode::Live => libm::exp(sigma * crate::rng::standard_normal(&mut demand_rng) - 0.5 * sigma * sigma),
+            SimMode::Expected => 1.0,
+        };
         let demand = monthly_demand(market, origin, destination, fare_ratio, &conditions, rules).scaled(noise);
         market_demand.insert(market_id, demand);
 
@@ -242,6 +355,7 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
     }
 
     // Stage 7 (second half): booking, in route and direction order.
+    progress(TurnStage::ShareAndBooking);
     let mut booking_rng = stage_rng(world.seed, date.year, date.month, Stage::Booking);
     let mut settlements = Vec::with_capacity(legs.len());
     for (leg, demand) in legs.iter().zip(&leg_demand) {
@@ -262,19 +376,24 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
             &rules.booking,
         );
         let fares = bucket_fares(route.base_fare_cents, data);
-        settlements.push(settle_month(
-            &flight,
-            leg.departures,
-            leg.seats,
-            &fares,
-            &rules.booking,
-            &mut booking_rng,
-        ));
+        settlements.push(match mode {
+            SimMode::Live => settle_month(
+                &flight,
+                leg.departures,
+                leg.seats,
+                &fares,
+                &rules.booking,
+                &mut booking_rng,
+            ),
+            SimMode::Expected => settle_month_expected(&flight, leg.departures, leg.seats, &fares, &rules.booking),
+        });
     }
 
-    // Stage 8: operations (no delays or cancellations in M1).
+    // Stage 8: operations (no delays or cancellations yet).
+    progress(TurnStage::Operations);
 
     // Stage 9: finance.
+    progress(TurnStage::Finance);
     let fuel_index = world.economy.fuel_index;
     let mut route_ledgers: BTreeMap<RouteId, Ledger> = BTreeMap::new();
     let mut route_block_minutes: BTreeMap<RouteId, u64> = BTreeMap::new();
@@ -369,7 +488,7 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
         if airline.bankrupt {
             continue;
         }
-        airline.cash_cents += ledgers[a].cash_flow();
+        airline.cash_cents += ledgers[a].cash_flow() - balances_due[a];
         let s = &stats[a];
         let preset = airline.service_preset.rules(&rules.service);
         let denied_percent = if s.passengers + s.denied > 0 {
@@ -395,6 +514,7 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
     }
 
     // Stage 10: periodic checks, ageing, report.
+    progress(TurnStage::Report);
     for airline in world.airlines.iter_mut().filter(|a| !a.bankrupt) {
         if airline.cash_cents < 0 {
             airline.negative_cash_turns = airline.negative_cash_turns.saturating_add(1);
@@ -433,6 +553,8 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
                 airline: airline.id,
                 ledger: ledgers[a],
                 net_borrowing_cents: net_borrowing[a],
+                aircraft_purchases_cents: purchases[a],
+                aircraft_sales_cents: sales[a],
                 cash_cents: airline.cash_cents,
                 debt_cents: airline.debt_cents,
                 passengers: s.passengers,

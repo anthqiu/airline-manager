@@ -247,6 +247,12 @@ early_return_penalty_share = 0.5
 depreciation_years = 25
 # Residual value at the end of depreciation, as a fraction of list price. Range: 0.0..=1.0.
 residual_share = 0.1
+# Turns from ordering a new aircraft to delivery (gameplay doc: 12-36). Range: 0..=60.
+purchase_delivery_turns = 12
+# Share of the list price paid as a deposit when ordering; the rest is paid on delivery. Range: 0.0..=1.0.
+purchase_deposit_share = 0.2
+# Discount on book value when selling an owned aircraft. Range: 0.0..=1.0.
+resale_discount = 0.15
 
 # ---------------------------------------------------------------------------
 # Finance.

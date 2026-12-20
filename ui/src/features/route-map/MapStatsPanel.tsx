@@ -5,6 +5,7 @@ import type { DeterminismReport } from '../../bindings/DeterminismReport';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
 import { useFrameRate } from '../../hooks/useFrameRate';
 import { coreApi } from '../../services/coreApi';
+import { describeError } from '../../services/describeError';
 import type { MapProjection } from './RouteMap';
 
 /** Turns run by the determinism check; matches the CI check in `sim-cli`. */
@@ -52,7 +53,7 @@ export function MapStatsPanel({
     coreApi
       .runDeterminismCheck(DETERMINISM_TURNS)
       .then(setReport)
-      .catch((error: unknown) => setCheckError(String(error)))
+      .catch((error: unknown) => setCheckError(describeError(error)))
       .finally(() => setIsRunning(false));
   };
 

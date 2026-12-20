@@ -31,6 +31,7 @@ pub struct WorldSettings {
 /// A service preset applied to every route of an airline (gameplay design
 /// doc, "Service level and automation"). M1 uses one preset per airline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum ServicePreset {
     /// No frills, paid extras.
@@ -115,11 +116,20 @@ pub enum AircraftStatus {
     OnOrder {
         /// Turn index in which the aircraft joins the fleet.
         delivery_turn: u32,
+        /// Purchase price still to pay on delivery; 0 for leases. Unit: cents.
+        /// Omitted from the encoding when 0, so worlds without purchases hash
+        /// as they did before purchases existed.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        balance_due_cents: i64,
     },
     /// In the fleet and available for flying.
     Active,
     /// Returned to the lessor or sold; kept only so IDs stay dense.
     Gone,
+}
+
+fn is_zero(value: &i64) -> bool {
+    *value == 0
 }
 
 /// One aircraft.
@@ -149,7 +159,7 @@ impl Aircraft {
     pub fn is_available_at(&self, turn: u32) -> bool {
         match self.status {
             AircraftStatus::Active => true,
-            AircraftStatus::OnOrder { delivery_turn } => delivery_turn <= turn,
+            AircraftStatus::OnOrder { delivery_turn, .. } => delivery_turn <= turn,
             AircraftStatus::Gone => false,
         }
     }

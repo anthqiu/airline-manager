@@ -20,7 +20,7 @@
 //! `business_min_bucket` stop selling once the unprotected seats are gone.
 
 use rand_chacha::ChaCha8Rng;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::rng::standard_normal;
 use crate::rules::BookingRules;
@@ -126,7 +126,8 @@ pub fn book_flight(input: &FlightInput, rules: &BookingRules) -> FlightBookings 
 }
 
 /// A month of bookings, no-shows and boardings for one route direction.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct MonthSettlement {
     /// Tickets sold per bucket.
     pub sold: [u32; 4],
@@ -195,6 +196,34 @@ pub fn settle_month(
     rules: &BookingRules,
     rng: &mut ChaCha8Rng,
 ) -> MonthSettlement {
+    settle_with(flight, departures, seats, fares_cents, rules, || standard_normal(rng))
+}
+
+/// Settles a month like [`settle_month`] but with the expected number of
+/// no-shows instead of a random draw. Used by quick estimates.
+///
+/// # Determinism
+/// Draws no random numbers.
+pub fn settle_month_expected(
+    flight: &FlightBookings,
+    departures: u32,
+    seats: u32,
+    fares_cents: &[i64; 4],
+    rules: &BookingRules,
+) -> MonthSettlement {
+    settle_with(flight, departures, seats, fares_cents, rules, || 0.0)
+}
+
+/// Shared body of the two settlement functions; `deviate` supplies one
+/// standard normal value per bucket, in bucket order.
+fn settle_with(
+    flight: &FlightBookings,
+    departures: u32,
+    seats: u32,
+    fares_cents: &[i64; 4],
+    rules: &BookingRules,
+    mut deviate: impl FnMut() -> f64,
+) -> MonthSettlement {
     let n = f64::from(departures);
     let mut out = MonthSettlement::default();
     // Flooring each bucket keeps the month total at or below the authorized seats.
@@ -210,7 +239,7 @@ pub fn settle_month(
         let rate = rules.no_show_rate[bucket];
         let mean = sold * rate;
         let sd = libm::sqrt(sold * rate * (1.0 - rate));
-        let z = standard_normal(rng);
+        let z = deviate();
         let drawn = (mean + sd * z).round().clamp(0.0, sold);
         out.no_shows[bucket] = drawn as u32;
         shows += out.sold[bucket] - out.no_shows[bucket];

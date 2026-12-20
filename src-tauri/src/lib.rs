@@ -5,13 +5,16 @@
 //! simulation work on blocking worker threads so the UI stays responsive, and
 //! owns all IO. It contains no game rules: those live in `sim-core`.
 //!
-//! Until the game screens arrive in M2, the app shows the offline basemap
-//! with the starting scenario's route network and can run the
-//! cross-platform determinism check on that scenario.
+//! A game in progress is held in [`state::AppState`] as a
+//! `sim_core::session::Session`; commands queue player actions, queries read
+//! the screens' views, and saves go through `sim-save` into the platform
+//! data directory.
 
 #![warn(missing_docs)]
 
 mod commands;
+mod error;
+mod saves;
 mod state;
 
 use state::AppState;
@@ -27,7 +30,30 @@ pub fn run() {
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_build_info,
+            commands::list_scenarios,
+            commands::new_game,
             commands::get_route_network,
+            commands::list_airports,
+            commands::get_aircraft_catalog,
+            commands::get_overview,
+            commands::get_routes,
+            commands::get_route_detail,
+            commands::get_fleet,
+            commands::get_schedule,
+            commands::get_market,
+            commands::get_pending,
+            commands::submit_command,
+            commands::undo,
+            commands::redo,
+            commands::clear_pending,
+            commands::estimate,
+            commands::end_turn,
+            commands::get_report,
+            commands::get_history,
+            commands::save_game,
+            commands::list_saves,
+            commands::load_game,
+            commands::delete_save,
             commands::run_determinism_check,
         ])
         .run(tauri::generate_context!())

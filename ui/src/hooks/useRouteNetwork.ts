@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RouteNetwork } from '../bindings/RouteNetwork';
 import { coreApi } from '../services/coreApi';
+import { describeError } from '../services/describeError';
 
 /** Loading state returned by {@link useRouteNetwork}. */
 export type RouteNetworkState =
@@ -28,7 +29,7 @@ export function useRouteNetwork(): RouteNetworkState {
       })
       .catch((error: unknown) => {
         if (!isCancelled) {
-          setState({ status: 'error', message: String(error) });
+          setState({ status: 'error', message: describeError(error) });
         }
       });
     return () => {

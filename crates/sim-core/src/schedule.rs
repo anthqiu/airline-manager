@@ -84,7 +84,8 @@ pub enum RotationMode {
 }
 
 /// Why a manual rotation breaks the hard constraints.
-#[derive(Debug, Clone, PartialEq, Eq, Error, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Error, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RotationError {
     /// A departure time outside `0..10080`.
