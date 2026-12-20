@@ -23,7 +23,7 @@ use sha2::{Digest, Sha256};
 
 use crate::airport::Airport;
 use crate::error::DataError;
-use crate::geo::{great_circle_arc, great_circle_km};
+use crate::geo::{WEB_MERCATOR_MAX_LAT_DEG, great_circle_arc, great_circle_km, split_at_latitude_limit};
 use crate::ids::{AirportId, RouteId};
 use crate::rng::{Stage, below, stage_rng, standard_normal};
 use crate::view::{AirportMarker, RouteArc, RouteNetwork};
@@ -359,10 +359,13 @@ impl PrototypeWorld {
                 origin: r.origin,
                 destination: r.destination,
                 distance_km: r.distance_km,
-                path: great_circle_arc(
-                    airports[r.origin.index()].position,
-                    airports[r.destination.index()].position,
-                    arc_step_km,
+                path_parts: split_at_latitude_limit(
+                    &great_circle_arc(
+                        airports[r.origin.index()].position,
+                        airports[r.destination.index()].position,
+                        arc_step_km,
+                    ),
+                    WEB_MERCATOR_MAX_LAT_DEG,
                 ),
             })
             .collect();

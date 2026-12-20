@@ -1,4 +1,4 @@
-import type { FeatureCollection, LineString, Point } from 'geojson';
+import type { FeatureCollection, MultiLineString, Point } from 'geojson';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
 
 /** Properties of a route feature on the map. */
@@ -33,7 +33,7 @@ export type AirportFeatureProperties = {
  * @returns One line feature per route and one point feature per airport.
  */
 export function routeNetworkToGeoJson(network: RouteNetwork): {
-  routes: FeatureCollection<LineString, RouteFeatureProperties>;
+  routes: FeatureCollection<MultiLineString, RouteFeatureProperties>;
   airports: FeatureCollection<Point, AirportFeatureProperties>;
 } {
   const codeById = new Map(network.airports.map((a) => [a.id, a.iataCode]));
@@ -43,7 +43,7 @@ export function routeNetworkToGeoJson(network: RouteNetwork): {
       features: network.routes.map((route) => ({
         type: 'Feature',
         id: route.id,
-        geometry: { type: 'LineString', coordinates: route.path },
+        geometry: { type: 'MultiLineString', coordinates: route.pathParts },
         properties: {
           id: route.id,
           origin: codeById.get(route.origin) ?? '?',

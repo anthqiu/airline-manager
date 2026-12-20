@@ -23,7 +23,10 @@ destination: AirportId,
  */
 distanceKm: number, 
 /**
- * Arc points as `[lon_deg, lat_deg]`, with longitudes unwrapped across
- * the antimeridian (see [`crate::geo::great_circle_arc`]).
+ * Arc as one or more parts of `[lon_deg, lat_deg]` points, with
+ * longitudes unwrapped across the antimeridian (see
+ * [`crate::geo::great_circle_arc`]). A route over a pole has two parts,
+ * cut where it leaves the latitudes a Web Mercator map can show (see
+ * [`crate::geo::split_at_latitude_limit`]).
  */
-path: Array<[number, number]>, };
+pathParts: Array<Array<[number, number]>>, };

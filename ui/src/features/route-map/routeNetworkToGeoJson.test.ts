@@ -13,9 +13,11 @@ const network: RouteNetwork = {
       origin: 0,
       destination: 3,
       distanceKm: 314,
-      path: [
-        [1, 2],
-        [3, 4],
+      pathParts: [
+        [
+          [1, 2],
+          [3, 4],
+        ],
       ],
     },
   ],
@@ -27,8 +29,10 @@ describe('routeNetworkToGeoJson', () => {
     expect(routes.features).toHaveLength(1);
     expect(routes.features[0].id).toBe(7);
     expect(routes.features[0].geometry.coordinates).toEqual([
-      [1, 2],
-      [3, 4],
+      [
+        [1, 2],
+        [3, 4],
+      ],
     ]);
     expect(routes.features[0].properties).toMatchObject({ origin: 'AAA', destination: 'BBB' });
     expect(airports.features.map((f) => f.geometry.coordinates)).toEqual([

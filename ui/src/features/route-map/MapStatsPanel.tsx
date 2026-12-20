@@ -40,7 +40,10 @@ export function MapStatsPanel({
   const [report, setReport] = useState<DeterminismReport | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
-  const arcPoints = network.routes.reduce((sum, route) => sum + route.path.length, 0);
+  const arcPoints = network.routes.reduce(
+    (sum, route) => sum + route.pathParts.reduce((n, part) => n + part.length, 0),
+    0,
+  );
 
   const handleRunCheck = () => {
     setIsRunning(true);

@@ -9,6 +9,13 @@ use serde::{Deserialize, Serialize};
 /// Mean Earth radius used for all distances, in kilometres.
 pub const EARTH_RADIUS_KM: f64 = 6371.0;
 
+/// Highest latitude a Web Mercator map can show, in degrees.
+///
+/// Map renderers that tile in Web Mercator (MapLibre, also in its globe view)
+/// clamp anything beyond this latitude to it, so a line through the polar cap
+/// would be drawn as a ring around the cap edge instead of crossing it.
+pub const WEB_MERCATOR_MAX_LAT_DEG: f64 = 85.051_128_779_806_59;
+
 /// A point on the globe in decimal degrees.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LatLon {
@@ -129,6 +136,56 @@ pub fn great_circle_arc(a: LatLon, b: LatLon, step_km: f64) -> Vec<[f64; 2]> {
     points
 }
 
+/// Splits a sampled line where it leaves the latitude band `±max_lat_deg`.
+///
+/// Parts beyond the band are dropped, and each part inside it ends exactly on
+/// the band edge, so a route over the pole is drawn up to the polar cap and
+/// resumes on the far side. Use [`WEB_MERCATOR_MAX_LAT_DEG`] for maps.
+///
+/// # Arguments
+/// * `points` - Line as `[lon_deg, lat_deg]`, e.g. from [`great_circle_arc`].
+/// * `max_lat_deg` - Band limit in degrees, > 0.
+///
+/// # Returns
+/// Zero or more parts, each with at least two points, in input order.
+///
+/// # Determinism
+/// Linear interpolation only; no RNG.
+pub fn split_at_latitude_limit(points: &[[f64; 2]], max_lat_deg: f64) -> Vec<Vec<[f64; 2]>> {
+    let inside = |p: &[f64; 2]| p[1].abs() <= max_lat_deg;
+    // Point where segment p-q crosses the band edge on q's side.
+    let crossing = |p: &[f64; 2], q: &[f64; 2]| {
+        let edge = max_lat_deg.copysign(if inside(q) { p[1] } else { q[1] });
+        let t = (edge - p[1]) / (q[1] - p[1]);
+        [round_1e4(p[0] + (q[0] - p[0]) * t), edge]
+    };
+
+    let mut parts: Vec<Vec<[f64; 2]>> = Vec::new();
+    let mut current: Vec<[f64; 2]> = Vec::new();
+    for (i, point) in points.iter().enumerate() {
+        let prev = i.checked_sub(1).map(|j| &points[j]);
+        match (prev, inside(point)) {
+            (None, true) => current.push(*point),
+            (None, false) => {}
+            (Some(prev), true) => {
+                if !inside(prev) {
+                    current.push(crossing(prev, point));
+                }
+                current.push(*point);
+            }
+            (Some(prev), false) => {
+                if inside(prev) {
+                    current.push(crossing(prev, point));
+                    parts.push(std::mem::take(&mut current));
+                }
+            }
+        }
+    }
+    parts.push(current);
+    parts.retain(|part| part.len() >= 2);
+    parts
+}
+
 fn round_1e4(value: f64) -> f64 {
     libm::round(value * 1e4) / 1e4
 }
@@ -177,6 +234,34 @@ mod tests {
         }
         let last = arc.last().unwrap();
         assert!((last[0] - (SFO.lon_deg + 360.0)).abs() < 1e-3);
+    }
+
+    #[test]
+    fn polar_route_is_split_at_the_mercator_limit() {
+        // Seattle to a point beyond the North Pole: the arc passes ~89.6 N.
+        let sea = LatLon {
+            lat_deg: 47.449,
+            lon_deg: -122.309,
+        };
+        let far = LatLon {
+            lat_deg: 40.0,
+            lon_deg: 60.0,
+        };
+        let arc = great_circle_arc(sea, far, 100.0);
+        assert!(arc.iter().any(|p| p[1] > WEB_MERCATOR_MAX_LAT_DEG));
+        let parts = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+        assert_eq!(parts.len(), 2);
+        for part in &parts {
+            assert!(part.iter().all(|p| p[1] <= WEB_MERCATOR_MAX_LAT_DEG));
+        }
+        assert_eq!(parts[0].last().map(|p| p[1]), Some(WEB_MERCATOR_MAX_LAT_DEG));
+        assert_eq!(parts[1].first().map(|p| p[1]), Some(WEB_MERCATOR_MAX_LAT_DEG));
+    }
+
+    #[test]
+    fn line_inside_the_band_is_unchanged() {
+        let arc = great_circle_arc(LHR, JFK, 100.0);
+        assert_eq!(split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG), vec![arc]);
     }
 
     #[test]
