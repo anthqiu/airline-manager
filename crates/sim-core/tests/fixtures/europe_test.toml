@@ -1,8 +1,10 @@
-# M1 test scenario: one airline, one region (Europe), no AI.
+# Test fixture: the M1 Europe network, one airline, one region, no AI.
 #
-# Used by `sim-cli run` and the determinism tests to exercise demand, share,
-# booking and finance over 60 turns. Airline name is fictional. Money is in
-# cents. Airports and aircraft types are referenced by their codes.
+# Not shipped with the game (the playable reference scenario is
+# data/scenarios/us_east_hubs.toml). The sim-core and sim-save tests use it
+# because their assertions depend on its small, hand-made fleet and network.
+# Airline name is fictional. Money is in cents. Airports and aircraft types
+# are referenced by their codes.
 
 name = "M1 Europe test network"
 description = "A Berlin-based airline with 18 routes; the script opens, resizes and closes routes and leases aircraft."

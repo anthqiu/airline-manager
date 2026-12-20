@@ -30,7 +30,7 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const M1_TOML: &str = include_str!("../../../data/scenarios/m1_europe.toml");
+const M1_TOML: &str = include_str!("fixtures/europe_test.toml");
 const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
 
 fn data() -> &'static GameData {
@@ -39,7 +39,7 @@ fn data() -> &'static GameData {
 }
 
 fn m1_world() -> World {
-    let scenario = Scenario::from_toml("m1_europe.toml", M1_TOML).unwrap();
+    let scenario = Scenario::from_toml("europe_test.toml", M1_TOML).unwrap();
     scenario.build_world(data(), scenario.seed).unwrap()
 }
 
@@ -500,7 +500,7 @@ fn sandbox_start_takes_the_players_choices() {
     assert!(world.routes.is_empty());
 
     // M1 has fixed starting routes, so it refuses custom choices.
-    let m1 = Scenario::from_toml("m1_europe.toml", M1_TOML).unwrap();
+    let m1 = Scenario::from_toml("europe_test.toml", M1_TOML).unwrap();
     assert!(matches!(
         m1.build_world_with(data, 1, &choices),
         Err(ScenarioError::CustomStartNotAllowed)

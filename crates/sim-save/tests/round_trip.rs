@@ -17,14 +17,14 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const M1_TOML: &str = include_str!("../../../data/scenarios/m1_europe.toml");
+const M1_TOML: &str = include_str!("../../sim-core/tests/fixtures/europe_test.toml");
 
 fn save_of(session: &Session) -> SaveGame {
     SaveGame {
         meta: SaveMeta {
             format_version: FORMAT_VERSION,
             app_version: "test".into(),
-            scenario: "m1_europe".into(),
+            scenario: "europe_test".into(),
             airline_name: session.world().airlines[0].name.clone(),
             date: session.world().date,
             seed: session.world().seed,
@@ -40,7 +40,7 @@ fn save_of(session: &Session) -> SaveGame {
 #[test]
 fn a_loaded_game_plays_on_identically() {
     let data = GameData::load(&SOURCES).unwrap();
-    let scenario = Scenario::from_toml("m1_europe.toml", M1_TOML).unwrap();
+    let scenario = Scenario::from_toml("europe_test.toml", M1_TOML).unwrap();
     let world = scenario.build_world(&data, scenario.seed).unwrap();
     let mut session = Session::new(world, PLAYER, Vec::new());
     for _ in 0..6 {
@@ -64,7 +64,7 @@ fn a_loaded_game_plays_on_identically() {
 
     let meta = read_meta(&path).unwrap();
     assert_eq!(meta.date, session.world().date);
-    assert_eq!(meta.scenario, "m1_europe");
+    assert_eq!(meta.scenario, "europe_test");
     let loaded = read_save(&path).unwrap();
     assert_eq!(loaded.world, *session.world());
     assert_eq!(loaded.reports, session.reports());
@@ -92,7 +92,7 @@ fn damaged_and_foreign_files_are_rejected() {
     assert!(read_save(&path).is_err());
 
     let data = GameData::load(&SOURCES).unwrap();
-    let scenario = Scenario::from_toml("m1_europe.toml", M1_TOML).unwrap();
+    let scenario = Scenario::from_toml("europe_test.toml", M1_TOML).unwrap();
     let session = Session::new(scenario.build_world(&data, 1).unwrap(), PLAYER, Vec::new());
     let path = dir.path().join("future.airsave");
     write_save(&path, &save_of(&session)).unwrap();

@@ -31,14 +31,14 @@ const SCENARIOS: [(&str, &str, &str); 2] = [
         include_str!("../../data/scenarios/sandbox_start.toml"),
     ),
     (
-        "m1_europe",
-        "m1_europe.toml",
-        include_str!("../../data/scenarios/m1_europe.toml"),
+        "us_east_hubs",
+        "us_east_hubs.toml",
+        include_str!("../../data/scenarios/us_east_hubs.toml"),
     ),
 ];
 
 /// The scenario the determinism check and the empty-state map use.
-pub const REFERENCE_SCENARIO: &str = "m1_europe";
+pub const REFERENCE_SCENARIO: &str = "us_east_hubs";
 
 /// A scenario as listed on the new-game screen.
 #[derive(Debug, Clone, Serialize, TS)]

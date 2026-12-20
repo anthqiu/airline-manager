@@ -20,12 +20,12 @@ vi.mock('../../services/coreApi', () => ({
         defaultAirlineName: 'Horizon Air Lines',
       },
       {
-        key: 'm1_europe',
-        name: 'Europe',
+        key: 'us_east_hubs',
+        name: 'US East',
         description: 'Fixed start',
         customStart: false,
         defaultHomeBase: 0,
-        defaultAirlineName: 'Euro',
+        defaultAirlineName: 'Aurora',
       },
     ]),
     listAirports: vi.fn(async () => [
@@ -82,11 +82,11 @@ describe('NewGameForm', () => {
 
   it('sends no choices for a fixed scenario', async () => {
     renderForm();
-    fireEvent.click(await screen.findByRole('radio', { name: /Europe/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /US East/ }));
     expect(screen.queryByRole('searchbox')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
     await waitFor(() =>
-      expect(coreApi.newGame).toHaveBeenLastCalledWith('m1_europe', {
+      expect(coreApi.newGame).toHaveBeenLastCalledWith('us_east_hubs', {
         airlineName: null,
         homeBase: null,
       }),

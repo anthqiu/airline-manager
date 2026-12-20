@@ -251,7 +251,7 @@ impl Scenario {
     /// Parses a scenario file.
     ///
     /// # Arguments
-    /// * `file` - File name for error messages, e.g. `m1_europe.toml`.
+    /// * `file` - File name for error messages, e.g. `us_east_hubs.toml`.
     /// * `text` - File contents.
     ///
     /// # Errors
