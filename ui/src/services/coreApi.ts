@@ -21,6 +21,7 @@ import type { RouteRow } from '../bindings/RouteRow';
 import type { SaveSummary } from '../bindings/SaveSummary';
 import type { ScenarioSummary } from '../bindings/ScenarioSummary';
 import type { ScheduleView } from '../bindings/ScheduleView';
+import type { ShellInfo } from '../bindings/ShellInfo';
 import type { StartChoices } from '../bindings/StartChoices';
 import type { TurnProgress } from '../bindings/TurnProgress';
 
@@ -183,6 +184,11 @@ export const coreApi = {
   /** Deletes a save file. */
   deleteSave(fileName: string): Promise<void> {
     return invoke('delete_save', { fileName });
+  },
+
+  /** @returns How the native window is set up, or `null` if the shell has not finished starting. */
+  getShellInfo(): Promise<ShellInfo | null> {
+    return invoke('get_shell_info');
   },
 
   /**

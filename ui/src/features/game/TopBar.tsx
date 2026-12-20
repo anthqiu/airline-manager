@@ -4,6 +4,7 @@ import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import { useEndTurn, usePending, usePendingActions } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
+import { useShellStore } from '../../stores/shellStore';
 import { useUiStore } from '../../stores/uiStore';
 import { formatMoney } from '../../utils/format';
 import { PendingPanel } from './PendingPanel';
@@ -28,13 +29,15 @@ export function TopBar({ overview }: TopBarProps) {
   const leaveGame = useUiStore((s) => s.leaveGame);
   const [isPendingOpen, setIsPendingOpen] = useState(false);
   const [isSaveOpen, setIsSaveOpen] = useState(false);
+  // Under the macOS overlay title bar, the top bar is where the window is dragged.
+  const dragRegion = useShellStore((s) => s.shell.overlayTitleBar) ? true : undefined;
   const [isLeaving, setIsLeaving] = useState(false);
   const pendingCount = pending.data?.commands.length ?? 0;
   const cashAfter = overview.cashCents - overview.pendingChargesCents;
 
   return (
-    <header className="top-bar">
-      <div className="airline">
+    <header className="top-bar" data-tauri-drag-region={dragRegion}>
+      <div className="airline" data-tauri-drag-region={dragRegion}>
         <strong>{overview.name}</strong>
         <span>{t('common:gameDate', overview.date)}</span>
       </div>

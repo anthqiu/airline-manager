@@ -9,15 +9,21 @@
 //! `sim_core::session::Session`; commands queue player actions, queries read
 //! the screens' views, and saves go through `sim-save` into the platform
 //! data directory.
+//!
+//! The main window and its native look (window material, title bar) are set
+//! up in [`native`].
 
 #![warn(missing_docs)]
 
 mod commands;
 mod error;
+mod native;
 mod saves;
 mod state;
 
 use state::AppState;
+use tauri::Manager;
+use tauri_plugin_window_state::StateFlags;
 
 /// Builds and runs the Tauri application.
 ///
@@ -27,7 +33,19 @@ use state::AppState;
 pub fn run() {
     #[allow(clippy::expect_used)]
     tauri::Builder::default()
+        .plugin(
+            // Restore size, position and maximised state, but never show the
+            // window early: `native` shows it once the page has loaded.
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .build(),
+        )
         .manage(AppState::default())
+        .setup(|app| {
+            let shell = native::create_main_window(app)?;
+            app.manage(shell);
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::get_build_info,
             commands::list_scenarios,
@@ -54,6 +72,7 @@ pub fn run() {
             commands::list_saves,
             commands::load_game,
             commands::delete_save,
+            native::get_shell_info,
             commands::run_determinism_check,
         ])
         .run(tauri::generate_context!())

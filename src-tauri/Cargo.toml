@@ -21,9 +21,15 @@ serde_json.workspace = true
 sim-core = { workspace = true, features = ["ts"] }
 sim-save.workspace = true
 tauri = { version = "2.13", features = [] }
+# Remembers window size, position and maximised state between runs.
+tauri-plugin-window-state = "2.4"
 thiserror.workspace = true
 tracing.workspace = true
 ts-rs.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# Mica window backdrop on Windows 11.
+window-vibrancy = "0.8"
 
 [lints]
 workspace = true
