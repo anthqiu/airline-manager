@@ -104,7 +104,7 @@ to their airports.
 | File | Use |
 | --- | --- |
 | `sandbox_start.toml` | Default new game: three leased aircraft, no routes, any home base. |
-| `m1_europe.toml` | M1 test network used by `sim-cli run`, the determinism tests and the app's determinism check; also playable. |
+| `us_east_hubs.toml` | Reference scenario: a large airline with hubs at JFK, IAD and BOS flying 130 routes over 1000 km to world top-100 airports. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
 
 ## Save files (`.airsave`)
 

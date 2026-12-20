@@ -17,7 +17,10 @@ pub const BASE_DATA: DataSources<'static> = DataSources {
 
 /// Embedded scenarios: file name and contents.
 pub const SCENARIOS: &[(&str, &str)] = &[
-    ("m1_europe.toml", include_str!("../../../data/scenarios/m1_europe.toml")),
+    (
+        "us_east_hubs.toml",
+        include_str!("../../../data/scenarios/us_east_hubs.toml"),
+    ),
     (
         "sandbox_start.toml",
         include_str!("../../../data/scenarios/sandbox_start.toml"),

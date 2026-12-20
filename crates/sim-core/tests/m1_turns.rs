@@ -1,5 +1,6 @@
 //! Integration tests of the M1 turn pipeline on the real base data and the
-//! `m1_europe` scenario.
+//! `europe_test` fixture (`tests/fixtures/europe_test.toml`), a small
+//! hand-made network whose size the assertions below depend on.
 //!
 //! * Determinism: 60 turns give the recorded final state hash on every
 //!   platform (CI runs this test on each target).
@@ -38,9 +39,9 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const SCENARIO_TOML: &str = include_str!("../../../data/scenarios/m1_europe.toml");
+const SCENARIO_TOML: &str = include_str!("fixtures/europe_test.toml");
 
-/// Final state hash after 60 turns of `m1_europe` with its default seed.
+/// Final state hash after 60 turns of `europe_test` with its default seed.
 const EXPECTED_FINAL_HASH: &str = "4bcdd60aac2f1a4efbd51baf188d7fe6965608c9b6ef186b1dc1e69f4ca39bf9";
 
 fn data() -> &'static GameData {
@@ -49,7 +50,7 @@ fn data() -> &'static GameData {
 }
 
 fn scenario() -> Scenario {
-    Scenario::from_toml("m1_europe.toml", SCENARIO_TOML).unwrap()
+    Scenario::from_toml("europe_test.toml", SCENARIO_TOML).unwrap()
 }
 
 /// Runs the scenario with its script, returning the world and every report.

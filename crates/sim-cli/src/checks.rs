@@ -6,7 +6,7 @@
 //! numeric baselines of the gameplay design doc ("Economic baselines"): break-
 //! even load factor 70-75%, net margin target 5-8%, fuel about 25% of costs,
 //! narrowbody utilisation 6 (beginner) to 12 (extreme) block hours a day. The
-//! bands are wider than the targets because the M1 scenario is not tuned for
+//! bands are wider than the targets because the reference scenario is not tuned for
 //! a specific difficulty.
 
 use std::ops::RangeInclusive;

@@ -46,7 +46,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<RunArgs, String>
         return Err(USAGE.into());
     }
     let mut run = RunArgs {
-        scenario: "m1_europe".into(),
+        scenario: "us_east_hubs".into(),
         turns: 60,
         seed: None,
         csv: None,

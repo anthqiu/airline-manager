@@ -1,0 +1,918 @@
+# US East hub network: a large airline with three hubs on the US East Coast.
+#
+# The reference scenario: used by `sim-cli run`, the determinism check in CI
+# and the app, and playable from the start screen. The airline flies from New
+# York JFK, Washington Dulles and Boston Logan to airports in the world top 100
+# (the map's "world top" tier) that are more than 1000 km away. Frequencies and
+# aircraft types were sized to each market's demand at about an 80% load
+# factor; top-100 airports whose demand from the US East Coast cannot fill two
+# weekly widebody round trips are left for the player to open. Airline name is
+# fictional. Money is in cents. Airports and aircraft types are referenced by
+# their codes.
+
+name = "US East hub network"
+description = "A large airline with hubs at New York JFK, Washington Dulles and Boston: 130 routes to the world's busiest airports and 194 aircraft."
+# Default master seed. Range: any u64.
+seed = 20261220
+# Economic swings: "none", "mild" or "severe".
+volatility = "mild"
+bankruptcy_enabled = true
+
+[airline]
+name = "Aurora Atlantic Airways"
+# IATA code of the home base (the main hub; Dulles and Boston are hubs too,
+# since aircraft are stationed wherever their routes start).
+home_base = "JFK"
+# Starting cash and debt. Unit: cents.
+cash_cents = 150000000000
+debt_cents = 50000000000
+# Service preset of new routes by class ("low_cost", "standard" or "premium");
+# see [service.route_class] in rules.toml for the distance limits.
+service_defaults = { regional = "standard", continental = "standard", long_haul = "premium" }
+
+# Starting fleet: a few spares above what the schedule needs. age_months is
+# the age at the start of the game; lease_turns_remaining applies to dry
+# leases only. Mixed ages spread the lease ends over the years.
+# Narrowbodies for the domestic, Mexico, Canada and northern South America routes.
+[[fleet]]
+aircraft_type = "B38M"
+count = 40
+ownership = "owned"
+age_months = 84
+
+[[fleet]]
+aircraft_type = "B38M"
+count = 30
+ownership = "dry_lease"
+age_months = 36
+lease_turns_remaining = 60
+
+[[fleet]]
+aircraft_type = "B38M"
+count = 22
+ownership = "dry_lease"
+age_months = 12
+lease_turns_remaining = 96
+
+[[fleet]]
+aircraft_type = "A21N"
+count = 9
+ownership = "owned"
+age_months = 72
+
+[[fleet]]
+aircraft_type = "A21N"
+count = 12
+ownership = "dry_lease"
+age_months = 24
+lease_turns_remaining = 84
+
+# Long-range narrowbodies for the thinner transatlantic and South America routes.
+[[fleet]]
+aircraft_type = "A21N-XLR"
+count = 20
+ownership = "dry_lease"
+age_months = 12
+lease_turns_remaining = 96
+
+[[fleet]]
+aircraft_type = "A21N-XLR"
+count = 18
+ownership = "dry_lease"
+age_months = 6
+lease_turns_remaining = 120
+
+# Widebodies for the big transatlantic, Asia and Middle East routes.
+[[fleet]]
+aircraft_type = "B789"
+count = 20
+ownership = "owned"
+age_months = 108
+
+[[fleet]]
+aircraft_type = "B789"
+count = 22
+ownership = "dry_lease"
+age_months = 48
+lease_turns_remaining = 72
+
+# Ultra-long-haul, for Singapore.
+[[fleet]]
+aircraft_type = "A35K"
+count = 1
+ownership = "owned"
+age_months = 36
+
+# Starting network. Each route is flown in both directions; weekly_round_trips
+# is per week. Fares default to the suggested fare.
+
+# --- New York JFK: the main gateway, with long-haul flights to most of the world top 100 (61 routes) ---
+
+[[routes]]
+origin = "JFK"
+destination = "ORD"
+aircraft_type = "A21N"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "JFK"
+destination = "HND"
+aircraft_type = "B789"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "JFK"
+destination = "CDG"
+aircraft_type = "B789"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "JFK"
+destination = "IST"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "MAD"
+aircraft_type = "B789"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "JFK"
+destination = "LAX"
+aircraft_type = "A21N"
+weekly_round_trips = 19
+
+[[routes]]
+origin = "JFK"
+destination = "DFW"
+aircraft_type = "A21N"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "JFK"
+destination = "PVG"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "JFK"
+destination = "ATL"
+aircraft_type = "A21N"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "JFK"
+destination = "ICN"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "MIA"
+aircraft_type = "A21N"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "JFK"
+destination = "DEN"
+aircraft_type = "B38M"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "JFK"
+destination = "SIN"
+aircraft_type = "A35K"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "CAN"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "RUH"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "IAH"
+aircraft_type = "A21N"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "JFK"
+destination = "TPE"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "PEK"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "KIX"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "FRA"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "GRU"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "FCO"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "BER"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "CAI"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "EZE"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "JFK"
+destination = "GIG"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "BCN"
+aircraft_type = "B789"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "JFK"
+destination = "SFO"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "JFK"
+destination = "LAS"
+aircraft_type = "B38M"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "JFK"
+destination = "KWI"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "PHX"
+aircraft_type = "B38M"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "JFK"
+destination = "JED"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "SCL"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "ESB"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "SVO"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "ATH"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "AMS"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "TLV"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "DOH"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "BOG"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "JFK"
+destination = "MSP"
+aircraft_type = "B38M"
+weekly_round_trips = 20
+
+[[routes]]
+origin = "JFK"
+destination = "VIE"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "SEA"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "JFK"
+destination = "TSN"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "LED"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "LIM"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "STL"
+aircraft_type = "B38M"
+weekly_round_trips = 19
+
+[[routes]]
+origin = "JFK"
+destination = "BRU"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "GDL"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "JFK"
+destination = "CPH"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "IKA"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "MXP"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "DMM"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "PUS"
+aircraft_type = "B789"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "JFK"
+destination = "PDX"
+aircraft_type = "B38M"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "JFK"
+destination = "YVR"
+aircraft_type = "B38M"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "JFK"
+destination = "LIS"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "BUD"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "JFK"
+destination = "DUB"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+# --- Washington Dulles (34 routes) ---
+
+[[routes]]
+origin = "IAD"
+destination = "HND"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "CDG"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "IST"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "IAD"
+destination = "MAD"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "LAX"
+aircraft_type = "B38M"
+weekly_round_trips = 16
+
+[[routes]]
+origin = "IAD"
+destination = "DFW"
+aircraft_type = "B38M"
+weekly_round_trips = 15
+
+[[routes]]
+origin = "IAD"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "IAD"
+destination = "MIA"
+aircraft_type = "B38M"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "IAD"
+destination = "DEN"
+aircraft_type = "B38M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "IAD"
+destination = "IAH"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "FRA"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "FCO"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "BER"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAD"
+destination = "EZE"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "IAD"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "BCN"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "SFO"
+aircraft_type = "B38M"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "IAD"
+destination = "LAS"
+aircraft_type = "B38M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAD"
+destination = "PHX"
+aircraft_type = "B38M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "IAD"
+destination = "SVO"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "AMS"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "BOG"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAD"
+destination = "MSP"
+aircraft_type = "B38M"
+weekly_round_trips = 12
+
+[[routes]]
+origin = "IAD"
+destination = "VIE"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "SEA"
+aircraft_type = "B38M"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "IAD"
+destination = "STL"
+aircraft_type = "B38M"
+weekly_round_trips = 12
+
+[[routes]]
+origin = "IAD"
+destination = "BRU"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "GDL"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAD"
+destination = "CPH"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "MXP"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "PDX"
+aircraft_type = "B38M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAD"
+destination = "YVR"
+aircraft_type = "B38M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAD"
+destination = "LIS"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "DUB"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 4
+
+# --- Boston Logan (35 routes) ---
+
+[[routes]]
+origin = "BOS"
+destination = "ORD"
+aircraft_type = "B38M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "BOS"
+destination = "HND"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "CDG"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "IST"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "MAD"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "LAX"
+aircraft_type = "B38M"
+weekly_round_trips = 13
+
+[[routes]]
+origin = "BOS"
+destination = "DFW"
+aircraft_type = "B38M"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "BOS"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "BOS"
+destination = "ATL"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "BOS"
+destination = "MIA"
+aircraft_type = "B38M"
+weekly_round_trips = 15
+
+[[routes]]
+origin = "BOS"
+destination = "DEN"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "BOS"
+destination = "DTW"
+aircraft_type = "B38M"
+weekly_round_trips = 15
+
+[[routes]]
+origin = "BOS"
+destination = "IAH"
+aircraft_type = "B38M"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "BOS"
+destination = "FRA"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "FCO"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "BER"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "BOS"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "BCN"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "SFO"
+aircraft_type = "B38M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "BOS"
+destination = "LAS"
+aircraft_type = "B38M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "BOS"
+destination = "PHX"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "BOS"
+destination = "SVO"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "AMS"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "MSP"
+aircraft_type = "B38M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "BOS"
+destination = "VIE"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "SEA"
+aircraft_type = "B38M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "BOS"
+destination = "STL"
+aircraft_type = "B38M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "BOS"
+destination = "CVG"
+aircraft_type = "B38M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "BOS"
+destination = "BRU"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "CPH"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "MXP"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "PDX"
+aircraft_type = "B38M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "BOS"
+destination = "YVR"
+aircraft_type = "B38M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "BOS"
+destination = "LIS"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "BOS"
+destination = "DUB"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+
+# Scripted player actions. turn counts the first month as turn 1.
+[[script]]
+turn = 12
+action = { type = "lease_aircraft", aircraft_type = "B38M", term_turns = 72 }
+
+[[script]]
+turn = 13
+action = { type = "open_route", origin = "JFK", destination = "SAN", aircraft_type = "B38M", weekly_round_trips = 7 }
+
+[[script]]
+turn = 18
+action = { type = "set_frequency", origin = "JFK", destination = "LAX", weekly_round_trips = 21 }
+
+[[script]]
+turn = 24
+action = { type = "set_overbooking", origin = "JFK", destination = "LHR", overbooking_bp = 500 }
+
+[[script]]
+turn = 30
+action = { type = "close_route", origin = "JFK", destination = "IKA" }
+
+[[script]]
+turn = 30
+action = { type = "open_route", origin = "IAD", destination = "SLC", aircraft_type = "B38M", weekly_round_trips = 5 }
