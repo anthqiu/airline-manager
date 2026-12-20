@@ -44,7 +44,7 @@ pub struct DemandRules {
     pub min_population_product: f64,
     pub short_haul_km: f64,
     pub short_haul_elasticity_factor: f64,
-    pub short_haul_demand_exponent: f64,
+    pub min_monthly_passengers: f64,
     pub growth_per_year: f64,
     pub noise_sigma: f64,
     pub ramp_up: Vec<f64>,
@@ -61,6 +61,8 @@ pub struct BusinessDemandRules {
     pub elasticity: f64,
     pub season_curve: String,
     pub economy_sensitivity: f64,
+    pub air_share_midpoint_km: f64,
+    pub air_share_width_km: f64,
 }
 
 /// Leisure segment demand rules (`[demand.leisure]`).
@@ -71,6 +73,8 @@ pub struct LeisureDemandRules {
     pub scale: f64,
     pub elasticity: f64,
     pub economy_sensitivity: f64,
+    pub air_share_midpoint_km: f64,
+    pub air_share_width_km: f64,
 }
 
 /// Market-share logit rules (`[share]`).
@@ -146,8 +150,8 @@ pub struct BookingRules {
 #[serde(deny_unknown_fields)]
 pub struct OpsRules {
     pub taxi_minutes: u32,
-    pub operating_day_minutes: u32,
-    pub schedule_efficiency: f64,
+    pub airport_open_minute: u32,
+    pub airport_close_minute: u32,
 }
 
 /// Unit costs (`[costs]`).
@@ -276,6 +280,11 @@ impl Rules {
             }
         };
         check(
+            self.ops.airport_open_minute < self.ops.airport_close_minute && self.ops.airport_close_minute <= 1440,
+            "ops.airport_open_minute",
+            "must satisfy open < close <= 1440",
+        )?;
+        check(
             (10.0..=1000.0).contains(&self.map.arc_step_km),
             "map.arc_step_km",
             "must be within 10..=1000",
@@ -290,6 +299,11 @@ impl Rules {
             d.ramp_up.iter().all(|r| (0.0..=1.0).contains(r)),
             "demand.ramp_up",
             "entries must be within 0..=1",
+        )?;
+        check(
+            d.business.air_share_width_km >= 1.0 && d.leisure.air_share_width_km >= 1.0,
+            "demand.*.air_share_width_km",
+            "must be >= 1",
         )?;
         check(
             d.business.elasticity <= 0.0 && d.leisure.elasticity <= 0.0,
@@ -347,14 +361,6 @@ impl Rules {
             b.default_overbooking_bp <= b.max_overbooking_bp && b.default_protection_bp <= 10000,
             "booking.default_*_bp",
             "defaults must be within their maxima",
-        )?;
-        check(
-            self.ops.operating_day_minutes > 0
-                && self.ops.operating_day_minutes <= 1440
-                && self.ops.schedule_efficiency > 0.0
-                && self.ops.schedule_efficiency <= 1.0,
-            "ops",
-            "operating_day_minutes must be 1..=1440 and schedule_efficiency within (0, 1]",
         )?;
         check(
             self.service_score.brand_window_months >= 1,

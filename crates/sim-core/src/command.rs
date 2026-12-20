@@ -12,7 +12,7 @@ use thiserror::Error;
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
-use crate::schedule::pool_usage;
+use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::world::{Aircraft, AircraftStatus, Ownership, Route, ServicePreset, World};
 
 /// A change requested by a player or an AI.
@@ -27,7 +27,7 @@ pub enum Command {
         origin: AirportId,
         /// Second airport.
         destination: AirportId,
-        /// Aircraft type pool that flies the route.
+        /// Aircraft type that flies the route.
         aircraft_type: AircraftTypeId,
         /// Round trips per week (at least 1).
         weekly_round_trips: u16,
@@ -46,7 +46,8 @@ pub enum Command {
         /// Round trips per week (at least 1).
         weekly_round_trips: u16,
     },
-    /// Moves a route to another aircraft type pool.
+    /// Moves a route to another aircraft type. Manual rotations that use
+    /// the route go back to automatic planning.
     SetRouteAircraftType {
         /// The route.
         route: RouteId,
@@ -94,6 +95,18 @@ pub enum Command {
         airline: AirlineId,
         /// The new preset.
         preset: ServicePreset,
+    },
+    /// Gives an aircraft a manual weekly rotation.
+    SetRotation {
+        /// The aircraft.
+        aircraft: AircraftId,
+        /// The legs, in any order; see [`check_rotation`] for the constraints.
+        legs: Vec<RotationLeg>,
+    },
+    /// Hands an aircraft's rotation back to the automatic planner.
+    SetAutoRotation {
+        /// The aircraft.
+        aircraft: AircraftId,
     },
     /// Borrows money within the airline's credit limit.
     Borrow {
@@ -156,16 +169,17 @@ pub enum CommandError {
     /// A frequency of zero round trips per week.
     #[error("weekly round trips must be at least 1")]
     ZeroFrequency,
-    /// The type pool cannot fly all its routes after the change.
-    #[error("the {aircraft_type:?} pool needs {required} min/week but has {available}")]
-    PoolOverCapacity {
-        /// The pool's type.
-        aircraft_type: AircraftTypeId,
-        /// Weekly minutes needed.
-        required: u32,
-        /// Weekly minutes available.
-        available: u32,
+    /// After the change the airline's aircraft cannot fly all its routes' round trips.
+    #[error("not enough aircraft: {round_trips} weekly round trips of route {route:?} fit no rotation")]
+    NotEnoughAircraft {
+        /// The first route that cannot be fully flown.
+        route: RouteId,
+        /// Round trips per week left out.
+        round_trips: u32,
     },
+    /// A manual rotation breaks a scheduling constraint.
+    #[error("invalid rotation: {0}")]
+    InvalidRotation(RotationError),
     /// A fare outside the allowed band around the suggested fare.
     #[error("fare {fare_cents} is outside {min_cents}..={max_cents}")]
     FareOutOfBand {
@@ -247,7 +261,7 @@ pub fn validate(world: &World, data: &GameData, command: &Command) -> Result<(),
 pub fn apply(world: &mut World, data: &GameData, command: &Command) -> Result<Applied, CommandError> {
     let mut next = world.clone();
     let applied = apply_unchecked(&mut next, data, command)?;
-    check_pools(&next, data, command)?;
+    check_schedule(&next, data, command)?;
     *world = next;
     Ok(applied)
 }
@@ -309,26 +323,43 @@ fn check_fare(fare_cents: i64, distance_km: u32, data: &GameData) -> Result<(), 
     }
 }
 
-/// Rejects commands that leave an airline's type pools short of aircraft.
-fn check_pools(world: &World, data: &GameData, command: &Command) -> Result<(), CommandError> {
+/// Rejects commands after which the planner cannot fly every round trip.
+fn check_schedule(world: &World, data: &GameData, command: &Command) -> Result<(), CommandError> {
     let airline = match command {
         Command::OpenRoute { airline, .. } => *airline,
         Command::SetFrequency { route, .. } | Command::SetRouteAircraftType { route, .. } => {
             world.routes[route.index()].airline
         }
-        Command::ReturnAircraft { aircraft } => world.aircraft[aircraft.index()].airline,
+        Command::ReturnAircraft { aircraft }
+        | Command::SetRotation { aircraft, .. }
+        | Command::SetAutoRotation { aircraft } => world.aircraft[aircraft.index()].airline,
         _ => return Ok(()),
     };
-    for (aircraft_type, usage) in pool_usage(world, data, airline) {
-        if !usage.fits() {
-            return Err(CommandError::PoolOverCapacity {
-                aircraft_type,
-                required: usage.required_minutes_per_week,
-                available: usage.available_minutes_per_week,
-            });
+    match plan_airline(world, data, airline).unscheduled.into_iter().next() {
+        Some((route, round_trips)) => Err(CommandError::NotEnoughAircraft { route, round_trips }),
+        None => Ok(()),
+    }
+}
+
+/// Puts aircraft whose manual rotation uses `route` back on automatic planning.
+fn reset_rotations_using(world: &mut World, route: RouteId) {
+    for aircraft in &mut world.aircraft {
+        if aircraft.rotation_mode == RotationMode::Manual && aircraft.rotation.iter().any(|l| l.route == route) {
+            aircraft.rotation_mode = RotationMode::Auto;
+            aircraft.rotation.clear();
         }
     }
-    Ok(())
+}
+
+/// The aircraft, if it exists, has not left the fleet and its airline can act.
+fn fleet_aircraft(world: &World, id: AircraftId) -> Result<&Aircraft, CommandError> {
+    let aircraft = world
+        .aircraft
+        .get(id.index())
+        .filter(|a| a.status != AircraftStatus::Gone)
+        .ok_or(CommandError::UnknownAircraft(id))?;
+    active_airline(world, aircraft.airline)?;
+    Ok(aircraft)
 }
 
 fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Result<Applied, CommandError> {
@@ -403,6 +434,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         }
         Command::CloseRoute { route } => {
             open_route_mut(world, route)?.is_open = false;
+            reset_rotations_using(world, route);
         }
         Command::SetFrequency {
             route,
@@ -418,6 +450,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let r = open_route_mut(world, route)?;
             check_range(data, aircraft_type, r.distance_km)?;
             r.aircraft_type = aircraft_type;
+            reset_rotations_using(world, route);
         }
         Command::SetBaseFare { route, base_fare_cents } => {
             let r = open_route_mut(world, route)?;
@@ -466,17 +499,14 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 },
                 age_months: 0,
                 status: AircraftStatus::OnOrder { delivery_turn },
+                rotation_mode: RotationMode::Auto,
+                rotation: Vec::new(),
             });
             applied.new_aircraft = Some(id);
         }
         Command::ReturnAircraft { aircraft } => {
             let turn = world.date.turn_index();
-            let a = world
-                .aircraft
-                .get(aircraft.index())
-                .filter(|a| a.status != AircraftStatus::Gone)
-                .ok_or(CommandError::UnknownAircraft(aircraft))?;
-            active_airline(world, a.airline)?;
+            let a = fleet_aircraft(world, aircraft)?;
             let (rent, end) = match (a.ownership, a.status) {
                 (
                     Ownership::DryLease {
@@ -491,13 +521,29 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let months_left = i64::from(end.saturating_sub(turn));
             let penalty = (months_left as f64 * rent as f64 * rules.fleet.early_return_penalty_share).round() as i64;
             let airline = a.airline;
-            world.aircraft[aircraft.index()].status = AircraftStatus::Gone;
+            let gone = &mut world.aircraft[aircraft.index()];
+            gone.status = AircraftStatus::Gone;
+            gone.rotation_mode = RotationMode::Auto;
+            gone.rotation.clear();
             if penalty > 0 {
                 applied.charges.push(Charge::LeaseReturnPenalty {
                     airline,
                     cents: penalty,
                 });
             }
+        }
+        Command::SetRotation { aircraft, ref legs } => {
+            let a = fleet_aircraft(world, aircraft)?;
+            let sorted = check_rotation(world, data, a, legs).map_err(CommandError::InvalidRotation)?;
+            let a = &mut world.aircraft[aircraft.index()];
+            a.rotation_mode = RotationMode::Manual;
+            a.rotation = sorted;
+        }
+        Command::SetAutoRotation { aircraft } => {
+            fleet_aircraft(world, aircraft)?;
+            let a = &mut world.aircraft[aircraft.index()];
+            a.rotation_mode = RotationMode::Auto;
+            a.rotation.clear();
         }
         Command::SetServicePreset { airline, preset } => {
             active_airline(world, airline)?;

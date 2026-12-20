@@ -15,6 +15,7 @@ use crate::error::DataError;
 use crate::finance::{monthly_depreciation_cents, residual_value_cents};
 use crate::game_data::GameData;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use crate::schedule::RotationMode;
 use crate::world::{Aircraft, AircraftStatus, Airline, Ownership, ServicePreset, World, WorldSettings};
 
 /// A scenario file.
@@ -94,7 +95,7 @@ pub struct ScenarioRoute {
     pub origin: String,
     /// IATA code of the second airport.
     pub destination: String,
-    /// Type code of the pool that flies it.
+    /// Code of the aircraft type that flies it.
     pub aircraft_type: String,
     /// Round trips per week.
     pub weekly_round_trips: u16,
@@ -268,6 +269,8 @@ impl Scenario {
                     ownership,
                     age_months: entry.age_months,
                     status: AircraftStatus::Active,
+                    rotation_mode: RotationMode::Auto,
+                    rotation: Vec::new(),
                 });
             }
         }

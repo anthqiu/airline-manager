@@ -4,11 +4,13 @@
 //! and demand model", computed separately for business and leisure travel:
 //!
 //! ```text
-//! D = k * (Pa * Pb)^alpha * (Ia * Ib)^gamma / d^beta * air * index * S(m) * econ * growth * (p / p0)^elasticity
+//! D = k * (Pa * Pb)^alpha * (Ia * Ib)^gamma / d^beta * air(d) * index * S(m) * econ * growth * (p / p0)^elasticity
 //! ```
 //!
-//! `air` is [`short_haul_air_share`]: on short pairs most travellers take
-//! road or rail, an addition to the formula of the design doc.
+//! The gravity term counts intercity travel by every mode; `air(d)` is
+//! [`air_share`], the part of it that flies, per segment. This is an addition
+//! to the formula of the design doc: on short pairs most travellers take road
+//! or rail.
 //!
 //! The part that does not change month to month (everything up to `index`)
 //! is the [`Market`] baseline, built once when the game data loads. Each month
@@ -70,7 +72,8 @@ impl SegmentDemand {
 /// Builds every market between the given cities.
 ///
 /// A directional pair becomes a market when its distance lies within the
-/// rules' limits and its population product exceeds the threshold. Markets are
+/// rules' limits, its population product exceeds the threshold and its
+/// baseline demand reaches `min_monthly_passengers`. Markets are
 /// ordered by origin then destination city ID.
 ///
 /// # Determinism
@@ -93,10 +96,28 @@ pub fn build_markets(cities: &[City], rules: &Rules) -> Vec<Market> {
             }
             let gravity = libm::pow(population_product, d.population_exponent)
                 * libm::pow(origin.income_index * destination.income_index, d.income_exponent)
-                / libm::pow(distance_km, d.distance_exponent)
-                * short_haul_air_share(distance_km, rules);
+                / libm::pow(distance_km, d.distance_exponent);
             let business_index = libm::sqrt(origin.business_index * destination.business_index);
             let leisure_index = libm::sqrt(origin.tourism_index * destination.tourism_index);
+            let base_business = d.business.scale
+                * gravity
+                * business_index
+                * air_share(
+                    distance_km,
+                    d.business.air_share_midpoint_km,
+                    d.business.air_share_width_km,
+                );
+            let base_leisure = d.leisure.scale
+                * gravity
+                * leisure_index
+                * air_share(
+                    distance_km,
+                    d.leisure.air_share_midpoint_km,
+                    d.leisure.air_share_width_km,
+                );
+            if base_business + base_leisure < d.min_monthly_passengers {
+                continue;
+            }
             // Market count is bounded by cities^2, far below u32::MAX for any
             // data set the game can load.
             let id = MarketId(markets.len() as u32);
@@ -105,8 +126,8 @@ pub fn build_markets(cities: &[City], rules: &Rules) -> Vec<Market> {
                 origin: origin.id,
                 destination: destination.id,
                 distance_km,
-                base_business: d.business.scale * gravity * business_index,
-                base_leisure: d.leisure.scale * gravity * leisure_index,
+                base_business,
+                base_leisure,
                 reference_fare_cents: rules.reference_fare_cents(distance_km),
             });
         }
@@ -114,19 +135,22 @@ pub fn build_markets(cities: &[City], rules: &Rules) -> Vec<Market> {
     markets
 }
 
-/// Share of a short city pair's travel that goes by air rather than road or rail.
+/// Share of a city pair's intercity travel that goes by air.
 ///
-/// 1.0 from `short_haul_km` up; below it `(distance / short_haul_km)^exponent`.
+/// A logistic curve in distance: `1 / (1 + exp(-(d - midpoint) / width))`.
+///
+/// # Arguments
+/// * `distance_km` - Great-circle distance between the cities.
+/// * `midpoint_km` - Distance at which half of the travel flies.
+/// * `width_km` - Spread of the curve; must be positive.
+///
+/// # Returns
+/// A share in `(0, 1)`.
 ///
 /// # Determinism
-/// Uses `libm::pow`.
-pub fn short_haul_air_share(distance_km: f64, rules: &Rules) -> f64 {
-    let d = &rules.demand;
-    if distance_km >= d.short_haul_km || d.short_haul_km <= 0.0 {
-        1.0
-    } else {
-        libm::pow(distance_km / d.short_haul_km, d.short_haul_demand_exponent)
-    }
+/// Uses `libm::exp`.
+pub fn air_share(distance_km: f64, midpoint_km: f64, width_km: f64) -> f64 {
+    1.0 / (1.0 + libm::exp(-(distance_km - midpoint_km) / width_km))
 }
 
 /// The month-specific conditions [`monthly_demand`] needs.
@@ -262,6 +286,20 @@ mod tests {
     }
 
     #[test]
+    fn air_share_matches_the_survey_points() {
+        let rules = Rules::from_toml(RULES_TOML).unwrap();
+        let (b, l) = (&rules.demand.business, &rules.demand.leisure);
+        let leisure = |km| air_share(km, l.air_share_midpoint_km, l.air_share_width_km);
+        let business = |km| air_share(km, b.air_share_midpoint_km, b.air_share_width_km);
+        // Band midpoints: 500-749 mi = 1005 km, 1000-1499 mi = 2010 km, 750-1500 mi = 1810 km.
+        assert!((leisure(1005.0) - 0.34).abs() < 0.01);
+        assert!((leisure(2010.0) - 0.66).abs() < 0.01);
+        assert!((business(1005.0) - 0.64).abs() < 0.01);
+        assert!((business(1810.0) - 0.85).abs() < 0.01);
+        assert!(leisure(300.0) < 0.2 && leisure(8000.0) > 0.99);
+    }
+
+    #[test]
     fn markets_skip_pairs_that_are_too_close() {
         let rules = Rules::from_toml(RULES_TOML).unwrap();
         // 1 degree of longitude at the equator is about 111 km, below the 150 km minimum.
@@ -312,7 +350,7 @@ mod tests {
         };
         let base = at(1.0);
         let dearer = at(1.1);
-        // About 2200 km: long haul, so no short-haul factor.
+        // About 2200 km: long haul, so no short-haul elasticity factor.
         let expected = libm::pow(1.1, rules.demand.leisure.elasticity);
         assert!((dearer.leisure / base.leisure - expected).abs() < 1e-12);
         assert!(dearer.business < base.business);

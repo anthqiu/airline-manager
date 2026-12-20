@@ -79,7 +79,7 @@ pub struct RouteReport {
     pub origin: AirportId,
     /// Second airport.
     pub destination: AirportId,
-    /// Type pool flying the route.
+    /// Aircraft type flying the route.
     pub aircraft_type: AircraftTypeId,
     /// Outbound (index 0) and inbound (index 1) results.
     pub directions: [DirectionReport; 2],
@@ -137,14 +137,19 @@ pub enum TurnEvent {
         /// New last month of the lease (turn index).
         lease_end_turn: u32,
     },
-    /// A type pool had too few aircraft; its routes flew fewer departures.
-    PoolShort {
-        /// The airline.
-        airline: AirlineId,
-        /// The pool's type.
-        aircraft_type: AircraftTypeId,
-        /// Share of scheduled departures flown. Unit: basis points.
-        flown_bp: u32,
+    /// The planner could not fit all of a route's round trips onto aircraft;
+    /// the route flew fewer this month.
+    TripsNotScheduled {
+        /// The route.
+        route: RouteId,
+        /// Round trips per week left out.
+        round_trips: u32,
+    },
+    /// A manual rotation used a route that closed or changed aircraft type,
+    /// so the aircraft went back to automatic planning.
+    RotationReset {
+        /// The aircraft.
+        aircraft: AircraftId,
     },
     /// An airline ended the month with negative cash.
     NegativeCash {

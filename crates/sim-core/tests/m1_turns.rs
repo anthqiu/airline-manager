@@ -7,6 +7,8 @@
 //!   minus cash costs plus net borrowing.
 //! * Snapshots of the airline results, so any change in the numbers is
 //!   reviewed (`cargo insta review`).
+//! * Scheduling: every rotation the planner builds passes the hard
+//!   constraints, and manual rotations work alongside it.
 //! * Command validation on a live world.
 //!
 //! If you change data files or simulation maths on purpose, update
@@ -21,8 +23,11 @@ use proptest::prelude::*;
 use sim_core::command::{Command, CommandError, apply, fare_band, validate};
 use sim_core::game_data::{DataSources, GameData};
 use sim_core::ids::{AircraftId, RouteId};
-use sim_core::report::{CommandOutcome, TurnReport};
+use sim_core::report::{CommandOutcome, TurnEvent, TurnReport};
 use sim_core::scenario::{PLAYER, Scenario};
+use sim_core::schedule::{
+    Direction, MINUTES_PER_DAY, RotationError, RotationLeg, RotationMode, check_rotation, route_block_minutes,
+};
 use sim_core::turn::advance_month;
 use sim_core::world::{AircraftStatus, World};
 
@@ -36,7 +41,7 @@ const SOURCES: DataSources<'static> = DataSources {
 const SCENARIO_TOML: &str = include_str!("../../../data/scenarios/m1_europe.toml");
 
 /// Final state hash after 60 turns of `m1_europe` with its default seed.
-const EXPECTED_FINAL_HASH: &str = "381012c2000ca77655306b8f5999ce37684e8e9948218a0554c30cf8d4385baf";
+const EXPECTED_FINAL_HASH: &str = "1121b37acc94c4c88c3d5d3a5ae8e0c15bfb674da136e3ec36b25a8566fda8a7";
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -151,10 +156,10 @@ fn commands_are_validated_against_the_rules() {
         validate(&world, data, &open("HAM", "LIS", t72, 1)),
         Err(CommandError::OutOfRange { .. })
     ));
-    // The N180 pool is nearly full: another 40 weekly round trips do not fit.
+    // The N180 fleet is nearly full: another 40 weekly round trips do not fit.
     assert!(matches!(
         validate(&world, data, &open("BER", "OSL", n180, 40)),
-        Err(CommandError::PoolOverCapacity { .. })
+        Err(CommandError::NotEnoughAircraft { .. })
     ));
     assert!(validate(&world, data, &open("BER", "OSL", n180, 2)).is_ok());
     // Two London airports serve the same city.
@@ -190,17 +195,9 @@ fn commands_are_validated_against_the_rules() {
 }
 
 #[test]
-fn returning_a_lease_early_costs_a_penalty_and_frees_capacity_only_if_unused() {
+fn returning_a_lease_early_costs_a_penalty_unless_the_routes_need_the_aircraft() {
     let data = data();
     let mut world = scenario().build_world(data, 1).unwrap();
-    // Aircraft 0 is a leased N180; the N180 pool needs all five aircraft.
-    let ret = Command::ReturnAircraft {
-        aircraft: AircraftId(0),
-    };
-    assert!(matches!(
-        validate(&world, data, &ret),
-        Err(CommandError::PoolOverCapacity { .. })
-    ));
     // Owned aircraft (the N150s) cannot be returned.
     assert_eq!(
         validate(
@@ -212,17 +209,204 @@ fn returning_a_lease_early_costs_a_penalty_and_frees_capacity_only_if_unused() {
         ),
         Err(CommandError::NotReturnable(AircraftId(5)))
     );
-    // Closing Berlin-Lisbon frees enough pool time to return one N180.
-    let lisbon = world
-        .routes
-        .iter()
-        .find(|r| data.airport(r.destination).iata_code == "LIS")
-        .unwrap()
-        .id;
-    apply(&mut world, data, &Command::CloseRoute { route: lisbon }).unwrap();
-    let applied = apply(&mut world, data, &ret).unwrap();
+    // Aircraft 0 and 1 are leased N180s. The N180 routes fit on four of the
+    // five aircraft, so one can go back early, for a penalty.
+    let applied = apply(
+        &mut world,
+        data,
+        &Command::ReturnAircraft {
+            aircraft: AircraftId(0),
+        },
+    )
+    .unwrap();
     assert_eq!(applied.charges.len(), 1);
     assert_eq!(world.aircraft[0].status, AircraftStatus::Gone);
+    // A second one is needed.
+    assert!(matches!(
+        validate(
+            &world,
+            data,
+            &Command::ReturnAircraft {
+                aircraft: AircraftId(1)
+            }
+        ),
+        Err(CommandError::NotEnoughAircraft { .. })
+    ));
+}
+
+#[test]
+fn every_rotation_meets_the_hard_constraints_and_all_trips_are_flown() {
+    let data = data();
+    let scenario = scenario();
+    let mut world = scenario.build_world(data, 7).unwrap();
+    for _ in 0..36 {
+        let commands = scenario.commands_for_turn(&world, data).unwrap();
+        let report = advance_month(&mut world, data, &commands);
+        assert!(
+            !report
+                .events
+                .iter()
+                .any(|e| matches!(e, TurnEvent::TripsNotScheduled { .. })),
+            "{}: {:?}",
+            report.date,
+            report.events
+        );
+        for aircraft in world.aircraft.iter().filter(|a| !a.rotation.is_empty()) {
+            let checked = check_rotation(&world, data, aircraft, &aircraft.rotation);
+            assert_eq!(
+                checked.as_ref(),
+                Ok(&aircraft.rotation),
+                "{:?} in {}",
+                aircraft.id,
+                report.date
+            );
+        }
+        for route in &report.routes {
+            let target = u32::from(world.routes[route.route.index()].weekly_round_trips);
+            let days = report.date.days();
+            for direction in &route.directions {
+                assert_eq!(direction.departures, (target * days + 3) / 7, "{:?}", route.route);
+            }
+        }
+    }
+}
+
+/// A Berlin-Amsterdam round trip every day, leaving Berlin at 07:00 local time (06:00 UTC).
+fn daily_amsterdam_rotation(world: &World) -> (RouteId, Vec<RotationLeg>) {
+    let data = data();
+    let route = world
+        .routes
+        .iter()
+        .find(|r| data.airport(r.destination).iata_code == "AMS")
+        .unwrap();
+    let block = route_block_minutes(route, data) as u16;
+    let turnaround = data.aircraft_type(route.aircraft_type).min_turnaround_minutes as u16;
+    let mut legs = Vec::new();
+    for day in 0..7u16 {
+        let out = day * MINUTES_PER_DAY as u16 + 360;
+        legs.push(RotationLeg {
+            route: route.id,
+            direction: Direction::Out,
+            departure_minute: out,
+        });
+        legs.push(RotationLeg {
+            route: route.id,
+            direction: Direction::Back,
+            departure_minute: out + block + turnaround,
+        });
+    }
+    (route.id, legs)
+}
+
+#[test]
+fn manual_rotations_fly_alongside_the_planner() {
+    let data = data();
+    let mut world = scenario().build_world(data, 1).unwrap();
+    // Aircraft 0 is an N180, the type that flies Berlin-Amsterdam; the N180
+    // fleet has time to spare, so one aircraft can be dedicated to it.
+    let aircraft = AircraftId(0);
+    let (amsterdam, legs) = daily_amsterdam_rotation(&world);
+    apply(
+        &mut world,
+        data,
+        &Command::SetRotation {
+            aircraft,
+            legs: legs.clone(),
+        },
+    )
+    .unwrap();
+    assert_eq!(world.aircraft[0].rotation_mode, RotationMode::Manual);
+
+    let report = advance_month(&mut world, data, &[]);
+    assert!(
+        report
+            .events
+            .iter()
+            .all(|e| !matches!(e, TurnEvent::TripsNotScheduled { .. }))
+    );
+    // The manual aircraft flies exactly its legs; the planner flew the other 7 weekly round trips.
+    let mut sorted = legs;
+    sorted.sort();
+    assert_eq!(world.aircraft[0].rotation, sorted);
+    let amsterdam_report = report.routes.iter().find(|r| r.route == amsterdam).unwrap();
+    let target = u32::from(world.routes[amsterdam.index()].weekly_round_trips);
+    assert_eq!(
+        amsterdam_report.directions[0].departures,
+        (target * report.date.days() + 3) / 7
+    );
+    let auto_amsterdam_legs: usize = world
+        .aircraft
+        .iter()
+        .filter(|a| a.rotation_mode == RotationMode::Auto)
+        .map(|a| a.rotation.iter().filter(|l| l.route == amsterdam).count())
+        .sum();
+    assert_eq!(auto_amsterdam_legs, 2 * (target as usize - 7));
+
+    // Closing the route hands the aircraft back to the planner.
+    apply(&mut world, data, &Command::CloseRoute { route: amsterdam }).unwrap();
+    assert_eq!(world.aircraft[0].rotation_mode, RotationMode::Auto);
+    assert!(world.aircraft[0].rotation.is_empty());
+}
+
+#[test]
+fn manual_rotations_are_checked() {
+    let data = data();
+    let world = scenario().build_world(data, 1).unwrap();
+    let aircraft = AircraftId(0);
+    let (amsterdam, mut legs) = daily_amsterdam_rotation(&world);
+    let set = |legs: &[RotationLeg]| {
+        validate(
+            &world,
+            data,
+            &Command::SetRotation {
+                aircraft,
+                legs: legs.to_vec(),
+            },
+        )
+    };
+    assert!(set(&legs).is_ok());
+
+    // 01:00 UTC is 02:00 in Berlin, inside the night curfew.
+    let mut night = legs.clone();
+    night[0].departure_minute = 60;
+    night[1].departure_minute = 60 + 120;
+    assert!(matches!(
+        set(&night),
+        Err(CommandError::InvalidRotation(RotationError::Curfew { .. }))
+    ));
+
+    // Dropping a return leg leaves the aircraft in Amsterdam for the next departure from Berlin.
+    let mut broken = legs.clone();
+    broken.remove(1);
+    assert!(matches!(
+        set(&broken),
+        Err(CommandError::InvalidRotation(RotationError::NotConnected { .. }))
+    ));
+
+    // A return leg that leaves before the turnaround is done.
+    let block = route_block_minutes(&world.routes[amsterdam.index()], data) as u16;
+    legs[1].departure_minute = legs[0].departure_minute + block + 5;
+    assert!(matches!(
+        set(&legs),
+        Err(CommandError::InvalidRotation(RotationError::TurnaroundTooShort { .. }))
+    ));
+
+    // Berlin-Vienna is flown by the N150, not this N180.
+    let vienna = world
+        .routes
+        .iter()
+        .find(|r| data.airport(r.destination).iata_code == "VIE")
+        .unwrap()
+        .id;
+    let wrong_type = [RotationLeg {
+        route: vienna,
+        direction: Direction::Out,
+        departure_minute: 400,
+    }];
+    assert!(matches!(
+        set(&wrong_type),
+        Err(CommandError::InvalidRotation(RotationError::WrongAircraftType { .. }))
+    ));
 }
 
 proptest! {

@@ -14,6 +14,7 @@ use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId};
 use crate::rules::{ServicePresetRules, ServicePresets};
+use crate::schedule::{RotationLeg, RotationMode};
 
 /// Sandbox settings of one game. They can change during play through commands
 /// (not yet exposed in M1).
@@ -136,6 +137,11 @@ pub struct Aircraft {
     pub age_months: u32,
     /// Delivery status.
     pub status: AircraftStatus,
+    /// Whether the player or the planner sets the rotation.
+    pub rotation_mode: RotationMode,
+    /// Weekly rotation, sorted by departure time. Empty when the aircraft
+    /// does not fly (no routes for its type, or not yet delivered).
+    pub rotation: Vec<RotationLeg>,
 }
 
 impl Aircraft {
@@ -151,8 +157,9 @@ impl Aircraft {
 
 /// A commercial route: an airline flying between two airports in both directions.
 ///
-/// In M1 scheduling is semi-automatic: the player sets the weekly round trips
-/// and the aircraft type, and the type's pool of aircraft flies them.
+/// The player sets the weekly round trips and the aircraft type. Aircraft
+/// with manual rotations fly some of them; the planner in
+/// [`crate::schedule`] gives the rest to automatic aircraft of that type.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Route {
     /// Dense ID; equals the route's index in [`World::routes`].
@@ -175,7 +182,7 @@ pub struct Route {
     pub distance_km: u32,
     /// Aircraft type flying the route.
     pub aircraft_type: AircraftTypeId,
-    /// Round trips per week.
+    /// Round trips per week the airline wants to fly (the target for the planner).
     pub weekly_round_trips: u16,
     /// Economy base fare (bucket multiplier 1.0). Unit: cents.
     pub base_fare_cents: i64,

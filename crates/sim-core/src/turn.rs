@@ -23,17 +23,18 @@
 use std::collections::BTreeMap;
 
 use crate::booking::{FlightInput, book_flight, settle_month};
+use crate::calendar::departures_in_month;
 use crate::command::{Charge, Command, apply};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand, ramp_up_factor};
 use crate::finance::{
     Ledger, LegActivity, leg_ledger, monthly_depreciation_cents, monthly_interest_cents, residual_value_cents,
 };
 use crate::game_data::GameData;
-use crate::ids::{AircraftTypeId, AirlineId, MarketId, RouteId};
+use crate::ids::{AirlineId, MarketId, RouteId};
 use crate::market::{Offer, allocate, average_fare_ratio};
 use crate::report::{AirlineReport, CommandOutcome, DirectionReport, RouteReport, TurnEvent, TurnReport};
 use crate::rng::{Stage, stage_rng};
-use crate::schedule::{block_minutes, pool_usage, route_departures};
+use crate::schedule::{Direction, RotationMode, plan_airline, rotation_counts, route_block_minutes};
 use crate::world::{AircraftStatus, Ownership, World};
 
 /// What stage 5 decided for one route direction.
@@ -132,19 +133,30 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
         }
     }
 
-    // Stage 5: schedule expansion.
-    let mut pool_scale: BTreeMap<(AirlineId, AircraftTypeId), f64> = BTreeMap::new();
-    for airline in world.airlines.iter().filter(|a| !a.bankrupt) {
-        for (aircraft_type, usage) in pool_usage(world, data, airline.id) {
-            if !usage.fits() {
-                let scale = f64::from(usage.available_minutes_per_week) / f64::from(usage.required_minutes_per_week);
-                pool_scale.insert((airline.id, aircraft_type), scale);
-                events.push(TurnEvent::PoolShort {
-                    airline: airline.id,
-                    aircraft_type,
-                    flown_bp: (scale * 10000.0).floor() as u32,
-                });
+    // Stage 5: schedule expansion. Automatic aircraft get this month's
+    // rotations; every available aircraft's weekly legs repeat over the month.
+    for airline in 0..airline_count {
+        if world.airlines[airline].bankrupt {
+            continue;
+        }
+        let plan = plan_airline(world, data, AirlineId(airline as u32));
+        for (aircraft, rotation) in plan.rotations {
+            world.aircraft[aircraft.index()].rotation = rotation;
+        }
+        for (route, round_trips) in plan.unscheduled {
+            events.push(TurnEvent::TripsNotScheduled { route, round_trips });
+        }
+    }
+    let mut weekly: BTreeMap<(RouteId, Direction), u32> = BTreeMap::new();
+    for aircraft in &mut world.aircraft {
+        if world.airlines[aircraft.airline.index()].bankrupt || !aircraft.is_available_at(turn) {
+            if aircraft.rotation_mode == RotationMode::Auto {
+                aircraft.rotation.clear();
             }
+            continue;
+        }
+        for (key, count) in rotation_counts(&aircraft.rotation) {
+            *weekly.entry(key).or_default() += count;
         }
     }
     let mut legs: Vec<Leg> = Vec::new();
@@ -153,17 +165,13 @@ pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -
             continue;
         }
         let aircraft_type = data.aircraft_type(route.aircraft_type);
-        let scheduled = route_departures(route, days);
-        let departures = match pool_scale.get(&(route.airline, route.aircraft_type)) {
-            Some(scale) => (f64::from(scheduled) * scale).floor() as u32,
-            None => scheduled,
-        };
-        let block = block_minutes(route.distance_km, aircraft_type, rules.ops.taxi_minutes);
-        for market in [route.market_out, route.market_back] {
+        let block = route_block_minutes(route, data);
+        for (direction, market) in [(Direction::Out, route.market_out), (Direction::Back, route.market_back)] {
+            let per_week = weekly.get(&(route.id, direction)).copied().unwrap_or(0);
             legs.push(Leg {
                 route: route.id,
                 market,
-                departures,
+                departures: departures_in_month(per_week, days),
                 block_minutes: block,
                 seats: aircraft_type.seats_standard,
             });

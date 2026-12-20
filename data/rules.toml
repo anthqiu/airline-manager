@@ -7,16 +7,21 @@
 
 # ---------------------------------------------------------------------------
 # Demand: gravity model per directional city pair, split into two segments.
-# D = k * (Pa * Pb)^alpha * (Ia * Ib)^gamma / d^beta * index * S(m) * econ * (p / p0)^elasticity
+# D = k * (Pa * Pb)^alpha * (Ia * Ib)^gamma / d^beta * air(d) * index * S(m) * econ * (p / p0)^elasticity
 # P is population in millions, I the income index, d the great-circle distance in km.
+# The gravity term is total intercity travel; air(d) is the share of it that flies:
+# air(d) = 1 / (1 + exp(-(d - midpoint) / width)), one curve per segment, fitted to
+# the US National Household Travel Survey 2001 (share of long-distance trips by air
+# per one-way distance band: all trips 34% at 500-749 mi, 66% at 1000-1499 mi;
+# business trips 64% at 500-749 mi, 85% at 750-1500 mi).
 # ---------------------------------------------------------------------------
 [demand]
 # Exponent on the product of the two populations. Range: 0.1..=1.5.
 population_exponent = 0.55
 # Exponent on the product of the two income indices. Range: 0.0..=2.0.
 income_exponent = 0.8
-# Exponent on distance in the denominator. Range: 0.0..=2.0.
-distance_exponent = 0.6
+# Exponent on distance in the denominator (decay of total travel, all modes). Range: 0.0..=3.0.
+distance_exponent = 1.3
 # City pairs closer than this are not markets (no air demand). Unit: km. Range: 0..max_distance_km.
 min_distance_km = 150.0
 # City pairs further apart than this are not markets. Unit: km. Range: min_distance_km..=20038.
@@ -28,9 +33,10 @@ min_population_product = 0.01
 short_haul_km = 800.0
 # Multiplier on elasticity for short-haul pairs. Range: 1.0..=2.0.
 short_haul_elasticity_factor = 1.1
-# Below short_haul_km, air travel loses passengers to road and rail: demand is
-# multiplied by (distance / short_haul_km)^short_haul_demand_exponent. Range: 0.0..=3.0.
-short_haul_demand_exponent = 1.0
+# Pairs whose baseline demand (both segments, before season and price terms) is
+# below this are not markets. Keeps the market table small on the global map.
+# Unit: passengers per month. Range: >= 0.
+min_monthly_passengers = 20.0
 # Demand growth per in-game year applied to every market (sandbox setting default).
 # Unit: fraction per year. Range: -0.1..=0.2.
 growth_per_year = 0.02
@@ -43,22 +49,30 @@ ramp_up = [0.5, 0.75, 0.9]
 
 [demand.business]
 # Scale constant k of the business segment. Unit: passengers per month. Range: >= 0.
-scale = 45000.0
+scale = 13000000.0
 # Price elasticity of business demand (negative). Range: -5.0..=0.0.
 elasticity = -0.8
 # Season curve (from seasonality.csv) used for business demand in every city.
 season_curve = "business"
 # How strongly the business-cycle index moves this segment. 1.0 = fully. Range: 0.0..=2.0.
 economy_sensitivity = 1.0
+# Distance at which half of business travel flies. Unit: km. Range: 0..=5000.
+air_share_midpoint_km = 606.0
+# Width of the air-share curve: larger is flatter. Unit: km. Range: 50..=3000.
+air_share_width_km = 694.0
 
 [demand.leisure]
 # Scale constant k of the leisure segment. Unit: passengers per month. Range: >= 0.
-scale = 110000.0
+scale = 64000000.0
 # Price elasticity of leisure demand (negative). Range: -5.0..=0.0.
 elasticity = -1.4
 # Leisure uses the mean of the origin and destination cities' own season curves.
 # How strongly the business-cycle index moves this segment. Range: 0.0..=2.0.
 economy_sensitivity = 0.5
+# Distance at which half of leisure travel flies. Unit: km. Range: 0..=5000.
+air_share_midpoint_km = 1508.0
+# Width of the air-share curve: larger is flatter. Unit: km. Range: 50..=3000.
+air_share_width_km = 757.0
 
 # ---------------------------------------------------------------------------
 # Market share: multinomial logit over the airlines flying a city pair and an
@@ -154,11 +168,12 @@ denied_boarding_compensation_cents = 25000
 [ops]
 # Taxi-out plus taxi-in time added to every leg. Unit: minutes. Range: 0..=120.
 taxi_minutes = 20
-# Daily operating window of an aircraft (e.g. 06:00-23:00). Unit: minutes. Range: 60..=1440.
-operating_day_minutes = 1020
-# Share of the operating window a type pool can actually fill (positioning and
-# imperfect packing). Range: 0.1..=1.0.
-schedule_efficiency = 0.85
+# Airports are open for departures and arrivals from airport_open_minute to
+# airport_close_minute local time (a night curfew outside it). Local time is the
+# airport's solar offset from UTC, longitude / 15 rounded to whole hours.
+# Unit: minutes after local midnight. Range: 0 <= open < close <= 1440.
+airport_open_minute = 360
+airport_close_minute = 1380
 
 # ---------------------------------------------------------------------------
 # Costs.

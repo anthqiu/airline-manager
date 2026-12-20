@@ -51,7 +51,6 @@ pub struct GameData {
     pub airport_city: Vec<Option<CityId>>,
     airport_by_code: BTreeMap<String, AirportId>,
     type_by_code: BTreeMap<String, AircraftTypeId>,
-    market_by_pair: BTreeMap<(CityId, CityId), MarketId>,
 }
 
 impl GameData {
@@ -84,7 +83,6 @@ impl GameData {
             }
         }
         let markets = build_markets(&cities, &rules);
-        let market_by_pair = markets.iter().map(|m| ((m.origin, m.destination), m.id)).collect();
         Ok(GameData {
             airports,
             cities,
@@ -96,7 +94,6 @@ impl GameData {
             airport_city,
             airport_by_code,
             type_by_code,
-            market_by_pair,
         })
     }
 
@@ -112,7 +109,11 @@ impl GameData {
 
     /// The market from `origin` to `destination`, if the pair has demand.
     pub fn market_id(&self, origin: CityId, destination: CityId) -> Option<MarketId> {
-        self.market_by_pair.get(&(origin, destination)).copied()
+        // Markets are sorted by (origin, destination); see build_markets.
+        self.markets
+            .binary_search_by_key(&(origin, destination), |m| (m.origin, m.destination))
+            .ok()
+            .map(|i| self.markets[i].id)
     }
 
     /// The airport with this ID.
