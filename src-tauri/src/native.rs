@@ -69,7 +69,8 @@ impl Platform {
 pub enum WindowMaterial {
     /// No material: the page paints an opaque background.
     None,
-    /// Windows 11 Mica, dark variant.
+    /// Windows 11 Mica, dark variant. Only built on Windows.
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     Mica,
 }
 
