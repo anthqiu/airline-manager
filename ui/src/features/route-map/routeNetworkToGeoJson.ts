@@ -1,6 +1,13 @@
 import type { FeatureCollection, MultiLineString, Point } from 'geojson';
 import type { AirportInfo } from '../../bindings/AirportInfo';
+import type { AirportSize } from '../../bindings/AirportSize';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
+import {
+  DEFAULT_ROUTE_STYLE,
+  type ProfitState,
+  type RouteStyleInput,
+  profitState,
+} from './routeStyle';
 
 /** Properties of a route feature on the map. */
 export type RouteFeatureProperties = {
@@ -12,6 +19,10 @@ export type RouteFeatureProperties = {
   destination: string;
   /** Great-circle distance in kilometres. */
   distanceKm: number;
+  /** Round trips per week; sets the line width. */
+  weeklyRoundTrips: number;
+  /** Last month's result; sets the line colour. */
+  profitState: ProfitState;
 };
 
 /** Properties of an airport feature on the map. */
@@ -22,26 +33,33 @@ export type AirportFeatureProperties = {
   iataCode: string;
   /** Display name. */
   name: string;
+  /** City name, if the airport serves a city in the game. */
+  cityName: string;
+  /** Size class; sets the dot size. */
+  size: AirportSize;
 };
 
 /**
- * Converts the core's route network into GeoJSON for MapLibre.
+ * Converts the core's route network into GeoJSON lines for MapLibre.
  *
  * @remarks
- * This is a pure format conversion. The arc geometry is computed by the core.
+ * This is a pure format conversion. The arc geometry is computed by the core;
+ * frequency and profit come from the route list.
  *
  * @param network - Route network returned by the core.
- * @returns One line feature per route and one point feature per airport.
+ * @param styles - Frequency and last month's profit by route ID.
+ * @returns One line feature per route.
  */
-export function routeNetworkToGeoJson(network: RouteNetwork): {
-  routes: FeatureCollection<MultiLineString, RouteFeatureProperties>;
-  airports: FeatureCollection<Point, AirportFeatureProperties>;
-} {
+export function routeNetworkToGeoJson(
+  network: RouteNetwork,
+  styles: Map<number, RouteStyleInput>,
+): FeatureCollection<MultiLineString, RouteFeatureProperties> {
   const codeById = new Map(network.airports.map((a) => [a.id, a.iataCode]));
   return {
-    routes: {
-      type: 'FeatureCollection',
-      features: network.routes.map((route) => ({
+    type: 'FeatureCollection',
+    features: network.routes.map((route) => {
+      const style = styles.get(route.id) ?? DEFAULT_ROUTE_STYLE;
+      return {
         type: 'Feature',
         id: route.id,
         geometry: { type: 'MultiLineString', coordinates: route.pathParts },
@@ -50,29 +68,16 @@ export function routeNetworkToGeoJson(network: RouteNetwork): {
           origin: codeById.get(route.origin) ?? '?',
           destination: codeById.get(route.destination) ?? '?',
           distanceKm: route.distanceKm,
+          weeklyRoundTrips: style.weeklyRoundTrips,
+          profitState: profitState(style.profitCents),
         },
-      })),
-    },
-    airports: {
-      type: 'FeatureCollection',
-      features: network.airports.map((airport) => ({
-        type: 'Feature',
-        id: airport.id,
-        geometry: { type: 'Point', coordinates: [airport.lonDeg, airport.latDeg] },
-        properties: { id: airport.id, iataCode: airport.iataCode, name: airport.name },
-      })),
-    },
+      };
+    }),
   };
 }
 
-/** Properties of a feature in the all-airports layer. */
-export type AirportPickProperties = AirportFeatureProperties & {
-  /** City name, if the airport serves a city in the game. */
-  cityName: string;
-};
-
 /**
- * Converts the full airport list into GeoJSON for the clickable airport layer.
+ * Converts the full airport list into GeoJSON for the airport layers.
  *
  * @remarks
  * Airports without a city cannot host routes; they are left out so the
@@ -83,7 +88,7 @@ export type AirportPickProperties = AirportFeatureProperties & {
  */
 export function airportsToGeoJson(
   airports: AirportInfo[],
-): FeatureCollection<Point, AirportPickProperties> {
+): FeatureCollection<Point, AirportFeatureProperties> {
   return {
     type: 'FeatureCollection',
     features: airports
@@ -97,6 +102,7 @@ export function airportsToGeoJson(
           iataCode: airport.iataCode,
           name: airport.name,
           cityName: airport.cityName ?? '',
+          size: airport.size,
         },
       })),
   };

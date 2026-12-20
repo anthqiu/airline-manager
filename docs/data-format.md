@@ -20,6 +20,7 @@ One row per airport, sorted by `iata_code`. Generated from
 | `latitude_deg` | float | -90..=90 | Latitude of the airport reference point, degrees north |
 | `longitude_deg` | float | -180..=180 | Longitude, degrees east |
 | `elevation_ft` | integer | may be empty | Field elevation in feet |
+| `size` | string | `large` or `medium` | OurAirports airport type (`large_airport` / `medium_airport`); used by the map for dot size and label priority |
 
 ## `cities.csv`
 

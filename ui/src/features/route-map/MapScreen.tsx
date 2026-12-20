@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
-import { useAirports, useRouteNetwork } from '../../hooks/gameQueries';
+import { AirportSearch } from '../../components/AirportSearch';
+import { useAirports, useRouteNetwork, useRoutes } from '../../hooks/gameQueries';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { MarketPanel } from './MarketPanel';
-import { type MapProjection, RouteMap } from './RouteMap';
+import { MapLegend } from './MapLegend';
+import { type MapFocus, type MapProjection, RouteMap } from './RouteMap';
+import { routeStyleIndex } from './routeStyle';
 
 /** Props of {@link MapScreen}. */
 export type MapScreenProps = {
@@ -15,18 +18,22 @@ export type MapScreenProps = {
 
 /**
  * The world map with the player's network. Clicking two airports opens the
- * market between them; clicking a route opens its detail.
+ * market between them; clicking a route opens its detail. A search box
+ * finds an airport, flies the camera there and picks it.
  */
 export function MapScreen({ overview }: MapScreenProps) {
   const { t } = useTranslation('map');
   const network = useRouteNetwork();
   const airports = useAirports();
+  const routes = useRoutes();
   const picked = useUiStore((s) => s.pickedAirports);
   const pickAirport = useUiStore((s) => s.pickAirport);
   const clearPick = useUiStore((s) => s.clearPick);
   const openRoute = useUiStore((s) => s.openRoute);
   const [projection, setProjection] = useState<MapProjection>('mercator');
   const [mapError, setMapError] = useState<string | null>(null);
+  const [focus, setFocus] = useState<MapFocus | null>(null);
+  const routeStyles = useMemo(() => routeStyleIndex(routes.data ?? []), [routes.data]);
 
   if (network.isError || airports.isError) {
     return <div className="status">{errorMessage(network.error ?? airports.error)}</div>;
@@ -39,15 +46,25 @@ export function MapScreen({ overview }: MapScreenProps) {
     <div className="map-screen">
       <RouteMap
         network={network.data}
+        routeStyles={routeStyles}
         airports={airports.data}
         pickedAirports={picked}
         homeBase={overview.homeBase}
         projection={projection}
+        focus={focus}
         onAirportClick={pickAirport}
         onRouteClick={openRoute}
         onError={setMapError}
       />
       <aside className="panel map-panel">
+        <AirportSearch
+          airports={airports.data}
+          label={t('search')}
+          onPick={(airport) => {
+            setFocus({ lon: airport.lonDeg, lat: airport.latDeg, key: Date.now() });
+            pickAirport(airport.id);
+          }}
+        />
         {picked.length === 2 ? (
           <MarketPanel
             overview={overview}
@@ -83,6 +100,7 @@ export function MapScreen({ overview }: MapScreenProps) {
           </button>
         ))}
       </div>
+      <MapLegend />
       {mapError && <div className="status">{mapError}</div>}
     </div>
   );

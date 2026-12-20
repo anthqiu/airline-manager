@@ -660,6 +660,72 @@ button.danger {
   margin: 0;
 }
 
+.airport-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.airport-search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.airport-search input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.map-panel .airport-search {
+  margin-bottom: 12px;
+}
+
+.map-legend {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(13, 17, 23, 0.85);
+  color: var(--muted);
+  font-size: 11px;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.map-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-dot {
+  display: inline-block;
+  border-radius: 50%;
+  margin: 0 calc((18px - 9px) / 2);
+}
+
+.legend-line {
+  display: inline-block;
+  width: 18px;
+  border-radius: 2px;
+}
+
+.legend-widths {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-widths .legend-line {
+  width: 18px;
+}
+
 .market-panel h2 {
   font-size: 15px;
 }

@@ -26,7 +26,7 @@ const network: RouteNetwork = {
 
 describe('routeNetworkToGeoJson', () => {
   it('keeps the core geometry and resolves airport codes', () => {
-    const { routes, airports } = routeNetworkToGeoJson(network);
+    const routes = routeNetworkToGeoJson(network, new Map());
     expect(routes.features).toHaveLength(1);
     expect(routes.features[0].id).toBe(7);
     expect(routes.features[0].geometry.coordinates).toEqual([
@@ -35,10 +35,21 @@ describe('routeNetworkToGeoJson', () => {
         [3, 4],
       ],
     ]);
-    expect(routes.features[0].properties).toMatchObject({ origin: 'AAA', destination: 'BBB' });
-    expect(airports.features.map((f) => f.geometry.coordinates)).toEqual([
-      [1, 2],
-      [3, 4],
-    ]);
+    expect(routes.features[0].properties).toMatchObject({
+      origin: 'AAA',
+      destination: 'BBB',
+      profitState: 'none',
+    });
+  });
+
+  it('styles routes by frequency and last month profit', () => {
+    const routes = routeNetworkToGeoJson(
+      network,
+      new Map([[7, { weeklyRoundTrips: 14, profitCents: -5 }]]),
+    );
+    expect(routes.features[0].properties).toMatchObject({
+      weeklyRoundTrips: 14,
+      profitState: 'loss',
+    });
   });
 });

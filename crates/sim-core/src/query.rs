@@ -8,6 +8,7 @@
 
 use serde::Serialize;
 
+use crate::airport::AirportSize;
 use crate::calendar::GameDate;
 use crate::command::{CommandError, credit_limit_cents, fare_band, purchase_deposit_cents, sale_proceeds_cents};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
@@ -46,6 +47,8 @@ pub struct AirportInfo {
     pub city_name: Option<String>,
     /// That city's population. Unit: thousands.
     pub city_population_thousands: Option<u32>,
+    /// Size class, for the map's dot sizes and label priority.
+    pub size: AirportSize,
 }
 
 /// Lists every airport, in ID order.
@@ -65,6 +68,7 @@ pub fn airports(data: &GameData) -> Vec<AirportInfo> {
                 city: city.map(|c| c.id),
                 city_name: city.map(|c| c.name.clone()),
                 city_population_thousands: city.map(|c| c.population_thousands),
+                size: a.size,
             }
         })
         .collect()

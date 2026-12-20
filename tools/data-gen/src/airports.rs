@@ -95,6 +95,7 @@ pub fn to_csv(airports: &[AirportRow]) -> Result<String, String> {
             "latitude_deg",
             "longitude_deg",
             "elevation_ft",
+            "size",
         ])
         .map_err(|e| e.to_string())?;
     for a in airports {
@@ -108,6 +109,7 @@ pub fn to_csv(airports: &[AirportRow]) -> Result<String, String> {
                 &format!("{:.6}", a.position.lat_deg),
                 &format!("{:.6}", a.position.lon_deg),
                 &a.elevation_ft.map(|e| e.to_string()).unwrap_or_default(),
+                if a.is_large { "large" } else { "medium" },
             ])
             .map_err(|e| e.to_string())?;
     }

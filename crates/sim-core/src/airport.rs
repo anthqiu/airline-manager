@@ -8,6 +8,20 @@ use crate::error::DataError;
 use crate::geo::LatLon;
 use crate::ids::AirportId;
 
+/// Size class of an airport, from the OurAirports airport type.
+///
+/// Used by the map to size airport dots and to decide which codes to label
+/// first; it does not affect demand or capacity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, serde::Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum AirportSize {
+    /// A major airport (OurAirports `large_airport`).
+    Large,
+    /// A regional airport with scheduled service (OurAirports `medium_airport`).
+    Medium,
+}
+
 /// An airport from the base data.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Airport {
@@ -27,6 +41,8 @@ pub struct Airport {
     pub position: LatLon,
     /// Field elevation in feet, if known.
     pub elevation_ft: Option<i32>,
+    /// Size class.
+    pub size: AirportSize,
 }
 
 #[derive(Deserialize)]
@@ -39,6 +55,7 @@ struct AirportRow {
     latitude_deg: f64,
     longitude_deg: f64,
     elevation_ft: Option<i32>,
+    size: AirportSize,
 }
 
 /// Parses the contents of `airports.csv`.
@@ -82,6 +99,7 @@ pub fn parse_airports_csv(csv_text: &str) -> Result<Vec<Airport>, DataError> {
                 lon_deg: row.longitude_deg,
             },
             elevation_ft: row.elevation_ft,
+            size: row.size,
         });
     }
     Ok(airports)
@@ -91,21 +109,25 @@ pub fn parse_airports_csv(csv_text: &str) -> Result<Vec<Airport>, DataError> {
 mod tests {
     use super::*;
 
-    const HEADER: &str = "iata_code,icao_code,name,municipality,iso_country,latitude_deg,longitude_deg,elevation_ft\n";
+    const HEADER: &str =
+        "iata_code,icao_code,name,municipality,iso_country,latitude_deg,longitude_deg,elevation_ft,size\n";
 
     #[test]
     fn parses_rows_and_assigns_dense_ids() {
-        let text = format!("{HEADER}AAA,XAAA,\"Alpha, Intl\",Alpha,XA,10.5,20.25,100\nBBB,,Beta,,XB,-1,-2,\n");
+        let text =
+            format!("{HEADER}AAA,XAAA,\"Alpha, Intl\",Alpha,XA,10.5,20.25,100,large\nBBB,,Beta,,XB,-1,-2,,medium\n");
         let airports = parse_airports_csv(&text).unwrap();
         assert_eq!(airports.len(), 2);
         assert_eq!(airports[0].name, "Alpha, Intl");
         assert_eq!(airports[1].id, AirportId(1));
         assert_eq!(airports[1].elevation_ft, None);
+        assert_eq!(airports[0].size, AirportSize::Large);
+        assert_eq!(airports[1].size, AirportSize::Medium);
     }
 
     #[test]
     fn rejects_bad_latitude() {
-        let text = format!("{HEADER}AAA,,A,,XA,91,0,0\n");
+        let text = format!("{HEADER}AAA,,A,,XA,91,0,0,large\n");
         assert!(matches!(parse_airports_csv(&text), Err(DataError::OutOfRange { .. })));
     }
 }

@@ -1,6 +1,6 @@
 {
   "title": "Route map",
-  "pickFirst": "Click an airport to start planning a route. Dots are airports that serve a city; your home base has a green ring.",
+  "pickFirst": "Click an airport or search for one to start planning a route. Larger dots are major airports; your home base has a green ring.",
   "pickSecond": "{{code}} · {{name}} selected. Click a second airport.",
   "clearPick": "Clear selection",
   "projection": {
@@ -27,5 +27,16 @@
     "submit": "Open route",
     "hint": "The route opens when you end the month. Launch marketing is charged then.",
     "queued": "{{origin}}–{{destination}} will open when the month ends."
+  },
+  "search": "Find an airport: code, name or city",
+  "legend": {
+    "title": "Legend",
+    "large": "Major airport",
+    "medium": "Regional airport",
+    "network": "In your network",
+    "profit": "Route made a profit last month",
+    "loss": "Route lost money last month",
+    "none": "Route not flown yet",
+    "width": "Thicker lines fly more often"
   }
 }

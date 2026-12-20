@@ -7,23 +7,25 @@ export const MAP_COLORS = {
   land: '#1c2b3a',
   coastline: '#2f4458',
   boundary: '#3d5368',
-  routeShort: '#58a6ff',
-  routeLong: '#f0883e',
   routeHover: '#ffffff',
   airport: '#e6edf3',
-  airportMinor: '#6e8296',
+  airportLarge: '#9fb3c6',
+  airportMinor: '#5d7186',
   picked: '#f2cc60',
   homeBase: '#3fb950',
 } as const;
 
-/** Route distances (km) at the two ends of the short-to-long colour ramp. */
-export const ROUTE_COLOR_RANGE_KM = [500, 12000] as const;
-
-/** Width of route lines in CSS pixels: normal and hovered. */
-export const ROUTE_WIDTH_PX = { normal: 1, hovered: 2.5 } as const;
-
 /** Opacity of route lines: normal and hovered. */
-export const ROUTE_OPACITY = { normal: 0.45, hovered: 1 } as const;
+export const ROUTE_OPACITY = { normal: 0.8, hovered: 1 } as const;
+
+/** Dot radius of airports by size class at zoom 1 and zoom 6. Unit: CSS pixels. */
+export const AIRPORT_RADIUS_PX = {
+  large: [2, 5],
+  medium: [1, 3],
+} as const;
+
+/** Extra radius of airports in the player's network. Unit: CSS pixels. */
+export const NETWORK_AIRPORT_EXTRA_PX = 1.5;
 
 /**
  * Builds the offline base style: ocean, land, lakes and country borders.
