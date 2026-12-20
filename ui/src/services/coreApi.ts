@@ -22,13 +22,13 @@ export const coreApi = {
     return invoke<BuildInfo>('get_build_info');
   },
 
-  /** @returns The demo route network to draw on the map. */
+  /** @returns The player's route network to draw on the map. */
   getRouteNetwork(): Promise<RouteNetwork> {
     return invoke<RouteNetwork>('get_route_network');
   },
 
   /**
-   * Runs the prototype simulation and returns its final state hash.
+   * Runs the starting scenario and returns its final state hash.
    *
    * @param turns - Number of monthly turns to simulate (1-1200).
    * @throws The core's error message if `turns` is out of range.

@@ -18,7 +18,7 @@ import { PolarRouteLayer } from './polarRouteLayer';
 import { registerOfflineBasemap } from './offlineBasemap';
 import { routeNetworkToGeoJson } from './routeNetworkToGeoJson';
 
-/** Map projection offered by the prototype. */
+/** Map projection offered by the map screen. */
 export type MapProjection = 'mercator' | 'globe';
 
 /** Props of {@link RouteMap}. */

@@ -2,9 +2,9 @@
 
 An open-source, single-player, turn-based airline management simulation for desktop.
 
-> **Status:** pre-alpha. Milestone M0 (technical prototype) shows an offline world map with 1000 demo routes. Milestone M1
-> adds the headless simulation core (demand, market share, booking, finance) for one airline in Europe, run through
-> `sim-cli`; there is no playable UI yet.
+> **Status:** pre-alpha. Milestone M1 adds the headless simulation core (demand, market share, booking, finance) for
+> one airline in Europe, run through `sim-cli`. The desktop app only shows that airline's routes on an offline world
+> map; there is no playable UI yet.
 
 ## About the game
 
@@ -78,7 +78,6 @@ pnpm tauri dev                       # run the app with hot reload
 pnpm tauri build                     # build installers for this OS
 cargo test --workspace               # Rust tests
 cargo run -p sim-cli -- run --check  # play the M1 scenario for 60 turns and check the results
-cargo run -p sim-cli -- hash         # print the M0 prototype determinism hashes
 pnpm --dir ui test                   # UI tests
 pnpm bindings                        # regenerate ui/src/bindings from Rust types
 ```

@@ -2,23 +2,30 @@
 
 use std::sync::{Arc, OnceLock};
 
-use sim_core::airport::{Airport, parse_airports_csv};
-use sim_core::prototype::{PrototypeConfig, PrototypeWorld};
-use sim_core::view::RouteNetwork;
+use sim_core::game_data::{DataSources, GameData};
+use sim_core::scenario::{PLAYER, Scenario};
+use sim_core::view::{RouteNetwork, route_network};
 
-/// Base data embedded in the binary.
-///
-/// M0 embeds the files so the prototype runs from any folder without setup.
-/// Loading data (and mods) from disk arrives with the data loader in M1.
-const AIRPORTS_CSV: &str = include_str!("../../data/airports.csv");
-const PROTOTYPE_TOML: &str = include_str!("../../data/prototype.toml");
+/// Base game data compiled into the binary (program design doc, "Modules and
+/// code structure"): the installed game ships without loose data files.
+const BASE_DATA: DataSources<'static> = DataSources {
+    airports_csv: include_str!("../../data/airports.csv"),
+    cities_csv: include_str!("../../data/cities.csv"),
+    aircraft_types_csv: include_str!("../../data/aircraft_types.csv"),
+    seasonality_csv: include_str!("../../data/seasonality.csv"),
+    rules_toml: include_str!("../../data/rules.toml"),
+};
 
-/// Parsed base data.
+/// The scenario the app opens until the new-game screen exists.
+const SCENARIO_FILE: &str = "m1_europe.toml";
+const SCENARIO_TOML: &str = include_str!("../../data/scenarios/m1_europe.toml");
+
+/// Parsed base data and the starting scenario.
 pub struct BaseData {
-    /// All airports, indexed by `AirportId`.
-    pub airports: Vec<Airport>,
-    /// Prototype settings.
-    pub config: PrototypeConfig,
+    /// Airports, cities, aircraft types and rules.
+    pub game: GameData,
+    /// The scenario the app opens.
+    pub scenario: Scenario,
 }
 
 /// State managed by Tauri and shared by all commands.
@@ -36,24 +43,27 @@ impl AppState {
     pub fn base_data(&self) -> Result<Arc<BaseData>, String> {
         self.base_data
             .get_or_init(|| {
-                let airports = parse_airports_csv(AIRPORTS_CSV).map_err(|e| e.to_string())?;
-                let config = PrototypeConfig::from_toml(PROTOTYPE_TOML).map_err(|e| e.to_string())?;
-                Ok(Arc::new(BaseData { airports, config }))
+                let game = GameData::load(&BASE_DATA).map_err(|e| e.to_string())?;
+                let scenario = Scenario::from_toml(SCENARIO_FILE, SCENARIO_TOML).map_err(|e| e.to_string())?;
+                Ok(Arc::new(BaseData { game, scenario }))
             })
             .clone()
     }
 
-    /// Returns the demo route network, building it on first use.
+    /// Returns the player's route network at the start of the scenario,
+    /// building it on first use.
     ///
     /// # Errors
-    /// A readable message if the base data is invalid or the network cannot
-    /// be generated.
+    /// A readable message if the base data or the scenario is invalid.
     pub fn route_network(&self) -> Result<Arc<RouteNetwork>, String> {
         self.route_network
             .get_or_init(|| {
                 let data = self.base_data()?;
-                let world = PrototypeWorld::generate(&data.config, &data.airports).map_err(|e| e.to_string())?;
-                Ok(Arc::new(world.route_network(&data.airports, data.config.arc_step_km)))
+                let world = data
+                    .scenario
+                    .build_world(&data.game, data.scenario.seed)
+                    .map_err(|e| e.to_string())?;
+                Ok(Arc::new(route_network(&world, &data.game, PLAYER)))
             })
             .clone()
     }

@@ -9,7 +9,7 @@ export type RouteNetworkState =
   | { status: 'ready'; network: RouteNetwork; loadMs: number };
 
 /**
- * Loads the demo route network from the core once on mount.
+ * Loads the player's route network from the core once on mount.
  *
  * @returns The loading state, with the time the query took once ready.
  */

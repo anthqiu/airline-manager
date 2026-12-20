@@ -28,6 +28,7 @@ pub struct Rules {
     pub fleet: FleetRules,
     pub finance: FinanceRules,
     pub economy: EconomyRules,
+    pub map: MapRules,
 }
 
 /// Gravity-model demand rules (`[demand]`).
@@ -241,6 +242,14 @@ pub struct EconomyRules {
     pub volatility_severe: f64,
 }
 
+/// Map display settings (`[map]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MapRules {
+    pub arc_step_km: f64,
+}
+
 impl Rules {
     /// Parses and validates the contents of `rules.toml`.
     ///
@@ -266,6 +275,11 @@ impl Rules {
                 })
             }
         };
+        check(
+            (10.0..=1000.0).contains(&self.map.arc_step_km),
+            "map.arc_step_km",
+            "must be within 10..=1000",
+        )?;
         let d = &self.demand;
         check(
             d.min_distance_km >= 0.0 && d.min_distance_km < d.max_distance_km,

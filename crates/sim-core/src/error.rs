@@ -20,7 +20,7 @@ pub enum DataError {
     /// A TOML file could not be parsed.
     #[error("{file}: {source}")]
     Toml {
-        /// Name of the data file, e.g. `prototype.toml`.
+        /// Name of the data file, e.g. `rules.toml`.
         file: &'static str,
         /// The underlying TOML error, which carries the position.
         #[source]
@@ -35,13 +35,5 @@ pub enum DataError {
         field: String,
         /// Human-readable explanation of the valid range.
         reason: String,
-    },
-    /// The demo network generator could not place enough routes.
-    #[error("only {placed} of {requested} demo routes fit the distance limits")]
-    NotEnoughRoutes {
-        /// Routes that were generated.
-        placed: usize,
-        /// Routes that were requested.
-        requested: usize,
     },
 }

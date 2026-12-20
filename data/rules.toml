@@ -273,3 +273,10 @@ index_ceiling = 2.0
 volatility_none = 0.0
 volatility_mild = 1.0
 volatility_severe = 2.0
+
+# ---------------------------------------------------------------------------
+# Map display. Not a gameplay rule; affects only the geometry sent to the UI.
+# ---------------------------------------------------------------------------
+[map]
+# Spacing of points along a drawn great-circle arc. Unit: km. Range: 10..=1000.
+arc_step_km = 100.0

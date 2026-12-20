@@ -12,8 +12,7 @@
 //! * [`scenario::Scenario::build_world`] creates a [`world::World`].
 //! * [`turn::advance_month`] applies [`command::Command`]s and simulates one
 //!   month, returning a [`report::TurnReport`].
-//!
-//! The M0 [`prototype`] module still backs the map demo in the desktop app.
+//! * [`view::route_network`] builds the map geometry the UI draws.
 
 #![warn(missing_docs)]
 
@@ -32,7 +31,6 @@ pub mod geo;
 pub mod hash;
 pub mod ids;
 pub mod market;
-pub mod prototype;
 pub mod report;
 pub mod rng;
 pub mod rules;

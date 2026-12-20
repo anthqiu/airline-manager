@@ -7,7 +7,7 @@
 use std::time::Instant;
 
 use serde::Serialize;
-use sim_core::prototype::run_hash_sequence;
+use sim_core::turn::advance_month;
 use sim_core::view::RouteNetwork;
 use tauri::State;
 use ts_rs::TS;
@@ -54,7 +54,7 @@ pub fn get_build_info() -> BuildInfo {
     }
 }
 
-/// Returns the demo route network for the map.
+/// Returns the player's route network for the map.
 ///
 /// The network is built once and cached; later calls clone the cached value.
 ///
@@ -66,8 +66,8 @@ pub async fn get_route_network(state: State<'_, AppState>) -> Result<RouteNetwor
     Ok((*network).clone())
 }
 
-/// Runs the prototype simulation for `turns` months and returns the final
-/// state hash, so players and testers can compare it across machines.
+/// Runs the starting scenario (with its scripted commands) for `turns`
+/// months and returns the final state hash, so players and testers can compare it across machines.
 ///
 /// # Errors
 /// A readable message if `turns` is 0 or above 1200, or the base data is invalid.
@@ -79,14 +79,24 @@ pub async fn run_determinism_check(turns: u32, state: State<'_, AppState>) -> Re
     let data = state.base_data()?;
     tauri::async_runtime::spawn_blocking(move || {
         let started = Instant::now();
-        let hashes = run_hash_sequence(&data.config, &data.airports, turns).map_err(|e| e.to_string())?;
+        let mut world = data
+            .scenario
+            .build_world(&data.game, data.scenario.seed)
+            .map_err(|e| e.to_string())?;
+        let mut last_date = world.date;
+        for _ in 0..turns {
+            let commands = data
+                .scenario
+                .commands_for_turn(&world, &data.game)
+                .map_err(|e| e.to_string())?;
+            last_date = advance_month(&mut world, &data.game, &commands).date;
+        }
         let elapsed_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
-        let (summary, hash) = hashes.last().ok_or("no turns were simulated")?;
         Ok(DeterminismReport {
             turns,
-            final_year: summary.year,
-            final_month: summary.month,
-            final_hash: hash.to_hex(),
+            final_year: last_date.year,
+            final_month: last_date.month,
+            final_hash: world.state_hash().to_hex(),
             elapsed_ms,
         })
     })

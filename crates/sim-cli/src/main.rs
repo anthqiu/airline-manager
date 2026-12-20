@@ -1,16 +1,14 @@
 //! Headless runner for Airline Manager.
 //!
 //! ```text
-//! sim-cli run  [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
-//! sim-cli hash [--data <dir>] [--turns <n>]
+//! sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
 //! ```
 //!
-//! * `run` plays a scenario from the embedded base data, prints one line per
-//!   turn (with the world state hash) and can write per-turn airline and route
-//!   metrics as CSV. `--check` fails the run when the results fall outside the
-//!   plausibility ranges in [`checks`]. CI compares the printed lines across
-//!   platforms byte for byte.
-//! * `hash` runs the M0 prototype simulation from data files on disk.
+//! `run` plays a scenario from the embedded base data, prints one line per
+//! turn (with the world state hash) and can write per-turn airline and route
+//! metrics as CSV. `--check` fails the run when the results fall outside the
+//! plausibility ranges in [`checks`]. CI compares the printed lines across
+//! platforms byte for byte.
 
 mod checks;
 mod embedded;
@@ -19,16 +17,13 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use sim_core::airport::parse_airports_csv;
 use sim_core::game_data::GameData;
-use sim_core::prototype::{PrototypeConfig, run_hash_sequence};
 use sim_core::report::TurnReport;
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::turn::advance_month;
 
 const USAGE: &str = "usage:
-  sim-cli run  [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
-  sim-cli hash [--data <dir>] [--turns <n>]";
+  sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]";
 
 /// Options of the `run` subcommand.
 struct RunArgs {
@@ -40,19 +35,10 @@ struct RunArgs {
     check: bool,
 }
 
-/// Options of the `hash` subcommand.
-struct HashArgs {
-    data_dir: PathBuf,
-    turns: u32,
-}
-
-enum Args {
-    Run(RunArgs),
-    Hash(HashArgs),
-}
-
-fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
-    let subcommand = args.next();
+fn parse_args(mut args: impl Iterator<Item = String>) -> Result<RunArgs, String> {
+    if args.next().as_deref() != Some("run") {
+        return Err(USAGE.into());
+    }
     let mut run = RunArgs {
         scenario: "m1_europe".into(),
         turns: 60,
@@ -61,36 +47,24 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         routes_csv: None,
         check: false,
     };
-    let mut hash = HashArgs {
-        data_dir: PathBuf::from("data"),
-        turns: 60,
-    };
-    let is_run = match subcommand.as_deref() {
-        Some("run") => true,
-        Some("hash") => false,
-        _ => return Err(USAGE.into()),
-    };
     while let Some(flag) = args.next() {
-        if is_run && flag == "--check" {
+        if flag == "--check" {
             run.check = true;
             continue;
         }
         let value = args
             .next()
             .ok_or_else(|| format!("missing value for {flag}\n{USAGE}"))?;
-        let turns = || value.parse::<u32>().map_err(|e| format!("--turns: {e}"));
-        match (is_run, flag.as_str()) {
-            (true, "--scenario") => run.scenario = value,
-            (true, "--turns") => run.turns = turns()?,
-            (true, "--seed") => run.seed = Some(value.parse().map_err(|e| format!("--seed: {e}"))?),
-            (true, "--csv") => run.csv = Some(PathBuf::from(value)),
-            (true, "--routes-csv") => run.routes_csv = Some(PathBuf::from(value)),
-            (false, "--data") => hash.data_dir = PathBuf::from(value),
-            (false, "--turns") => hash.turns = turns()?,
+        match flag.as_str() {
+            "--scenario" => run.scenario = value,
+            "--turns" => run.turns = value.parse().map_err(|e| format!("--turns: {e}"))?,
+            "--seed" => run.seed = Some(value.parse().map_err(|e| format!("--seed: {e}"))?),
+            "--csv" => run.csv = Some(PathBuf::from(value)),
+            "--routes-csv" => run.routes_csv = Some(PathBuf::from(value)),
             _ => return Err(format!("unknown option {flag}\n{USAGE}")),
         }
     }
-    Ok(if is_run { Args::Run(run) } else { Args::Hash(hash) })
+    Ok(run)
 }
 
 /// Formats cents as whole currency units with thousands separators.
@@ -273,36 +247,8 @@ fn route_csv(reports: &[TurnReport], data: &GameData) -> String {
     out
 }
 
-fn hash(args: HashArgs) -> Result<(), String> {
-    let read = |name: &str| {
-        let path = args.data_dir.join(name);
-        std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
-    };
-    let airports = parse_airports_csv(&read("airports.csv")?).map_err(|e| e.to_string())?;
-    let config = PrototypeConfig::from_toml(&read("prototype.toml")?).map_err(|e| e.to_string())?;
-    let hashes = run_hash_sequence(&config, &airports, args.turns).map_err(|e| e.to_string())?;
-
-    // The output format is compared byte for byte across platforms: keep it stable.
-    println!("# turn year month passengers profit_cents state_hash");
-    for (turn, (summary, hash)) in hashes.iter().enumerate() {
-        println!(
-            "{} {} {} {} {} {}",
-            turn + 1,
-            summary.year,
-            summary.month,
-            summary.passengers,
-            summary.profit_cents,
-            hash.to_hex()
-        );
-    }
-    Ok(())
-}
-
 fn main() -> ExitCode {
-    let result = parse_args(std::env::args().skip(1)).and_then(|args| match args {
-        Args::Run(args) => run(args),
-        Args::Hash(args) => hash(args),
-    });
+    let result = parse_args(std::env::args().skip(1)).and_then(run);
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {

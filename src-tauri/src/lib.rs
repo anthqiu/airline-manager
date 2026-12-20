@@ -5,8 +5,9 @@
 //! simulation work on blocking worker threads so the UI stays responsive, and
 //! owns all IO. It contains no game rules: those live in `sim-core`.
 //!
-//! At milestone M0 the app shows the offline basemap with the demo route
-//! network and can run the cross-platform determinism check.
+//! Until the game screens arrive in M2, the app shows the offline basemap
+//! with the starting scenario's route network and can run the
+//! cross-platform determinism check on that scenario.
 
 #![warn(missing_docs)]
 

@@ -1,6 +1,6 @@
 {
   "appTitle": "航空公司经理",
-  "milestone": "M0 技术验证",
+  "milestone": "M1 模拟核心",
   "loading": "正在加载航线网络…",
   "loadError": "无法加载航线网络：{{message}}",
   "notInTauri": "此页面需要在桌面应用中运行，请用“pnpm tauri dev”启动。",

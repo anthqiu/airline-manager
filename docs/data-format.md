@@ -85,12 +85,6 @@ type codes), sandbox settings and an optional script of player actions by turn.
 `m1_europe.toml` is the M1 test scenario used by `sim-cli run` and the
 determinism tests.
 
-## `prototype.toml`
-
-Settings of the M0 technical prototype (demo route network and placeholder
-turn). Every key is documented in the file. It only drives the map demo of
-the desktop app and goes away when the app switches to the M1 world.
-
 ## Map basemap
 
 `ui/public/map/basemap.pmtiles` is a vector-tile archive built from
