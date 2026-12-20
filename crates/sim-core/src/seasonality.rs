@@ -18,7 +18,7 @@ const MEAN_TOLERANCE: f64 = 0.05;
 /// One named season curve.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SeasonCurve {
-    /// Key used by other data files, e.g. `europe_med`.
+    /// Key used by other data files, e.g. `north_warm`.
     pub name: String,
     /// Demand multiplier for months 1-12, January first.
     pub factors: [f64; 12],

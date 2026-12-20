@@ -25,5 +25,5 @@
     "finalHash": "第 {{year}} 年 {{month}} 月后的状态哈希",
     "hint": "在任何电脑和操作系统上，这个哈希都必须完全相同。"
   },
-  "attribution": "地图数据：Natural Earth。机场：OurAirports。均为公有领域。"
+  "attribution": "地图与城市：Natural Earth。机场：OurAirports。均为公有领域。收入与旅游指数：世界银行（CC BY 4.0）。"
 }

@@ -1,0 +1,152 @@
+# Settings of the city and airport generator (tools/data-gen).
+#
+# These numbers shape the generated base data, not the simulation. The indices
+# they produce are design assumptions: tune them here and regenerate rather
+# than editing data/cities.csv by hand.
+
+# ---------------------------------------------------------------------------
+# Airports (OurAirports airports.csv)
+# ---------------------------------------------------------------------------
+# OurAirports airport types to keep. Values: large_airport, medium_airport, small_airport.
+airport_types = ["large_airport", "medium_airport"]
+
+# ---------------------------------------------------------------------------
+# Cities (Natural Earth populated places)
+# ---------------------------------------------------------------------------
+# Places with a smaller metropolitan population (POP_MAX) are ignored.
+# Unit: people. Range: >= 0.
+min_population = 30000
+# A place within this distance of a larger place is treated as part of it
+# (Natural Earth lists some suburbs, such as New Taipei, as separate places
+# whose POP_MAX overlaps the core city's). Unit: km. Range: 0..=100.
+merge_radius_km = 30.0
+# An airport serves the place that maximises POP_MAX / max(distance, floor)^2
+# among places within this radius. Unit: km. Range: 1..=300.
+airport_radius_km = 80.0
+# Distance floor in that score, so a small town next to the runway does not
+# beat the big city 30 km away. Unit: km. Range: 1..=50.
+airport_distance_floor_km = 20.0
+
+# ---------------------------------------------------------------------------
+# Income index: country GDP per capita (PPP, constant international $) from the
+# World Bank, divided by this reference and clamped.
+# ---------------------------------------------------------------------------
+# GDP per capita that gives an income index of 1.0. Unit: international $.
+income_reference = 58000.0
+# Clamp range of the income index.
+income_min = 0.05
+income_max = 1.6
+# Used when a country has no World Bank value.
+income_default = 0.3
+
+# ---------------------------------------------------------------------------
+# Business index = (base + per_decade * log10(population / 100 000)
+#                   + capital_bonus + world_city_bonus + megacity_bonus)
+#                  * sqrt(income_index), clamped.
+# ---------------------------------------------------------------------------
+business_base = 0.4
+# Added per tenfold population above 100 000 people.
+business_per_decade = 0.25
+# Added for national capitals (Natural Earth ADM0CAP).
+business_capital_bonus = 0.3
+# Added for Natural Earth world cities (WORLDCITY).
+business_world_city_bonus = 0.3
+# Added for megacities (MEGACITY).
+business_megacity_bonus = 0.1
+business_min = 0.1
+business_max = 2.0
+
+# ---------------------------------------------------------------------------
+# Tourism index = base + per_decade * log10(1 + scale * arrivals_per_urban_resident)
+#                 + capital_bonus, clamped.
+# arrivals_per_urban_resident = country international arrivals (World Bank,
+# latest year up to tourism_latest_year) / sum of POP_MAX of the country's places.
+# ---------------------------------------------------------------------------
+tourism_base = 0.4
+tourism_per_decade = 0.5
+tourism_scale = 10.0
+tourism_capital_bonus = 0.2
+tourism_min = 0.2
+tourism_max = 2.2
+# Used when a country has no arrivals value.
+tourism_default = 0.7
+# Ignore arrivals after this year (pandemic years are not representative).
+tourism_latest_year = 2019
+# Added to cities below resort_max_population whose main airport is an
+# OurAirports large_airport: a big airport at a small town usually means
+# holiday traffic (Faro, Palma).
+tourism_small_city_large_airport_bonus = 0.6
+
+# ---------------------------------------------------------------------------
+# Season curves (names in data/seasonality.csv), chosen by latitude.
+# ---------------------------------------------------------------------------
+# Places closer to the equator than this use the tropical curve. Unit: degrees.
+tropics_lat_deg = 23.5
+# Places further from the equator than this use the cold curve. Unit: degrees.
+cold_lat_deg = 55.0
+# Outside the tropics and the cold band, places closer to the equator than
+# warm_max_lat_deg with a tourism index of at least warm_tourism_min use the
+# warm (Mediterranean-like) curve.
+warm_tourism_min = 1.2
+warm_max_lat_deg = 46.0
+# Places below this population with a tourism index of at least
+# resort_tourism_min use the resort curve. Unit: people.
+resort_max_population = 600000
+resort_tourism_min = 1.5
+# The resort curve only applies closer to the equator than this. Unit: degrees.
+resort_max_lat_deg = 45.0
+
+# ---------------------------------------------------------------------------
+# Countries whose Natural Earth code differs from the World Bank code.
+# Natural Earth ADM0_A3 = World Bank country code.
+# ---------------------------------------------------------------------------
+[country_aliases]
+KOS = "XKX"
+SOL = "SOM"
+PSX = "PSE"
+CYN = "CYP"
+
+# ---------------------------------------------------------------------------
+# Countries the World Bank does not cover. Values are rounded public figures:
+# GDP per capita (PPP) from the IMF World Economic Outlook, international
+# arrivals for 2019 from the national tourism administration.
+# ---------------------------------------------------------------------------
+[country_overrides.TWN]
+region = "east_asia_pacific"
+gdp_per_capita = 70000.0
+arrivals = 11860000.0
+
+# ---------------------------------------------------------------------------
+# IATA metropolitan area codes used as city codes. Other cities take the IATA
+# code of their main airport. Matching is on the Natural Earth NAME and the
+# ISO country of the main airport.
+# ---------------------------------------------------------------------------
+[metro_codes]
+"London/GB" = "LON"
+"Paris/FR" = "PAR"
+"Milan/IT" = "MIL"
+"Rome/IT" = "ROM"
+"Istanbul/TR" = "IST"
+"Moscow/RU" = "MOW"
+"Stockholm/SE" = "STO"
+"Oslo/NO" = "OSL"
+"Bucharest/RO" = "BUH"
+"Reykjavík/IS" = "REK"
+"New York/US" = "NYC"
+"Chicago/US" = "CHI"
+"Washington, D.C./US" = "WAS"
+"Toronto/CA" = "YTO"
+"Montréal/CA" = "YMQ"
+"São Paulo/BR" = "SAO"
+"Rio de Janeiro/BR" = "RIO"
+"Buenos Aires/AR" = "BUE"
+"Tokyo/JP" = "TYO"
+"Osaka/JP" = "OSA"
+"Seoul/KR" = "SEL"
+"Beijing/CN" = "BJS"
+"Shanghai/CN" = "SHA"
+"Jakarta/ID" = "JKT"
+"Bangkok/TH" = "BKK"
+"Dubai/AE" = "DXB"
+"Tehran/IR" = "THR"
+"Taipei/TW" = "TPE"

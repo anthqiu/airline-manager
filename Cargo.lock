@@ -570,6 +570,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "data-gen"
+version = "0.1.0"
+dependencies = [
+ "csv",
+ "serde",
+ "sim-core",
+ "toml",
+]
+
+[[package]]
 name = "dbus"
 version = "0.9.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"

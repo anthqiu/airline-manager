@@ -92,7 +92,8 @@ hashes across all six OS/CPU combinations in the **Determinism** workflow.
 | --- | --- | --- |
 | Coastlines, lakes, country borders | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 | Airports | [OurAirports](https://ourairports.com/data/) | Public domain |
-| Cities (population, indices) | Compiled for this project: rounded metropolitan populations; income, business and tourism indices are design assumptions | GPL-3.0 (this repository) |
+| Cities (names, positions, metropolitan population) | [Natural Earth](https://www.naturalearthdata.com/) populated places | Public domain |
+| Income and tourism indices (GDP per capita PPP, international arrivals) | [World Bank](https://data.worldbank.org/) World Development Indicators | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Contributing
 
@@ -108,7 +109,8 @@ requirements for both human contributors and AI coding agents. In short:
 
 - Coastlines and borders: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Airports: [OurAirports](https://ourairports.com/data/) (public domain)
-- Cities: compiled for this project (rounded metropolitan populations; indices are design assumptions)
+- Cities: [Natural Earth](https://www.naturalearthdata.com/) populated places (public domain)
+- Income and tourism indices: derived from [World Bank](https://data.worldbank.org/) World Development Indicators (CC BY 4.0)
 
 ## License
 
