@@ -1,18 +1,34 @@
 //! Commands and queries exposed to the UI.
 //!
-//! Every function here is a thin adapter: it fetches state, hands the work to
-//! `sim-core` on a blocking worker thread and returns serialisable results.
-//! The returned types are mirrored to TypeScript in `ui/src/bindings/`.
+//! Every function here is a thin adapter: it locks the game, hands the work
+//! to `sim-core` (on a blocking worker thread when it may take a while) and
+//! returns serialisable results. The returned types are mirrored to
+//! TypeScript in `ui/src/bindings/`. No game rule lives here.
 
-use std::time::Instant;
+use std::path::PathBuf;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
-use sim_core::turn::advance_month;
-use sim_core::view::RouteNetwork;
-use tauri::State;
+use sim_core::command::Command;
+use sim_core::estimate::ChangeEstimate;
+use sim_core::ids::{AirportId, RouteId};
+use sim_core::query::{
+    self, AircraftCatalog, AirportInfo, CompanyOverview, FleetRow, HistoryPoint, MarketInfo, MonthlyReport,
+    RouteDetail, RouteRow, ScheduleView,
+};
+use sim_core::scenario::{PLAYER, StartChoices};
+use sim_core::session::{PendingCommand, Session};
+use sim_core::turn::{TurnStage, advance_month};
+use sim_core::view::{RouteNetwork, route_network};
+use tauri::{AppHandle, Emitter, Manager, State};
 use ts_rs::TS;
 
-use crate::state::AppState;
+use crate::error::AppError;
+use crate::saves::{self, SaveSummary};
+use crate::state::{AppState, BaseData, Game, REFERENCE_SCENARIO, ScenarioSummary, lock};
+
+/// Name of the event that reports turn progress; its payload is [`TurnProgress`].
+pub const TURN_PROGRESS_EVENT: &str = "turn-progress";
 
 /// Version and platform of the running build, shown in the UI.
 #[derive(Debug, Clone, Serialize, TS)]
@@ -44,6 +60,73 @@ pub struct DeterminismReport {
     pub elapsed_ms: u32,
 }
 
+/// The pending command queue as the UI shows it.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingState {
+    /// Queued commands in the order they will be applied.
+    pub commands: Vec<PendingCommand>,
+    /// Whether there is a command to undo.
+    pub can_undo: bool,
+    /// Whether there is a command to redo.
+    pub can_redo: bool,
+}
+
+/// Payload of the [`TURN_PROGRESS_EVENT`] event.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct TurnProgress {
+    /// The stage about to run.
+    pub stage: TurnStage,
+    /// Its position, 1-based.
+    pub number: u8,
+    /// Number of stages.
+    pub count: u8,
+}
+
+/// Result of [`load_game`].
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct LoadResult {
+    /// The loaded company.
+    pub overview: CompanyOverview,
+    /// Queued commands in the save that no longer applied and were dropped.
+    pub dropped_commands: u32,
+}
+
+fn pending_state(session: &Session) -> PendingState {
+    PendingState {
+        commands: session.pending().to_vec(),
+        can_undo: !session.pending().is_empty(),
+        can_redo: session.can_redo(),
+    }
+}
+
+/// Runs `f` on the game in progress.
+fn with_game<T>(state: &AppState, f: impl FnOnce(&BaseData, &mut Game) -> Result<T, AppError>) -> Result<T, AppError> {
+    let data = state.base_data()?;
+    let mut slot = state.lock_game();
+    let game = slot.as_mut().ok_or(AppError::NoGame)?;
+    f(&data, game)
+}
+
+fn overview(data: &BaseData, session: &Session) -> Result<CompanyOverview, AppError> {
+    query::company_overview(
+        session.preview(),
+        &data.game,
+        session.player(),
+        session.pending_charges_cents(),
+    )
+    .ok_or(AppError::NoGame)
+}
+
+fn saves_dir(app: &AppHandle) -> Result<PathBuf, AppError> {
+    Ok(app.path().app_data_dir()?.join("saves"))
+}
+
 /// Returns the version and platform of the running build.
 #[tauri::command]
 pub fn get_build_info() -> BuildInfo {
@@ -54,41 +137,442 @@ pub fn get_build_info() -> BuildInfo {
     }
 }
 
-/// Returns the player's route network for the map.
-///
-/// The network is built once and cached; later calls clone the cached value.
+/// Lists the scenarios a new game can start from; the first is the default.
 ///
 /// # Errors
-/// A readable message if the base data is invalid.
+/// [`AppError::Data`] if the embedded data is invalid.
 #[tauri::command]
-pub async fn get_route_network(state: State<'_, AppState>) -> Result<RouteNetwork, String> {
-    let network = state.route_network()?;
-    Ok((*network).clone())
+pub fn list_scenarios(state: State<'_, AppState>) -> Result<Vec<ScenarioSummary>, AppError> {
+    let data = state.base_data()?;
+    data.scenarios
+        .iter()
+        .map(|(key, s)| {
+            Ok(ScenarioSummary {
+                key: key.clone(),
+                name: s.name.clone(),
+                description: s.description.clone(),
+                custom_start: s.custom_start,
+                default_home_base: data
+                    .game
+                    .airport_id(&s.airline.home_base)
+                    .ok_or_else(|| AppError::Data(format!("unknown home base {}", s.airline.home_base)))?,
+                default_airline_name: s.airline.name.clone(),
+            })
+        })
+        .collect()
 }
 
-/// Runs the starting scenario (with its scripted commands) for `turns`
-/// months and returns the final state hash, so players and testers can compare it across machines.
+/// Starts a new game, replacing the one in progress (which is not saved).
+///
+/// # Arguments
+/// * `scenario` - Key from [`list_scenarios`].
+/// * `choices` - Airline name and home base, if the scenario allows them.
+/// * `seed` - Master seed; `None` picks one from the clock.
 ///
 /// # Errors
-/// A readable message if `turns` is 0 or above 1200, or the base data is invalid.
+/// [`AppError::UnknownScenario`] or [`AppError::Scenario`] if the game cannot start.
 #[tauri::command]
-pub async fn run_determinism_check(turns: u32, state: State<'_, AppState>) -> Result<DeterminismReport, String> {
+pub fn new_game(
+    scenario: String,
+    choices: StartChoices,
+    seed: Option<u32>,
+    state: State<'_, AppState>,
+) -> Result<CompanyOverview, AppError> {
+    let data = state.base_data()?;
+    let s = data
+        .scenario(&scenario)
+        .ok_or_else(|| AppError::UnknownScenario(scenario.clone()))?;
+    // The clock only picks the seed; the simulation itself never reads it.
+    let seed = seed.map_or_else(
+        || {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| u64::from(d.subsec_nanos()) ^ d.as_secs())
+        },
+        u64::from,
+    );
+    let world = s
+        .build_world_with(&data.game, seed, &choices)
+        .map_err(|e| AppError::Scenario(e.to_string()))?;
+    let session = Session::new(world, PLAYER, Vec::new());
+    let result = overview(&data, &session)?;
+    *state.lock_game() = Some(Game { scenario, session });
+    Ok(result)
+}
+
+/// Returns the player's route network for the map: the game in progress
+/// (with pending changes), or the reference scenario's network when no game
+/// has started.
+///
+/// # Errors
+/// [`AppError::Data`] if the base data is invalid.
+#[tauri::command]
+pub fn get_route_network(state: State<'_, AppState>) -> Result<RouteNetwork, AppError> {
+    let data = state.base_data()?;
+    if let Some(game) = state.lock_game().as_ref() {
+        return Ok(route_network(game.session.preview(), &data.game, game.session.player()));
+    }
+    Ok((*state.reference_network()?).clone())
+}
+
+/// Lists every airport for the map and the home base picker.
+///
+/// # Errors
+/// [`AppError::Data`] if the base data is invalid.
+#[tauri::command]
+pub fn list_airports(state: State<'_, AppState>) -> Result<Vec<AirportInfo>, AppError> {
+    Ok(query::airports(&state.base_data()?.game))
+}
+
+/// Lists the aircraft types and the lease and purchase terms.
+///
+/// # Errors
+/// [`AppError::Data`] if the base data is invalid.
+#[tauri::command]
+pub fn get_aircraft_catalog(state: State<'_, AppState>) -> Result<AircraftCatalog, AppError> {
+    Ok(query::aircraft_catalog(&state.base_data()?.game))
+}
+
+/// Returns the player's company overview (with pending changes).
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_overview(state: State<'_, AppState>) -> Result<CompanyOverview, AppError> {
+    with_game(&state, |data, game| overview(data, &game.session))
+}
+
+/// Lists the player's open routes with last month's results.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_routes(state: State<'_, AppState>) -> Result<Vec<RouteRow>, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        Ok(query::route_list(
+            s.preview(),
+            &data.game,
+            s.player(),
+            s.reports().last(),
+        ))
+    })
+}
+
+/// Returns the detail of one of the player's open routes.
+///
+/// # Errors
+/// [`AppError::NotFound`] if the route is not an open route of the player.
+#[tauri::command]
+pub fn get_route_detail(route: RouteId, state: State<'_, AppState>) -> Result<RouteDetail, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        query::route_detail(s.preview(), &data.game, s.player(), route, s.reports()).ok_or(AppError::NotFound)
+    })
+}
+
+/// Lists the player's fleet.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_fleet(state: State<'_, AppState>) -> Result<Vec<FleetRow>, AppError> {
+    with_game(&state, |data, game| {
+        Ok(query::fleet(game.session.preview(), &data.game, game.session.player()))
+    })
+}
+
+/// Returns the weekly schedule of the player's aircraft.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_schedule(state: State<'_, AppState>) -> Result<ScheduleView, AppError> {
+    with_game(&state, |data, game| {
+        Ok(query::schedule(
+            game.session.preview(),
+            &data.game,
+            game.session.player(),
+        ))
+    })
+}
+
+/// Describes the market between two airports.
+///
+/// # Errors
+/// [`AppError::NotFound`] if an airport does not exist.
+#[tauri::command]
+pub fn get_market(
+    origin: AirportId,
+    destination: AirportId,
+    state: State<'_, AppState>,
+) -> Result<MarketInfo, AppError> {
+    with_game(&state, |data, game| {
+        query::market_info(
+            game.session.preview(),
+            &data.game,
+            game.session.player(),
+            origin,
+            destination,
+        )
+        .ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns the pending command queue.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_pending(state: State<'_, AppState>) -> Result<PendingState, AppError> {
+    with_game(&state, |_, game| Ok(pending_state(&game.session)))
+}
+
+/// Validates a command and adds it to the pending queue.
+///
+/// # Errors
+/// [`AppError::Session`] if the command breaks a rule; nothing is queued then.
+#[tauri::command]
+pub fn submit_command(command: Command, state: State<'_, AppState>) -> Result<PendingState, AppError> {
+    with_game(&state, |data, game| {
+        game.session.submit(&data.game, command)?;
+        Ok(pending_state(&game.session))
+    })
+}
+
+/// Removes the last pending command.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn undo(state: State<'_, AppState>) -> Result<PendingState, AppError> {
+    with_game(&state, |data, game| {
+        game.session.undo(&data.game);
+        Ok(pending_state(&game.session))
+    })
+}
+
+/// Queues again the last undone command.
+///
+/// # Errors
+/// [`AppError::Session`] if it no longer applies.
+#[tauri::command]
+pub fn redo(state: State<'_, AppState>) -> Result<PendingState, AppError> {
+    with_game(&state, |data, game| {
+        game.session.redo(&data.game)?;
+        Ok(pending_state(&game.session))
+    })
+}
+
+/// Drops every pending command.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn clear_pending(state: State<'_, AppState>) -> Result<PendingState, AppError> {
+    with_game(&state, |_, game| {
+        game.session.clear_pending();
+        Ok(pending_state(&game.session))
+    })
+}
+
+/// Estimates what queuing `command` would do to next month's results.
+///
+/// # Arguments
+/// * `route` - Route to report on; `None` for the route an `open_route` creates.
+///
+/// # Errors
+/// [`AppError::Session`] if the command would be rejected.
+#[tauri::command]
+pub async fn estimate(
+    command: Command,
+    route: Option<RouteId>,
+    state: State<'_, AppState>,
+) -> Result<ChangeEstimate, AppError> {
+    let data = state.base_data()?;
+    let game = state.game.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let slot = lock(&game);
+        let game = slot.as_ref().ok_or(AppError::NoGame)?;
+        Ok(game.session.estimate(&data.game, &command, route)?)
+    })
+    .await
+    .map_err(|e| AppError::Data(e.to_string()))?
+}
+
+/// Ends the turn: simulates the month on a worker thread, emitting
+/// [`TURN_PROGRESS_EVENT`] before each stage, then writes an autosave.
+///
+/// # Returns
+/// The month's report.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress. A failed autosave does not
+/// fail the turn; it is logged.
+#[tauri::command]
+pub async fn end_turn(app: AppHandle, state: State<'_, AppState>) -> Result<MonthlyReport, AppError> {
+    let data = state.base_data()?;
+    let game = state.game.clone();
+    let dir = saves_dir(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut slot = lock(&game);
+        let game = slot.as_mut().ok_or(AppError::NoGame)?;
+        let report = game
+            .session
+            .end_turn(&data.game, &mut |stage| {
+                let _ = app.emit(
+                    TURN_PROGRESS_EVENT,
+                    TurnProgress {
+                        stage,
+                        number: stage.number(),
+                        count: TurnStage::COUNT,
+                    },
+                );
+            })
+            .clone();
+        let session = &game.session;
+        let monthly =
+            query::monthly_report(session.world(), &data.game, session.player(), &report).ok_or(AppError::NoGame)?;
+        let autosave = dir.and_then(|dir| {
+            saves::write(
+                &dir,
+                &saves::autosave_file_name(report.date.turn_index()),
+                &saves::snapshot(game),
+            )
+        });
+        if let Err(error) = autosave {
+            tracing::warn!(?error, "autosave failed");
+        }
+        Ok(monthly)
+    })
+    .await
+    .map_err(|e| AppError::Data(e.to_string()))?
+}
+
+/// Returns a monthly report.
+///
+/// # Arguments
+/// * `index` - Month number counting the first played month as 0; `None`
+///   for the latest.
+///
+/// # Returns
+/// `None` if no month has been played yet or the index is past the last one.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_report(index: Option<u32>, state: State<'_, AppState>) -> Result<Option<MonthlyReport>, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        let report = match index {
+            Some(i) => s.reports().get(i as usize),
+            None => s.reports().last(),
+        };
+        Ok(report.and_then(|r| query::monthly_report(s.world(), &data.game, s.player(), r)))
+    })
+}
+
+/// Returns the player's results month by month for the charts.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryPoint>, AppError> {
+    with_game(&state, |_, game| {
+        Ok(query::history(game.session.reports(), game.session.player()))
+    })
+}
+
+/// Saves the game in progress under a player-chosen name, replacing a save
+/// with the same name.
+///
+/// # Returns
+/// The file name written.
+///
+/// # Errors
+/// [`AppError::InvalidSaveName`] or [`AppError::Save`].
+#[tauri::command]
+pub fn save_game(name: String, app: AppHandle, state: State<'_, AppState>) -> Result<String, AppError> {
+    let file_name = saves::file_name_for(&name)?;
+    let dir = saves_dir(&app)?;
+    with_game(&state, |_, game| saves::write(&dir, &file_name, &saves::snapshot(game)))?;
+    Ok(file_name)
+}
+
+/// Lists the save files, newest first.
+///
+/// # Errors
+/// [`AppError::Save`] if the save folder cannot be located.
+#[tauri::command]
+pub fn list_saves(app: AppHandle) -> Result<Vec<SaveSummary>, AppError> {
+    Ok(saves::list(&saves_dir(&app)?))
+}
+
+/// Loads a save, replacing the game in progress.
+///
+/// # Errors
+/// [`AppError::NotFound`] for a bad file name, [`AppError::Save`] if the file
+/// cannot be read, [`AppError::UnknownScenario`] if its scenario is not in
+/// this build.
+#[tauri::command]
+pub async fn load_game(file_name: String, app: AppHandle, state: State<'_, AppState>) -> Result<LoadResult, AppError> {
+    let data = state.base_data()?;
+    let path = saves::path_in(&saves_dir(&app)?, &file_name)?;
+    let save = tauri::async_runtime::spawn_blocking(move || sim_save::read_save(&path))
+        .await
+        .map_err(|e| AppError::Data(e.to_string()))??;
+    if data.scenario(&save.meta.scenario).is_none() {
+        return Err(AppError::UnknownScenario(save.meta.scenario));
+    }
+    let (session, dropped) = Session::restore(save.world, PLAYER, save.reports, &save.pending, &data.game);
+    let result = LoadResult {
+        overview: overview(&data, &session)?,
+        dropped_commands: u32::try_from(dropped).unwrap_or(u32::MAX),
+    };
+    *state.lock_game() = Some(Game {
+        scenario: save.meta.scenario,
+        session,
+    });
+    Ok(result)
+}
+
+/// Deletes a save file.
+///
+/// # Errors
+/// [`AppError::NotFound`] for a bad file name, [`AppError::Save`] if the file
+/// cannot be removed.
+#[tauri::command]
+pub fn delete_save(file_name: String, app: AppHandle) -> Result<(), AppError> {
+    let path = saves::path_in(&saves_dir(&app)?, &file_name)?;
+    std::fs::remove_file(path).map_err(|e| AppError::Save(e.to_string()))
+}
+
+/// Runs the reference scenario (with its scripted commands) for `turns`
+/// months and returns the final state hash, so players and testers can
+/// compare it across machines.
+///
+/// # Errors
+/// [`AppError::InvalidArgument`] if `turns` is 0 or above 1200,
+/// [`AppError::Data`] if the base data is invalid.
+#[tauri::command]
+pub async fn run_determinism_check(turns: u32, state: State<'_, AppState>) -> Result<DeterminismReport, AppError> {
     if !(1..=1200).contains(&turns) {
-        return Err("turns must be between 1 and 1200".into());
+        return Err(AppError::InvalidArgument("turns must be between 1 and 1200".into()));
     }
     let data = state.base_data()?;
     tauri::async_runtime::spawn_blocking(move || {
         let started = Instant::now();
-        let mut world = data
-            .scenario
-            .build_world(&data.game, data.scenario.seed)
-            .map_err(|e| e.to_string())?;
+        let scenario = data
+            .scenario(REFERENCE_SCENARIO)
+            .ok_or_else(|| AppError::UnknownScenario(REFERENCE_SCENARIO.into()))?;
+        let mut world = scenario
+            .build_world(&data.game, scenario.seed)
+            .map_err(|e| AppError::Scenario(e.to_string()))?;
         let mut last_date = world.date;
         for _ in 0..turns {
-            let commands = data
-                .scenario
+            let commands = scenario
                 .commands_for_turn(&world, &data.game)
-                .map_err(|e| e.to_string())?;
+                .map_err(|e| AppError::Scenario(e.to_string()))?;
             last_date = advance_month(&mut world, &data.game, &commands).date;
         }
         let elapsed_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
@@ -101,5 +585,5 @@ pub async fn run_determinism_check(turns: u32, state: State<'_, AppState>) -> Re
         })
     })
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(|e| AppError::Data(e.to_string()))?
 }

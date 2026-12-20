@@ -31,7 +31,7 @@ export const coreApi = {
    * Runs the starting scenario and returns its final state hash.
    *
    * @param turns - Number of monthly turns to simulate (1-1200).
-   * @throws The core's error message if `turns` is out of range.
+   * @throws An `AppError` if `turns` is out of range.
    */
   runDeterminismCheck(turns: number): Promise<DeterminismReport> {
     return invoke<DeterminismReport>('run_determinism_check', { turns });

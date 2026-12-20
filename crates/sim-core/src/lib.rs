@@ -12,6 +12,10 @@
 //! * [`scenario::Scenario::build_world`] creates a [`world::World`].
 //! * [`turn::advance_month`] applies [`command::Command`]s and simulates one
 //!   month, returning a [`report::TurnReport`].
+//! * [`session::Session`] holds a game between turns: the pending command
+//!   queue with undo and redo, the preview the screens read, and history.
+//! * [`query`] builds the views of the game screens; [`estimate`] gives
+//!   quick before-and-after estimates of a change.
 //! * [`view::route_network`] builds the map geometry the UI draws.
 
 #![warn(missing_docs)]
@@ -25,18 +29,21 @@ pub mod command;
 pub mod demand;
 pub mod economy;
 pub mod error;
+pub mod estimate;
 pub mod finance;
 pub mod game_data;
 pub mod geo;
 pub mod hash;
 pub mod ids;
 pub mod market;
+pub mod query;
 pub mod report;
 pub mod rng;
 pub mod rules;
 pub mod scenario;
 pub mod schedule;
 pub mod seasonality;
+pub mod session;
 pub mod turn;
 pub mod view;
 pub mod world;

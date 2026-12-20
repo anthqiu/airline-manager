@@ -1,6 +1,5 @@
 ---
 source: crates/sim-core/tests/m1_turns.rs
-assertion_line: 130
 expression: picked
 ---
 [
@@ -29,9 +28,12 @@ expression: picked
           "overhead_cents": 120000000,
           "marketing_cents": 0,
           "lease_penalty_cents": 0,
-          "interest_cents": 0
+          "interest_cents": 0,
+          "aircraft_sale_loss_cents": 0
         },
         "net_borrowing_cents": 0,
+        "aircraft_purchases_cents": 0,
+        "aircraft_sales_cents": 0,
         "cash_cents": 5067666150,
         "debt_cents": 0,
         "passengers": 187742,
@@ -74,9 +76,12 @@ expression: picked
           "overhead_cents": 120000000,
           "marketing_cents": 0,
           "lease_penalty_cents": 0,
-          "interest_cents": 0
+          "interest_cents": 0,
+          "aircraft_sale_loss_cents": 0
         },
         "net_borrowing_cents": 0,
+        "aircraft_purchases_cents": 0,
+        "aircraft_sales_cents": 0,
         "cash_cents": 7778078394,
         "debt_cents": 0,
         "passengers": 190839,
@@ -119,9 +124,12 @@ expression: picked
           "overhead_cents": 125000000,
           "marketing_cents": 10000000,
           "lease_penalty_cents": 0,
-          "interest_cents": 0
+          "interest_cents": 0,
+          "aircraft_sale_loss_cents": 0
         },
         "net_borrowing_cents": 0,
+        "aircraft_purchases_cents": 0,
+        "aircraft_sales_cents": 0,
         "cash_cents": 7807527294,
         "debt_cents": 0,
         "passengers": 194340,

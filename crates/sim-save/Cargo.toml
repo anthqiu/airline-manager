@@ -1,0 +1,25 @@
+[package]
+name = "sim-save"
+description = "Save files of Airline Manager: .airsave (SQLite + zstd) read, write and migrations."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rusqlite = { workspace = true }
+serde.workspace = true
+# float_roundtrip: floats in the world must read back bit for bit, or the
+# state hash of a loaded game would differ from the saved one.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+sim-core.workspace = true
+thiserror.workspace = true
+zstd.workspace = true
+
+[dev-dependencies]
+rusqlite.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

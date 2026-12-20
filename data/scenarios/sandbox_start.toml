@@ -1,0 +1,43 @@
+# Sandbox start: a small new airline with no routes, anywhere in the world.
+#
+# The player picks the home base and the airline name when starting a new
+# game (custom_start), so this file must not list starting routes. Airline
+# name is fictional. Money is in cents. Aircraft types are referenced by code.
+
+name = "Sandbox start"
+description = "A new airline with three leased aircraft and no routes. Choose any airport as your home base."
+# Default master seed; a new game picks its own. Range: any u64.
+seed = 1
+# Economic swings: "none", "mild" or "severe".
+volatility = "mild"
+bankruptcy_enabled = true
+# The player chooses the home base and the airline name.
+custom_start = true
+
+[airline]
+name = "Horizon Air Lines"
+# IATA code of the default home base.
+home_base = "AMS"
+# Starting cash and debt. Unit: cents.
+cash_cents = 6000000000
+debt_cents = 0
+# "low_cost", "standard" or "premium".
+service_preset = "standard"
+
+# Starting fleet. age_months is the age at the start of the game;
+# lease_turns_remaining applies to dry leases only.
+[[fleet]]
+aircraft_type = "N150"
+count = 2
+ownership = "dry_lease"
+age_months = 24
+lease_turns_remaining = 48
+
+[[fleet]]
+aircraft_type = "T72"
+count = 1
+ownership = "dry_lease"
+age_months = 36
+lease_turns_remaining = 36
+
+# No [[routes]]: the player opens them.

@@ -4,7 +4,7 @@
 //! Every number is an integer (counts, cents, basis points) except the two
 //! economy indices, so reports compare exactly across platforms.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::booking::MonthSettlement;
 use crate::calendar::GameDate;
@@ -13,7 +13,8 @@ use crate::finance::Ledger;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, MarketId, RouteId};
 
 /// Everything that happened in one simulated month.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct TurnReport {
     /// The month that was simulated.
     pub date: GameDate,
@@ -32,7 +33,8 @@ pub struct TurnReport {
 }
 
 /// Monthly results of one airline.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct AirlineReport {
     /// The airline.
     pub airline: AirlineId,
@@ -40,6 +42,13 @@ pub struct AirlineReport {
     pub ledger: Ledger,
     /// Cash raised by borrowing minus debt repaid this month. Unit: cents.
     pub net_borrowing_cents: i64,
+    /// Cash paid for aircraft this month: order deposits and balances due on
+    /// delivery. Unit: cents.
+    #[serde(default)]
+    pub aircraft_purchases_cents: i64,
+    /// Cash received from aircraft sales this month. Unit: cents.
+    #[serde(default)]
+    pub aircraft_sales_cents: i64,
     /// Cash at the end of the month. Unit: cents.
     pub cash_cents: i64,
     /// Debt at the end of the month. Unit: cents.
@@ -69,7 +78,8 @@ pub struct AirlineReport {
 }
 
 /// Monthly results of one route.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct RouteReport {
     /// The route.
     pub route: RouteId,
@@ -89,7 +99,8 @@ pub struct RouteReport {
 }
 
 /// Monthly results of one direction of a route.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct DirectionReport {
     /// The city-pair market this direction serves.
     pub market: MarketId,
@@ -106,7 +117,8 @@ pub struct DirectionReport {
 }
 
 /// The result of one submitted command.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "result", rename_all = "snake_case")]
 pub enum CommandOutcome {
     /// The command was applied.
@@ -122,13 +134,21 @@ pub enum CommandOutcome {
 }
 
 /// A notable event in the month.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TurnEvent {
     /// An aircraft joined the fleet.
     AircraftDelivered {
         /// The aircraft.
         aircraft: AircraftId,
+    },
+    /// The balance of an aircraft purchase was paid on delivery.
+    PurchaseBalancePaid {
+        /// The aircraft.
+        aircraft: AircraftId,
+        /// Amount paid. Unit: cents.
+        cents: i64,
     },
     /// A lease reached its end and was extended by the minimum term.
     LeaseExtended {

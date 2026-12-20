@@ -1,3 +1,6 @@
 [env]
 # Where `cargo test -p sim-core --features ts` writes the generated TypeScript bindings.
 TS_RS_EXPORT_DIR = { value = "ui/src/bindings", relative = true }
+# Money (i64 cents) and counters (u64) are sent to the UI as JSON numbers, so
+# generate them as `number`. Every value the core sends stays far below 2^53.
+TS_RS_LARGE_INT = "number"

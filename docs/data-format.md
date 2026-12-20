@@ -85,8 +85,26 @@ internal economy. Each key is documented in the file with its unit and range.
 
 A starting position: the player airline, its fleet and routes (by airport and
 type codes), sandbox settings and an optional script of player actions by turn.
-`m1_europe.toml` is the M1 test scenario used by `sim-cli run` and the
-determinism tests.
+`[[routes]]` and `[[script]]` may be omitted.
+
+`custom_start = true` lets a new game replace the home base and the airline
+name. Such a scenario must not list starting routes, because routes are tied
+to their airports.
+
+| File | Use |
+| --- | --- |
+| `sandbox_start.toml` | Default new game: three leased aircraft, no routes, any home base. |
+| `m1_europe.toml` | M1 test network used by `sim-cli run`, the determinism tests and the app's determinism check; also playable. |
+
+## Save files (`.airsave`)
+
+A save is an SQLite database written by `crates/sim-save`: a `meta` key-value
+table (format version, app version, scenario key, airline name, date, seed,
+save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
+zstd-compressed JSON report per month in `turn_report`, and the commands queued
+for the current turn in `pending_command`. Loading checks the stored state
+hash. The app keeps saves in `<app data dir>/saves/` and rotates three
+autosaves (`autosave-1..3.airsave`) after each turn.
 
 ## Map basemap
 

@@ -1,10 +1,16 @@
-//! Shared application state: base data and cached query results.
+//! Shared application state: base data, scenarios and the game in progress.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
+use serde::Serialize;
 use sim_core::game_data::{DataSources, GameData};
+use sim_core::ids::AirportId;
 use sim_core::scenario::{PLAYER, Scenario};
+use sim_core::session::Session;
 use sim_core::view::{RouteNetwork, route_network};
+use ts_rs::TS;
+
+use crate::error::AppError;
 
 /// Base game data compiled into the binary (program design doc, "Modules and
 /// code structure"): the installed game ships without loose data files.
@@ -16,55 +22,155 @@ const BASE_DATA: DataSources<'static> = DataSources {
     rules_toml: include_str!("../../data/rules.toml"),
 };
 
-/// The scenario the app opens until the new-game screen exists.
-const SCENARIO_FILE: &str = "m1_europe.toml";
-const SCENARIO_TOML: &str = include_str!("../../data/scenarios/m1_europe.toml");
+/// Scenarios offered on the new-game screen: key (file name without
+/// extension), file name and contents. The first one is the default.
+const SCENARIOS: [(&str, &str, &str); 2] = [
+    (
+        "sandbox_start",
+        "sandbox_start.toml",
+        include_str!("../../data/scenarios/sandbox_start.toml"),
+    ),
+    (
+        "m1_europe",
+        "m1_europe.toml",
+        include_str!("../../data/scenarios/m1_europe.toml"),
+    ),
+];
 
-/// Parsed base data and the starting scenario.
+/// The scenario the determinism check and the empty-state map use.
+pub const REFERENCE_SCENARIO: &str = "m1_europe";
+
+/// A scenario as listed on the new-game screen.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct ScenarioSummary {
+    /// Key to pass to `new_game`.
+    pub key: String,
+    /// Display name.
+    pub name: String,
+    /// What the scenario is about.
+    pub description: String,
+    /// Whether the player may choose the home base and airline name.
+    pub custom_start: bool,
+    /// The default home base.
+    pub default_home_base: AirportId,
+    /// The default airline name.
+    pub default_airline_name: String,
+}
+
+/// Parsed base data and scenarios.
 pub struct BaseData {
     /// Airports, cities, aircraft types and rules.
     pub game: GameData,
-    /// The scenario the app opens.
-    pub scenario: Scenario,
+    /// Scenarios by key, in the order of [`SCENARIOS`].
+    pub scenarios: Vec<(String, Scenario)>,
+}
+
+impl BaseData {
+    /// The scenario with this key.
+    pub fn scenario(&self, key: &str) -> Option<&Scenario> {
+        self.scenarios.iter().find(|(k, _)| k == key).map(|(_, s)| s)
+    }
+}
+
+/// A game in progress.
+pub struct Game {
+    /// Key of the scenario the game started from.
+    pub scenario: String,
+    /// World, pending commands and history.
+    pub session: Session,
 }
 
 /// State managed by Tauri and shared by all commands.
 #[derive(Default)]
 pub struct AppState {
     base_data: OnceLock<Result<Arc<BaseData>, String>>,
-    route_network: OnceLock<Result<Arc<RouteNetwork>, String>>,
+    reference_network: OnceLock<Result<Arc<RouteNetwork>, String>>,
+    /// The game in progress, if any. Shared with worker threads.
+    pub game: Arc<Mutex<Option<Game>>>,
 }
 
 impl AppState {
     /// Returns the parsed base data, parsing it on first use.
     ///
     /// # Errors
-    /// A readable message if the embedded data files are invalid.
-    pub fn base_data(&self) -> Result<Arc<BaseData>, String> {
+    /// [`AppError::Data`] if the embedded data files are invalid.
+    pub fn base_data(&self) -> Result<Arc<BaseData>, AppError> {
         self.base_data
             .get_or_init(|| {
                 let game = GameData::load(&BASE_DATA).map_err(|e| e.to_string())?;
-                let scenario = Scenario::from_toml(SCENARIO_FILE, SCENARIO_TOML).map_err(|e| e.to_string())?;
-                Ok(Arc::new(BaseData { game, scenario }))
+                let scenarios = SCENARIOS
+                    .iter()
+                    .map(|&(key, file, text)| {
+                        Scenario::from_toml(file, text)
+                            .map(|s| (key.to_string(), s))
+                            .map_err(|e| e.to_string())
+                    })
+                    .collect::<Result<Vec<_>, String>>()?;
+                Ok(Arc::new(BaseData { game, scenarios }))
             })
             .clone()
+            .map_err(AppError::Data)
     }
 
-    /// Returns the player's route network at the start of the scenario,
-    /// building it on first use.
+    /// Locks the game slot.
+    ///
+    /// A poisoned lock (a panic while it was held, which would be a bug in
+    /// the core) is recovered rather than propagated, so the player can
+    /// still save or start a new game.
+    pub fn lock_game(&self) -> MutexGuard<'_, Option<Game>> {
+        lock(&self.game)
+    }
+
+    /// The starting route network of the reference scenario, shown on the
+    /// map before a game is started. Built once.
     ///
     /// # Errors
-    /// A readable message if the base data or the scenario is invalid.
-    pub fn route_network(&self) -> Result<Arc<RouteNetwork>, String> {
-        self.route_network
+    /// [`AppError::Data`] if the base data or the scenario is invalid.
+    pub fn reference_network(&self) -> Result<Arc<RouteNetwork>, AppError> {
+        self.reference_network
             .get_or_init(|| {
-                let data = self.base_data()?;
-                let world = data
-                    .scenario
-                    .build_world(&data.game, data.scenario.seed)
+                let data = self.base_data().map_err(|e| e.to_string())?;
+                let scenario = data
+                    .scenario(REFERENCE_SCENARIO)
+                    .ok_or_else(|| "missing reference scenario".to_string())?;
+                let world = scenario
+                    .build_world(&data.game, scenario.seed)
                     .map_err(|e| e.to_string())?;
                 Ok(Arc::new(route_network(&world, &data.game, PLAYER)))
             })
             .clone()
+            .map_err(AppError::Data)
+    }
+}
+
+/// Locks a game slot, recovering from a poisoned lock (see [`AppState::lock_game`]).
+pub fn lock(game: &Mutex<Option<Game>>) -> MutexGuard<'_, Option<Game>> {
+    game.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_embedded_scenario_starts_a_game() {
+        let state = AppState::default();
+        let data = state.base_data().ok().filter(|d| d.scenarios.len() == SCENARIOS.len());
+        assert!(data.is_some(), "embedded data or scenarios failed to parse");
+        let Some(data) = data else { return };
+        for (key, scenario) in &data.scenarios {
+            assert!(
+                data.game.airport_id(&scenario.airline.home_base).is_some(),
+                "{key}: unknown home base"
+            );
+            assert!(
+                scenario.build_world(&data.game, 1).is_ok(),
+                "{key}: cannot build a world"
+            );
+        }
+        assert!(data.scenario(REFERENCE_SCENARIO).is_some());
+        assert!(state.reference_network().is_ok());
     }
 }

@@ -16,7 +16,8 @@ use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, 
 use crate::world::{Aircraft, AircraftStatus, Ownership, Route, ServicePreset, World};
 
 /// A change requested by a player or an AI.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Command {
     /// Opens a route between two airports.
@@ -89,6 +90,20 @@ pub enum Command {
         /// The aircraft.
         aircraft: AircraftId,
     },
+    /// Orders one new aircraft from the manufacturer. A deposit is paid now
+    /// and the balance on delivery, after the order lead time (gameplay
+    /// design doc, "Fleet management").
+    BuyAircraft {
+        /// Buying airline.
+        airline: AirlineId,
+        /// Type to order.
+        aircraft_type: AircraftTypeId,
+    },
+    /// Sells a delivered owned aircraft at its book value less the resale discount.
+    SellAircraft {
+        /// The aircraft.
+        aircraft: AircraftId,
+    },
     /// Changes an airline's service preset.
     SetServicePreset {
         /// The airline.
@@ -125,8 +140,12 @@ pub enum Command {
 }
 
 /// Why a command was rejected.
-#[derive(Debug, Clone, PartialEq, Eq, Error, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+///
+/// Serialised adjacently tagged (`{ "kind": ..., "detail": ... }`) so
+/// variants that wrap a single value can be sent to the UI.
+#[derive(Debug, Clone, PartialEq, Eq, Error, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(tag = "kind", content = "detail", rename_all = "snake_case")]
 pub enum CommandError {
     /// The airline does not exist.
     #[error("unknown airline {0:?}")]
@@ -191,10 +210,10 @@ pub enum CommandError {
         max_cents: i64,
     },
     /// A percentage outside its valid range.
-    #[error("{field} must be at most {max_bp} bp")]
+    #[error("{field:?} must be at most {max_bp} bp")]
     RateOutOfRange {
         /// Which setting.
-        field: &'static str,
+        field: RateField,
         /// The maximum. Unit: basis points.
         max_bp: u16,
     },
@@ -207,13 +226,49 @@ pub enum CommandError {
     /// Only leased, delivered aircraft can be returned.
     #[error("aircraft {0:?} is not a delivered leased aircraft")]
     NotReturnable(AircraftId),
+    /// Only delivered owned aircraft can be sold.
+    #[error("aircraft {0:?} is not a delivered owned aircraft")]
+    NotSellable(AircraftId),
     /// A money amount that is zero, negative or too large.
-    #[error("invalid amount: {0}")]
-    InvalidAmount(&'static str),
+    #[error("invalid amount: {0:?}")]
+    InvalidAmount(AmountProblem),
+    /// The airline does not have the cash a payment needs.
+    #[error("needs {needed_cents} cents but only {cash_cents} cents are available")]
+    NotEnoughCash {
+        /// Payment due now. Unit: cents.
+        needed_cents: i64,
+        /// Cash on hand. Unit: cents.
+        cash_cents: i64,
+    },
 }
 
-/// A one-off cost a command causes, booked in the month's ledger.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+/// The setting a [`CommandError::RateOutOfRange`] refers to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum RateField {
+    /// Protected share of seats.
+    Protection,
+    /// Overbooking rate.
+    Overbooking,
+}
+
+/// What is wrong with the amount of a [`CommandError::InvalidAmount`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum AmountProblem {
+    /// Zero or negative.
+    NotPositive,
+    /// More debt than the credit limit allows.
+    AboveCreditLimit,
+    /// More than the outstanding debt or the cash on hand.
+    AboveDebtOrCash,
+}
+
+/// A one-off cost or cash movement a command causes, booked in the month's ledger.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Charge {
     /// Marketing for a newly opened route.
@@ -230,17 +285,63 @@ pub enum Charge {
         /// Amount. Unit: cents.
         cents: i64,
     },
+    /// Deposit paid from cash when ordering an aircraft (a capital payment,
+    /// not a cost). [`apply`] already took it from the airline's cash.
+    AircraftDeposit {
+        /// Paying airline.
+        airline: AirlineId,
+        /// Amount. Unit: cents.
+        cents: i64,
+    },
+    /// Sale of an owned aircraft. [`apply`] already added the proceeds to
+    /// the airline's cash.
+    AircraftSale {
+        /// Selling airline.
+        airline: AirlineId,
+        /// Cash received. Unit: cents.
+        proceeds_cents: i64,
+        /// Book value written off minus the proceeds (a non-cash loss). Unit: cents.
+        loss_cents: i64,
+    },
 }
 
 /// What applying a command changed beyond the world itself.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
 pub struct Applied {
     /// The route a successful [`Command::OpenRoute`] created.
     pub new_route: Option<RouteId>,
-    /// The aircraft a successful [`Command::LeaseAircraft`] created.
+    /// The aircraft a successful [`Command::LeaseAircraft`] or [`Command::BuyAircraft`] created.
     pub new_aircraft: Option<AircraftId>,
     /// One-off costs to book this month.
     pub charges: Vec<Charge>,
+}
+
+/// The airline a command acts for, or `None` if the route or aircraft it
+/// names does not exist.
+///
+/// Callers that act for one airline (the player's session, an AI) use this to
+/// refuse commands aimed at another airline's routes or aircraft.
+pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
+    match command {
+        Command::OpenRoute { airline, .. }
+        | Command::LeaseAircraft { airline, .. }
+        | Command::BuyAircraft { airline, .. }
+        | Command::SetServicePreset { airline, .. }
+        | Command::Borrow { airline, .. }
+        | Command::Repay { airline, .. } => Some(*airline),
+        Command::CloseRoute { route }
+        | Command::SetFrequency { route, .. }
+        | Command::SetRouteAircraftType { route, .. }
+        | Command::SetBaseFare { route, .. }
+        | Command::SetProtection { route, .. }
+        | Command::SetOverbooking { route, .. } => world.route(*route).map(|r| r.airline),
+        Command::ReturnAircraft { aircraft }
+        | Command::SellAircraft { aircraft }
+        | Command::SetRotation { aircraft, .. }
+        | Command::SetAutoRotation { aircraft } => world.aircraft.get(aircraft.index()).map(|a| a.airline),
+    }
 }
 
 /// Checks a command without changing the world.
@@ -331,6 +432,7 @@ fn check_schedule(world: &World, data: &GameData, command: &Command) -> Result<(
             world.routes[route.index()].airline
         }
         Command::ReturnAircraft { aircraft }
+        | Command::SellAircraft { aircraft }
         | Command::SetRotation { aircraft, .. }
         | Command::SetAutoRotation { aircraft } => world.aircraft[aircraft.index()].airline,
         _ => return Ok(()),
@@ -460,7 +562,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         Command::SetProtection { route, protection_bp } => {
             if protection_bp > 10000 {
                 return Err(CommandError::RateOutOfRange {
-                    field: "protection",
+                    field: RateField::Protection,
                     max_bp: 10000,
                 });
             }
@@ -470,7 +572,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let max_bp = rules.booking.max_overbooking_bp;
             if overbooking_bp > max_bp {
                 return Err(CommandError::RateOutOfRange {
-                    field: "overbooking",
+                    field: RateField::Overbooking,
                     max_bp,
                 });
             }
@@ -498,7 +600,10 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                     lease_end_turn: delivery_turn + term_turns - 1,
                 },
                 age_months: 0,
-                status: AircraftStatus::OnOrder { delivery_turn },
+                status: AircraftStatus::OnOrder {
+                    delivery_turn,
+                    balance_due_cents: 0,
+                },
                 rotation_mode: RotationMode::Auto,
                 rotation: Vec::new(),
             });
@@ -532,6 +637,64 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 });
             }
         }
+        Command::BuyAircraft { airline, aircraft_type } => {
+            active_airline(world, airline)?;
+            check_type(data, aircraft_type)?;
+            let price = data.aircraft_type(aircraft_type).list_price_cents;
+            let deposit = (price as f64 * rules.fleet.purchase_deposit_share).round() as i64;
+            let cash_cents = world.airlines[airline.index()].cash_cents;
+            if deposit > cash_cents {
+                return Err(CommandError::NotEnoughCash {
+                    needed_cents: deposit,
+                    cash_cents,
+                });
+            }
+            let delivery_turn = world.date.turn_index() + rules.fleet.purchase_delivery_turns;
+            let id = AircraftId(world.aircraft.len() as u32);
+            world.aircraft.push(Aircraft {
+                id,
+                airline,
+                aircraft_type,
+                ownership: Ownership::Owned {
+                    book_value_cents: price,
+                },
+                age_months: 0,
+                status: AircraftStatus::OnOrder {
+                    delivery_turn,
+                    balance_due_cents: price - deposit,
+                },
+                rotation_mode: RotationMode::Auto,
+                rotation: Vec::new(),
+            });
+            world.airlines[airline.index()].cash_cents -= deposit;
+            applied.new_aircraft = Some(id);
+            if deposit > 0 {
+                applied.charges.push(Charge::AircraftDeposit {
+                    airline,
+                    cents: deposit,
+                });
+            }
+        }
+        Command::SellAircraft { aircraft } => {
+            let a = fleet_aircraft(world, aircraft)?;
+            let book_value = match (a.ownership, a.status) {
+                (Ownership::Owned { book_value_cents }, AircraftStatus::Active) => book_value_cents,
+                _ => return Err(CommandError::NotSellable(aircraft)),
+            };
+            let airline = a.airline;
+            let proceeds = sale_proceeds_cents(book_value, data);
+            let gone = &mut world.aircraft[aircraft.index()];
+            gone.status = AircraftStatus::Gone;
+            gone.rotation_mode = RotationMode::Auto;
+            gone.rotation.clear();
+            gone.ownership = Ownership::Owned { book_value_cents: 0 };
+            world.airlines[airline.index()].cash_cents += proceeds;
+            applied.charges.push(Charge::AircraftSale {
+                airline,
+                proceeds_cents: proceeds,
+                loss_cents: book_value - proceeds,
+            });
+        }
         Command::SetRotation { aircraft, ref legs } => {
             let a = fleet_aircraft(world, aircraft)?;
             let sorted = check_rotation(world, data, a, legs).map_err(CommandError::InvalidRotation)?;
@@ -552,12 +715,12 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         Command::Borrow { airline, amount_cents } => {
             active_airline(world, airline)?;
             if amount_cents <= 0 {
-                return Err(CommandError::InvalidAmount("must be positive"));
+                return Err(CommandError::InvalidAmount(AmountProblem::NotPositive));
             }
             let limit = credit_limit_cents(world, data, airline);
             let a = &mut world.airlines[airline.index()];
             if a.debt_cents.saturating_add(amount_cents) > limit {
-                return Err(CommandError::InvalidAmount("above the credit limit"));
+                return Err(CommandError::InvalidAmount(AmountProblem::AboveCreditLimit));
             }
             a.debt_cents += amount_cents;
             a.cash_cents += amount_cents;
@@ -566,7 +729,11 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             active_airline(world, airline)?;
             let a = &mut world.airlines[airline.index()];
             if amount_cents <= 0 || amount_cents > a.debt_cents || amount_cents > a.cash_cents {
-                return Err(CommandError::InvalidAmount("must be positive and within debt and cash"));
+                return Err(CommandError::InvalidAmount(if amount_cents <= 0 {
+                    AmountProblem::NotPositive
+                } else {
+                    AmountProblem::AboveDebtOrCash
+                }));
             }
             a.debt_cents -= amount_cents;
             a.cash_cents -= amount_cents;
@@ -575,13 +742,19 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
     Ok(applied)
 }
 
+/// Cash an owned aircraft with this book value sells for: the book value
+/// less the rules' resale discount, rounded to whole cents.
+pub fn sale_proceeds_cents(book_value_cents: i64, data: &GameData) -> i64 {
+    (book_value_cents as f64 * (1.0 - data.rules.fleet.resale_discount)).round() as i64
+}
+
 /// Most debt an airline may carry: a base credit line plus a share of its
 /// owned aircraft's book value.
 pub fn credit_limit_cents(world: &World, data: &GameData, airline: AirlineId) -> i64 {
     let owned_value: i64 = world
         .aircraft
         .iter()
-        .filter(|a| a.airline == airline && a.status != AircraftStatus::Gone)
+        .filter(|a| a.airline == airline && a.status == AircraftStatus::Active)
         .map(|a| match a.ownership {
             Ownership::Owned { book_value_cents } => book_value_cents,
             Ownership::DryLease { .. } => 0,

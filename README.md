@@ -54,6 +54,7 @@ The design documents are currently written in Chinese.
 
 ```
 crates/sim-core   Simulation: world state, commands, monthly turn pipeline
+crates/sim-save   Save files (.airsave: SQLite + zstd)
 crates/sim-cli    Headless runner for balance and determinism tests
 src-tauri/        Tauri desktop app (commands and queries for the UI)
 ui/               React front end (MapLibre map)
@@ -62,7 +63,7 @@ tools/            Data and map build scripts
 docs/             Developer documentation
 ```
 
-Planned: `crates/sim-ai` (AI airlines and automation), `crates/sim-save` (save files).
+Planned: `crates/sim-ai` (AI airlines and automation).
 
 ## Building
 
