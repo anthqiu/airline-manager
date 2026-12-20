@@ -1,0 +1,6 @@
+# Keep LF everywhere so data files and hashes are identical on every platform.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.pmtiles binary

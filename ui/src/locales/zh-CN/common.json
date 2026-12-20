@@ -1,0 +1,29 @@
+{
+  "appTitle": "航空公司经理",
+  "milestone": "M0 技术验证",
+  "loading": "正在加载航线网络…",
+  "loadError": "无法加载航线网络：{{message}}",
+  "notInTauri": "此页面需要在桌面应用中运行，请用“pnpm tauri dev”启动。",
+  "stats": {
+    "routes": "航线",
+    "airports": "机场",
+    "arcPoints": "航线点数",
+    "fps": "帧率",
+    "loadTime": "加载耗时",
+    "platform": "平台",
+    "version": "版本"
+  },
+  "projection": {
+    "label": "投影",
+    "mercator": "平面",
+    "globe": "地球"
+  },
+  "determinism": {
+    "title": "确定性校验",
+    "run": "运行 {{turns}} 回合",
+    "running": "运行中…",
+    "finalHash": "第 {{year}} 年 {{month}} 月后的状态哈希",
+    "hint": "在任何电脑和操作系统上，这个哈希都必须完全相同。"
+  },
+  "attribution": "地图数据：Natural Earth。机场：OurAirports。均为公有领域。"
+}

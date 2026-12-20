@@ -1,0 +1,73 @@
+# Cross-platform determinism check (program design doc, "Testing").
+#
+# Runs the prototype simulation for 60 turns on every target OS and CPU
+# architecture and fails if any per-turn state hash differs.
+name: Determinism
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: determinism-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  hash:
+    name: Hash (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-24.04 }
+          - { name: linux-arm64, os: ubuntu-24.04-arm }
+          - { name: windows-x64, os: windows-latest }
+          - { name: windows-arm64, os: windows-11-arm }
+          - { name: macos-arm64, os: macos-latest }
+          - { name: macos-x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Determinism regression test
+        run: cargo test --release -p sim-core --test determinism
+      - name: Per-turn hashes
+        shell: bash
+        run: cargo run --release -q -p sim-cli -- hash --turns 60 > hashes-${{ matrix.name }}.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hashes-${{ matrix.name }}
+          path: hashes-${{ matrix.name }}.txt
+
+  compare:
+    name: Compare hashes
+    needs: hash
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hashes-*
+          merge-multiple: true
+      - name: All platforms must match
+        run: |
+          set -euo pipefail
+          ls hashes-*.txt
+          reference=hashes-linux-x64.txt
+          status=0
+          for file in hashes-*.txt; do
+            if cmp -s "$reference" "$file"; then
+              echo "match: $file"
+            else
+              echo "::error::$file differs from $reference"
+              diff "$reference" "$file" | head -20 || true
+              status=1
+            fi
+          done
+          tail -1 "$reference"
+          exit $status

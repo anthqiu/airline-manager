@@ -2,7 +2,7 @@
 
 An open-source, single-player, turn-based airline management simulation for desktop.
 
-> **Status:** pre-alpha, design phase. There is no playable build yet.
+> **Status:** pre-alpha. Milestone M0 (technical prototype) shows an offline world map with 1000 demo routes; there is no gameplay yet.
 
 ## About the game
 
@@ -48,26 +48,48 @@ The design documents are currently written in Chinese.
 - [Gameplay design](https://claude.ai/artifact/WHN2ooJPvTaugvpUougZKp): airline operations facts and game rules
 - [Program design](https://claude.ai/artifact/DcRb6Epa1Qw7DM3bEvACvC): architecture, data model, turn pipeline, testing and release plan
 
-## Repository layout (planned)
+## Repository layout
 
 ```
 crates/sim-core   Simulation: world state, commands, monthly turn pipeline
-crates/sim-ai     AI airlines and automation
-crates/sim-save   Save files and migrations
 crates/sim-cli    Headless runner for balance and determinism tests
-src-tauri/        Tauri desktop app
-ui/               React front end
-data/             Base game data
+src-tauri/        Tauri desktop app (commands and queries for the UI)
+ui/               React front end (MapLibre map)
+data/             Base game data (CSV + TOML)
+tools/            Data and map build scripts
 docs/             Developer documentation
 ```
 
+Planned: `crates/sim-ai` (AI airlines and automation), `crates/sim-save` (save files).
+
 ## Building
 
-Build instructions will be added once the first milestone (M0: technical prototype) lands. You will need:
+You need:
 
 - Rust (stable)
-- Node.js LTS and pnpm
+- Node.js 22 LTS and pnpm 10
 - The [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS
+
+```sh
+pnpm install
+pnpm tauri dev                       # run the app with hot reload
+pnpm tauri build                     # build installers for this OS
+cargo test --workspace               # Rust tests
+cargo run -p sim-cli -- hash         # print the 60-turn determinism hashes
+pnpm --dir ui test                   # UI tests
+pnpm bindings                        # regenerate ui/src/bindings from Rust types
+```
+
+CI builds unsigned installers for Windows (x64, arm64), macOS (universal) and
+Linux (x64, arm64) in the **Package** workflow, and compares determinism
+hashes across all six OS/CPU combinations in the **Determinism** workflow.
+
+## Data sources
+
+| Data | Source | License |
+| --- | --- | --- |
+| Coastlines, lakes, country borders | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
+| Airports | [OurAirports](https://ourairports.com/data/) | Public domain |
 
 ## Contributing
 

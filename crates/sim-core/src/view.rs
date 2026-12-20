@@ -1,0 +1,55 @@
+//! Read-only query results sent to the UI.
+//!
+//! These types are serialised with serde and mirrored to TypeScript by
+//! `ts-rs` (see `ui/src/bindings/`). They carry display data only; the UI must
+//! not derive game rules from them.
+
+use serde::Serialize;
+
+use crate::ids::{AirportId, RouteId};
+
+/// An airport as drawn on the map.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct AirportMarker {
+    /// Airport ID.
+    pub id: AirportId,
+    /// IATA code, shown as the label.
+    pub iata_code: String,
+    /// Display name.
+    pub name: String,
+    /// Longitude in degrees.
+    pub lon_deg: f64,
+    /// Latitude in degrees.
+    pub lat_deg: f64,
+}
+
+/// A route as drawn on the map: a sampled great-circle arc.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RouteArc {
+    /// Route ID.
+    pub id: RouteId,
+    /// Origin airport.
+    pub origin: AirportId,
+    /// Destination airport.
+    pub destination: AirportId,
+    /// Great-circle distance, rounded to whole kilometres.
+    pub distance_km: u32,
+    /// Arc points as `[lon_deg, lat_deg]`, with longitudes unwrapped across
+    /// the antimeridian (see [`crate::geo::great_circle_arc`]).
+    pub path: Vec<[f64; 2]>,
+}
+
+/// Everything the map needs to draw a route network.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RouteNetwork {
+    /// Airports served by at least one route, sorted by ID.
+    pub airports: Vec<AirportMarker>,
+    /// Routes sorted by ID.
+    pub routes: Vec<RouteArc>,
+}
