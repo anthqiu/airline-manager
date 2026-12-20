@@ -15,6 +15,8 @@ function airport(id: number, iataCode: string, name: string, cityName: string): 
     cityName,
     cityPopulationThousands: 100,
     size: 'large',
+    trafficRank: id + 1,
+    tier: 'world_top',
   };
 }
 

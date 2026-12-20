@@ -9,7 +9,8 @@ export const MAP_COLORS = {
   boundary: '#3d5368',
   routeHover: '#ffffff',
   airport: '#e6edf3',
-  airportLarge: '#9fb3c6',
+  airportTop: '#c9d6e3',
+  airportMajor: '#8fa3b7',
   airportMinor: '#5d7186',
   picked: '#f2cc60',
   homeBase: '#3fb950',
@@ -18,10 +19,11 @@ export const MAP_COLORS = {
 /** Opacity of route lines: normal and hovered. */
 export const ROUTE_OPACITY = { normal: 0.8, hovered: 1 } as const;
 
-/** Dot radius of airports by size class at zoom 1 and zoom 6. Unit: CSS pixels. */
+/** Dot radius of airports by importance tier at zoom 1 and zoom 6. Unit: CSS pixels. */
 export const AIRPORT_RADIUS_PX = {
-  large: [2, 5],
-  medium: [1, 3],
+  world_top: [3, 6],
+  world_major: [2, 4.5],
+  other: [1, 3],
 } as const;
 
 /** Extra radius of airports in the player's network. Unit: CSS pixels. */

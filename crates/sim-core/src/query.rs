@@ -17,6 +17,7 @@ use crate::finance::Ledger;
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
+use crate::importance::AirportTier;
 use crate::report::{TurnEvent, TurnReport};
 use crate::schedule::{Direction, MINUTES_PER_WEEK, RotationMode, block_minutes, leg_airports, plan_airline};
 use crate::world::{AircraftStatus, Ownership, Route, ServicePreset, World};
@@ -47,8 +48,12 @@ pub struct AirportInfo {
     pub city_name: Option<String>,
     /// That city's population. Unit: thousands.
     pub city_population_thousands: Option<u32>,
-    /// Size class, for the map's dot sizes and label priority.
+    /// Size class (OurAirports large or medium airport).
     pub size: AirportSize,
+    /// World rank by estimated traffic, 1 = busiest.
+    pub traffic_rank: u32,
+    /// Map tier from the rank: dot size and label priority.
+    pub tier: AirportTier,
 }
 
 /// Lists every airport, in ID order.
@@ -69,6 +74,8 @@ pub fn airports(data: &GameData) -> Vec<AirportInfo> {
                 city_name: city.map(|c| c.name.clone()),
                 city_population_thousands: city.map(|c| c.population_thousands),
                 size: a.size,
+                traffic_rank: data.airport_importance[a.id.index()].rank,
+                tier: data.airport_importance[a.id.index()].tier,
             }
         })
         .collect()

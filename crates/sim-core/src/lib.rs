@@ -35,6 +35,7 @@ pub mod game_data;
 pub mod geo;
 pub mod hash;
 pub mod ids;
+pub mod importance;
 pub mod market;
 pub mod query;
 pub mod report;

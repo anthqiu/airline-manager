@@ -1,6 +1,6 @@
 import type { FeatureCollection, MultiLineString, Point } from 'geojson';
 import type { AirportInfo } from '../../bindings/AirportInfo';
-import type { AirportSize } from '../../bindings/AirportSize';
+import type { AirportTier } from '../../bindings/AirportTier';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
 import {
   DEFAULT_ROUTE_STYLE,
@@ -35,8 +35,8 @@ export type AirportFeatureProperties = {
   name: string;
   /** City name, if the airport serves a city in the game. */
   cityName: string;
-  /** Size class; sets the dot size. */
-  size: AirportSize;
+  /** Importance tier; sets the dot size and colour. */
+  tier: AirportTier;
 };
 
 /**
@@ -102,7 +102,7 @@ export function airportsToGeoJson(
           iataCode: airport.iataCode,
           name: airport.name,
           cityName: airport.cityName ?? '',
-          size: airport.size,
+          tier: airport.tier,
         },
       })),
   };

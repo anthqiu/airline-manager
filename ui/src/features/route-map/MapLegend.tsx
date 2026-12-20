@@ -14,12 +14,16 @@ export function MapLegend() {
   return (
     <div className="map-legend" aria-label={t('legend.title')}>
       <div>
-        {dot(MAP_COLORS.airportLarge, 9)}
-        {t('legend.large')}
+        {dot(MAP_COLORS.airportTop, 10)}
+        {t('legend.worldTop')}
       </div>
       <div>
-        {dot(MAP_COLORS.airportMinor, 5)}
-        {t('legend.medium')}
+        {dot(MAP_COLORS.airportMajor, 7)}
+        {t('legend.worldMajor')}
+      </div>
+      <div>
+        {dot(MAP_COLORS.airportMinor, 4)}
+        {t('legend.other')}
       </div>
       <div>
         {dot(MAP_COLORS.airport, 9)}

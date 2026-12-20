@@ -3,12 +3,13 @@ import type { AirportInfo } from '../../bindings/AirportInfo';
 import { MAP_COLORS } from './mapStyle';
 
 /**
- * IATA code labels for airports, with level of detail by airport size.
+ * IATA code labels for airports, with level of detail by importance tier.
  *
  * @remarks
  * The offline map style has no glyphs, so labels are drawn on a 2D canvas
- * over the map, redrawn on every map frame. Larger airports appear at lower
- * zoom levels; labels that would overlap a more important one are skipped.
+ * over the map, redrawn on every map frame. The world's top 100 airports
+ * are labelled at every zoom, the top 300 from a medium zoom and the rest
+ * when zoomed in; labels that would overlap a busier airport's are skipped.
  */
 
 /** Why a label is emphasised; emphasised labels are always tried first. */
@@ -41,20 +42,15 @@ export type PlacedLabel = {
 };
 
 /**
- * Zoom thresholds for labels without emphasis: the largest airports by city
- * population get labels first. `rank` counts large airports, biggest city first.
+ * Lowest zoom at which an airport without emphasis is labelled, by the
+ * core's importance tier. Large airports outside the top 300 come before
+ * medium ones.
  */
 export const LABEL_ZOOM = {
-  /** Large airports ranked below this show from {@link LABEL_ZOOM.topZoom}. */
-  topRank: 60,
-  topZoom: 1,
-  /** Large airports ranked below this show from {@link LABEL_ZOOM.majorZoom}. */
-  majorRank: 250,
-  majorZoom: 2.2,
-  /** Other large airports. */
-  largeZoom: 3.5,
-  /** Medium airports. */
-  mediumZoom: 5,
+  worldTop: 0,
+  worldMajor: 2.3,
+  otherLarge: 3.8,
+  otherMedium: 5,
 } as const;
 
 /** Label font. */
@@ -74,48 +70,44 @@ const EMPHASIS_ORDER: Record<LabelEmphasis, number> = { picked: 0, home: 1, netw
  *
  * @param airports - Every airport.
  * @param emphasis - Emphasis of particular airports (picked, home, network).
- * @returns Candidates that serve a city, most important first.
+ * @returns Candidates that serve a city (or are emphasised), most important first:
+ *   emphasis, then world traffic rank.
  */
 export function labelCandidates(
   airports: AirportInfo[],
   emphasis: Map<number, LabelEmphasis>,
 ): LabelCandidate[] {
-  const servedLarge = airports
-    .filter((a) => a.city !== null && a.size === 'large')
-    .sort(byPopulation);
-  const largeRank = new Map(servedLarge.map((a, rank) => [a.id, rank]));
-  const candidates = airports
+  return airports
     .filter((a) => a.city !== null || emphasis.has(a.id))
-    .map((a): LabelCandidate => {
-      const mark = emphasis.get(a.id) ?? 'none';
-      const rank = largeRank.get(a.id);
-      let minZoom: number;
-      if (mark !== 'none') {
-        minZoom = 0;
-      } else if (rank === undefined) {
-        minZoom = LABEL_ZOOM.mediumZoom;
-      } else if (rank < LABEL_ZOOM.topRank) {
-        minZoom = LABEL_ZOOM.topZoom;
-      } else if (rank < LABEL_ZOOM.majorRank) {
-        minZoom = LABEL_ZOOM.majorZoom;
-      } else {
-        minZoom = LABEL_ZOOM.largeZoom;
-      }
-      return { id: a.id, code: a.iataCode, lon: a.lonDeg, lat: a.latDeg, minZoom, emphasis: mark };
-    });
-  const population = new Map(airports.map((a) => [a.id, a.cityPopulationThousands ?? 0]));
-  return candidates.sort(
-    (a, b) =>
-      EMPHASIS_ORDER[a.emphasis] - EMPHASIS_ORDER[b.emphasis] ||
-      a.minZoom - b.minZoom ||
-      (population.get(b.id) ?? 0) - (population.get(a.id) ?? 0) ||
-      a.id - b.id,
-  );
+    .map((a) => ({
+      airport: a,
+      candidate: {
+        id: a.id,
+        code: a.iataCode,
+        lon: a.lonDeg,
+        lat: a.latDeg,
+        minZoom: emphasis.has(a.id) ? 0 : tierZoom(a),
+        emphasis: emphasis.get(a.id) ?? 'none',
+      } satisfies LabelCandidate,
+    }))
+    .sort(
+      (x, y) =>
+        EMPHASIS_ORDER[x.candidate.emphasis] - EMPHASIS_ORDER[y.candidate.emphasis] ||
+        x.airport.trafficRank - y.airport.trafficRank,
+    )
+    .map((x) => x.candidate);
 }
 
-/** Larger city first, then airport ID. */
-function byPopulation(a: AirportInfo, b: AirportInfo): number {
-  return (b.cityPopulationThousands ?? 0) - (a.cityPopulationThousands ?? 0) || a.id - b.id;
+/** Lowest label zoom of an airport without emphasis. */
+function tierZoom(airport: AirportInfo): number {
+  switch (airport.tier) {
+    case 'world_top':
+      return LABEL_ZOOM.worldTop;
+    case 'world_major':
+      return LABEL_ZOOM.worldMajor;
+    default:
+      return airport.size === 'large' ? LABEL_ZOOM.otherLarge : LABEL_ZOOM.otherMedium;
+  }
 }
 
 /**

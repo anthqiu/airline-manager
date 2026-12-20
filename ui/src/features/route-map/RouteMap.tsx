@@ -81,11 +81,11 @@ const FOCUS_ZOOM = 5;
 /**
  * Shows the offline world basemap with the player's network on top.
  *
- * Airport dots are sized by airport size, with the player's airports
+ * Airport dots are sized by importance tier (world top 100, top 300, rest), with the player's airports
  * brighter and larger; picked airports are yellow and the home base has a
  * green ring. Route lines are as wide as their weekly frequency and coloured
  * by last month's result (green profit, red loss, grey not flown yet).
- * IATA codes are labelled with level of detail by airport size.
+ * IATA codes are labelled with level of detail by importance tier.
  *
  * @remarks
  * The map is created once; later changes to the props update the GeoJSON
@@ -243,14 +243,16 @@ export function RouteMap({
   return <div ref={containerRef} className="route-map" data-testid="route-map" />;
 }
 
-/** Circle radius by size class, interpolated over zoom, plus `extra` pixels. */
+/** Circle radius by importance tier, interpolated over zoom, plus `extra` pixels. */
 function airportRadius(extra: number): ExpressionSpecification {
   const bySize = (zoomIndex: 0 | 1): ExpressionSpecification => [
     'match',
-    ['get', 'size'],
-    'large',
-    AIRPORT_RADIUS_PX.large[zoomIndex] + extra,
-    AIRPORT_RADIUS_PX.medium[zoomIndex] + extra,
+    ['get', 'tier'],
+    'world_top',
+    AIRPORT_RADIUS_PX.world_top[zoomIndex] + extra,
+    'world_major',
+    AIRPORT_RADIUS_PX.world_major[zoomIndex] + extra,
+    AIRPORT_RADIUS_PX.other[zoomIndex] + extra,
   ];
   return ['interpolate', ['linear'], ['zoom'], 1, bySize(0), 6, bySize(1)];
 }
@@ -292,9 +294,11 @@ function addLayers(
       'circle-radius': airportRadius(0),
       'circle-color': [
         'match',
-        ['get', 'size'],
-        'large',
-        MAP_COLORS.airportLarge,
+        ['get', 'tier'],
+        'world_top',
+        MAP_COLORS.airportTop,
+        'world_major',
+        MAP_COLORS.airportMajor,
         MAP_COLORS.airportMinor,
       ],
       'circle-opacity': 0.8,

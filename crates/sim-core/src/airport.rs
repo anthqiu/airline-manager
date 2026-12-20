@@ -43,6 +43,10 @@ pub struct Airport {
     pub elevation_ft: Option<i32>,
     /// Size class.
     pub size: AirportSize,
+    /// Longest open runway, if known. Unit: feet.
+    pub longest_runway_ft: Option<u32>,
+    /// Open runways of at least 6,000 ft (the data generator's threshold).
+    pub long_runway_count: u32,
 }
 
 #[derive(Deserialize)]
@@ -56,6 +60,8 @@ struct AirportRow {
     longitude_deg: f64,
     elevation_ft: Option<i32>,
     size: AirportSize,
+    longest_runway_ft: Option<u32>,
+    long_runway_count: u32,
 }
 
 /// Parses the contents of `airports.csv`.
@@ -100,6 +106,8 @@ pub fn parse_airports_csv(csv_text: &str) -> Result<Vec<Airport>, DataError> {
             },
             elevation_ft: row.elevation_ft,
             size: row.size,
+            longest_runway_ft: row.longest_runway_ft,
+            long_runway_count: row.long_runway_count,
         });
     }
     Ok(airports)
@@ -109,13 +117,13 @@ pub fn parse_airports_csv(csv_text: &str) -> Result<Vec<Airport>, DataError> {
 mod tests {
     use super::*;
 
-    const HEADER: &str =
-        "iata_code,icao_code,name,municipality,iso_country,latitude_deg,longitude_deg,elevation_ft,size\n";
+    const HEADER: &str = "iata_code,icao_code,name,municipality,iso_country,latitude_deg,longitude_deg,elevation_ft,size,longest_runway_ft,long_runway_count\n";
 
     #[test]
     fn parses_rows_and_assigns_dense_ids() {
-        let text =
-            format!("{HEADER}AAA,XAAA,\"Alpha, Intl\",Alpha,XA,10.5,20.25,100,large\nBBB,,Beta,,XB,-1,-2,,medium\n");
+        let text = format!(
+            "{HEADER}AAA,XAAA,\"Alpha, Intl\",Alpha,XA,10.5,20.25,100,large,12000,2\nBBB,,Beta,,XB,-1,-2,,medium,,0\n"
+        );
         let airports = parse_airports_csv(&text).unwrap();
         assert_eq!(airports.len(), 2);
         assert_eq!(airports[0].name, "Alpha, Intl");
@@ -123,11 +131,13 @@ mod tests {
         assert_eq!(airports[1].elevation_ft, None);
         assert_eq!(airports[0].size, AirportSize::Large);
         assert_eq!(airports[1].size, AirportSize::Medium);
+        assert_eq!(airports[0].longest_runway_ft, Some(12000));
+        assert_eq!(airports[1].longest_runway_ft, None);
     }
 
     #[test]
     fn rejects_bad_latitude() {
-        let text = format!("{HEADER}AAA,,A,,XA,91,0,0,large\n");
+        let text = format!("{HEADER}AAA,,A,,XA,91,0,0,large,,0\n");
         assert!(matches!(parse_airports_csv(&text), Err(DataError::OutOfRange { .. })));
     }
 }

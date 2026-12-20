@@ -8,7 +8,8 @@ column names; TOML files document each key in a comment above it.
 One row per airport, sorted by `iata_code`. Generated from
 [OurAirports](https://ourairports.com/data/) (public domain) by
 `tools/data-gen` (see its README): airports of type `large_airport` or
-`medium_airport` with scheduled service and an IATA code.
+`medium_airport` with scheduled service and an IATA code. The runway columns
+feed the map's airport importance ranking (`[map.importance]` in `rules.toml`).
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
@@ -20,7 +21,9 @@ One row per airport, sorted by `iata_code`. Generated from
 | `latitude_deg` | float | -90..=90 | Latitude of the airport reference point, degrees north |
 | `longitude_deg` | float | -180..=180 | Longitude, degrees east |
 | `elevation_ft` | integer | may be empty | Field elevation in feet |
-| `size` | string | `large` or `medium` | OurAirports airport type (`large_airport` / `medium_airport`); used by the map for dot size and label priority |
+| `size` | string | `large` or `medium` | OurAirports airport type (`large_airport` / `medium_airport`) |
+| `longest_runway_ft` | integer | may be empty | Longest open runway (OurAirports `runways.csv`), feet |
+| `long_runway_count` | integer | >= 0 | Open runways at least `long_runway_min_ft` (data-gen config, 6,000 ft) long |
 
 ## `cities.csv`
 

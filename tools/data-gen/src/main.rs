@@ -5,7 +5,7 @@
 //! ```
 //!
 //! The sources directory holds the downloads listed in
-//! `tools/data-gen/README.md`: OurAirports `airports.csv`, the extracted
+//! `tools/data-gen/README.md`: OurAirports `airports.csv` and `runways.csv`, the extracted
 //! Natural Earth populated places table, and two World Bank indicator files.
 //! The output is sorted and rounded so that running the tool twice on the
 //! same sources gives identical files. The game never reads the sources: it
@@ -77,7 +77,12 @@ fn run(args: Args) -> Result<(), String> {
     let config = Config::from_toml(&read_text(&args.config)?)?;
     let src = &args.sources;
 
-    let airport_rows = airports::read_ourairports(&read_text(&src.join("airports.csv"))?, &config.airport_types)?;
+    let mut airport_rows = airports::read_ourairports(&read_text(&src.join("airports.csv"))?, &config.airport_types)?;
+    airports::add_runways(
+        &mut airport_rows,
+        &read_text(&src.join("runways.csv"))?,
+        config.long_runway_min_ft,
+    )?;
     let places_path = src.join("ne").join("ne_10m_populated_places.dbf");
     let places_bytes = std::fs::read(&places_path).map_err(|e| format!("{}: {e}", places_path.display()))?;
     let places = cities::read_places(&dbf::parse(&places_bytes)?)?;

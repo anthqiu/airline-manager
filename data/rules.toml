@@ -301,3 +301,33 @@ volatility_severe = 2.0
 [map]
 # Spacing of points along a drawn great-circle arc. Unit: km. Range: 10..=1000.
 arc_step_km = 100.0
+
+# Airport importance on the map: dot size and which IATA codes are labelled first.
+# A city's traffic score is
+#   population_millions ^ city_population_exponent * income_index ^ city_income_exponent
+#   * (business_index + tourism_index) / 2;
+# it is split between the city's airports by weight
+#   (longest_runway_ft / 10000) ^ runway_length_exponent
+#   * (1 + extra_long_runway_weight * (long_runway_count - 1))
+#   * (medium_airport_weight for OurAirports medium airports, else 1),
+# and the airport's score is its share times weight ^ hub_exponent (big
+# multi-runway hubs carry more than their city's own traffic). Airports are
+# ranked worldwide by score.
+[map.importance]
+# Exponent on city population in the traffic score. Range: 0.0..=2.0.
+city_population_exponent = 1.0
+# Exponent on the income index in the traffic score. Range: 0.0..=3.0.
+city_income_exponent = 0.5
+# Exponent on the airport's own runway weight in its score. Range: 0.0..=3.0.
+hub_exponent = 1.0
+# Exponent on the longest runway. Range: 0.0..=5.0.
+runway_length_exponent = 2.0
+# Extra weight per long runway after the first. Range: 0.0..=2.0.
+extra_long_runway_weight = 0.5
+# Weight multiplier of medium airports. Range: 0.0..=1.0.
+medium_airport_weight = 0.3
+# Airports ranked at or above this are tier "world_top". Range: >= 1.
+world_top_rank = 100
+# Airports ranked at or above this (and below world_top_rank) are tier "world_major".
+# Range: >= world_top_rank.
+world_major_rank = 300
