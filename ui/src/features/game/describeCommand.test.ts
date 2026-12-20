@@ -5,7 +5,7 @@ import { describeCommand, type CommandLabels } from './describeCommand';
 const LABELS: CommandLabels = {
   airport: (id) => ['AMS', 'LHR'][id] ?? '?',
   route: () => 'AMS–LHR',
-  aircraftType: () => 'N150',
+  aircraftType: () => 'A19N',
 };
 
 describe('describeCommand', () => {
@@ -30,7 +30,7 @@ describe('describeCommand', () => {
         LABELS,
         'en',
       ),
-    ).toBe('Open AMS–LHR with N150, 14× weekly');
+    ).toBe('Open AMS–LHR with A19N, 14× weekly');
   });
 
   it('formats fares and rates', () => {

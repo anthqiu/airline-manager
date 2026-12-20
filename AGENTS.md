@@ -42,7 +42,9 @@ placeholders: put them in data files (`data/rules.toml` etc.), never hard-code t
   starting at "Year 1, Month 1", an internal economy model, no real-world dates,
   prices, news or network access. Endless by default; challenge scenarios are optional.
 - Global map with real geography (Natural Earth coastlines/borders, OurAirports
-  airports; both public domain). Airlines and aircraft types use fictional names.
+  airports; both public domain). Airlines use fictional names. Aircraft types use their real names
+  and ICAO type designators (maintainer decision, 2026-12-20); keep their
+  figures approximate and do not use manufacturer logos or artwork.
 - Desktop only: Windows 10/11 (x64, arm64), macOS 12+ (Apple Silicon, Intel),
   Linux (x64, arm64). Distributed on Steam and the Mac App Store. Open source on GitHub.
 

@@ -97,7 +97,7 @@ fn every_scripted_command_is_applied_and_the_airline_survives() {
         }
     }
     assert!(!world.airlines[PLAYER.index()].bankrupt);
-    // The script opened two routes and closed one; the leased N150 arrived.
+    // The script opened two routes and closed one; the leased A19N arrived.
     assert_eq!(world.routes.len(), 20);
     assert_eq!(world.routes.iter().filter(|r| r.is_open).count(), 19);
     assert_eq!(world.aircraft.last().unwrap().status, AircraftStatus::Active);
@@ -135,8 +135,8 @@ fn commands_are_validated_against_the_rules() {
     let data = data();
     let world = scenario().build_world(data, 1).unwrap();
     let id = |code: &str| data.airport_id(code).unwrap();
-    let t72 = data.aircraft_type_id("T72").unwrap();
-    let n180 = data.aircraft_type_id("N180").unwrap();
+    let t72 = data.aircraft_type_id("AT76").unwrap();
+    let n180 = data.aircraft_type_id("A20N").unwrap();
     let open = |origin: &str, destination: &str, aircraft_type, weekly_round_trips| Command::OpenRoute {
         airline: PLAYER,
         origin: id(origin),
@@ -157,7 +157,7 @@ fn commands_are_validated_against_the_rules() {
         validate(&world, data, &open("HAM", "LIS", t72, 1)),
         Err(CommandError::OutOfRange { .. })
     ));
-    // The N180 fleet is nearly full: another 40 weekly round trips do not fit.
+    // The A20N fleet is nearly full: another 40 weekly round trips do not fit.
     assert!(matches!(
         validate(&world, data, &open("BER", "OSL", n180, 40)),
         Err(CommandError::NotEnoughAircraft { .. })
@@ -210,7 +210,7 @@ fn returning_a_lease_early_costs_a_penalty_unless_the_routes_need_the_aircraft()
         ),
         Err(CommandError::NotReturnable(AircraftId(5)))
     );
-    // Aircraft 0 and 1 are leased N180s. The N180 routes fit on four of the
+    // Aircraft 0 and 1 are leased N180s. The A20N routes fit on four of the
     // five aircraft, so one can go back early, for a penalty.
     let applied = apply(
         &mut world,
@@ -303,7 +303,7 @@ fn daily_amsterdam_rotation(world: &World) -> (RouteId, Vec<RotationLeg>) {
 fn manual_rotations_fly_alongside_the_planner() {
     let data = data();
     let mut world = scenario().build_world(data, 1).unwrap();
-    // Aircraft 0 is an N180, the type that flies Berlin-Amsterdam; the N180
+    // Aircraft 0 is an A20N, the type that flies Berlin-Amsterdam; the A20N
     // fleet has time to spare, so one aircraft can be dedicated to it.
     let aircraft = AircraftId(0);
     let (amsterdam, legs) = daily_amsterdam_rotation(&world);
@@ -392,7 +392,7 @@ fn manual_rotations_are_checked() {
         Err(CommandError::InvalidRotation(RotationError::TurnaroundTooShort { .. }))
     ));
 
-    // Berlin-Vienna is flown by the N150, not this N180.
+    // Berlin-Vienna is flown by the A19N, not this A20N.
     let vienna = world
         .routes
         .iter()

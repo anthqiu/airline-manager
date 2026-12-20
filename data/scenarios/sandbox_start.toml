@@ -28,14 +28,14 @@ service_defaults = { regional = "low_cost", continental = "standard", long_haul 
 # Starting fleet. age_months is the age at the start of the game;
 # lease_turns_remaining applies to dry leases only.
 [[fleet]]
-aircraft_type = "N150"
+aircraft_type = "A19N"
 count = 2
 ownership = "dry_lease"
 age_months = 24
 lease_turns_remaining = 48
 
 [[fleet]]
-aircraft_type = "T72"
+aircraft_type = "AT76"
 count = 1
 ownership = "dry_lease"
 age_months = 36

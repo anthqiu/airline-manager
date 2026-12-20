@@ -59,14 +59,15 @@ leisure demand on a city pair uses the mean of the two cities' curves.
 
 ## `aircraft_types.csv`
 
-One row per aircraft type. Names are fictional; parameters are modelled on
-real passenger aircraft that still fly (no freighters). Types still built can
+One row per aircraft type: real passenger aircraft that still fly (no
+freighters), keyed by ICAO type designator (`A21N-XLR` stands in for the
+A321XLR, which shares `A21N`). Figures are game approximations. Types still built can
 be had new; every type can be had used within its age range, capped by
 `[fleet] used_max_age_years` in `rules.toml`.
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
-| `type_code` | string | unique | Type key used by scenarios |
+| `type_code` | string | unique | Type key used by scenarios: the ICAO type designator |
 | `name` | string | | Display name |
 | `family` | string | | Family key; each family in a fleet adds a fixed monthly cost |
 | `seats_max` | integer | >= seats_standard | Most seats the cabin can hold |

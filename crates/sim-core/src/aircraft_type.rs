@@ -1,7 +1,7 @@
 //! Aircraft types and the `aircraft_types.csv` loader.
 //!
-//! Types have fictional names; their parameters are modelled on real
-//! aircraft. See `docs/data-format.md` for the columns.
+//! Types are real passenger aircraft, keyed by their ICAO type designator;
+//! performance and cost figures are game approximations. See `docs/data-format.md` for the columns.
 
 use serde::Deserialize;
 
@@ -16,7 +16,7 @@ pub struct AircraftType {
     /// Dense ID; equals the type's index in the loaded list.
     #[serde(skip, default = "default_type_id")]
     pub id: AircraftTypeId,
-    /// Short key used by other data files, e.g. `N180`.
+    /// Short key used by other data files, e.g. `A20N`.
     pub type_code: String,
     /// Display name.
     pub name: String,

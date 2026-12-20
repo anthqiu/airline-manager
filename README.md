@@ -18,7 +18,7 @@ An open-source, single-player, turn-based airline management simulation for desk
   - Weekly aircraft scheduling and hub banks
   - Service levels (presets, partly automated)
   - Fares and revenue management (fare ladders, seat protection, overbooking)
-- **World:** a global map with real geography. Airlines and aircraft types are fictional.
+- **World:** a global map with real geography. Airlines are fictional; aircraft types are real passenger aircraft with approximate figures. Manufacturer and model names are trademarks of their owners and are used only to identify the aircraft.
 - **Competition:** AI airlines with different strategies (low-cost, full-service, regional).
 - **Automation:** each system can be handed to an AI "VP" so you can focus on what you enjoy.
 - **Modding:** data-only mods (CSV/TOML) for cities, airports, aircraft types, rules and scenarios.

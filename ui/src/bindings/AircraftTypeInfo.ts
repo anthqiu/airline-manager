@@ -11,11 +11,11 @@ export type AircraftTypeInfo = {
  */
 id: AircraftTypeId, 
 /**
- * Short code, e.g. `N180`.
+ * Short code, e.g. `A20N`.
  */
 typeCode: string, 
 /**
- * Display name (fictional).
+ * Display name: the real manufacturer and model.
  */
 name: string, 
 /**

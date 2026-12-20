@@ -93,9 +93,9 @@ pub fn airports(data: &GameData) -> Vec<AirportInfo> {
 pub struct AircraftTypeInfo {
     /// Type ID.
     pub id: AircraftTypeId,
-    /// Short code, e.g. `N180`.
+    /// Short code, e.g. `A20N`.
     pub type_code: String,
-    /// Display name (fictional).
+    /// Display name: the real manufacturer and model.
     pub name: String,
     /// Family; each extra family in a fleet adds fixed cost.
     pub family: String,

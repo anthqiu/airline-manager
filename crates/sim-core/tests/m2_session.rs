@@ -175,7 +175,7 @@ fn ending_a_turn_matches_advance_month() {
         },
         Command::LeaseAircraft {
             airline: PLAYER,
-            aircraft_type: type_id("N150"),
+            aircraft_type: type_id("A19N"),
             term_turns: 24,
             age_years: 0,
         },
@@ -222,7 +222,7 @@ fn assert_cash_balances(before: i64, report: &TurnReport) {
 fn bought_aircraft_are_paid_and_delivered() {
     let data = data();
     let terms = &data.rules.fleet;
-    let n150 = type_id("N150");
+    let n150 = type_id("A19N");
     let price = data.aircraft_type(n150).list_price_cents;
     let deposit = (price as f64 * terms.purchase_deposit_share).round() as i64;
 
@@ -270,7 +270,7 @@ fn bought_aircraft_are_paid_and_delivered() {
 #[test]
 fn used_aircraft_are_offered_only_within_their_age_range() {
     let data = data();
-    let classic = type_id("S160");
+    let classic = type_id("B738");
     let t = data.aircraft_type(classic);
     assert!(!t.in_production);
     let mut session = Session::new(m1_world(), PLAYER, Vec::new());
@@ -371,7 +371,7 @@ fn buying_needs_the_deposit_in_cash() {
             data,
             Command::BuyAircraft {
                 airline: PLAYER,
-                aircraft_type: type_id("N150"),
+                aircraft_type: type_id("A19N"),
                 age_years: 0,
             },
         )
@@ -521,7 +521,7 @@ fn queries_describe_a_new_network() {
     assert!(market.problem.is_none(), "{:?}", market.problem);
     assert!(market.demand_out > 0 && market.demand_back > 0);
     assert!(market.min_fare_cents < market.suggested_fare_cents);
-    let n150 = type_id("N150");
+    let n150 = type_id("A19N");
     let fit = market.types.iter().find(|t| t.aircraft_type == n150).unwrap();
     assert!(fit.in_range && fit.round_trips_per_aircraft_per_week > 0);
 

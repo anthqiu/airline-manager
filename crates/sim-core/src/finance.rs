@@ -265,7 +265,7 @@ mod tests {
     fn a_narrowbody_leg_costs_a_plausible_amount() {
         let rules = Rules::from_toml(RULES_TOML).unwrap();
         let types = parse_aircraft_types_csv(TYPES_CSV).unwrap();
-        let n180 = types.iter().find(|t| t.type_code == "N180").unwrap();
+        let n180 = types.iter().find(|t| t.type_code == "A20N").unwrap();
         let leg = LegActivity {
             departures: 1,
             block_minutes: 92,
