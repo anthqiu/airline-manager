@@ -136,54 +136,68 @@ pub fn great_circle_arc(a: LatLon, b: LatLon, step_km: f64) -> Vec<[f64; 2]> {
     points
 }
 
-/// Splits a sampled line where it leaves the latitude band `±max_lat_deg`.
+/// A line cut where it crosses the edge of a latitude band.
 ///
-/// Parts beyond the band are dropped, and each part inside it ends exactly on
-/// the band edge, so a route over the pole is drawn up to the polar cap and
-/// resumes on the far side. Use [`WEB_MERCATOR_MAX_LAT_DEG`] for maps.
+/// See [`split_at_latitude_limit`].
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct LatitudeSplit {
+    /// Parts within the band, in input order.
+    pub inside: Vec<Vec<[f64; 2]>>,
+    /// Parts beyond the band (over a polar cap), in input order.
+    pub outside: Vec<Vec<[f64; 2]>>,
+}
+
+/// Splits a sampled line where it crosses the latitude band `±max_lat_deg`.
+///
+/// Every cut point lies exactly on the band edge and ends the part on one side
+/// and starts the part on the other, so the parts join without gaps. Maps
+/// draw the inside parts as normal lines; the outside parts cross a polar cap
+/// that Web Mercator cannot show and need a renderer that works on the sphere.
+/// Use [`WEB_MERCATOR_MAX_LAT_DEG`] for maps.
 ///
 /// # Arguments
 /// * `points` - Line as `[lon_deg, lat_deg]`, e.g. from [`great_circle_arc`].
 /// * `max_lat_deg` - Band limit in degrees, > 0.
 ///
 /// # Returns
-/// Zero or more parts, each with at least two points, in input order.
+/// The parts on each side; every part has at least two points.
 ///
 /// # Determinism
 /// Linear interpolation only; no RNG.
-pub fn split_at_latitude_limit(points: &[[f64; 2]], max_lat_deg: f64) -> Vec<Vec<[f64; 2]>> {
+pub fn split_at_latitude_limit(points: &[[f64; 2]], max_lat_deg: f64) -> LatitudeSplit {
     let inside = |p: &[f64; 2]| p[1].abs() <= max_lat_deg;
-    // Point where segment p-q crosses the band edge on q's side.
+    // Point where segment p-q crosses the band edge.
     let crossing = |p: &[f64; 2], q: &[f64; 2]| {
-        let edge = max_lat_deg.copysign(if inside(q) { p[1] } else { q[1] });
+        let edge = max_lat_deg.copysign(if inside(p) { q[1] } else { p[1] });
         let t = (edge - p[1]) / (q[1] - p[1]);
         [round_1e4(p[0] + (q[0] - p[0]) * t), edge]
     };
 
-    let mut parts: Vec<Vec<[f64; 2]>> = Vec::new();
+    let mut split = LatitudeSplit::default();
     let mut current: Vec<[f64; 2]> = Vec::new();
     for (i, point) in points.iter().enumerate() {
-        let prev = i.checked_sub(1).map(|j| &points[j]);
-        match (prev, inside(point)) {
-            (None, true) => current.push(*point),
-            (None, false) => {}
-            (Some(prev), true) => {
-                if !inside(prev) {
-                    current.push(crossing(prev, point));
-                }
-                current.push(*point);
-            }
-            (Some(prev), false) => {
-                if inside(prev) {
-                    current.push(crossing(prev, point));
-                    parts.push(std::mem::take(&mut current));
-                }
+        if let Some(prev) = i.checked_sub(1).map(|j| &points[j])
+            && inside(prev) != inside(point)
+        {
+            let cut = crossing(prev, point);
+            current.push(cut);
+            let finished = std::mem::replace(&mut current, vec![cut]);
+            if inside(prev) {
+                split.inside.push(finished);
+            } else {
+                split.outside.push(finished);
             }
         }
+        current.push(*point);
     }
-    parts.push(current);
-    parts.retain(|part| part.len() >= 2);
-    parts
+    if points.last().is_some_and(inside) {
+        split.inside.push(current);
+    } else {
+        split.outside.push(current);
+    }
+    split.inside.retain(|part| part.len() >= 2);
+    split.outside.retain(|part| part.len() >= 2);
+    split
 }
 
 fn round_1e4(value: f64) -> f64 {
@@ -249,19 +263,28 @@ mod tests {
         };
         let arc = great_circle_arc(sea, far, 100.0);
         assert!(arc.iter().any(|p| p[1] > WEB_MERCATOR_MAX_LAT_DEG));
-        let parts = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
-        assert_eq!(parts.len(), 2);
-        for part in &parts {
+        let split = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+        assert_eq!(split.inside.len(), 2);
+        assert_eq!(split.outside.len(), 1);
+        for part in &split.inside {
             assert!(part.iter().all(|p| p[1] <= WEB_MERCATOR_MAX_LAT_DEG));
         }
-        assert_eq!(parts[0].last().map(|p| p[1]), Some(WEB_MERCATOR_MAX_LAT_DEG));
-        assert_eq!(parts[1].first().map(|p| p[1]), Some(WEB_MERCATOR_MAX_LAT_DEG));
+        let polar = &split.outside[0];
+        // The polar part starts where the first inside part ends and ends
+        // where the second begins, so the three join without gaps.
+        assert_eq!(split.inside[0].last(), polar.first());
+        assert_eq!(polar.last(), split.inside[1].first());
+        assert_eq!(polar.first().map(|p| p[1]), Some(WEB_MERCATOR_MAX_LAT_DEG));
+        let total: usize = split.inside.iter().chain(&split.outside).map(|p| p.len()).sum();
+        assert_eq!(total, arc.len() + 4);
     }
 
     #[test]
     fn line_inside_the_band_is_unchanged() {
         let arc = great_circle_arc(LHR, JFK, 100.0);
-        assert_eq!(split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG), vec![arc]);
+        let split = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+        assert_eq!(split.inside, vec![arc]);
+        assert!(split.outside.is_empty());
     }
 
     #[test]

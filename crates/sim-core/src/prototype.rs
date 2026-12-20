@@ -354,19 +354,21 @@ impl PrototypeWorld {
         let routes = self
             .routes
             .iter()
-            .map(|r| RouteArc {
-                id: r.id,
-                origin: r.origin,
-                destination: r.destination,
-                distance_km: r.distance_km,
-                path_parts: split_at_latitude_limit(
-                    &great_circle_arc(
-                        airports[r.origin.index()].position,
-                        airports[r.destination.index()].position,
-                        arc_step_km,
-                    ),
-                    WEB_MERCATOR_MAX_LAT_DEG,
-                ),
+            .map(|r| {
+                let arc = great_circle_arc(
+                    airports[r.origin.index()].position,
+                    airports[r.destination.index()].position,
+                    arc_step_km,
+                );
+                let split = split_at_latitude_limit(&arc, WEB_MERCATOR_MAX_LAT_DEG);
+                RouteArc {
+                    id: r.id,
+                    origin: r.origin,
+                    destination: r.destination,
+                    distance_km: r.distance_km,
+                    path_parts: split.inside,
+                    polar_parts: split.outside,
+                }
             })
             .collect();
         RouteNetwork {

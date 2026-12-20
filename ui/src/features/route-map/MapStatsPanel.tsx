@@ -41,7 +41,8 @@ export function MapStatsPanel({
   const [isRunning, setIsRunning] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
   const arcPoints = network.routes.reduce(
-    (sum, route) => sum + route.pathParts.reduce((n, part) => n + part.length, 0),
+    (sum, route) =>
+      sum + [...route.pathParts, ...route.polarParts].reduce((n, part) => n + part.length, 0),
     0,
   );
 

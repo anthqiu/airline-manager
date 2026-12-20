@@ -23,10 +23,15 @@ destination: AirportId,
  */
 distanceKm: number, 
 /**
- * Arc as one or more parts of `[lon_deg, lat_deg]` points, with
- * longitudes unwrapped across the antimeridian (see
- * [`crate::geo::great_circle_arc`]). A route over a pole has two parts,
- * cut where it leaves the latitudes a Web Mercator map can show (see
- * [`crate::geo::split_at_latitude_limit`]).
+ * Arc parts within the latitudes a Web Mercator map can show, as
+ * `[lon_deg, lat_deg]` points with longitudes unwrapped across the
+ * antimeridian (see [`crate::geo::great_circle_arc`]). Most routes have
+ * one part; a route over a pole has two.
  */
-pathParts: Array<Array<[number, number]>>, };
+pathParts: Array<Array<[number, number]>>, 
+/**
+ * Arc parts over a polar cap, beyond ±85.05° latitude. They join the
+ * ends of `path_parts` exactly; only the globe view can draw them (see
+ * [`crate::geo::split_at_latitude_limit`]). Empty for most routes.
+ */
+polarParts: Array<Array<[number, number]>>, };

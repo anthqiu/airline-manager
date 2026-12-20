@@ -38,12 +38,15 @@ pub struct RouteArc {
     pub destination: AirportId,
     /// Great-circle distance, rounded to whole kilometres.
     pub distance_km: u32,
-    /// Arc as one or more parts of `[lon_deg, lat_deg]` points, with
-    /// longitudes unwrapped across the antimeridian (see
-    /// [`crate::geo::great_circle_arc`]). A route over a pole has two parts,
-    /// cut where it leaves the latitudes a Web Mercator map can show (see
-    /// [`crate::geo::split_at_latitude_limit`]).
+    /// Arc parts within the latitudes a Web Mercator map can show, as
+    /// `[lon_deg, lat_deg]` points with longitudes unwrapped across the
+    /// antimeridian (see [`crate::geo::great_circle_arc`]). Most routes have
+    /// one part; a route over a pole has two.
     pub path_parts: Vec<Vec<[f64; 2]>>,
+    /// Arc parts over a polar cap, beyond ±85.05° latitude. They join the
+    /// ends of `path_parts` exactly; only the globe view can draw them (see
+    /// [`crate::geo::split_at_latitude_limit`]). Empty for most routes.
+    pub polar_parts: Vec<Vec<[f64; 2]>>,
 }
 
 /// Everything the map needs to draw a route network.

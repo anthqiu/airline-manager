@@ -19,6 +19,7 @@ const network: RouteNetwork = {
           [3, 4],
         ],
       ],
+      polarParts: [],
     },
   ],
 };

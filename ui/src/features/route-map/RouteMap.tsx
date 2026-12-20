@@ -7,7 +7,8 @@ import {
 } from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
-import { MAP_COLORS, buildBaseStyle } from './mapStyle';
+import { MAP_COLORS, ROUTE_COLOR_RANGE_KM, ROUTE_OPACITY, buildBaseStyle } from './mapStyle';
+import { PolarRouteLayer } from './polarRouteLayer';
 import { registerOfflineBasemap } from './offlineBasemap';
 import { routeNetworkToGeoJson } from './routeNetworkToGeoJson';
 
@@ -113,16 +114,23 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
           'interpolate',
           ['linear'],
           ['get', 'distanceKm'],
-          500,
+          ROUTE_COLOR_RANGE_KM[0],
           MAP_COLORS.routeShort,
-          12000,
+          ROUTE_COLOR_RANGE_KM[1],
           MAP_COLORS.routeLong,
         ],
       ],
       'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 1],
-      'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.45],
+      'line-opacity': [
+        'case',
+        ['boolean', ['feature-state', 'hover'], false],
+        ROUTE_OPACITY.hovered,
+        ROUTE_OPACITY.normal,
+      ],
     },
   });
+  const polarRoutes = new PolarRouteLayer(network);
+  map.addLayer(polarRoutes);
   map.addLayer({
     id: 'airports',
     type: 'circle',
@@ -140,6 +148,8 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
     if (hoveredId !== undefined) {
       map.setFeatureState({ source: 'routes', id: hoveredId }, { hover: false });
       hoveredId = undefined;
+      polarRoutes.setHoveredRoute(undefined);
+      map.triggerRepaint();
     }
     popup.remove();
     map.getCanvas().style.cursor = '';
@@ -154,6 +164,8 @@ function addNetworkLayers(map: MapLibreMap, network: RouteNetwork): void {
       clearHover();
       hoveredId = feature.id;
       map.setFeatureState({ source: 'routes', id: hoveredId }, { hover: true });
+      polarRoutes.setHoveredRoute(Number(hoveredId));
+      map.triggerRepaint();
     }
     const { origin, destination, distanceKm } = feature.properties as {
       origin: string;

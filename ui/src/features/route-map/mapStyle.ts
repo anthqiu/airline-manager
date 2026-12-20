@@ -13,6 +13,12 @@ export const MAP_COLORS = {
   airport: '#e6edf3',
 } as const;
 
+/** Route distances (km) at the two ends of the short-to-long colour ramp. */
+export const ROUTE_COLOR_RANGE_KM = [500, 12000] as const;
+
+/** Opacity of route lines: normal and hovered. */
+export const ROUTE_OPACITY = { normal: 0.45, hovered: 1 } as const;
+
 /**
  * Builds the offline base style: ocean, land, lakes and country borders.
  *
