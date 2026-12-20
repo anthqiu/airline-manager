@@ -1,0 +1,27 @@
+[package]
+name = "sim-core"
+description = "Deterministic simulation core of Airline Manager: world state, commands and the monthly turn pipeline."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+csv.workspace = true
+libm.workspace = true
+rand_chacha.workspace = true
+rand_core.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+ts-rs = { workspace = true, optional = true }
+
+[features]
+# Derives `ts_rs::TS` on types shared with the UI so `cargo test --features ts`
+# regenerates `ui/src/bindings/`.
+ts = ["dep:ts-rs"]
+
+[lints]
+workspace = true

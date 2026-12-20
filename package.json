@@ -1,0 +1,15 @@
+{
+  "name": "airline-manager-workspace",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "bindings": "cargo test -p sim-core --features ts export_bindings && cargo test -p airline-manager export_bindings"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
