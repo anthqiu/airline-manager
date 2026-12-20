@@ -21,6 +21,7 @@ import type { RouteRow } from '../bindings/RouteRow';
 import type { SaveSummary } from '../bindings/SaveSummary';
 import type { ScenarioSummary } from '../bindings/ScenarioSummary';
 import type { ScheduleView } from '../bindings/ScheduleView';
+import type { ShellInfo } from '../bindings/ShellInfo';
 import type { StartChoices } from '../bindings/StartChoices';
 import type { TurnProgress } from '../bindings/TurnProgress';
 
@@ -183,6 +184,32 @@ export const coreApi = {
   /** Deletes a save file. */
   deleteSave(fileName: string): Promise<void> {
     return invoke('delete_save', { fileName });
+  },
+
+  /**
+   * Copies a save to a path the player picked in the native save dialog.
+   *
+   * @param fileName - The save, as listed.
+   * @param destination - Full path; `.airsave` is added if missing.
+   * @returns The path written.
+   */
+  exportSave(fileName: string, destination: string): Promise<string> {
+    return invoke('export_save', { fileName, destination });
+  },
+
+  /**
+   * Copies a save file the player picked into the save folder.
+   *
+   * @param source - Full path from the native open dialog.
+   * @returns The file name it got in the save folder.
+   */
+  importSave(source: string): Promise<string> {
+    return invoke('import_save', { source });
+  },
+
+  /** @returns How the native window is set up, or `null` if the shell has not finished starting. */
+  getShellInfo(): Promise<ShellInfo | null> {
+    return invoke('get_shell_info');
   },
 
   /**

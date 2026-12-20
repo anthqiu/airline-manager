@@ -20,8 +20,12 @@ export type UiState = {
   turnProgress: TurnProgress | null;
   /** Index of the report shown on the report screen; `null` for the latest. */
   reportIndex: number | null;
+  /** Whether the save dialog is open. */
+  isSaveDialogOpen: boolean;
   /** A short message shown as a toast, or `null`. */
   notice: string | null;
+  /** Opens or closes the save dialog. */
+  setSaveDialogOpen: (isOpen: boolean) => void;
   /** Shows a toast. */
   showNotice: (notice: string) => void;
   /** Hides the toast. */
@@ -52,12 +56,14 @@ export const useUiStore = create<UiState>()((set) => ({
   pickedAirports: [],
   turnProgress: null,
   reportIndex: null,
+  isSaveDialogOpen: false,
   notice: null,
+  setSaveDialogOpen: (isSaveDialogOpen) => set({ isSaveDialogOpen }),
   showNotice: (notice) => set({ notice }),
   dismissNotice: () => set({ notice: null }),
   enterGame: (screen = 'map') =>
     set({ isInGame: true, screen, selectedRoute: null, pickedAirports: [], reportIndex: null }),
-  leaveGame: () => set({ isInGame: false }),
+  leaveGame: () => set({ isInGame: false, isSaveDialogOpen: false }),
   setScreen: (screen) => set({ screen }),
   openRoute: (route) => set({ screen: 'routes', selectedRoute: route }),
   pickAirport: (airport) =>

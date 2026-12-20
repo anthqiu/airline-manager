@@ -36,7 +36,7 @@ The source code is free. Store builds are a way to support development.
 ## Tech stack
 
 - **Simulation core:** Rust (deterministic, headless, testable via a CLI)
-- **Desktop shell:** Tauri 2
+- **Desktop shell:** Tauri 2, with the official dialog, notification and window-state plugins; native window look per platform (see [docs/native-shell.md](docs/native-shell.md))
 - **UI:** TypeScript, React, Vite, MapLibre GL JS, ECharts, TanStack Table
 - **Saves:** SQLite + zstd snapshots
 - **Game data:** CSV and TOML

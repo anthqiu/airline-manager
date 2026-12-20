@@ -15,7 +15,12 @@
   "autosave": "自动存档",
   "load": "读取",
   "delete": "删除",
-  "confirmDelete": "确认删除",
+  "deleteTitle": "删除存档？",
+  "deleteMessage": "将删除“{{name}}”，此操作无法撤销。",
+  "export": "导出…",
+  "exported": "已导出到 {{path}}。",
+  "import": "导入存档…",
+  "imported": "已导入为 {{fileName}}。",
   "diagnostics": {
     "title": "诊断信息",
     "build": "版本 {{version}} · {{os}} / {{arch}}",

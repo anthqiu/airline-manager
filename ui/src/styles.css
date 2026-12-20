@@ -11,7 +11,7 @@
     sans-serif;
   font-size: 14px;
   color: #e6edf3;
-  background: #0b1622;
+  background: var(--app-background);
 }
 
 html,
@@ -93,12 +93,13 @@ button {
   border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
-  cursor: pointer;
+  cursor: default;
 }
 
 button[aria-pressed='true'] {
-  background: #2f81f7;
-  border-color: #2f81f7;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 button:disabled {
@@ -153,8 +154,17 @@ button:disabled {
 
 /* ---------- Shared controls ---------- */
 
+/*
+ * The accent variables default to the game's own blue; on Windows and macOS
+ * they are replaced by the system accent colour (services/shellAppearance.ts).
+ */
 :root {
+  --app-background: #0b1622;
   --accent: #2f81f7;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(47, 129, 247, 0.25);
+  --accent-softer: rgba(47, 129, 247, 0.18);
+  --accent-link: #58a6ff;
   --muted: #8ba2b8;
   --surface: #0d1926;
   --surface-raised: #13233a;
@@ -186,6 +196,7 @@ input[type='range'] {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -197,7 +208,7 @@ button.danger {
 .link-button {
   border: none;
   background: none;
-  color: #58a6ff;
+  color: var(--accent-link);
   padding: 0 4px;
 }
 
@@ -389,7 +400,7 @@ button.danger {
   background: var(--surface-raised);
   border: 1px solid var(--border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
+  cursor: default;
 }
 
 /* ---------- Start screen ---------- */
@@ -438,7 +449,7 @@ button.danger {
   padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  cursor: pointer;
+  cursor: default;
 }
 
 .choice.selected {
@@ -505,7 +516,7 @@ button.danger {
 }
 
 .diagnostics summary {
-  cursor: pointer;
+  cursor: default;
 }
 
 .start-screen .attribution {
@@ -589,7 +600,7 @@ button.danger {
 }
 
 .screen-nav button[aria-current='page'] {
-  background: rgba(47, 129, 247, 0.25);
+  background: var(--accent-soft);
 }
 
 .screen {
@@ -754,7 +765,7 @@ button.danger {
 
 .data-table th {
   color: var(--muted);
-  cursor: pointer;
+  cursor: default;
   user-select: none;
   white-space: nowrap;
 }
@@ -767,7 +778,7 @@ button.danger {
 }
 
 .data-table tbody tr[class] {
-  cursor: pointer;
+  cursor: default;
 }
 
 .data-table tbody tr:hover {
@@ -775,7 +786,7 @@ button.danger {
 }
 
 .data-table tbody tr.selected {
-  background: rgba(47, 129, 247, 0.18);
+  background: var(--accent-softer);
 }
 
 .pnl-table tr.total th,
@@ -959,4 +970,76 @@ button.danger {
 
 .preset-hints {
   padding-left: 18px;
+}
+
+/* ---------- Native look and feel (docs/native-shell.md) ---------- */
+
+/*
+ * Desktop apps do not select interface text on drag, show hand cursors on
+ * buttons, bounce when scrolled past the end, or ring buttons after a click.
+ * Text fields and values meant to be copied stay selectable.
+ */
+html {
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+[contenteditable='true'],
+.hash,
+.selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img,
+a {
+  -webkit-user-drag: none;
+}
+
+.link-button {
+  cursor: pointer;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/*
+ * Windows 11 Mica: let the backdrop show through, tinted dark. The tint keeps
+ * the game dark even where Windows draws the light Mica variant (light system
+ * theme), so text contrast does not depend on the wallpaper.
+ */
+html.has-window-material {
+  background: rgba(11, 22, 34, 0.78);
+}
+
+html.has-window-material body {
+  background: transparent;
+}
+
+html.has-window-material .top-bar,
+html.has-window-material .screen-nav {
+  background: rgba(13, 25, 38, 0.6);
+}
+
+html.has-window-material .start-screen {
+  background: radial-gradient(circle at 30% 20%, rgba(19, 48, 77, 0.6), transparent 60%);
+}
+
+/* macOS overlay title bar: room for the traffic lights, and somewhere to drag. */
+html.has-overlay-title-bar .top-bar {
+  padding-left: 80px;
+}
+
+.title-bar-drag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 5;
 }
