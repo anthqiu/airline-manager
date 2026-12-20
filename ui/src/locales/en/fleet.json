@@ -23,7 +23,7 @@
   "return": "Return",
   "returnWithPenalty": "Return (penalty {{penalty}})",
   "confirm": "Confirm: {{action}}",
-  "terms": "Leased aircraft arrive after {{leaseDelivery}} months, with a minimum term of {{minTerm}} months. New aircraft arrive after {{buyDelivery}} months; a {{deposit}} deposit is paid when ordering and the rest on delivery.",
+  "terms": "Only types still in production can be had new. New leased aircraft arrive after {{leaseDelivery}} months, with a minimum term of {{minTerm}} months. New aircraft bought arrive after {{buyDelivery}} months; a {{deposit}} deposit is paid when ordering and the rest on delivery.",
   "leaseQueued": "{{type}} lease queued for this month.",
   "buyQueued": "{{type}} order queued for this month.",
   "spec": {
@@ -33,11 +33,20 @@
     "turnaround": "Minimum turnaround",
     "family": "Family",
     "rent": "Lease rent per month",
-    "price": "New price"
+    "price": "New price",
+    "usedPrice": "Price at this age"
   },
   "minutes_one": "{{count}} minute",
   "minutes_other": "{{count}} minutes",
   "termTurns": "Lease months",
   "lease": "Lease",
-  "buy": "Buy (deposit {{deposit}})"
+  "buy": "Buy (deposit {{deposit}})",
+  "market": {
+    "label": "Market",
+    "new": "New aircraft",
+    "used": "Used aircraft"
+  },
+  "age": "Age",
+  "usedTerms_one": "Used aircraft arrive next month. They cost their book value at that age and rent for less, but older aircraft lower your service score. Leases run at least {{minTerm}} months; a {{deposit}} deposit is paid when buying and the rest on delivery.",
+  "usedTerms_other": "Used aircraft arrive after {{count}} months. They cost their book value at that age and rent for less, but older aircraft lower your service score. Leases run at least {{minTerm}} months; a {{deposit}} deposit is paid when buying and the rest on delivery."
 }

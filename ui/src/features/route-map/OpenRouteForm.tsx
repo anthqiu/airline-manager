@@ -4,6 +4,7 @@ import type { AircraftTypeId } from '../../bindings/AircraftTypeId';
 import type { Command } from '../../bindings/Command';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { MarketInfo } from '../../bindings/MarketInfo';
+import type { ServicePreset } from '../../bindings/ServicePreset';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareSlider } from '../../components/FareSlider';
 import { useCatalog, useEstimate, useFleet, useSubmitCommand } from '../../hooks/gameQueries';
@@ -14,6 +15,9 @@ import { formatDuration } from '../../utils/format';
 
 /** Weekly round trips suggested for a new route (daily), if one aircraft can fly them. */
 const DEFAULT_WEEKLY_ROUND_TRIPS = 7;
+
+/** Service presets in the order the form lists them. */
+const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
 
 /** Most weekly round trips the form offers. */
 const MAX_WEEKLY_ROUND_TRIPS = 42;
@@ -46,7 +50,14 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
     }
     return counts;
   }, [fleet.data]);
-  const fits = market.types.filter((fit) => fit.inRange);
+  // Types in the fleet first, then the rest in catalogue order.
+  const fits = market.types
+    .filter((fit) => fit.inRange)
+    .sort(
+      (a, b) =>
+        Number(fleetCounts.has(b.aircraftType)) - Number(fleetCounts.has(a.aircraftType)) ||
+        a.aircraftType - b.aircraftType,
+    );
   const defaultFit = fits.find((fit) => fleetCounts.has(fit.aircraftType)) ?? fits[0];
 
   const [aircraftType, setAircraftType] = useState<AircraftTypeId | undefined>(
@@ -62,6 +73,7 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
     ),
   );
   const [fare, setFare] = useState(market.suggestedFareCents);
+  const [servicePreset, setServicePreset] = useState<ServicePreset>(market.defaultServicePreset);
 
   const command: Command | null =
     aircraftType === undefined
@@ -74,6 +86,7 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
           aircraft_type: aircraftType,
           weekly_round_trips: trips,
           base_fare_cents: fare,
+          service_preset: servicePreset,
         };
   const estimate = useEstimate(useDebouncedValue(command));
 
@@ -126,6 +139,19 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
           })}
         </p>
       )}
+      <label className="field">
+        <span>{t('open.service', { class: t(`common:routeClass.${market.routeClass}`) })}</span>
+        <select
+          value={servicePreset}
+          onChange={(event) => setServicePreset(event.target.value as ServicePreset)}
+        >
+          {SERVICE_PRESETS.map((preset) => (
+            <option key={preset} value={preset}>
+              {t(`common:servicePreset.${preset}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="field">
         <span>{t('open.weeklyRoundTrips')}</span>
         <input

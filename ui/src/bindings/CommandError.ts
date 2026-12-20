@@ -54,7 +54,15 @@ max_bp: number, } } | { "kind": "lease_too_short", "detail": {
 /**
  * Minimum term. Unit: turns.
  */
-min_turns: number, } } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_enough_cash", "detail": { 
+min_turns: number, } } | { "kind": "not_in_production", "detail": AircraftTypeId } | { "kind": "used_age_not_offered", "detail": { 
+/**
+ * Youngest offered. Unit: years.
+ */
+min_years: number, 
+/**
+ * Oldest offered. Unit: years.
+ */
+max_years: number, } } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_enough_cash", "detail": { 
 /**
  * Payment due now. Unit: cents.
  */

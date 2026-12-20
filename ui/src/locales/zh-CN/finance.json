@@ -12,7 +12,6 @@
   "borrow": "借款",
   "repay": "还款",
   "loanHint": "借款上限为授信额度，自有飞机价值越高额度越大。利息按月收取。",
-  "servicePreset": "服务水平",
   "presetHint": {
     "low_cost": "服务成本最低；旅客评价较低，品牌成长慢。",
     "standard": "服务成本与吸引力均衡。",
@@ -23,5 +22,7 @@
   "noHistory": "结束第一个月后显示图表。",
   "revenue": "收入",
   "costs": "成本",
-  "profit": "利润"
+  "profit": "利润",
+  "serviceDefaults": "新航线的服务水平",
+  "serviceDefaultsHint": "每条航线都有自己的服务水平，可在航线详情里修改。新航线按类别采用这里的设置：区域支线不超过 {{regional}} 公里，洲内干线不超过 {{continental}} 公里，更远为远程航线。"
 }

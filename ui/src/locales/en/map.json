@@ -26,7 +26,8 @@
     "weeklyRoundTrips": "Round trips per week",
     "submit": "Open route",
     "hint": "The route opens when you end the month. Launch marketing is charged then.",
-    "queued": "{{origin}}–{{destination}} will open when the month ends."
+    "queued": "{{origin}}–{{destination}} will open when the month ends.",
+    "service": "Service ({{class}} route)"
   },
   "search": "Find an airport: code, name or city",
   "legend": {

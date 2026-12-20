@@ -60,7 +60,9 @@ leisure demand on a city pair uses the mean of the two cities' curves.
 ## `aircraft_types.csv`
 
 One row per aircraft type. Names are fictional; parameters are modelled on
-real aircraft.
+real passenger aircraft that still fly (no freighters). Types still built can
+be had new; every type can be had used within its age range, capped by
+`[fleet] used_max_age_years` in `rules.toml`.
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
@@ -77,7 +79,10 @@ real aircraft.
 | `min_turnaround_minutes` | integer | minutes | Shortest turnaround |
 | `maintenance_cents_per_block_hour` | integer | cents | Maintenance cost per block hour |
 | `list_price_cents` | integer | cents, > 0 | New-aircraft price |
-| `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent |
+| `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent of a new aircraft |
+| `in_production` | bool | `true` / `false` | Whether new aircraft can be leased or bought |
+| `used_min_age_years` | integer | years, >= 1 | Youngest used aircraft on offer |
+| `used_max_age_years` | integer | years, >= used_min_age_years | Oldest used aircraft on offer (the oldest airframes still flying) |
 
 ## `rules.toml`
 

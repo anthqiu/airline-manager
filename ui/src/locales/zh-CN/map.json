@@ -26,7 +26,8 @@
     "weeklyRoundTrips": "每周往返班次",
     "submit": "开通航线",
     "hint": "航线在结束本月时开通，届时收取开航营销费用。",
-    "queued": "{{origin}}–{{destination}} 将在本月结束时开通。"
+    "queued": "{{origin}}–{{destination}} 将在本月结束时开通。",
+    "service": "服务水平（{{class}}）"
   },
   "search": "查找机场：三字码、名称或城市",
   "legend": {

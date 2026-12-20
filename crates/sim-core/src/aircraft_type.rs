@@ -42,8 +42,15 @@ pub struct AircraftType {
     pub maintenance_cents_per_block_hour: i64,
     /// New-aircraft list price. Unit: cents.
     pub list_price_cents: i64,
-    /// Market dry-lease rent. Unit: cents per month.
+    /// Market dry-lease rent of a new aircraft. Unit: cents per month.
     pub dry_lease_cents_per_month: i64,
+    /// Whether the manufacturer still builds the type: only then can it be
+    /// ordered or leased new.
+    pub in_production: bool,
+    /// Youngest used aircraft of the type on the market. Unit: years, >= 1.
+    pub used_min_age_years: u32,
+    /// Oldest used aircraft of the type on the market. Unit: years.
+    pub used_max_age_years: u32,
 }
 
 fn default_type_id() -> AircraftTypeId {
@@ -57,7 +64,8 @@ fn default_type_id() -> AircraftTypeId {
 ///
 /// # Errors
 /// [`DataError::Csv`] for malformed rows and [`DataError::OutOfRange`] for a
-/// duplicate code, zero speed, range or seats, or seats above `seats_max`.
+/// duplicate code, zero speed, range or seats, seats above `seats_max`, or
+/// a used age range that is empty or starts at 0.
 pub fn parse_aircraft_types_csv(csv_text: &str) -> Result<Vec<AircraftType>, DataError> {
     let mut reader = csv::Reader::from_reader(csv_text.as_bytes());
     let mut types: Vec<AircraftType> = Vec::new();
@@ -79,6 +87,11 @@ pub fn parse_aircraft_types_csv(csv_text: &str) -> Result<Vec<AircraftType>, Dat
         if row.list_price_cents <= 0 || row.dry_lease_cents_per_month <= 0 || row.maintenance_cents_per_block_hour < 0 {
             return Err(out_of_range("prices and rents must be > 0, maintenance >= 0"));
         }
+        if row.used_min_age_years == 0 || row.used_min_age_years > row.used_max_age_years {
+            return Err(out_of_range(
+                "used ages must satisfy 1 <= used_min_age_years <= used_max_age_years",
+            ));
+        }
         if types.iter().any(|t| t.type_code == row.type_code) {
             return Err(out_of_range("duplicate type_code"));
         }
@@ -92,21 +105,23 @@ pub fn parse_aircraft_types_csv(csv_text: &str) -> Result<Vec<AircraftType>, Dat
 mod tests {
     use super::*;
 
-    const HEADER: &str = "type_code,name,family,seats_max,seats_standard,range_km,cruise_kmh,fuel_kg_per_hour,mtow_kg,min_runway_m,min_turnaround_minutes,maintenance_cents_per_block_hour,list_price_cents,dry_lease_cents_per_month\n";
+    const HEADER: &str = "type_code,name,family,seats_max,seats_standard,range_km,cruise_kmh,fuel_kg_per_hour,mtow_kg,min_runway_m,min_turnaround_minutes,maintenance_cents_per_block_hour,list_price_cents,dry_lease_cents_per_month,in_production,used_min_age_years,used_max_age_years\n";
 
     #[test]
     fn parses_and_assigns_ids() {
         let text = format!(
-            "{HEADER}A,Alpha,f,100,90,2000,800,2000,60000,1800,30,80000,100,10\nB,Beta,f,100,90,2000,800,2000,60000,1800,30,80000,100,10\n"
+            "{HEADER}A,Alpha,f,100,90,2000,800,2000,60000,1800,30,80000,100,10,true,1,5\nB,Beta,f,100,90,2000,800,2000,60000,1800,30,80000,100,10,false,4,20\n"
         );
         let types = parse_aircraft_types_csv(&text).unwrap();
         assert_eq!(types[1].id, AircraftTypeId(1));
         assert_eq!(types[0].seats_standard, 90);
+        assert!(!types[1].in_production);
+        assert_eq!(types[1].used_max_age_years, 20);
     }
 
     #[test]
     fn rejects_more_seats_than_fit() {
-        let text = format!("{HEADER}A,Alpha,f,100,120,2000,800,2000,60000,1800,30,80000,100,10\n");
+        let text = format!("{HEADER}A,Alpha,f,100,120,2000,800,2000,60000,1800,30,80000,100,10,true,1,5\n");
         assert!(parse_aircraft_types_csv(&text).is_err());
     }
 }

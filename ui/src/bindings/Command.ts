@@ -4,6 +4,7 @@ import type { AircraftTypeId } from "./AircraftTypeId";
 import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { RotationLeg } from "./RotationLeg";
+import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
 import type { ServicePreset } from "./ServicePreset";
 
@@ -34,7 +35,11 @@ weekly_round_trips: number,
 /**
  * Base fare in cents; `None` uses the suggested fare.
  */
-base_fare_cents: number | null, } | { "type": "close_route", 
+base_fare_cents: number | null, 
+/**
+ * Service preset; `None` uses the airline's default for the route class.
+ */
+service_preset: ServicePreset | null, } | { "type": "close_route", 
 /**
  * The route.
  */
@@ -78,7 +83,15 @@ route: RouteId,
 /**
  * Overbooking rate. Unit: basis points, up to the rules' maximum.
  */
-overbooking_bp: number, } | { "type": "lease_aircraft", 
+overbooking_bp: number, } | { "type": "set_route_service", 
+/**
+ * The route.
+ */
+route: RouteId, 
+/**
+ * The new preset.
+ */
+preset: ServicePreset, } | { "type": "lease_aircraft", 
 /**
  * Leasing airline.
  */
@@ -90,7 +103,12 @@ aircraft_type: AircraftTypeId,
 /**
  * Lease term. Unit: turns; at least the rules' minimum.
  */
-term_turns: number, } | { "type": "return_aircraft", 
+term_turns: number, 
+/**
+ * 0 for a new aircraft (types in production only), otherwise the age
+ * of a used one within the type's used age range. Unit: years.
+ */
+age_years: number, } | { "type": "return_aircraft", 
 /**
  * The aircraft.
  */
@@ -102,17 +120,27 @@ airline: AirlineId,
 /**
  * Type to order.
  */
-aircraft_type: AircraftTypeId, } | { "type": "sell_aircraft", 
+aircraft_type: AircraftTypeId, 
+/**
+ * 0 to order a new aircraft (types in production only), otherwise the
+ * age of a used one within the type's used age range; a used aircraft
+ * costs its book value at that age and arrives sooner. Unit: years.
+ */
+age_years: number, } | { "type": "sell_aircraft", 
 /**
  * The aircraft.
  */
-aircraft: AircraftId, } | { "type": "set_service_preset", 
+aircraft: AircraftId, } | { "type": "set_service_default", 
 /**
  * The airline.
  */
 airline: AirlineId, 
 /**
- * The new preset.
+ * The route class.
+ */
+route_class: RouteClass, 
+/**
+ * The new default preset.
  */
 preset: ServicePreset, } | { "type": "set_rotation", 
 /**

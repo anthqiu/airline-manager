@@ -35,6 +35,8 @@
     "invalid_amount_not_positive": "Enter an amount above zero.",
     "invalid_amount_above_credit_limit": "That would take the debt above the credit limit.",
     "invalid_amount_above_debt_or_cash": "You cannot repay more than the debt or the cash you have.",
-    "not_enough_cash": "Not enough cash: {{needed_cents}} needed, {{cash_cents}} available."
+    "not_enough_cash": "Not enough cash: {{needed_cents}} needed, {{cash_cents}} available.",
+    "not_in_production": "This type is no longer built; look for a used one.",
+    "used_age_not_offered": "Used aircraft of this type are offered from {{min_years}} to {{max_years}} years old."
   }
 }

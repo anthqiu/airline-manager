@@ -942,3 +942,21 @@ button.danger {
   box-sizing: border-box;
   white-space: nowrap;
 }
+
+/* ---------- Service defaults ---------- */
+
+.service-default {
+  display: grid;
+  grid-template-columns: 110px auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.service-default .segmented {
+  margin: 0;
+}
+
+.preset-hints {
+  padding-left: 18px;
+}

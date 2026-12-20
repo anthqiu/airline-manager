@@ -13,7 +13,7 @@ use crate::calendar::GameDate;
 use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId};
-use crate::rules::{ServicePresetRules, ServicePresets};
+use crate::rules::{RouteClassRules, ServicePresetRules, ServicePresets};
 use crate::schedule::{RotationLeg, RotationMode};
 
 /// Sandbox settings of one game. They can change during play through commands
@@ -29,14 +29,15 @@ pub struct WorldSettings {
 }
 
 /// A service preset applied to every route of an airline (gameplay design
-/// doc, "Service level and automation"). M1 uses one preset per airline.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// doc, "Service level and automation"). Each route has its own preset.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum ServicePreset {
     /// No frills, paid extras.
     LowCost,
     /// The usual full-service economy product.
+    #[default]
     Standard,
     /// Generous service, few extras sold.
     Premium,
@@ -49,6 +50,66 @@ impl ServicePreset {
             ServicePreset::LowCost => &presets.low_cost,
             ServicePreset::Standard => &presets.standard,
             ServicePreset::Premium => &presets.premium,
+        }
+    }
+}
+
+/// Kind of route by distance, for the default service preset of new routes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum RouteClass {
+    /// Short regional routes, up to `service.route_class.regional_max_km`.
+    Regional,
+    /// Medium routes such as coast to coast, up to `continental_max_km`.
+    Continental,
+    /// Long-haul and ocean-crossing routes.
+    LongHaul,
+}
+
+impl RouteClass {
+    /// The class of a route of this length.
+    pub fn of(distance_km: u32, rules: &RouteClassRules) -> RouteClass {
+        if distance_km <= rules.regional_max_km {
+            RouteClass::Regional
+        } else if distance_km <= rules.continental_max_km {
+            RouteClass::Continental
+        } else {
+            RouteClass::LongHaul
+        }
+    }
+}
+
+/// An airline's service preset for new routes of each class.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceDefaults {
+    /// Preset for regional routes.
+    pub regional: ServicePreset,
+    /// Preset for continental routes.
+    pub continental: ServicePreset,
+    /// Preset for long-haul routes. Scenario files spell it `long_haul`.
+    #[serde(alias = "long_haul")]
+    pub long_haul: ServicePreset,
+}
+
+impl ServiceDefaults {
+    /// The default preset of a route class.
+    pub fn preset(&self, class: RouteClass) -> ServicePreset {
+        match class {
+            RouteClass::Regional => self.regional,
+            RouteClass::Continental => self.continental,
+            RouteClass::LongHaul => self.long_haul,
+        }
+    }
+
+    /// Changes the default preset of one route class.
+    pub fn set(&mut self, class: RouteClass, preset: ServicePreset) {
+        match class {
+            RouteClass::Regional => self.regional = preset,
+            RouteClass::Continental => self.continental = preset,
+            RouteClass::LongHaul => self.long_haul = preset,
         }
     }
 }
@@ -68,9 +129,15 @@ pub struct Airline {
     pub cash_cents: i64,
     /// Outstanding debt. Unit: cents. Never negative.
     pub debt_cents: i64,
-    /// Service preset applied to all routes.
-    pub service_preset: ServicePreset,
-    /// Last month's service score, 0..=1000 (per mille).
+    /// Service preset given to new routes, by route class.
+    #[serde(default)]
+    pub service_defaults: ServiceDefaults,
+    /// Score lost last month to denied boarding and fleet age; subtracted
+    /// from every route's preset score. Unit: per mille.
+    #[serde(default)]
+    pub service_penalty: u16,
+    /// Last month's service score (passenger-weighted over routes, after the
+    /// penalty), 0..=1000 (per mille).
     pub service_score: u16,
     /// Rolling average of recent service scores, 0..=1000 (per mille).
     pub brand_score: u16,
@@ -83,10 +150,15 @@ pub struct Airline {
 }
 
 impl Airline {
-    /// Quality on the 0..1 scale the share model uses: the mean of the
-    /// service and brand scores.
-    pub fn quality(&self) -> f64 {
-        (f64::from(self.service_score) + f64::from(self.brand_score)) / 2000.0
+    /// Quality of one route's product on the 0..1 scale the share model
+    /// uses: the mean of the route's service score (its preset score less
+    /// the airline's penalty) and the airline's brand score.
+    ///
+    /// # Arguments
+    /// * `preset_score` - Score of the route's service preset, 0..=1000.
+    pub fn route_quality(&self, preset_score: u16) -> f64 {
+        let service = preset_score.saturating_sub(self.service_penalty);
+        (f64::from(service) + f64::from(self.brand_score)) / 2000.0
     }
 }
 
@@ -198,6 +270,9 @@ pub struct Route {
     pub base_fare_cents: i64,
     /// Seats protected for the top fare buckets. Unit: basis points.
     pub protection_bp: u16,
+    /// Service on board and on the ground for this route.
+    #[serde(default)]
+    pub service_preset: ServicePreset,
     /// Overbooking rate. Unit: basis points.
     pub overbooking_bp: u16,
     /// Whether the route operated before the game started (no ramp-up).

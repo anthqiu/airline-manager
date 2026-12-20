@@ -66,18 +66,33 @@ export function describeCommand(
         rate: formatPercentBp(command.overbooking_bp, locale, 0),
       });
     case 'lease_aircraft':
-      return t('game:commands.lease_aircraft', {
-        type: labels.aircraftType(command.aircraft_type),
-        turns: command.term_turns,
-      });
+      return t(
+        command.age_years > 0
+          ? 'game:commands.lease_aircraft_used'
+          : 'game:commands.lease_aircraft',
+        {
+          type: labels.aircraftType(command.aircraft_type),
+          turns: command.term_turns,
+          age: command.age_years,
+        },
+      );
     case 'return_aircraft':
       return t('game:commands.return_aircraft', { aircraft: command.aircraft });
     case 'buy_aircraft':
-      return t('game:commands.buy_aircraft', { type: labels.aircraftType(command.aircraft_type) });
+      return t(
+        command.age_years > 0 ? 'game:commands.buy_aircraft_used' : 'game:commands.buy_aircraft',
+        { type: labels.aircraftType(command.aircraft_type), age: command.age_years },
+      );
     case 'sell_aircraft':
       return t('game:commands.sell_aircraft', { aircraft: command.aircraft });
-    case 'set_service_preset':
-      return t('game:commands.set_service_preset', {
+    case 'set_service_default':
+      return t('game:commands.set_service_default', {
+        class: t(`common:routeClass.${command.route_class}`),
+        preset: t(`common:servicePreset.${command.preset}`),
+      });
+    case 'set_route_service':
+      return t('game:commands.set_route_service', {
+        route: labels.route(command.route),
         preset: t(`common:servicePreset.${command.preset}`),
       });
     case 'set_rotation':

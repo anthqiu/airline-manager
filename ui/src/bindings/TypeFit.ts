@@ -18,8 +18,10 @@ inRange: boolean,
  */
 blockMinutes: number, 
 /**
- * Rough number of round trips one aircraft can fly per week, from the
- * daily opening hours, block and turnaround times; the planner decides
- * the real number.
+ * Round trips one aircraft can fly per week, placed back to back
+ * within the curfew ([`weekly_round_trip_capacity`]); the planner
+ * decides the real number.
+ *
+ * [`weekly_round_trip_capacity`]: crate::schedule::weekly_round_trip_capacity
  */
 roundTripsPerAircraftPerWeek: number, };

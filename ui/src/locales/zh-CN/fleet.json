@@ -23,7 +23,7 @@
   "return": "退租",
   "returnWithPenalty": "退租（违约金 {{penalty}}）",
   "confirm": "确认：{{action}}",
-  "terms": "租赁飞机 {{leaseDelivery}} 个月后到达，最短租期 {{minTerm}} 个月。新飞机 {{buyDelivery}} 个月后到达；下单时付 {{deposit}} 定金，交付时付清余款。",
+  "terms": "只有仍在生产的机型可以买新或租新。新租飞机 {{leaseDelivery}} 个月后交付，最短租期 {{minTerm}} 个月。新购飞机 {{buyDelivery}} 个月后交付，下单时付 {{deposit}} 定金，交付时付清余款。",
   "leaseQueued": "已加入本月调整：租赁 {{type}}。",
   "buyQueued": "已加入本月调整：订购 {{type}}。",
   "spec": {
@@ -33,10 +33,18 @@
     "turnaround": "最短过站时间",
     "family": "系列",
     "rent": "每月租金",
-    "price": "新机价格"
+    "price": "新机价格",
+    "usedPrice": "该机龄价格"
   },
   "minutes_other": "{{count}} 分钟",
   "termTurns": "租期（月）",
   "lease": "租赁",
-  "buy": "购买（定金 {{deposit}}）"
+  "buy": "购买（定金 {{deposit}}）",
+  "market": {
+    "label": "市场",
+    "new": "新飞机",
+    "used": "二手飞机"
+  },
+  "age": "机龄",
+  "usedTerms_other": "二手飞机 {{count}} 个月后交付，价格为该机龄的账面价值，租金也更低，但机龄越老服务评分越低。租期至少 {{minTerm}} 个月；购买时先付 {{deposit}} 定金，交付时付清余款。"
 }

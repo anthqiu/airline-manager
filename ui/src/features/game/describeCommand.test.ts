@@ -24,6 +24,7 @@ describe('describeCommand', () => {
           aircraft_type: 0,
           weekly_round_trips: 14,
           base_fare_cents: null,
+          service_preset: null,
         },
         i18n.t,
         LABELS,

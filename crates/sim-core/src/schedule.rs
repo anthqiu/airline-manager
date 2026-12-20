@@ -324,6 +324,42 @@ fn earliest_round_trip(
     None
 }
 
+/// Round trips one aircraft can fly per week on a route, as the planner
+/// would place them back to back from one station.
+///
+/// Both ends are assumed to share a time zone, so this is an estimate for
+/// routes that cross zones. Unlike a "fits in one day" rule it counts
+/// long-haul round trips that span several days.
+///
+/// # Arguments
+/// * `block` - Block minutes of one leg.
+/// * `turnaround` - Minimum turnaround of the type, in minutes.
+/// * `ops` - Curfew hours.
+///
+/// # Determinism
+/// Integer arithmetic only.
+pub fn weekly_round_trip_capacity(block: u32, turnaround: u32, ops: &OpsRules) -> u32 {
+    let (block, turnaround) = (block as i32, turnaround as i32);
+    let mut free_at = i32::MIN;
+    let mut first: Option<i32> = None;
+    let mut count = 0;
+    for day in 0..7 {
+        let day_start = day * MINUTES_PER_DAY;
+        let latest_departure = day_start + ops.airport_close_minute as i32;
+        while let Some(times) =
+            earliest_round_trip(free_at.max(day_start), latest_departure, block, turnaround, (0, 0), ops)
+        {
+            if times.2 + turnaround > first.unwrap_or(times.0) + MINUTES_PER_WEEK {
+                return count;
+            }
+            first.get_or_insert(times.0);
+            free_at = times.2 + turnaround;
+            count += 1;
+        }
+    }
+    count
+}
+
 /// Plans the weekly rotations of an airline's automatic aircraft.
 ///
 /// For each aircraft type, every open route of that type needs its weekly
@@ -467,6 +503,9 @@ mod tests {
             maintenance_cents_per_block_hour: 90000,
             list_price_cents: 1,
             dry_lease_cents_per_month: 1,
+            in_production: true,
+            used_min_age_years: 1,
+            used_max_age_years: 10,
         }
     }
 

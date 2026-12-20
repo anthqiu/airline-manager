@@ -43,6 +43,10 @@ export function RoutesScreen() {
         meta: { isNumeric: true },
       }),
       column.accessor('aircraftTypeCode', { header: t('columns.type') }),
+      column.accessor('servicePreset', {
+        header: t('columns.service'),
+        cell: (info) => t(`common:servicePreset.${info.getValue()}`),
+      }),
       column.accessor('weeklyRoundTrips', {
         header: t('columns.frequency'),
         cell: (info) => {

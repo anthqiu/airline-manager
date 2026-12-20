@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Command } from '../../bindings/Command';
 import type { RouteDetail } from '../../bindings/RouteDetail';
 import type { RouteId } from '../../bindings/RouteId';
+import type { ServicePreset } from '../../bindings/ServicePreset';
 import { EChart } from '../../components/EChart';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareSlider } from '../../components/FareSlider';
@@ -19,6 +20,8 @@ const MAX_WEEKLY_ROUND_TRIPS = 42;
 const PROTECTION_STEP_BP = 500;
 /** Slider step of the overbooking rate. Unit: basis points. */
 const OVERBOOKING_STEP_BP = 50;
+/** Service presets in the order the form lists them. */
+const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
 
 /** Props of {@link RouteDetailPanel}. */
 export type RouteDetailPanelProps = {
@@ -65,6 +68,8 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
   const protection = draft?.type === 'set_protection' ? draft.protection_bp : detail.protectionBp;
   const overbooking =
     draft?.type === 'set_overbooking' ? draft.overbooking_bp : detail.overbookingBp;
+  const servicePreset =
+    draft?.type === 'set_route_service' ? draft.preset : detail.row.servicePreset;
 
   const handleApply = () => {
     if (draft) {
@@ -183,6 +188,25 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
             {detail.eligibleTypes.map((id) => (
               <option key={id} value={id}>
                 {typeCode(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{t('service', { class: t(`common:routeClass.${detail.row.routeClass}`) })}</span>
+          <select
+            value={servicePreset}
+            onChange={(event) =>
+              setDraft({
+                type: 'set_route_service',
+                route,
+                preset: event.target.value as ServicePreset,
+              })
+            }
+          >
+            {SERVICE_PRESETS.map((preset) => (
+              <option key={preset} value={preset}>
+                {t(`common:servicePreset.${preset}`)}
               </option>
             ))}
           </select>

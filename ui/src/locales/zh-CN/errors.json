@@ -35,6 +35,8 @@
     "invalid_amount_not_positive": "请输入大于零的金额。",
     "invalid_amount_above_credit_limit": "这会使负债超过授信额度。",
     "invalid_amount_above_debt_or_cash": "还款不能超过负债或现有现金。",
-    "not_enough_cash": "现金不足：需要 {{needed_cents}}，现有 {{cash_cents}}。"
+    "not_enough_cash": "现金不足：需要 {{needed_cents}}，现有 {{cash_cents}}。",
+    "not_in_production": "该机型已停产，请选择二手飞机。",
+    "used_age_not_offered": "该机型二手飞机的机龄为 {{min_years}} 到 {{max_years}} 年。"
   }
 }

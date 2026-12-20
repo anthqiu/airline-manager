@@ -12,7 +12,6 @@
   "borrow": "Borrow",
   "repay": "Repay",
   "loanHint": "Borrowing is limited by the credit limit, which grows with the value of the aircraft you own. Interest is charged monthly.",
-  "servicePreset": "Service level",
   "presetHint": {
     "low_cost": "Lowest service cost; passengers rate you lower and your brand grows slowly.",
     "standard": "Balanced service cost and passenger appeal.",
@@ -23,5 +22,7 @@
   "noHistory": "Charts appear after your first month.",
   "revenue": "Revenue",
   "costs": "Costs",
-  "profit": "Profit"
+  "profit": "Profit",
+  "serviceDefaults": "Service on new routes",
+  "serviceDefaultsHint": "Each route has its own service level; change it on the route. New routes start with the level set here for their class: regional up to {{regional}} km, continental up to {{continental}} km, long haul beyond."
 }

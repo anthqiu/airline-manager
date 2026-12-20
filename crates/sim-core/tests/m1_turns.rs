@@ -41,7 +41,7 @@ const SOURCES: DataSources<'static> = DataSources {
 const SCENARIO_TOML: &str = include_str!("../../../data/scenarios/m1_europe.toml");
 
 /// Final state hash after 60 turns of `m1_europe` with its default seed.
-const EXPECTED_FINAL_HASH: &str = "1121b37acc94c4c88c3d5d3a5ae8e0c15bfb674da136e3ec36b25a8566fda8a7";
+const EXPECTED_FINAL_HASH: &str = "4bcdd60aac2f1a4efbd51baf188d7fe6965608c9b6ef186b1dc1e69f4ca39bf9";
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -144,6 +144,7 @@ fn commands_are_validated_against_the_rules() {
         aircraft_type,
         weekly_round_trips,
         base_fare_cents: None,
+        service_preset: None,
     };
 
     // Berlin-Lisbon is already flown.

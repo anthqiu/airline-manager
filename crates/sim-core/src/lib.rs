@@ -27,6 +27,7 @@ pub mod calendar;
 pub mod city;
 pub mod command;
 pub mod demand;
+pub mod economics;
 pub mod economy;
 pub mod error;
 pub mod estimate;

@@ -10,17 +10,22 @@ use serde::Serialize;
 
 use crate::airport::AirportSize;
 use crate::calendar::GameDate;
-use crate::command::{CommandError, credit_limit_cents, fare_band, purchase_deposit_cents, sale_proceeds_cents};
+use crate::command::{
+    CommandError, credit_limit_cents, fare_band, purchase_deposit_cents, sale_proceeds_cents, used_age_range,
+};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
 use crate::estimate::RouteOutlook;
 use crate::finance::Ledger;
+use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
 use crate::importance::AirportTier;
 use crate::report::{TurnEvent, TurnReport};
-use crate::schedule::{Direction, MINUTES_PER_WEEK, RotationMode, block_minutes, leg_airports, plan_airline};
-use crate::world::{AircraftStatus, Ownership, Route, ServicePreset, World};
+use crate::schedule::{
+    Direction, MINUTES_PER_WEEK, RotationMode, block_minutes, leg_airports, plan_airline, weekly_round_trip_capacity,
+};
+use crate::world::{AircraftStatus, Ownership, Route, RouteClass, ServiceDefaults, ServicePreset, World};
 
 /// An airport as listed for the map and the new-game base picker.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -108,6 +113,25 @@ pub struct AircraftTypeInfo {
     pub dry_lease_cents_per_month: i64,
     /// Deposit paid when ordering one new. Unit: cents.
     pub purchase_deposit_cents: i64,
+    /// Whether the type can be ordered or leased new.
+    pub in_production: bool,
+    /// Used aircraft on the market, youngest first; empty if none.
+    pub used_offers: Vec<UsedOffer>,
+}
+
+/// Price and rent of a used aircraft of one age.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct UsedOffer {
+    /// Age of the airframe. Unit: years.
+    pub age_years: u32,
+    /// Purchase price (its book value at that age). Unit: cents.
+    pub price_cents: i64,
+    /// Deposit due when signing the purchase. Unit: cents.
+    pub deposit_cents: i64,
+    /// Dry-lease rent. Unit: cents per month.
+    pub dry_lease_cents_per_month: i64,
 }
 
 /// Contract terms for leasing and buying aircraft, from the rules.
@@ -121,6 +145,8 @@ pub struct FleetTerms {
     pub dry_lease_min_term_turns: u32,
     /// Turns from ordering a new aircraft to delivery.
     pub purchase_delivery_turns: u32,
+    /// Turns from signing for a used aircraft to delivery.
+    pub used_delivery_turns: u32,
     /// Deposit paid when ordering. Unit: basis points of the list price.
     pub purchase_deposit_bp: u32,
     /// Discount on book value when selling. Unit: basis points.
@@ -163,12 +189,28 @@ pub fn aircraft_catalog(data: &GameData) -> AircraftCatalog {
                 list_price_cents: t.list_price_cents,
                 dry_lease_cents_per_month: t.dry_lease_cents_per_month,
                 purchase_deposit_cents: purchase_deposit_cents(t.list_price_cents, data),
+                in_production: t.in_production,
+                used_offers: {
+                    let (min_years, max_years) = used_age_range(t, data);
+                    (min_years..=max_years)
+                        .map(|age_years| {
+                            let price_cents = book_value_at_age_cents(t, age_years * 12, &data.rules);
+                            UsedOffer {
+                                age_years,
+                                price_cents,
+                                deposit_cents: purchase_deposit_cents(price_cents, data),
+                                dry_lease_cents_per_month: lease_rent_at_age_cents(t, age_years * 12, &data.rules),
+                            }
+                        })
+                        .collect()
+                },
             })
             .collect(),
         terms: FleetTerms {
             dry_lease_delivery_turns: fleet.dry_lease_delivery_turns,
             dry_lease_min_term_turns: fleet.dry_lease_min_term_turns,
             purchase_delivery_turns: fleet.purchase_delivery_turns,
+            used_delivery_turns: fleet.used_delivery_turns,
             purchase_deposit_bp: to_bp(fleet.purchase_deposit_share),
             resale_discount_bp: to_bp(fleet.resale_discount),
             early_return_penalty_bp: to_bp(fleet.early_return_penalty_share),
@@ -226,8 +268,12 @@ pub struct CompanyOverview {
     pub credit_limit_cents: i64,
     /// Interest rate on debt. Unit: basis points per year.
     pub interest_bp_per_year: u32,
-    /// Service preset of all routes.
-    pub service_preset: ServicePreset,
+    /// Service preset given to new routes, by route class.
+    pub service_defaults: ServiceDefaults,
+    /// Distance limits of the route classes. Unit: km.
+    pub regional_max_km: u32,
+    /// Longest continental route; longer routes are long haul. Unit: km.
+    pub continental_max_km: u32,
     /// Last month's service score, 0..=1000.
     pub service_score: u16,
     /// Brand score, 0..=1000.
@@ -282,7 +328,9 @@ pub fn company_overview(
         debt_cents: a.debt_cents,
         credit_limit_cents: credit_limit_cents(world, data, airline),
         interest_bp_per_year: to_bp(data.rules.finance.debt_interest_per_year),
-        service_preset: a.service_preset,
+        service_defaults: a.service_defaults,
+        regional_max_km: data.rules.service.route_class.regional_max_km,
+        continental_max_km: data.rules.service.route_class.continental_max_km,
         service_score: a.service_score,
         brand_score: a.brand_score,
         open_routes: world.open_routes(airline).count() as u32,
@@ -358,6 +406,10 @@ pub struct RouteRow {
     pub scheduled_round_trips: u16,
     /// Economy base fare. Unit: cents.
     pub base_fare_cents: i64,
+    /// Service preset of the route.
+    pub service_preset: ServicePreset,
+    /// Class of the route by distance.
+    pub route_class: RouteClass,
     /// Whether the route is still ramping up (opened during the game and
     /// flown for fewer months than the ramp-up lasts).
     pub is_ramping_up: bool,
@@ -394,6 +446,8 @@ fn route_row(route: &Route, data: &GameData, scheduled: &[(RouteId, u16)], last:
         aircraft_type: route.aircraft_type,
         aircraft_type_code: data.aircraft_type(route.aircraft_type).type_code.clone(),
         weekly_round_trips: route.weekly_round_trips,
+        service_preset: route.service_preset,
+        route_class: RouteClass::of(route.distance_km, &data.rules.service.route_class),
         scheduled_round_trips: scheduled.iter().find(|(r, _)| *r == route.id).map_or(0, |&(_, n)| n),
         base_fare_cents: route.base_fare_cents,
         is_ramping_up: !route.established && route.months_operated < ramp_months,
@@ -736,9 +790,11 @@ pub struct TypeFit {
     pub in_range: bool,
     /// Block time of one leg. Unit: minutes.
     pub block_minutes: u32,
-    /// Rough number of round trips one aircraft can fly per week, from the
-    /// daily opening hours, block and turnaround times; the planner decides
-    /// the real number.
+    /// Round trips one aircraft can fly per week, placed back to back
+    /// within the curfew ([`weekly_round_trip_capacity`]); the planner
+    /// decides the real number.
+    ///
+    /// [`weekly_round_trip_capacity`]: crate::schedule::weekly_round_trip_capacity
     pub round_trips_per_aircraft_per_week: u32,
 }
 
@@ -778,6 +834,10 @@ pub struct MarketInfo {
     pub max_fare_cents: i64,
     /// The airline's open route between the airports, if it already flies it.
     pub existing_route: Option<RouteId>,
+    /// Class of a route between the airports.
+    pub route_class: RouteClass,
+    /// The airline's default service preset for that class.
+    pub default_service_preset: ServicePreset,
     /// Every aircraft type, in ID order.
     pub types: Vec<TypeFit>,
 }
@@ -843,13 +903,16 @@ pub fn market_info(
     let total = out.total() + back.total();
     let (suggested, min, max) = fare_band(distance_km, data);
     let ops = &data.rules.ops;
-    let open_minutes_per_day = ops.airport_close_minute.saturating_sub(ops.airport_open_minute);
     let existing_route = world
         .open_routes(airline)
         .find(|r| {
             (r.origin, r.destination) == (origin, destination) || (r.origin, r.destination) == (destination, origin)
         })
         .map(|r| r.id);
+    let route_class = RouteClass::of(distance_km, &data.rules.service.route_class);
+    let default_service_preset = world
+        .airline(airline)
+        .map_or_else(ServicePreset::default, |a| a.service_defaults.preset(route_class));
     let problem = match (&markets, existing_route) {
         (Err(e), _) => Some(e.clone()),
         (Ok(_), Some(id)) => Some(CommandError::DuplicateRoute(id)),
@@ -875,20 +938,18 @@ pub fn market_info(
         min_fare_cents: min,
         max_fare_cents: max,
         existing_route,
+        route_class,
+        default_service_preset,
         types: data
             .aircraft_types
             .iter()
             .map(|t| {
                 let block = block_minutes(distance_km, t, ops.taxi_minutes);
-                let round_trip = 2 * (block + t.min_turnaround_minutes);
                 TypeFit {
                     aircraft_type: t.id,
                     in_range: t.range_km >= distance_km,
                     block_minutes: block,
-                    round_trips_per_aircraft_per_week: (open_minutes_per_day + t.min_turnaround_minutes)
-                        .checked_div(round_trip)
-                        .unwrap_or(0)
-                        * 7,
+                    round_trips_per_aircraft_per_week: weekly_round_trip_capacity(block, t.min_turnaround_minutes, ops),
                 }
             })
             .collect(),

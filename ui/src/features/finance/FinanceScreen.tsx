@@ -1,6 +1,8 @@
 import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import type { RouteClass } from '../../bindings/RouteClass';
+import type { ServiceDefaults } from '../../bindings/ServiceDefaults';
 import type { ServicePreset } from '../../bindings/ServicePreset';
 import { EChart } from '../../components/EChart';
 import { StatCard } from '../../components/StatCard';
@@ -8,10 +10,17 @@ import { timeSeriesOption } from '../../components/chartOptions';
 import { useHistory, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
-import { formatMoney, formatPercentBp } from '../../utils/format';
+import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 
 /** Service presets in display order. */
 const PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
+
+/** Route classes with their key in {@link ServiceDefaults}. */
+const ROUTE_CLASSES: ReadonlyArray<readonly [RouteClass, keyof ServiceDefaults]> = [
+  ['regional', 'regional'],
+  ['continental', 'continental'],
+  ['long_haul', 'longHaul'],
+];
 
 /** Props of {@link FinanceScreen}. */
 export type FinanceScreenProps = {
@@ -123,23 +132,49 @@ export function FinanceScreen({ overview }: FinanceScreenProps) {
             </div>
             <p className="hint">{t('loanHint')}</p>
           </form>
-          <h2>{t('servicePreset')}</h2>
-          <div className="segmented" role="group" aria-label={t('servicePreset')}>
-            {PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                aria-pressed={overview.servicePreset === preset}
-                disabled={submit.isPending}
-                onClick={() =>
-                  submit.mutate({ type: 'set_service_preset', airline: overview.airline, preset })
-                }
+          <h2>{t('serviceDefaults')}</h2>
+          <p className="hint">
+            {t('serviceDefaultsHint', {
+              regional: formatCount(overview.regionalMaxKm, locale),
+              continental: formatCount(overview.continentalMaxKm, locale),
+            })}
+          </p>
+          {ROUTE_CLASSES.map(([routeClass, key]) => (
+            <div key={routeClass} className="service-default">
+              <span>{t(`common:routeClass.${routeClass}`)}</span>
+              <div
+                className="segmented"
+                role="group"
+                aria-label={t(`common:routeClass.${routeClass}`)}
               >
-                {t(`common:servicePreset.${preset}`)}
-              </button>
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={overview.serviceDefaults[key] === preset}
+                    disabled={submit.isPending}
+                    onClick={() =>
+                      submit.mutate({
+                        type: 'set_service_default',
+                        airline: overview.airline,
+                        route_class: routeClass,
+                        preset,
+                      })
+                    }
+                  >
+                    {t(`common:servicePreset.${preset}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <ul className="hint preset-hints">
+            {PRESETS.map((preset) => (
+              <li key={preset}>
+                <strong>{t(`common:servicePreset.${preset}`)}</strong>: {t(`presetHint.${preset}`)}
+              </li>
             ))}
-          </div>
-          <p className="hint">{t(`presetHint.${overview.servicePreset}`)}</p>
+          </ul>
           {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
         </section>
         <section>

@@ -11,7 +11,8 @@
     "fare": "Base fare",
     "passengers": "Passengers",
     "loadFactor": "Load factor",
-    "profit": "Profit"
+    "profit": "Profit",
+    "service": "Service"
   },
   "rampingUp": "New",
   "rampingUpHint": "Demand is still building up on this new route.",
@@ -33,5 +34,6 @@
     "profit": "Profit"
   },
   "closeConfirm": "Close this route at the end of the month?",
-  "closeRoute": "Close route"
+  "closeRoute": "Close route",
+  "service": "Service ({{class}} route)"
 }

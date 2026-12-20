@@ -2,7 +2,7 @@
 import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { GameDate } from "./GameDate";
-import type { ServicePreset } from "./ServicePreset";
+import type { ServiceDefaults } from "./ServiceDefaults";
 
 /**
  * The player's company at a glance: the header and the finance screen.
@@ -46,9 +46,17 @@ creditLimitCents: number,
  */
 interestBpPerYear: number, 
 /**
- * Service preset of all routes.
+ * Service preset given to new routes, by route class.
  */
-servicePreset: ServicePreset, 
+serviceDefaults: ServiceDefaults, 
+/**
+ * Distance limits of the route classes. Unit: km.
+ */
+regionalMaxKm: number, 
+/**
+ * Longest continental route; longer routes are long haul. Unit: km.
+ */
+continentalMaxKm: number, 
 /**
  * Last month's service score, 0..=1000.
  */

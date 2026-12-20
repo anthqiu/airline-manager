@@ -66,10 +66,13 @@
     "return_aircraft": "Return aircraft #{{aircraft}}",
     "buy_aircraft": "Order a new {{type}}",
     "sell_aircraft": "Sell aircraft #{{aircraft}}",
-    "set_service_preset": "Service level: {{preset}}",
     "set_rotation": "Manual rotation for #{{aircraft}}",
     "set_auto_rotation": "Automatic rotation for #{{aircraft}}",
     "borrow": "Borrow {{amount}}",
-    "repay": "Repay {{amount}}"
+    "repay": "Repay {{amount}}",
+    "set_service_default": "New {{class}} routes: {{preset}} service",
+    "set_route_service": "{{route}}: {{preset}} service",
+    "lease_aircraft_used": "Lease a {{age}}-year-old {{type}} for {{turns}} months",
+    "buy_aircraft_used": "Buy a {{age}}-year-old {{type}}"
   }
 }

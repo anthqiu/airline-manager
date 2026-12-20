@@ -11,7 +11,8 @@
     "fare": "基准票价",
     "passengers": "旅客",
     "loadFactor": "客座率",
-    "profit": "利润"
+    "profit": "利润",
+    "service": "服务"
   },
   "rampingUp": "新",
   "rampingUpHint": "新航线的需求仍在培育中。",
@@ -33,5 +34,6 @@
     "profit": "利润"
   },
   "closeConfirm": "在本月结束时关闭这条航线？",
-  "closeRoute": "关闭航线"
+  "closeRoute": "关闭航线",
+  "service": "服务水平（{{class}}）"
 }

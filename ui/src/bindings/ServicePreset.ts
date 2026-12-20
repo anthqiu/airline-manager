@@ -2,6 +2,6 @@
 
 /**
  * A service preset applied to every route of an airline (gameplay design
- * doc, "Service level and automation"). M1 uses one preset per airline.
+ * doc, "Service level and automation"). Each route has its own preset.
  */
 export type ServicePreset = "low_cost" | "standard" | "premium";

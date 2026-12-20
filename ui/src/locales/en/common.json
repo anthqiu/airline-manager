@@ -26,5 +26,10 @@
   "fare": {
     "label": "Base fare",
     "reset": "Reset to {{fare}}"
+  },
+  "routeClass": {
+    "regional": "Regional",
+    "continental": "Continental",
+    "long_haul": "Long haul"
   }
 }
