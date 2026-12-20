@@ -2,7 +2,9 @@
 
 An open-source, single-player, turn-based airline management simulation for desktop.
 
-> **Status:** pre-alpha. Milestone M0 (technical prototype) shows an offline world map with 1000 demo routes; there is no gameplay yet.
+> **Status:** pre-alpha. Milestone M0 (technical prototype) shows an offline world map with 1000 demo routes. Milestone M1
+> adds the headless simulation core (demand, market share, booking, finance) for one airline in Europe, run through
+> `sim-cli`; there is no playable UI yet.
 
 ## About the game
 
@@ -75,7 +77,8 @@ pnpm install
 pnpm tauri dev                       # run the app with hot reload
 pnpm tauri build                     # build installers for this OS
 cargo test --workspace               # Rust tests
-cargo run -p sim-cli -- hash         # print the 60-turn determinism hashes
+cargo run -p sim-cli -- run --check  # play the M1 scenario for 60 turns and check the results
+cargo run -p sim-cli -- hash         # print the M0 prototype determinism hashes
 pnpm --dir ui test                   # UI tests
 pnpm bindings                        # regenerate ui/src/bindings from Rust types
 ```
@@ -90,6 +93,7 @@ hashes across all six OS/CPU combinations in the **Determinism** workflow.
 | --- | --- | --- |
 | Coastlines, lakes, country borders | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 | Airports | [OurAirports](https://ourairports.com/data/) | Public domain |
+| Cities (population, indices) | Compiled for this project: rounded metropolitan populations; income, business and tourism indices are design assumptions | GPL-3.0 (this repository) |
 
 ## Contributing
 
@@ -105,6 +109,7 @@ requirements for both human contributors and AI coding agents. In short:
 
 - Coastlines and borders: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Airports: [OurAirports](https://ourairports.com/data/) (public domain)
+- Cities: compiled for this project (rounded metropolitan populations; indices are design assumptions)
 
 ## License
 

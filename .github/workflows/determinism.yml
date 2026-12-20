@@ -1,7 +1,7 @@
 # Cross-platform determinism check (program design doc, "Testing").
 #
-# Runs the prototype simulation for 60 turns on every target OS and CPU
-# architecture and fails if any per-turn state hash differs.
+# Runs the M0 prototype and the M1 scenario for 60 turns on every target OS and
+# CPU architecture and fails if any per-turn output line differs.
 name: Determinism
 
 on:
@@ -35,11 +35,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Determinism regression test
-        run: cargo test --release -p sim-core --test determinism
+      - name: Determinism regression tests
+        run: cargo test --release -p sim-core --test determinism --test m1_turns
       - name: Per-turn hashes
         shell: bash
-        run: cargo run --release -q -p sim-cli -- hash --turns 60 > hashes-${{ matrix.name }}.txt
+        run: |
+          cargo run --release -q -p sim-cli -- hash --turns 60 > hashes-${{ matrix.name }}.txt
+          cargo run --release -q -p sim-cli -- run --turns 60 --check >> hashes-${{ matrix.name }}.txt
       - uses: actions/upload-artifact@v7
         with:
           name: hashes-${{ matrix.name }}
