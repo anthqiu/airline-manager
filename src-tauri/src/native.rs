@@ -13,8 +13,8 @@
 //!   there: it needs Tauri's `macos-private-api`, which the Mac App Store rejects.
 //! * Browser accelerator keys (reload, find, print) are switched off on Windows.
 //!
-//! [`ShellInfo`] tells the UI which of these took effect, together with the
-//! system accent colour. Nothing here touches game state.
+//! [`ShellInfo`] tells the UI which of these took effect. Nothing here
+//! touches game state.
 
 use std::time::Duration;
 
@@ -30,13 +30,13 @@ pub const MAIN_WINDOW: &str = "main";
 /// page that fails to load still shows its error instead of no window at all.
 const SHOW_FALLBACK: Duration = Duration::from_secs(4);
 
-/// Background behind the page while it loads; matches `--app-background` in
+/// Background behind the page while it loads; matches the root background in
 /// `ui/src/styles.css`.
 #[cfg(not(target_os = "windows"))]
 const LOADING_BACKGROUND: tauri::window::Color = tauri::window::Color(0x0b, 0x16, 0x22, 0xff);
 
-/// Operating system family, for platform conventions in the UI (shortcut
-/// labels, menu bar, title bar layout).
+/// Operating system family, for platform conventions in the UI (title bar
+/// layout, browser shortcuts to block).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
@@ -73,18 +73,6 @@ pub enum WindowMaterial {
     Mica,
 }
 
-/// An sRGB colour with 8 bits per channel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[ts(export)]
-pub struct Rgb {
-    /// Red, 0-255.
-    pub r: u8,
-    /// Green, 0-255.
-    pub g: u8,
-    /// Blue, 0-255.
-    pub b: u8,
-}
-
 /// How the native shell is set up, as the UI needs to know it.
 #[derive(Debug, Clone, Serialize, TS)]
 #[ts(export)]
@@ -97,9 +85,6 @@ pub struct ShellInfo {
     /// Whether the page extends under a transparent title bar (macOS), so the
     /// UI must leave room for the window buttons and mark drag regions.
     pub overlay_title_bar: bool,
-    /// The user's system accent colour, tuned for a dark interface, or `None`
-    /// where the platform has none (Linux) or it could not be read.
-    pub accent: Option<Rgb>,
 }
 
 /// Creates the main window with the platform's native options and returns
@@ -148,7 +133,6 @@ pub fn create_main_window(app: &App) -> tauri::Result<ShellInfo> {
         platform: Platform::current(),
         window_material,
         overlay_title_bar: cfg!(target_os = "macos"),
-        accent: accent_color(),
     })
 }
 
@@ -178,57 +162,6 @@ fn apply_material(window: &WebviewWindow) -> WindowMaterial {
 #[cfg(not(target_os = "windows"))]
 fn apply_material(_window: &WebviewWindow) -> WindowMaterial {
     WindowMaterial::None
-}
-
-/// Reads the Windows accent palette. Windows' own dark theme fills accent
-/// controls with the "Light 2" shade, so that is the one returned; the plain
-/// accent colour is the fallback.
-#[cfg(target_os = "windows")]
-fn accent_color() -> Option<Rgb> {
-    /// Byte offset of "Light 2" in `AccentPalette` (eight RGBA entries,
-    /// lightest first).
-    const LIGHT_2_OFFSET: usize = 4;
-    let user = windows_registry::CURRENT_USER;
-    let palette = user
-        .open(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent")
-        .and_then(|key| key.get_bytes("AccentPalette"))
-        .ok()
-        .and_then(|bytes| {
-            let shade = bytes.get(LIGHT_2_OFFSET..LIGHT_2_OFFSET + 3)?;
-            Some(Rgb {
-                r: shade[0],
-                g: shade[1],
-                b: shade[2],
-            })
-        });
-    palette.or_else(|| {
-        // DWM stores the accent as 0xAABBGGRR.
-        let abgr = user
-            .open(r"Software\Microsoft\Windows\DWM")
-            .and_then(|key| key.get_u32("AccentColor"))
-            .ok()?;
-        let [r, g, b, _] = abgr.to_le_bytes();
-        Some(Rgb { r, g, b })
-    })
-}
-
-/// Reads `NSColor.controlAccentColor` in sRGB.
-#[cfg(target_os = "macos")]
-fn accent_color() -> Option<Rgb> {
-    use objc2_app_kit::{NSColor, NSColorSpace};
-    let color = NSColor::controlAccentColor().colorUsingColorSpace(&NSColorSpace::sRGBColorSpace())?;
-    let channel = |value: f64| (value.clamp(0.0, 1.0) * 255.0).round() as u8;
-    Some(Rgb {
-        r: channel(color.redComponent()),
-        g: channel(color.greenComponent()),
-        b: channel(color.blueComponent()),
-    })
-}
-
-/// Linux desktops have no common accent colour API; the UI keeps its own.
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
-fn accent_color() -> Option<Rgb> {
-    None
 }
 
 /// Returns how the native shell is set up.

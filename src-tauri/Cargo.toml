@@ -21,10 +21,6 @@ serde_json.workspace = true
 sim-core = { workspace = true, features = ["ts"] }
 sim-save.workspace = true
 tauri = { version = "2.13", features = [] }
-# Native file dialogs (export and import saves) and confirmations.
-tauri-plugin-dialog = "2.7"
-# System notifications (a turn finished while the window was in the background).
-tauri-plugin-notification = "2.4"
 # Remembers window size, position and maximised state between runs.
 tauri-plugin-window-state = "2.4"
 thiserror.workspace = true
@@ -34,15 +30,6 @@ ts-rs.workspace = true
 [target.'cfg(windows)'.dependencies]
 # Mica window backdrop on Windows 11.
 window-vibrancy = "0.8"
-# Reads the system accent colour.
-windows-registry = "0.101"
-
-[target.'cfg(target_os = "macos")'.dependencies]
-# Reads the system accent colour (NSColor.controlAccentColor).
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSColor", "NSColorSpace", "objc2-core-foundation"] }
-
-[dev-dependencies]
-tempfile.workspace = true
 
 [lints]
 workspace = true

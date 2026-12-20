@@ -10,8 +10,8 @@
 //! the screens' views, and saves go through `sim-save` into the platform
 //! data directory.
 //!
-//! The main window and its native look (window material, title bar, accent
-//! colour) are set up in [`native`].
+//! The main window and its native look (window material, title bar) are set
+//! up in [`native`].
 
 #![warn(missing_docs)]
 
@@ -33,8 +33,6 @@ use tauri_plugin_window_state::StateFlags;
 pub fn run() {
     #[allow(clippy::expect_used)]
     tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(
             // Restore size, position and maximised state, but never show the
             // window early: `native` shows it once the page has loaded.
@@ -74,8 +72,6 @@ pub fn run() {
             commands::list_saves,
             commands::load_game,
             commands::delete_save,
-            commands::export_save,
-            commands::import_save,
             native::get_shell_info,
             commands::run_determinism_check,
         ])

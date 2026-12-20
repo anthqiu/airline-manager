@@ -547,43 +547,6 @@ pub fn delete_save(file_name: String, app: AppHandle) -> Result<(), AppError> {
     std::fs::remove_file(path).map_err(|e| AppError::Save(e.to_string()))
 }
 
-/// Copies a save file to a place the player picked in the native save dialog.
-///
-/// # Arguments
-/// * `file_name` - The save, as listed by [`list_saves`].
-/// * `destination` - Full path from the dialog; `.airsave` is added if missing.
-///
-/// # Returns
-/// The path the save was written to.
-///
-/// # Errors
-/// [`AppError::NotFound`] for a bad file name, [`AppError::Save`] if the copy fails.
-#[tauri::command]
-pub fn export_save(file_name: String, destination: PathBuf, app: AppHandle) -> Result<PathBuf, AppError> {
-    let source = saves::path_in(&saves_dir(&app)?, &file_name)?;
-    let destination = saves::with_save_extension(destination);
-    std::fs::copy(&source, &destination).map_err(|e| AppError::Save(e.to_string()))?;
-    Ok(destination)
-}
-
-/// Copies a save file the player picked in the native open dialog into the
-/// save folder, after checking that it is a readable save.
-///
-/// # Returns
-/// The file name it got in the save folder.
-///
-/// # Errors
-/// [`AppError::Save`] if the file is not a readable save or cannot be copied.
-#[tauri::command]
-pub fn import_save(source: PathBuf, app: AppHandle) -> Result<String, AppError> {
-    sim_save::read_meta(&source)?;
-    let dir = saves_dir(&app)?;
-    std::fs::create_dir_all(&dir).map_err(|e| AppError::Save(e.to_string()))?;
-    let file_name = saves::import_file_name(&dir, &source)?;
-    std::fs::copy(&source, dir.join(&file_name)).map_err(|e| AppError::Save(e.to_string()))?;
-    Ok(file_name)
-}
-
 /// Runs the reference scenario (with its scripted commands) for `turns`
 /// months and returns the final state hash, so players and testers can
 /// compare it across machines.

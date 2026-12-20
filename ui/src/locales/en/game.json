@@ -74,9 +74,5 @@
     "set_route_service": "{{route}}: {{preset}} service",
     "lease_aircraft_used": "Lease a {{age}}-year-old {{type}} for {{turns}} months",
     "buy_aircraft_used": "Buy a {{age}}-year-old {{type}}"
-  },
-  "notify": {
-    "turnTitle": "Month complete",
-    "turnBody": "Year {{year}}, Month {{month}} is settled. The monthly report is ready."
   }
 }

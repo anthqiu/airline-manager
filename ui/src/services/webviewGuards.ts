@@ -1,5 +1,29 @@
 import type { Platform } from '../bindings/Platform';
-import { matchesAccelerator } from './shortcuts';
+
+/** The modifier keys and key of a keyboard event, as {@link matchesShortcut} reads them. */
+export type KeyInput = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>;
+
+/**
+ * Tells whether a keyboard event matches a shortcut exactly (no extra modifiers).
+ *
+ * @param input - The keyboard event.
+ * @param shortcut - Modifiers and one key joined with `+`, e.g. `CmdOrCtrl+Shift+R`.
+ *   `CmdOrCtrl` is Command on macOS and Control elsewhere.
+ * @param platform - Decides what `CmdOrCtrl` means.
+ */
+export function matchesShortcut(input: KeyInput, shortcut: string, platform: Platform): boolean {
+  const parts = shortcut.split('+');
+  const key = parts.pop() ?? '';
+  const isCmdOrCtrl = parts.includes('CmdOrCtrl');
+  const isMac = platform === 'macos';
+  return (
+    input.ctrlKey === (isCmdOrCtrl && !isMac) &&
+    input.metaKey === (isCmdOrCtrl && isMac) &&
+    input.shiftKey === parts.includes('Shift') &&
+    input.altKey === parts.includes('Alt') &&
+    input.key.toLowerCase() === key.toLowerCase()
+  );
+}
 
 /**
  * Browser shortcuts that make no sense in a desktop game: reload, print,
@@ -78,7 +102,7 @@ export function installWebviewGuards({ platform, isDev }: WebviewGuardOptions): 
     }
   };
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (blocked.some((shortcut) => matchesAccelerator(event, shortcut, platform))) {
+    if (blocked.some((shortcut) => matchesShortcut(event, shortcut, platform))) {
       event.preventDefault();
     }
   };

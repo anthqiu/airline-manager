@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOverview } from '../../hooks/gameQueries';
-import { registerAppActions } from '../../services/appActions';
 import { errorMessage } from '../../services/errorMessage';
-import { SCREEN_ORDER, withShortcut } from '../../services/shortcuts';
-import { useShellStore } from '../../stores/shellStore';
-import { useUiStore } from '../../stores/uiStore';
+import { type GameScreen, useUiStore } from '../../stores/uiStore';
 import { FinanceScreen } from '../finance/FinanceScreen';
 import { FleetScreen } from '../fleet/FleetScreen';
 import { ReportScreen } from '../report/ReportScreen';
@@ -15,12 +12,14 @@ import { ScheduleScreen } from '../schedule/ScheduleScreen';
 import { TopBar } from './TopBar';
 import { TurnProgressOverlay } from './TurnProgressOverlay';
 
+/** Screens in navigation order. */
+const SCREENS: GameScreen[] = ['map', 'routes', 'fleet', 'schedule', 'report', 'finance'];
+
 /** How long a notice stays on screen. Unit: milliseconds. */
 const NOTICE_MS = 6000;
 
 /**
  * The in-game layout: top bar, screen navigation and the active screen.
- * `CmdOrCtrl+1` to `CmdOrCtrl+6` switch screens.
  */
 export function GameShell() {
   const { t } = useTranslation('game');
@@ -28,17 +27,6 @@ export function GameShell() {
   const screen = useUiStore((s) => s.screen);
   const setScreen = useUiStore((s) => s.setScreen);
   const turnProgress = useUiStore((s) => s.turnProgress);
-  const platform = useShellStore((s) => s.shell.platform);
-
-  useEffect(
-    () =>
-      registerAppActions(
-        Object.fromEntries(
-          SCREEN_ORDER.map((option) => [`screen:${option}`, () => setScreen(option)]),
-        ),
-      ),
-    [setScreen],
-  );
 
   if (overview.isPending) {
     return <div className="status">{t('common:loading')}</div>;
@@ -50,11 +38,10 @@ export function GameShell() {
     <div className="game-shell">
       <TopBar overview={overview.data} />
       <nav className="screen-nav" aria-label={t('nav.label')}>
-        {SCREEN_ORDER.map((option) => (
+        {SCREENS.map((option) => (
           <button
             key={option}
             type="button"
-            title={withShortcut(t(`nav.${option}`), `screen:${option}`, platform)}
             aria-current={screen === option ? 'page' : undefined}
             onClick={() => setScreen(option)}
           >

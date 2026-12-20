@@ -11,7 +11,6 @@ import type { RouteId } from '../bindings/RouteId';
 import type { StartChoices } from '../bindings/StartChoices';
 import i18n from '../i18n';
 import { coreApi } from '../services/coreApi';
-import { notifyInBackground } from '../services/notify';
 import { useUiStore } from '../stores/uiStore';
 
 /**
@@ -161,8 +160,7 @@ export function useEstimate(command: Command | null, route?: RouteId) {
 
 /**
  * Ends the turn, reporting stage progress to the UI store, then opens the
- * monthly report. If the player switched to another app meanwhile, a system
- * notification says the month is done.
+ * monthly report.
  */
 export function useEndTurn() {
   const client = useQueryClient();
@@ -178,11 +176,7 @@ export function useEndTurn() {
         setTurnProgress(null);
       }
     },
-    onSuccess: async (report) => {
-      void notifyInBackground(
-        i18n.t('game:notify.turnTitle'),
-        i18n.t('game:notify.turnBody', report.date),
-      );
+    onSuccess: async () => {
       await invalidateGame(client);
       void client.invalidateQueries({ queryKey: ['saves'] });
       const { setReportIndex, setScreen } = useUiStore.getState();

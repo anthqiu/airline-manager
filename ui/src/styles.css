@@ -11,7 +11,7 @@
     sans-serif;
   font-size: 14px;
   color: #e6edf3;
-  background: var(--app-background);
+  background: #0b1622;
 }
 
 html,
@@ -97,9 +97,8 @@ button {
 }
 
 button[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: #2f81f7;
+  border-color: #2f81f7;
 }
 
 button:disabled {
@@ -154,17 +153,8 @@ button:disabled {
 
 /* ---------- Shared controls ---------- */
 
-/*
- * The accent variables default to the game's own blue; on Windows and macOS
- * they are replaced by the system accent colour (services/shellAppearance.ts).
- */
 :root {
-  --app-background: #0b1622;
   --accent: #2f81f7;
-  --accent-text: #ffffff;
-  --accent-soft: rgba(47, 129, 247, 0.25);
-  --accent-softer: rgba(47, 129, 247, 0.18);
-  --accent-link: #58a6ff;
   --muted: #8ba2b8;
   --surface: #0d1926;
   --surface-raised: #13233a;
@@ -196,7 +186,6 @@ input[type='range'] {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -208,7 +197,7 @@ button.danger {
 .link-button {
   border: none;
   background: none;
-  color: var(--accent-link);
+  color: #58a6ff;
   padding: 0 4px;
 }
 
@@ -600,7 +589,7 @@ button.danger {
 }
 
 .screen-nav button[aria-current='page'] {
-  background: var(--accent-soft);
+  background: rgba(47, 129, 247, 0.25);
 }
 
 .screen {
@@ -786,7 +775,7 @@ button.danger {
 }
 
 .data-table tbody tr.selected {
-  background: var(--accent-softer);
+  background: rgba(47, 129, 247, 0.18);
 }
 
 .pnl-table tr.total th,

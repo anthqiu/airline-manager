@@ -73,9 +73,5 @@
     "set_route_service": "{{route}}：{{preset}}服务",
     "lease_aircraft_used": "租赁一架 {{age}} 年机龄的 {{type}}，{{turns}} 个月",
     "buy_aircraft_used": "购买一架 {{age}} 年机龄的 {{type}}"
-  },
-  "notify": {
-    "turnTitle": "本月已结算",
-    "turnBody": "第 {{year}} 年 {{month}} 月已结算，月度报告已生成。"
   }
 }

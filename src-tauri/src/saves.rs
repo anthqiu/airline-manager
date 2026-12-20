@@ -84,42 +84,6 @@ pub fn path_in(dir: &Path, file_name: &str) -> Result<PathBuf, AppError> {
     Ok(dir.join(path))
 }
 
-/// Picks a free file name in `dir` for a save imported from `source`: the
-/// source's name, cleaned as by [`file_name_for`], with a number added if a
-/// save of that name already exists.
-///
-/// # Errors
-/// [`AppError::Save`] if no free name is found.
-pub fn import_file_name(dir: &Path, source: &Path) -> Result<String, AppError> {
-    let stem = source.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
-    let base = file_name_for(stem)
-        .or_else(|_| file_name_for(&format!("Imported {stem}")))?
-        .trim_end_matches(&format!(".{EXTENSION}"))
-        .to_string();
-    (1..1000)
-        .map(|n| {
-            if n == 1 {
-                format!("{base}.{EXTENSION}")
-            } else {
-                format!("{base} {n}.{EXTENSION}")
-            }
-        })
-        .find(|name| !dir.join(name).exists())
-        .ok_or_else(|| AppError::Save("no free file name for the imported save".into()))
-}
-
-/// Adds the `.airsave` extension to an export destination that lacks it
-/// (some platforms' save dialogs do not add it).
-pub fn with_save_extension(path: PathBuf) -> PathBuf {
-    if path.extension().is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION)) {
-        path
-    } else {
-        let mut name = path.into_os_string();
-        name.push(format!(".{EXTENSION}"));
-        PathBuf::from(name)
-    }
-}
-
 fn now_unix_seconds() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -211,26 +175,6 @@ mod tests {
                 "autosave-1.airsave"
             ]
         );
-    }
-
-    #[test]
-    fn imported_saves_get_a_free_name() -> Result<(), Box<dyn std::error::Error>> {
-        let dir = tempfile::tempdir()?;
-        let source = Path::new("elsewhere/My game.airsave");
-        assert_eq!(import_file_name(dir.path(), source)?, "My game.airsave");
-        std::fs::write(dir.path().join("My game.airsave"), b"")?;
-        assert_eq!(import_file_name(dir.path(), source)?, "My game 2.airsave");
-        assert_eq!(
-            import_file_name(dir.path(), Path::new("autosave-1.airsave"))?,
-            "Imported autosave-1.airsave"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn exports_get_the_save_extension() {
-        assert_eq!(with_save_extension("a/b".into()), PathBuf::from("a/b.airsave"));
-        assert_eq!(with_save_extension("a/b.airsave".into()), PathBuf::from("a/b.airsave"));
     }
 
     #[test]

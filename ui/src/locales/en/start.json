@@ -15,12 +15,7 @@
   "autosave": "Autosave",
   "load": "Load",
   "delete": "Delete",
-  "deleteTitle": "Delete save?",
-  "deleteMessage": "“{{name}}” will be deleted. This cannot be undone.",
-  "export": "Export…",
-  "exported": "Exported to {{path}}.",
-  "import": "Import save…",
-  "imported": "Imported as {{fileName}}.",
+  "confirmDelete": "Delete for good",
   "diagnostics": {
     "title": "Diagnostics",
     "build": "Version {{version}} · {{os}} / {{arch}}",

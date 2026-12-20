@@ -11,12 +11,11 @@ function guessPlatform(): Platform {
   return /Windows/.test(agent) ? 'windows' : 'linux';
 }
 
-/** Shell setup assumed until the native shell answers: no material, no overlay, own accent. */
+/** Shell setup assumed until the native shell answers: no material, no overlay. */
 export const FALLBACK_SHELL: ShellInfo = {
   platform: guessPlatform(),
   windowMaterial: 'none',
   overlayTitleBar: false,
-  accent: null,
 };
 
 /** UI-side copy of how the native window is set up. It does not change while the app runs. */
