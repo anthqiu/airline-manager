@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useAirports, useCatalog, useCompetitors, useRoutes } from '../../hooks/gameQueries';
+import { useServicePresetLabel } from '../service/useServicePresetLabel';
 import type { CommandLabels } from './describeCommand';
 
 /**
@@ -12,6 +13,7 @@ export function useCommandLabels(): CommandLabels {
   const catalog = useCatalog();
   const routes = useRoutes();
   const airlines = useCompetitors();
+  const servicePreset = useServicePresetLabel();
   return useMemo(() => {
     const airportCodes = new Map((airports.data ?? []).map((a) => [a.id, a.iataCode]));
     const typeCodes = new Map((catalog.data?.aircraftTypes ?? []).map((a) => [a.id, a.typeCode]));
@@ -24,6 +26,7 @@ export function useCommandLabels(): CommandLabels {
       route: (id) => routeLabels.get(id) ?? `#${id}`,
       airline: (id) => airlineNames.get(id) ?? `#${id}`,
       isPlayer: (id) => id === player,
+      servicePreset,
     };
-  }, [airports.data, catalog.data, routes.data, airlines.data]);
+  }, [airports.data, catalog.data, routes.data, airlines.data, servicePreset]);
 }

@@ -191,7 +191,7 @@ fn found_airline(
         .collect();
     let size: u32 = counts.iter().map(|(_, n)| n).sum();
     let defaults = p.service_defaults;
-    let score = defaults.continental.rules(&rules.service).score;
+    let score = rules.service.builtin_effect(defaults.continental).score;
     world.airlines.push(Airline {
         id,
         name,
@@ -219,6 +219,7 @@ fn found_airline(
         } else {
             Vec::new()
         },
+        service_presets: Vec::new(),
     });
     let turn = world.date.turn_index();
     for (config, count) in counts {

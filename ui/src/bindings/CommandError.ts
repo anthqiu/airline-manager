@@ -8,6 +8,7 @@ import type { CabinError } from "./CabinError";
 import type { RateField } from "./RateField";
 import type { RotationError } from "./RotationError";
 import type { RouteId } from "./RouteId";
+import type { ServicePresetId } from "./ServicePresetId";
 
 /**
  * Why a command was rejected.
@@ -99,7 +100,19 @@ max: number, } } | { "kind": "not_a_hub", "detail": AirportId } | { "kind": "too
 /**
  * Most waves a day.
  */
-max: number, } } | { "kind": "home_base_hub" } | { "kind": "not_coordinated", "detail": AirportId } | { "kind": "slots_in_use", "detail": { 
+max: number, } } | { "kind": "home_base_hub" } | { "kind": "unknown_service_preset", "detail": ServicePresetId } | { "kind": "unknown_service_level", "detail": string } | { "kind": "too_many_service_presets", "detail": { 
+/**
+ * Most presets, built-in ones included.
+ */
+max: number, } } | { "kind": "bad_preset_name", "detail": { 
+/**
+ * Longest name. Unit: characters.
+ */
+max: number, } } | { "kind": "service_preset_in_use", "detail": { 
+/**
+ * Open routes flying it.
+ */
+routes: number, } } | { "kind": "not_coordinated", "detail": AirportId } | { "kind": "slots_in_use", "detail": { 
 /**
  * The airport.
  */

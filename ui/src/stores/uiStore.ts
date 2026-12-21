@@ -11,7 +11,16 @@ export const MAX_PICKED_AIRPORTS = 6;
 
 /** Screens of the game shell. */
 export type GameScreen =
-  'map' | 'routes' | 'fleet' | 'schedule' | 'hubs' | 'slots' | 'competitors' | 'report' | 'finance';
+  | 'map'
+  | 'routes'
+  | 'fleet'
+  | 'schedule'
+  | 'hubs'
+  | 'slots'
+  | 'service'
+  | 'competitors'
+  | 'report'
+  | 'finance';
 
 /** UI-only state: navigation and selections. No game data lives here. */
 export type UiState = {

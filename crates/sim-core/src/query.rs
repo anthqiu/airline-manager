@@ -29,7 +29,7 @@ use crate::finance::Ledger;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId, ServicePresetId};
 use crate::importance::AirportTier;
 use crate::maintenance::{CheckKind, due_check, next_check, start_check};
 use crate::report::{TurnEvent, TurnReport};
@@ -37,7 +37,7 @@ use crate::schedule::{
     Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
     spare_round_trips, weekly_round_trip_capacity,
 };
-use crate::world::{AircraftStatus, Ownership, Route, RouteClass, ServiceDefaults, ServicePreset, World};
+use crate::world::{AircraftStatus, Ownership, Route, RouteClass, ServiceDefaults, World};
 
 /// An airport as listed for the map and the new-game base picker.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -696,7 +696,7 @@ pub struct RouteRow {
     /// economy). Unit: basis points of the class's suggested fare.
     pub fare_levels_bp: [u16; 4],
     /// Service preset of the route.
-    pub service_preset: ServicePreset,
+    pub service_preset: ServicePresetId,
     /// Class of the route by its longest market.
     pub route_class: RouteClass,
     /// Whether the route is still ramping up (opened during the game and
@@ -1510,7 +1510,7 @@ pub struct MarketInfo {
     /// Class of the route by its longest market.
     pub route_class: RouteClass,
     /// The airline's default service preset for that class.
-    pub default_service_preset: ServicePreset,
+    pub default_service_preset: ServicePresetId,
     /// Configurations the airline can fly the route with now: aircraft
     /// available this month and range for every leg. Others are left out.
     pub configs: Vec<ConfigOption>,
@@ -1592,7 +1592,7 @@ pub fn market_info(world: &World, data: &GameData, airline: AirlineId, stops: &[
     let route_class = RouteClass::of(longest_market_km(data, stops), &data.rules.service.route_class);
     let default_service_preset = world
         .airline(airline)
-        .map_or_else(ServicePreset::default, |a| a.service_defaults.preset(route_class));
+        .map_or_else(ServicePresetId::default, |a| a.service_defaults.preset(route_class));
     let problem = match (geometry, existing_route) {
         (Err(e), _) => Some(e),
         (Ok(_), Some(id)) => Some(CommandError::DuplicateRoute(id)),

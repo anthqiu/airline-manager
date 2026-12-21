@@ -49,6 +49,7 @@ pub mod rules;
 pub mod scenario;
 pub mod schedule;
 pub mod seasonality;
+pub mod service;
 pub mod session;
 pub mod slots;
 pub mod turn;

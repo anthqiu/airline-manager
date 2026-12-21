@@ -9,7 +9,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::aircraft_type::AircraftType;
-use crate::rules::{Rules, ServicePresetRules};
+use crate::rules::Rules;
+use crate::service::ServiceEffect;
 
 /// Revenue and costs of one period, by category. Unit: cents.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -173,7 +174,7 @@ fn cents(value: f64) -> i64 {
 ///
 /// # Determinism
 /// Uses `libm::sqrt`; every category is rounded to whole cents on its own.
-pub fn leg_ledger(leg: &LegActivity<'_>, fuel_index: f64, preset: &ServicePresetRules, rules: &Rules) -> Ledger {
+pub fn leg_ledger(leg: &LegActivity<'_>, fuel_index: f64, preset: &ServiceEffect, rules: &Rules) -> Ledger {
     let c = &rules.costs;
     let cabin = &rules.cabin;
     let t = leg.aircraft_type;
@@ -313,7 +314,12 @@ mod tests {
             seats: [0, 0, 0, 180],
             boarded: [0, 0, 0, 150],
         };
-        let mut ledger = leg_ledger(&leg, 1.0, &rules.service.standard, &rules);
+        let mut ledger = leg_ledger(
+            &leg,
+            1.0,
+            &rules.service.builtin_effect(crate::ids::ServicePresetId::STANDARD),
+            &rules,
+        );
         ledger.add(&sales_ledger(150 * 16000, 0, &rules));
         let per_seat_km = ledger.cash_costs() as f64 / (180.0 * 1000.0);
         // Direct operating cost of 4-15 cents per seat-km before ownership and

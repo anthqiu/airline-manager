@@ -297,23 +297,89 @@ overhead_cents_per_family = 5000000
 # One-off marketing cost when a route opens. Unit: cents.
 route_launch_cents = 10000000
 
-# Service presets. score is the base service score (0..=1000 per mille).
-# service_cents_per_passenger is catering and cabin service cost; ancillary is
-# extra revenue (bags, seats, onboard sales).
-[service.low_cost]
+# Service is built from items (catering, bags, ...), each offered at one of
+# several levels. A service preset picks one level per item; every route
+# flies one preset. Airlines can edit the built-in presets and make their own
+# (gameplay design doc, "Service level and automation").
+#
+# [service.base] is the product with every item at its first level:
+#   score                           Base service score. Unit: per mille. Range: 0..=1000.
+#   service_cents_per_passenger     Catering and cabin service cost. Unit: cents. Range: >= 0.
+#   ancillary_cents_per_passenger   Extra revenue (bags, seats, onboard sales). Unit: cents. Range: >= 0.
+# Each level of [[service.items]] adds to these (the first level of every item
+# adds nothing). A preset's totals are clamped to score 0..=1000 and costs >= 0.
+[service]
+# Presets with a score below this get leisure-style suggested cabin layouts
+# (more seats). Unit: per mille. Range: 0..=1000.
+leisure_layout_below_score = 525
+# Most presets an airline may have, built-in ones included. Range: 3..=50.
+max_presets = 12
+# Longest preset name. Unit: characters. Range: 1..=60.
+max_name_chars = 32
+
+[service.base]
 score = 450
 service_cents_per_passenger = 300
 ancillary_cents_per_passenger = 1800
 
-[service.standard]
-score = 600
-service_cents_per_passenger = 900
-ancillary_cents_per_passenger = 900
+# Food and drink on board.
+[[service.items]]
+key = "catering"
+levels = [
+  { key = "buy_on_board", score = 0, service_cents_per_passenger = 0, ancillary_cents_per_passenger = 0 },
+  { key = "snack", score = 45, service_cents_per_passenger = 200, ancillary_cents_per_passenger = -150 },
+  { key = "hot_meal", score = 90, service_cents_per_passenger = 450, ancillary_cents_per_passenger = -300 },
+  { key = "fine_dining", score = 140, service_cents_per_passenger = 900, ancillary_cents_per_passenger = -350 },
+]
 
-[service.premium]
-score = 750
-service_cents_per_passenger = 2000
-ancillary_cents_per_passenger = 400
+# Checked bags included in the fare.
+[[service.items]]
+key = "checked_bags"
+levels = [
+  { key = "paid", score = 0, service_cents_per_passenger = 0, ancillary_cents_per_passenger = 0 },
+  { key = "one_free", score = 40, service_cents_per_passenger = 50, ancillary_cents_per_passenger = -600 },
+  { key = "two_free", score = 60, service_cents_per_passenger = 100, ancillary_cents_per_passenger = -800 },
+]
+
+# Choosing a seat when booking.
+[[service.items]]
+key = "seat_selection"
+levels = [
+  { key = "paid", score = 0, service_cents_per_passenger = 0, ancillary_cents_per_passenger = 0 },
+  { key = "free", score = 20, service_cents_per_passenger = 0, ancillary_cents_per_passenger = -150 },
+]
+
+# In-flight entertainment.
+[[service.items]]
+key = "entertainment"
+levels = [
+  { key = "none", score = 0, service_cents_per_passenger = 0, ancillary_cents_per_passenger = 0 },
+  { key = "streaming", score = 20, service_cents_per_passenger = 100, ancillary_cents_per_passenger = 0 },
+  { key = "seatback", score = 50, service_cents_per_passenger = 300, ancillary_cents_per_passenger = 0 },
+]
+
+# Wi-Fi on board.
+[[service.items]]
+key = "wifi"
+levels = [
+  { key = "paid", score = 0, service_cents_per_passenger = 0, ancillary_cents_per_passenger = 0 },
+  { key = "free", score = 10, service_cents_per_passenger = 100, ancillary_cents_per_passenger = -100 },
+]
+
+# Check-in, boarding and lounges.
+[[service.items]]
+key = "ground"
+levels = [
+  { key = "basic", score = 0, service_cents_per_passenger = 0, ancillary_cents_per_passenger = 0 },
+  { key = "priority", score = 20, service_cents_per_passenger = 300, ancillary_cents_per_passenger = 0 },
+]
+
+# Built-in presets: item key = level key. Items left out use their first level.
+# Every airline starts with these three and may edit them.
+[service.presets]
+low_cost = {}
+standard = { catering = "hot_meal", checked_bags = "one_free", entertainment = "streaming" }
+premium = { catering = "fine_dining", checked_bags = "two_free", seat_selection = "free", entertainment = "seatback", wifi = "free", ground = "priority" }
 
 # Route classes by great-circle distance. Each airline has a default service
 # preset per class for new routes (regional, continental such as coast to

@@ -71,6 +71,11 @@ export function useHubOverview() {
   return useQuery({ queryKey: [GAME_KEY, 'hubs'], queryFn: coreApi.getHubOverview });
 }
 
+/** The service items and the player's service presets. */
+export function useServiceOverview() {
+  return useQuery({ queryKey: [GAME_KEY, 'service'], queryFn: coreApi.getServiceOverview });
+}
+
 /** The route list. */
 export function useRoutes() {
   return useQuery({ queryKey: [GAME_KEY, 'routes'], queryFn: coreApi.getRoutes });

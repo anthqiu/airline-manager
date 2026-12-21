@@ -12,10 +12,11 @@ use crate::cabin::{AircraftConfig, CabinLayout, Retrofits};
 use crate::calendar::GameDate;
 use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId, ServicePresetId};
 use crate::maintenance::CheckKind;
-use crate::rules::{RouteClassRules, ServicePresetRules, ServicePresets};
+use crate::rules::RouteClassRules;
 use crate::schedule::{Direction, RotationLeg, RotationMode};
+use crate::service::ServicePresetDef;
 use crate::slots::SlotState;
 
 /// Sandbox settings of one game. They can change during play through commands
@@ -28,32 +29,6 @@ pub struct WorldSettings {
     pub bankruptcy_enabled: bool,
     /// Demand growth per in-game year. Unit: fraction per year.
     pub demand_growth_per_year: f64,
-}
-
-/// A service preset applied to every route of an airline (gameplay design
-/// doc, "Service level and automation"). Each route has its own preset.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-#[serde(rename_all = "snake_case")]
-pub enum ServicePreset {
-    /// No frills, paid extras.
-    LowCost,
-    /// The usual full-service economy product.
-    #[default]
-    Standard,
-    /// Generous service, few extras sold.
-    Premium,
-}
-
-impl ServicePreset {
-    /// The preset's numbers from the rules.
-    pub fn rules(self, presets: &ServicePresets) -> &ServicePresetRules {
-        match self {
-            ServicePreset::LowCost => &presets.low_cost,
-            ServicePreset::Standard => &presets.standard,
-            ServicePreset::Premium => &presets.premium,
-        }
-    }
 }
 
 /// Kind of route by distance, for the default service preset of new routes.
@@ -88,17 +63,17 @@ impl RouteClass {
 #[serde(rename_all = "camelCase")]
 pub struct ServiceDefaults {
     /// Preset for regional routes.
-    pub regional: ServicePreset,
+    pub regional: ServicePresetId,
     /// Preset for continental routes.
-    pub continental: ServicePreset,
+    pub continental: ServicePresetId,
     /// Preset for long-haul routes. Scenario files spell it `long_haul`.
     #[serde(alias = "long_haul")]
-    pub long_haul: ServicePreset,
+    pub long_haul: ServicePresetId,
 }
 
 impl ServiceDefaults {
     /// The default preset of a route class.
-    pub fn preset(&self, class: RouteClass) -> ServicePreset {
+    pub fn preset(&self, class: RouteClass) -> ServicePresetId {
         match class {
             RouteClass::Regional => self.regional,
             RouteClass::Continental => self.continental,
@@ -107,7 +82,7 @@ impl ServiceDefaults {
     }
 
     /// Changes the default preset of one route class.
-    pub fn set(&mut self, class: RouteClass, preset: ServicePreset) {
+    pub fn set(&mut self, class: RouteClass, preset: ServicePresetId) {
         match class {
             RouteClass::Regional => self.regional = preset,
             RouteClass::Continental => self.continental = preset,
@@ -173,6 +148,10 @@ pub struct Airline {
     /// schedule without waves.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hub_waves: Vec<HubWaves>,
+    /// Service presets the airline edited or made, in ID order; built-in
+    /// presets it did not edit come from the rules (see [`crate::service`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub service_presets: Vec<ServicePresetDef>,
 }
 
 /// How many daily departure waves the planner times flights from a hub into
@@ -410,7 +389,7 @@ pub struct Route {
     pub protection_bp: u16,
     /// Service on board and on the ground for this route.
     #[serde(default)]
-    pub service_preset: ServicePreset,
+    pub service_preset: ServicePresetId,
     /// Overbooking rate. Unit: basis points.
     pub overbooking_bp: u16,
     /// Whether the route operated before the game started (no ramp-up).

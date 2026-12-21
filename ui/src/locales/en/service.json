@@ -1,0 +1,68 @@
+{
+  "title": "Service",
+  "intro": "Each route flies one service preset. A preset picks a level for each service item: better levels raise the service score, which wins passengers, but cost more or give away extras you would otherwise sell. Edit the built-in presets or make your own; routes flying a preset change with it from next month.",
+  "preset": "Preset",
+  "edited": "Edited",
+  "rename": "Rename {{name}}",
+  "levelOf": "{{item}} in {{preset}}",
+  "optionWithScore": "{{name}} (score {{score}})",
+  "score": "Service score",
+  "cost": "Service cost per passenger",
+  "ancillary": "Extras sold per passenger",
+  "routes": "Routes",
+  "defaultFor": "Default for new routes of this class",
+  "reset": "Reset",
+  "delete": "Delete",
+  "inUse": "Routes or new-route defaults use this preset.",
+  "newLabel": "New preset",
+  "newPlaceholder": "Name",
+  "create": "Create",
+  "limit": "{{count}} of {{max}} presets.",
+  "costHint": "Costs and extras are per economy passenger. Premium cabins cost several times more to serve, and the score shown is before penalties for delays, cancellations, denied boarding and fleet age.",
+  "items": {
+    "catering": "Catering",
+    "checked_bags": "Checked bags",
+    "seat_selection": "Seat selection",
+    "entertainment": "Entertainment",
+    "wifi": "Wi-Fi",
+    "ground": "Ground service"
+  },
+  "itemHints": {
+    "catering": "Food and drink on board.",
+    "checked_bags": "Checked bags included in the fare.",
+    "seat_selection": "Choosing a seat when booking.",
+    "entertainment": "In-flight entertainment.",
+    "wifi": "Wi-Fi on board.",
+    "ground": "Check-in, boarding and lounges."
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "Buy on board",
+      "snack": "Free snack",
+      "hot_meal": "Hot meal",
+      "fine_dining": "Fine dining"
+    },
+    "checked_bags": {
+      "paid": "Paid",
+      "one_free": "One free",
+      "two_free": "Two free"
+    },
+    "seat_selection": {
+      "paid": "Paid",
+      "free": "Free"
+    },
+    "entertainment": {
+      "none": "None",
+      "streaming": "Streaming to devices",
+      "seatback": "Seatback screens"
+    },
+    "wifi": {
+      "paid": "Paid",
+      "free": "Free"
+    },
+    "ground": {
+      "basic": "Basic",
+      "priority": "Priority and lounges"
+    }
+  }
+}

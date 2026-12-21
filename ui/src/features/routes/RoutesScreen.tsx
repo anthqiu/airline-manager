@@ -9,6 +9,7 @@ import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { configLabel } from '../fleet/configLabel';
+import { useServicePresetLabel } from '../service/useServicePresetLabel';
 import { RouteDetailPanel } from './RouteDetailPanel';
 
 const column = createColumnHelper<RouteRow>();
@@ -21,6 +22,7 @@ export function RoutesScreen() {
   const selected = useUiStore((s) => s.selectedRoute);
   const openRoute = useUiStore((s) => s.openRoute);
   const setScreen = useUiStore((s) => s.setScreen);
+  const presetLabel = useServicePresetLabel();
 
   const columns = useMemo(
     () => [
@@ -64,7 +66,7 @@ export function RoutesScreen() {
       ),
       column.accessor('servicePreset', {
         header: t('columns.service'),
-        cell: (info) => t(`common:servicePreset.${info.getValue()}`),
+        cell: (info) => presetLabel(info.getValue()),
       }),
       column.accessor('weeklyRoundTrips', {
         header: t('columns.frequency'),
@@ -116,7 +118,7 @@ export function RoutesScreen() {
         meta: { isNumeric: true },
       }),
     ],
-    [t, locale],
+    [t, locale, presetLabel],
   );
 
   if (routes.isError) {

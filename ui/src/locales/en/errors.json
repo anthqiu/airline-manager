@@ -60,6 +60,11 @@
     "too_many_hubs": "You can name at most {{max}} hubs besides your home base.",
     "home_base_hub": "Your home base is always a hub.",
     "not_a_hub": "This airport is not one of your hubs.",
-    "too_many_waves": "A hub can have at most {{max}} waves a day."
+    "too_many_waves": "A hub can have at most {{max}} waves a day.",
+    "unknown_service_preset": "You have no such service preset.",
+    "unknown_service_level": "Unknown service item or level: {{value}}.",
+    "too_many_service_presets": "You can have at most {{max}} service presets.",
+    "bad_preset_name": "A preset name needs 1 to {{max}} characters.",
+    "service_preset_in_use": "This preset is still in use: {{routes}} routes or new-route defaults use it."
   }
 }

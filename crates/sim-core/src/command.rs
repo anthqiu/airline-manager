@@ -6,6 +6,8 @@
 //! submits them with [`advance_month`](crate::turn::advance_month), which
 //! applies them before simulating the month.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -17,13 +19,12 @@ use crate::cabin::{
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId, ServicePresetId};
 use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
+use crate::service::{LevelsError, ServicePresetDef};
 use crate::slots;
-use crate::world::{
-    Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, ServicePreset, World,
-};
+use crate::world::{Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, World};
 
 /// A change requested by a player or an AI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,7 +46,7 @@ pub enum Command {
         fare_levels_bp: Option<[u16; 4]>,
         /// Service preset; `None` uses the airline's default for the route class.
         #[serde(default)]
-        service_preset: Option<ServicePreset>,
+        service_preset: Option<ServicePresetId>,
     },
     /// Closes a route.
     CloseRoute {
@@ -90,7 +91,7 @@ pub enum Command {
         /// The route.
         route: RouteId,
         /// The new preset.
-        preset: ServicePreset,
+        preset: ServicePresetId,
     },
     /// Leases one aircraft at the market rent; it arrives after the lease
     /// delivery delay. Every lease is a dry lease.
@@ -175,7 +176,7 @@ pub enum Command {
         /// The route class.
         route_class: RouteClass,
         /// The new default preset.
-        preset: ServicePreset,
+        preset: ServicePresetId,
     },
     /// Gives an aircraft a manual weekly rotation.
     SetRotation {
@@ -264,6 +265,29 @@ pub enum Command {
         airport: AirportId,
         /// Waves a day, `0..=hubs.max_waves`.
         waves: u8,
+    },
+    /// Creates a service preset or changes one of the airline's presets
+    /// (gameplay design doc, "Service level and automation"). Built-in
+    /// presets can be changed too; routes flying the preset change with it.
+    SaveServicePreset {
+        /// The airline.
+        airline: AirlineId,
+        /// The preset to change; `None` makes a new one.
+        preset: Option<ServicePresetId>,
+        /// Name of the airline's own preset, at most `[service]
+        /// max_name_chars` characters; ignored for a built-in preset.
+        name: String,
+        /// Chosen level of each item; items left out use their first level.
+        levels: BTreeMap<String, String>,
+    },
+    /// Deletes one of the airline's own presets, or resets an edited
+    /// built-in preset to the rules' version. A preset that routes or route
+    /// class defaults use cannot be deleted.
+    DeleteServicePreset {
+        /// The airline.
+        airline: AirlineId,
+        /// The preset.
+        preset: ServicePresetId,
     },
     /// Repays debt from cash.
     Repay {
@@ -449,6 +473,30 @@ pub enum CommandError {
     /// The home base is always a hub.
     #[error("the home base is always a hub")]
     HomeBaseHub,
+    /// The airline has no service preset with this ID.
+    #[error("unknown service preset {0:?}")]
+    UnknownServicePreset(ServicePresetId),
+    /// A service preset names an item or level the rules do not have.
+    #[error("unknown service item or level `{0}`")]
+    UnknownServiceLevel(String),
+    /// The airline has as many presets as the rules allow.
+    #[error("at most {max} service presets")]
+    TooManyServicePresets {
+        /// Most presets, built-in ones included.
+        max: u16,
+    },
+    /// A preset name is empty or too long.
+    #[error("a preset name needs 1 to {max} characters")]
+    BadPresetName {
+        /// Longest name. Unit: characters.
+        max: u16,
+    },
+    /// Routes or route class defaults still use the preset.
+    #[error("{routes} routes use the preset")]
+    ServicePresetInUse {
+        /// Open routes flying it.
+        routes: u32,
+    },
     /// The airport is not coordinated: it needs no slots.
     #[error("airport {0:?} is not coordinated")]
     NotCoordinated(AirportId),
@@ -582,6 +630,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::RequestSlots { airline, .. }
         | Command::SetHub { airline, .. }
         | Command::SetHubWaves { airline, .. }
+        | Command::SaveServicePreset { airline, .. }
+        | Command::DeleteServicePreset { airline, .. }
         | Command::ReturnSlots { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
@@ -633,6 +683,14 @@ fn active_airline(world: &World, id: AirlineId) -> Result<(), CommandError> {
         None => Err(CommandError::UnknownAirline(id)),
         Some(a) if a.bankrupt => Err(CommandError::AirlineBankrupt(id)),
         Some(_) => Ok(()),
+    }
+}
+
+/// Checks that the airline has the service preset.
+fn check_preset(world: &World, airline: AirlineId, preset: ServicePresetId) -> Result<(), CommandError> {
+    match world.airline(airline) {
+        Some(a) if a.has_service_preset(preset) => Ok(()),
+        _ => Err(CommandError::UnknownServicePreset(preset)),
     }
 }
 
@@ -945,6 +1003,9 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let fare_levels_bp = fare_levels_bp.unwrap_or([10000; 4]);
             check_fare_levels(&fare_levels_bp, data)?;
             let class = RouteClass::of(longest_market_km(data, stops), &rules.service.route_class);
+            if let Some(preset) = service_preset {
+                check_preset(world, airline, *preset)?;
+            }
             let id = RouteId(world.routes.len() as u32);
             world.routes.push(Route {
                 id,
@@ -1002,6 +1063,8 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             open_route_mut(world, *route)?.overbooking_bp = *overbooking_bp;
         }
         Command::SetRouteService { route, preset } => {
+            let airline = open_route_mut(world, *route)?.airline;
+            check_preset(world, airline, *preset)?;
             open_route_mut(world, *route)?.service_preset = *preset;
         }
         Command::LeaseAircraft {
@@ -1261,9 +1324,79 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             preset,
         } => {
             active_airline(world, *airline)?;
+            check_preset(world, *airline, *preset)?;
             world.airlines[airline.index()]
                 .service_defaults
                 .set(*route_class, *preset);
+        }
+        Command::SaveServicePreset {
+            airline,
+            preset,
+            name,
+            levels,
+        } => {
+            active_airline(world, *airline)?;
+            let sv = &rules.service;
+            sv.check_levels(levels).map_err(|e| {
+                CommandError::UnknownServiceLevel(match e {
+                    LevelsError::UnknownItem(item) => item,
+                    LevelsError::UnknownLevel { item, level } => format!("{item}.{level}"),
+                })
+            })?;
+            let a = &mut world.airlines[airline.index()];
+            let id = match preset {
+                Some(id) => {
+                    if !a.has_service_preset(*id) {
+                        return Err(CommandError::UnknownServicePreset(*id));
+                    }
+                    *id
+                }
+                None => {
+                    if a.service_preset_ids().len() >= usize::from(sv.max_presets) {
+                        return Err(CommandError::TooManyServicePresets { max: sv.max_presets });
+                    }
+                    a.next_service_preset_id()
+                }
+            };
+            let name = if id.is_builtin() {
+                String::new()
+            } else {
+                let trimmed = name.trim();
+                let chars = trimmed.chars().count();
+                if chars == 0 || chars > usize::from(sv.max_name_chars) {
+                    return Err(CommandError::BadPresetName { max: sv.max_name_chars });
+                }
+                trimmed.to_owned()
+            };
+            let def = ServicePresetDef {
+                id,
+                name,
+                levels: levels.clone(),
+            };
+            match a.service_presets.binary_search_by_key(&id, |p| p.id) {
+                Ok(at) => a.service_presets[at] = def,
+                Err(at) => a.service_presets.insert(at, def),
+            }
+        }
+        Command::DeleteServicePreset { airline, preset } => {
+            active_airline(world, *airline)?;
+            check_preset(world, *airline, *preset)?;
+            if !preset.is_builtin() {
+                let routes = world
+                    .open_routes(*airline)
+                    .filter(|r| r.service_preset == *preset)
+                    .count() as u32;
+                let defaults = world.airlines[airline.index()].service_defaults;
+                let is_default = [RouteClass::Regional, RouteClass::Continental, RouteClass::LongHaul]
+                    .into_iter()
+                    .any(|c| defaults.preset(c) == *preset);
+                if routes > 0 || is_default {
+                    return Err(CommandError::ServicePresetInUse { routes });
+                }
+            }
+            world.airlines[airline.index()]
+                .service_presets
+                .retain(|p| p.id != *preset);
         }
         Command::BuyAirline { airline, target } => {
             let (buyer, target) = (*airline, *target);
@@ -1299,6 +1432,23 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 a.rotation_mode = RotationMode::Auto;
                 a.rotation.clear();
             }
+            // The seller's own presets come along under new IDs; built-in
+            // presets become the buyer's version of them.
+            let mut preset_map: BTreeMap<ServicePresetId, ServicePresetId> = BTreeMap::new();
+            let seller_presets = world.airlines[target.index()].service_presets.clone();
+            for def in seller_presets.into_iter().filter(|p| !p.id.is_builtin()) {
+                let used = sale
+                    .routes
+                    .iter()
+                    .any(|r| world.routes[r.index()].service_preset == def.id);
+                let b = &mut world.airlines[buyer.index()];
+                if !used || b.service_preset_ids().len() >= usize::from(rules.service.max_presets) {
+                    continue;
+                }
+                let id = b.next_service_preset_id();
+                b.service_presets.push(ServicePresetDef { id, ..def.clone() });
+                preset_map.insert(def.id, id);
+            }
             for id in sale.routes {
                 let stops = world.routes[id.index()].stops.clone();
                 // A route the buyer already flies stays closed: its own keeps the market.
@@ -1308,6 +1458,12 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 let route = &mut world.routes[id.index()];
                 route.airline = buyer;
                 route.is_open = true;
+                if !route.service_preset.is_builtin() {
+                    route.service_preset = preset_map
+                        .get(&route.service_preset)
+                        .copied()
+                        .unwrap_or(ServicePresetId::STANDARD);
+                }
             }
             applied.charges.push(Charge::AirlineAcquisition {
                 airline: buyer,

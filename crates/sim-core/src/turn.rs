@@ -664,7 +664,11 @@ pub(crate) fn run_month(
                     departures += w;
                     let preset_quality = |route_index: usize| {
                         let route = &world.routes[flying[route_index].route.index()];
-                        world.airlines[airline.index()].route_quality(route.service_preset.rules(&rules.service).score)
+                        world.airlines[airline.index()].route_quality(
+                            world.airlines[airline.index()]
+                                .service_effect(route.service_preset, &rules.service)
+                                .score,
+                        )
                     };
                     let quality = match s.connection {
                         Some(onward) => (preset_quality(s.route_index) + preset_quality(onward.route_index)) / 2.0,
@@ -857,7 +861,7 @@ pub(crate) fn run_month(
     for (route_index, rf) in flying.iter().enumerate() {
         let route = &world.routes[rf.route.index()];
         let a = route.airline.index();
-        let preset = route.service_preset.rules(&rules.service);
+        let preset = &world.airlines[a].service_effect(route.service_preset, &rules.service);
         for (s, segment) in rf.segments.iter().enumerate() {
             let km = route.segment_km(s);
             // Passengers on board are split between configurations by seats;
@@ -954,7 +958,7 @@ pub(crate) fn run_month(
             ledgers[a].add(&ledger);
             route_connecting[route_index] += boarded;
         }
-        let preset = first.service_preset.rules(&rules.service);
+        let preset = world.airlines[a].service_effect(first.service_preset, &rules.service);
         stats[a].passengers += boarded;
         stats[a].connecting_passengers += boarded;
         stats[a].preset_score_passengers += u64::from(preset.score) * u64::from(boarded);

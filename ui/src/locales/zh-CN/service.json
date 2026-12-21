@@ -1,0 +1,68 @@
+{
+  "title": "服务",
+  "intro": "每条航线使用一个服务预设。预设为每个服务单项选一个档位：档位越高服务评分越高，能吸引更多旅客，但成本更高，或者把原本能卖钱的附加项免费送出。可以修改内置预设，也可以新建自己的预设；使用某预设的航线从下个月起随之变化。",
+  "preset": "预设",
+  "edited": "已修改",
+  "rename": "重命名 {{name}}",
+  "levelOf": "{{preset}} 的{{item}}",
+  "optionWithScore": "{{name}}（评分 {{score}}）",
+  "score": "服务评分",
+  "cost": "每位旅客服务成本",
+  "ancillary": "每位旅客附加收入",
+  "routes": "航线",
+  "defaultFor": "该类新航线的默认预设",
+  "reset": "恢复默认",
+  "delete": "删除",
+  "inUse": "仍有航线或新航线默认设置在使用此预设。",
+  "newLabel": "新预设",
+  "newPlaceholder": "名称",
+  "create": "新建",
+  "limit": "已有 {{count}} / {{max}} 个预设。",
+  "costHint": "成本和附加收入按每位经济舱旅客计。高端舱位的服务成本是经济舱的数倍；这里的评分未扣除延误、取消、拒载和机龄造成的扣分。",
+  "items": {
+    "catering": "餐饮",
+    "checked_bags": "托运行李",
+    "seat_selection": "选座",
+    "entertainment": "机上娱乐",
+    "wifi": "Wi-Fi",
+    "ground": "地面服务"
+  },
+  "itemHints": {
+    "catering": "机上餐食和饮料。",
+    "checked_bags": "票价包含的托运行李。",
+    "seat_selection": "订票时选座。",
+    "entertainment": "机上娱乐。",
+    "wifi": "机上 Wi-Fi。",
+    "ground": "值机、登机和休息室。"
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "付费购买",
+      "snack": "免费小食",
+      "hot_meal": "热食",
+      "fine_dining": "精致餐饮"
+    },
+    "checked_bags": {
+      "paid": "付费",
+      "one_free": "免费一件",
+      "two_free": "免费两件"
+    },
+    "seat_selection": {
+      "paid": "付费",
+      "free": "免费"
+    },
+    "entertainment": {
+      "none": "无",
+      "streaming": "流媒体（自带设备）",
+      "seatback": "椅背屏幕"
+    },
+    "wifi": {
+      "paid": "付费",
+      "free": "免费"
+    },
+    "ground": {
+      "basic": "基础",
+      "priority": "优先通道和休息室"
+    }
+  }
+}
