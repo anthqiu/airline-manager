@@ -8,9 +8,10 @@ import { Dialog } from '../../components/Dialog';
 import { useRouteInfo } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
+import { type FareView, useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { IntelLocked } from '../intel/IntelLocked';
-import { formatFareLevels } from '../intel/formatFareLevels';
+import { formatClassFares, formatFareLevels } from '../intel/formatFareLevels';
 
 /** Props of {@link RouteInfoDialog}. */
 export type RouteInfoDialogProps = {
@@ -38,6 +39,8 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
   const { t } = useTranslation('intel');
   const locale = useLocale();
   const info = useRouteInfo(route);
+  const fareView = useUiStore((s) => s.fareView);
+  const setFareView = useUiStore((s) => s.setFareView);
 
   const columns = useMemo(
     () => [
@@ -66,17 +69,22 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
         id: 'aircraft',
         header: t('route.columns.aircraft'),
       }),
-      column.accessor('economyFareCents', {
-        header: t('route.columns.fare'),
-        cell: (c) => formatMoney(c.getValue(), locale),
-        meta: { isNumeric: true },
-      }),
-      column.accessor((r) => r.fareLevelsBp[3], {
-        id: 'fareLevel',
-        header: t('route.columns.fareLevel'),
-        cell: (c) => formatPercentBp(c.getValue(), locale, 0),
-        meta: { isNumeric: true },
-      }),
+      column.accessor(
+        (r) =>
+          fareView === 'fare'
+            ? formatClassFares(r.faresCents, locale)
+            : formatFareLevels(
+                r.fareLevelsBp,
+                locale,
+                r.faresCents.map((f) => f !== null),
+              ),
+        {
+          // A new id per view: the table caches cell values by column id.
+          id: `fares-${fareView}`,
+          header: fareView === 'fare' ? t('route.columns.fares') : t('route.columns.fareLevels'),
+          meta: { isNumeric: true },
+        },
+      ),
       column.accessor((r) => r.passengers ?? -1, {
         id: 'passengers',
         header: t('route.columns.passengers'),
@@ -107,7 +115,7 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
         meta: { isNumeric: true },
       }),
     ],
-    [t, locale],
+    [t, locale, fareView],
   );
 
   const d = info.data;
@@ -115,11 +123,28 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
     ? t('route.title', { route: d.stopCodes.join('–'), airline: d.airlineName })
     : t('route.summary');
   const lastMonth = d?.row?.lastMonth ?? null;
+  // Fares of the route's first market stand for the route in the summary.
+  const firstMarket = d?.markets[0] ?? null;
+  const summaryFares = firstMarket?.faresCents ?? null;
   return (
     <Dialog
       title={title}
       onClose={onClose}
       isWide
+      headerActions={
+        <div className="segmented" role="group" aria-label={t('route.fareView.label')}>
+          {(['level', 'fare'] as FareView[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={fareView === option}
+              onClick={() => setFareView(option)}
+            >
+              {t(`route.fareView.${option}`)}
+            </button>
+          ))}
+        </div>
+      }
       footer={
         d?.isOwn ? (
           <button type="button" className="primary" onClick={() => onOpenDetail(d.route)}>
@@ -145,8 +170,27 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
                 <>
                   <dt>{t('route.weekly')}</dt>
                   <dd>{d.row.weeklyRoundTrips}</dd>
-                  <dt>{t('route.fareLevels')}</dt>
-                  <dd>{formatFareLevels(d.row.fareLevelsBp, locale)}</dd>
+                  {fareView === 'fare' && summaryFares && firstMarket ? (
+                    <>
+                      <dt>
+                        {t('route.fares', {
+                          market: `${firstMarket.fromCode}–${firstMarket.toCode}`,
+                        })}
+                      </dt>
+                      <dd>{formatClassFares(summaryFares, locale)}</dd>
+                    </>
+                  ) : (
+                    <>
+                      <dt>{t('route.fareLevels')}</dt>
+                      <dd>
+                        {formatFareLevels(
+                          d.row.fareLevelsBp,
+                          locale,
+                          summaryFares?.map((f) => f !== null),
+                        )}
+                      </dd>
+                    </>
+                  )}
                 </>
               )}
             </dl>
@@ -181,10 +225,10 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
                   {m.fromCode}–{m.toCode}
                 </dt>
                 <dd>{formatCount(m.distanceKm, locale)} km</dd>
-                {m.economyFareCents !== null && (
+                {m.faresCents !== null && (
                   <>
-                    <dt>{t('route.economyFare')}</dt>
-                    <dd>{formatMoney(m.economyFareCents, locale)}</dd>
+                    <dt>{t('route.classFares')}</dt>
+                    <dd>{formatClassFares(m.faresCents, locale)}</dd>
                   </>
                 )}
                 <dt>{t('route.demand')}</dt>

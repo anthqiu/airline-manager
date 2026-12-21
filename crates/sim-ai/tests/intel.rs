@@ -119,7 +119,12 @@ fn route_info_shows_competition_only_with_the_vp() {
     assert!(info.is_own && info.row.is_some());
     let rival = info.competing.unwrap().into_iter().find(|c| !c.is_self).unwrap();
     assert!(!rival.shared_markets.is_empty());
-    assert!(rival.economy_fare_cents > 0);
+    assert!(rival.fares_cents[3].is_some_and(|f| f > 0));
+    assert!(
+        info.markets
+            .iter()
+            .all(|m| m.fares_cents.is_some_and(|f| f[3].is_some()))
+    );
 
     let plain = route_info(world, data(), PLAYER, own, last).unwrap();
     assert!(plain.competing.is_none() && !plain.has_intel);
@@ -142,7 +147,7 @@ fn route_info_shows_competition_only_with_the_vp() {
     // The rival's own route: nothing but its shape without the VP.
     let theirs = route_info(world, data(), PLAYER, rival.route, last).unwrap();
     assert!(!theirs.is_own && theirs.row.is_none());
-    assert!(theirs.markets.iter().all(|m| m.economy_fare_cents.is_none()));
+    assert!(theirs.markets.iter().all(|m| m.fares_cents.is_none()));
     let theirs = route_info(&world_intel, data(), PLAYER, rival.route, last).unwrap();
     assert!(theirs.row.is_some());
 }

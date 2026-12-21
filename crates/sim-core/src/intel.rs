@@ -350,9 +350,11 @@ pub struct RouteInfoMarket {
     pub to_code: String,
     /// Airport-to-airport distance. Unit: km.
     pub distance_km: u32,
-    /// Economy base fare on this route; `None` for another airline's route
-    /// without market intelligence. Unit: cents.
-    pub economy_fare_cents: Option<i64>,
+    /// Fare per cabin class (first, business, premium economy, economy
+    /// base) on this route, `None` for a class it does not sell; the whole
+    /// array is `None` for another airline's route without market
+    /// intelligence. Unit: cents.
+    pub fares_cents: Option<[Option<i64>; 4]>,
     /// Last month's demand, both directions, all carriers, if any airline flew it.
     pub last_month_demand: Option<u32>,
     /// Airlines that flew passengers between the two cities last month,
@@ -384,8 +386,10 @@ pub struct CompetingRoute {
     /// Fare level per cabin class (first, business, premium economy,
     /// economy). Unit: basis points of the class's suggested fare.
     pub fare_levels_bp: [u16; 4],
-    /// Economy base fare in the first shared market. Unit: cents.
-    pub economy_fare_cents: i64,
+    /// Fare per cabin class (first, business, premium economy, economy
+    /// base) in the first shared market, `None` for a class it does not
+    /// sell. Unit: cents.
+    pub fares_cents: [Option<i64>; 4],
     /// Class of the route by its longest market.
     pub route_class: RouteClass,
     /// Last month's passengers, if it flew.
@@ -445,6 +449,21 @@ fn route_pairs(route: &Route, data: &GameData) -> Vec<(usize, usize, (CityId, Ci
     pairs
 }
 
+/// Fares of every cabin class a route sells in a market of `distance_km`:
+/// first, business, premium economy, economy base; `None` for a class
+/// without seats on any assigned configuration.
+fn class_fares(route: &Route, data: &GameData, distance_km: u32) -> [Option<i64>; 4] {
+    let (base, _, premium) = market_fares(distance_km, &route.fare_levels_bp, data);
+    let fares = [premium[0], premium[1], premium[2], base];
+    std::array::from_fn(|c| {
+        route
+            .assignments
+            .iter()
+            .any(|a| config_view(a.config, data).seats[c] > 0)
+            .then_some(fares[c])
+    })
+}
+
 fn stop_km(route: &Route, data: &GameData, i: usize, j: usize) -> u32 {
     great_circle_km(
         data.airport(route.stops[i]).position,
@@ -484,7 +503,7 @@ pub fn route_info(
                 from_code: data.airport(r.stops[i]).iata_code.clone(),
                 to_code: data.airport(r.stops[j]).iata_code.clone(),
                 distance_km,
-                economy_fare_cents: visible.then(|| market_fares(distance_km, &r.fare_levels_bp, data).0),
+                fares_cents: visible.then(|| class_fares(r, data, distance_km)),
                 last_month_demand: last.and_then(|rep| pair_demand(rep, data, cities)),
                 carriers,
             }
@@ -571,7 +590,7 @@ fn competing_routes(
             weekly_round_trips: other.weekly_round_trips(),
             aircraft_types: types,
             fare_levels_bp: other.fare_levels_bp,
-            economy_fare_cents: market_fares(stop_km(other, data, fi, fj), &other.fare_levels_bp, data).0,
+            fares_cents: class_fares(other, data, stop_km(other, data, fi, fj)),
             route_class: route_class(other, data),
             passengers: month.map(|m| m.outlook.passengers),
             load_factor_bp: month.map(|m| m.outlook.load_factor_bp),

@@ -318,6 +318,14 @@ button.danger {
   font-size: 15px;
 }
 
+.dialog-header-actions {
+  margin-left: auto;
+}
+
+.dialog-header-actions .segmented {
+  margin: 0;
+}
+
 /* ---------- Dialogs, popovers and toasts ---------- */
 
 .dialog-backdrop {
@@ -1564,4 +1572,8 @@ html.has-overlay-title-bar .top-bar {
 
 .competitor-detail {
   margin-top: 16px;
+}
+
+.route-info .data-table td {
+  white-space: nowrap;
 }

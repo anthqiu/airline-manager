@@ -65,7 +65,6 @@
     "onTime": "On time",
     "notFlown": "Not flown yet.",
     "markets": "Markets",
-    "economyFare": "Economy base fare",
     "demand": "Demand last month (all airlines)",
     "carriers": "Passenger share",
     "competing": "Competing routes",
@@ -77,13 +76,20 @@
       "shared": "Shared markets",
       "weekly": "Trips / week",
       "aircraft": "Aircraft",
-      "fare": "Economy fare",
-      "fareLevel": "Y level",
       "passengers": "Passengers",
       "loadFactor": "Load factor",
       "revenue": "Revenue",
-      "profit": "Profit"
-    }
+      "profit": "Profit",
+      "fares": "Fare (F / J / W / Y)",
+      "fareLevels": "Fare level (F / J / W / Y)"
+    },
+    "fareView": {
+      "label": "Show fares as",
+      "level": "Fare level %",
+      "fare": "Fare $"
+    },
+    "fares": "Fare in {{market}} (F / J / W / Y)",
+    "classFares": "Fare (F / J / W / Y)"
   },
   "competitor": {
     "routes": "Routes",
