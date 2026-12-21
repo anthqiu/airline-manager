@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { FleetRow } from '../../bindings/FleetRow';
 import { DataTable } from '../../components/DataTable';
-import { useFleet, useSubmitCommand } from '../../hooks/gameQueries';
+import { useCatalog, useFleet, useFleetConfigs, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
-import { formatDuration, formatMoney } from '../../utils/format';
+import { formatCount, formatDuration, formatMoney } from '../../utils/format';
 import { AcquireAircraftDialog } from './AcquireAircraftDialog';
+import { configKey, configLabel } from './configLabel';
+import { ModifyAircraftDialog, type ModifyTarget } from './ModifyAircraftDialog';
 
 const column = createColumnHelper<FleetRow>();
 
@@ -18,11 +20,18 @@ export type FleetScreenProps = {
   overview: CompanyOverview;
 };
 
-/** The fleet: every aircraft with its contract and use, plus lease, buy, return and sell. */
+/**
+ * The fleet: its configurations (type, cabin and retrofits) with how many
+ * aircraft each has, then every aircraft with its contract and use, plus
+ * lease, buy, modify, return and sell.
+ */
 export function FleetScreen({ overview }: FleetScreenProps) {
   const { t } = useTranslation('fleet');
   const locale = useLocale();
   const fleet = useFleet();
+  const configs = useFleetConfigs();
+  const catalog = useCatalog();
+  const [modifying, setModifying] = useState<ModifyTarget | null>(null);
   const submit = useSubmitCommand();
   const [isAcquireOpen, setIsAcquireOpen] = useState(false);
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -30,7 +39,10 @@ export function FleetScreen({ overview }: FleetScreenProps) {
   const columns = useMemo(
     () => [
       column.accessor('id', { header: t('columns.id'), cell: (info) => `#${info.getValue()}` }),
-      column.accessor('aircraftTypeCode', { header: t('columns.type') }),
+      column.accessor((r) => configLabel(r.config, t), {
+        id: 'config',
+        header: t('columns.config'),
+      }),
       column.accessor((r) => r.ownership.kind, {
         id: 'ownership',
         header: t('columns.ownership'),
@@ -54,6 +66,13 @@ export function FleetScreen({ overview }: FleetScreenProps) {
         header: t('columns.use'),
         cell: (info) => {
           const row = info.row.original;
+          if (row.modificationUntil) {
+            return (
+              <span className="chip">
+                {t('inHangar', { date: t('common:shortDate', row.modificationUntil) })}
+              </span>
+            );
+          }
           if (row.delivery) {
             return (
               <span className="chip">
@@ -79,8 +98,13 @@ export function FleetScreen({ overview }: FleetScreenProps) {
               : row.returnPenaltyCents !== null
                 ? { type: 'return_aircraft' as const, aircraft: row.id }
                 : null;
+          const modify = row.canModify && (
+            <button type="button" onClick={() => setModifying({ kind: 'aircraft', aircraft: row })}>
+              {t('modify.open')}
+            </button>
+          );
           if (!command) {
-            return null;
+            return modify || null;
           }
           const label =
             command.type === 'sell_aircraft'
@@ -90,18 +114,23 @@ export function FleetScreen({ overview }: FleetScreenProps) {
                     penalty: formatMoney(row.returnPenaltyCents, locale, true),
                   })
                 : t('return');
-          return confirming === row.id ? (
-            <button
-              type="button"
-              className="danger"
-              onClick={() => submit.mutate(command, { onSettled: () => setConfirming(null) })}
-            >
-              {t('confirm', { action: label })}
-            </button>
-          ) : (
-            <button type="button" onClick={() => setConfirming(row.id)}>
-              {label}
-            </button>
+          return (
+            <span className="button-row">
+              {modify}
+              {confirming === row.id ? (
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => submit.mutate(command, { onSettled: () => setConfirming(null) })}
+                >
+                  {t('confirm', { action: label })}
+                </button>
+              ) : (
+                <button type="button" onClick={() => setConfirming(row.id)}>
+                  {label}
+                </button>
+              )}
+            </span>
           );
         },
       }),
@@ -124,6 +153,47 @@ export function FleetScreen({ overview }: FleetScreenProps) {
         </button>
       </header>
       {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {configs.data && configs.data.length > 0 && (
+        <>
+          <h2>{t('configs.title')}</h2>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{t('columns.config')}</th>
+                <th className="numeric">{t('spec.range')}</th>
+                <th className="numeric">{t('configs.available')}</th>
+                <th className="numeric">{t('configs.coming')}</th>
+                <th className="numeric">{t('configs.assigned')}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {configs.data.map((c) => (
+                <tr key={configKey(c.config)}>
+                  <td>{configLabel(c.config, t)}</td>
+                  <td className="numeric">{formatCount(c.config.rangeKm, locale)} km</td>
+                  <td className="numeric">{c.available}</td>
+                  <td className="numeric">{c.coming}</td>
+                  <td className="numeric">{c.assignedRoundTrips}</td>
+                  <td>
+                    {c.modifiable > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setModifying({ kind: 'config', summary: c, airline: overview.airline })
+                        }
+                      >
+                        {t('modify.all')}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h2>{t('aircraftTitle')}</h2>
+        </>
+      )}
       <DataTable
         label={t('title')}
         columns={columns}
@@ -132,6 +202,22 @@ export function FleetScreen({ overview }: FleetScreenProps) {
         emptyText={t('empty')}
       />
       <p className="hint">{t('hint')}</p>
+      {modifying && catalog.data && (
+        <ModifyAircraftDialog
+          target={modifying}
+          type={
+            catalog.data.aircraftTypes.find(
+              (type) =>
+                type.id ===
+                (modifying.kind === 'aircraft'
+                  ? modifying.aircraft.aircraftType
+                  : modifying.summary.config.config.aircraftType),
+            ) ?? catalog.data.aircraftTypes[0]
+          }
+          terms={catalog.data.terms}
+          onClose={() => setModifying(null)}
+        />
+      )}
       {isAcquireOpen && (
         <AcquireAircraftDialog overview={overview} onClose={() => setIsAcquireOpen(false)} />
       )}

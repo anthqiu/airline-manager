@@ -5,8 +5,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import type { AircraftId } from '../bindings/AircraftId';
+import type { AircraftTypeId } from '../bindings/AircraftTypeId';
 import type { AirportId } from '../bindings/AirportId';
+import type { CabinLayout } from '../bindings/CabinLayout';
 import type { Command } from '../bindings/Command';
+import type { Retrofits } from '../bindings/Retrofits';
 import type { RouteId } from '../bindings/RouteId';
 import type { StartChoices } from '../bindings/StartChoices';
 import i18n from '../i18n';
@@ -58,17 +62,50 @@ export function useFleet() {
   return useQuery({ queryKey: [GAME_KEY, 'fleet'], queryFn: coreApi.getFleet });
 }
 
+/** The configurations of the fleet with their aircraft counts. */
+export function useFleetConfigs() {
+  return useQuery({ queryKey: [GAME_KEY, 'fleetConfigs'], queryFn: coreApi.getFleetConfigs });
+}
+
+/**
+ * The core's preview of a cabin layout and retrofits.
+ *
+ * @param aircraftType - The type.
+ * @param cabin - The layout; `null` disables the query.
+ * @param retrofits - The retrofits.
+ * @param aircraft - An aircraft to price a change for.
+ * @remarks
+ * The economy rows are always refilled by the core, so the editor only sets
+ * the premium cabins and the legroom. Keeps the previous preview while a new
+ * one loads.
+ */
+export function useCabinPreview(
+  aircraftType: AircraftTypeId,
+  cabin: CabinLayout | null,
+  retrofits: Retrofits,
+  aircraft?: AircraftId,
+) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'cabinPreview', aircraftType, cabin, retrofits, aircraft ?? null],
+    queryFn: () =>
+      coreApi.getCabinPreview(aircraftType, cabin as CabinLayout, retrofits, true, aircraft),
+    enabled: cabin !== null,
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** The weekly schedule. */
 export function useSchedule() {
   return useQuery({ queryKey: [GAME_KEY, 'schedule'], queryFn: coreApi.getSchedule });
 }
 
-/** The market between two airports; disabled until both are chosen. */
-export function useMarket(origin: AirportId | null, destination: AirportId | null) {
+/** The route planner view of a route through `stops`; disabled for fewer than two. */
+export function useMarket(stops: AirportId[]) {
   return useQuery({
-    queryKey: [GAME_KEY, 'market', origin, destination],
-    queryFn: () => coreApi.getMarket(origin as AirportId, destination as AirportId),
-    enabled: origin !== null && destination !== null && origin !== destination,
+    queryKey: [GAME_KEY, 'market', stops],
+    queryFn: () => coreApi.getMarket(stops),
+    enabled: stops.length >= 2,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -95,13 +132,12 @@ export function useAirports() {
   return useQuery({ queryKey: ['airports'], queryFn: coreApi.listAirports, staleTime: Infinity });
 }
 
-/** Aircraft types and contract terms (static). */
+/**
+ * Aircraft types and contract terms. Part of the game queries because the
+ * suggested cabin presets follow the airline's service defaults.
+ */
 export function useCatalog() {
-  return useQuery({
-    queryKey: ['catalog'],
-    queryFn: coreApi.getAircraftCatalog,
-    staleTime: Infinity,
-  });
+  return useQuery({ queryKey: [GAME_KEY, 'catalog'], queryFn: coreApi.getAircraftCatalog });
 }
 
 /** Scenarios for a new game (static). */

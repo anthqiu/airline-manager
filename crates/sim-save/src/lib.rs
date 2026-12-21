@@ -29,6 +29,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::Serialize;
 use sim_core::calendar::GameDate;
 use sim_core::command::Command;
+use sim_core::hash::StateHash;
 use sim_core::report::TurnReport;
 use sim_core::world::World;
 use thiserror::Error;
@@ -36,7 +37,14 @@ use thiserror::Error;
 /// Version of the save format this build writes. Increase it whenever the
 /// tables or the encoding of a stored type change, and add a step to
 /// [`migrate`].
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 3;
+
+/// Oldest save format version this build reads. Version 2 changed the
+/// stored world (cabin configurations, multi-stop routes, fare levels) in
+/// ways that cannot be filled in from version 1, so version 1 saves are
+/// refused with [`SaveError::TooOld`]. Version 3 gave every route one fare
+/// level per cabin class; [`migrate`] upgrades version 2.
+pub const OLDEST_READABLE_VERSION: u32 = 2;
 
 /// zstd compression level: a fast level, saves are small.
 const ZSTD_LEVEL: i32 = 3;
@@ -96,6 +104,15 @@ pub enum SaveError {
         found: u32,
         /// Newest version this build reads.
         supported: u32,
+    },
+    /// The file was written by an older version of the game whose format
+    /// this build no longer reads.
+    #[error("the save uses format version {found}, but this build reads from version {oldest}")]
+    TooOld {
+        /// Version in the file.
+        found: u32,
+        /// Oldest version this build reads.
+        oldest: u32,
     },
     /// The file is not a save or is damaged.
     #[error("the save is damaged: {0}")]
@@ -244,15 +261,56 @@ pub fn read_meta(path: &Path) -> Result<SaveMeta, SaveError> {
     read_meta_from(&open_read_only(path)?)
 }
 
-/// Upgrades the stored data of an older format version in memory.
+/// Upgrades the stored world and queued commands of an older format
+/// version, as JSON, to the current format, one version at a time.
 ///
-/// Version 1 is the first format, so there is nothing to upgrade yet. Each
-/// later version adds one step here that turns the previous version's data
-/// into its own.
-fn migrate(save: SaveGame) -> Result<SaveGame, SaveError> {
-    match save.meta.format_version {
-        FORMAT_VERSION => Ok(save),
-        other => Err(SaveError::Corrupt(format!("unknown format version {other}"))),
+/// # Errors
+/// [`SaveError::Corrupt`] for a version this build has no upgrade from.
+fn migrate(
+    format_version: u32,
+    world: &mut serde_json::Value,
+    pending: &mut [serde_json::Value],
+) -> Result<(), SaveError> {
+    let mut version = format_version;
+    while version < FORMAT_VERSION {
+        match version {
+            2 => upgrade_v2(world, pending),
+            other => return Err(SaveError::Corrupt(format!("unknown format version {other}"))),
+        }
+        version += 1;
+    }
+    if version == FORMAT_VERSION {
+        Ok(())
+    } else {
+        Err(SaveError::Corrupt(format!("unknown format version {format_version}")))
+    }
+}
+
+/// Version 2 to 3: a route's single `fare_level_bp` becomes
+/// `fare_levels_bp`, the same level for each of the four cabin classes, in
+/// the world and in queued `open_route` and `set_fare_level` commands.
+fn upgrade_v2(world: &mut serde_json::Value, pending: &mut [serde_json::Value]) {
+    use serde_json::Value;
+    /// Replaces `fare_level_bp` in an object by four copies under `fare_levels_bp`.
+    fn spread_level(object: &mut serde_json::Map<String, Value>) {
+        if let Some(level) = object.remove("fare_level_bp") {
+            let levels = match level {
+                Value::Null => Value::Null,
+                level => Value::Array(vec![level.clone(), level.clone(), level.clone(), level]),
+            };
+            object.insert("fare_levels_bp".into(), levels);
+        }
+    }
+    if let Some(routes) = world.get_mut("routes").and_then(Value::as_array_mut) {
+        for route in routes.iter_mut().filter_map(Value::as_object_mut) {
+            spread_level(route);
+        }
+    }
+    for command in pending.iter_mut().filter_map(Value::as_object_mut) {
+        if command.get("type").and_then(Value::as_str) == Some("set_fare_level") {
+            command.insert("type".into(), Value::String("set_fare_levels".into()));
+        }
+        spread_level(command);
     }
 }
 
@@ -260,17 +318,26 @@ fn migrate(save: SaveGame) -> Result<SaveGame, SaveError> {
 ///
 /// # Errors
 /// [`SaveError::TooNew`] for a save from a newer build,
+/// [`SaveError::TooOld`] for a save in a format this build no longer reads,
 /// [`SaveError::Corrupt`] if the stored world does not match its recorded
 /// state hash or a table is missing, and other [`SaveError`]s for IO and
 /// decoding failures.
 pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
     let conn = open_read_only(path)?;
     let meta = read_meta_from(&conn)?;
+    if meta.format_version < OLDEST_READABLE_VERSION {
+        return Err(SaveError::TooOld {
+            found: meta.format_version,
+            oldest: OLDEST_READABLE_VERSION,
+        });
+    }
     let world_bytes: Vec<u8> = conn.query_row("SELECT world FROM snapshot WHERE id = 1", [], |row| row.get(0))?;
-    let world: World = decompress(&world_bytes)?;
-    if world.state_hash().to_hex() != meta.state_hash {
+    let world_json = zstd::decode_all(world_bytes.as_slice())?;
+    // The hash covers the world exactly as it was written, before any upgrade.
+    if StateHash::of_world_json(&world_json).to_hex() != meta.state_hash {
         return Err(SaveError::Corrupt("the world does not match its state hash".into()));
     }
+    let mut world: serde_json::Value = serde_json::from_slice(&world_json)?;
     let mut reports = Vec::new();
     let mut statement = conn.prepare("SELECT report FROM turn_report ORDER BY turn")?;
     let mut rows = statement.query([])?;
@@ -283,9 +350,20 @@ pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let text: String = row.get(0)?;
-        pending.push(serde_json::from_str(&text)?);
+        pending.push(serde_json::from_str::<serde_json::Value>(&text)?);
     }
-    migrate(SaveGame {
+    migrate(meta.format_version, &mut world, &mut pending)?;
+    let world: World = serde_json::from_value(world)?;
+    let pending = pending
+        .into_iter()
+        .map(serde_json::from_value)
+        .collect::<Result<Vec<Command>, _>>()?;
+    let meta = SaveMeta {
+        format_version: FORMAT_VERSION,
+        state_hash: world.state_hash().to_hex(),
+        ..meta
+    };
+    Ok(SaveGame {
         meta,
         world,
         reports,

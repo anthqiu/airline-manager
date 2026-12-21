@@ -12,6 +12,7 @@ const network: RouteNetwork = {
       id: 7,
       origin: 0,
       destination: 3,
+      stops: [0, 3],
       distanceKm: 314,
       pathParts: [
         [

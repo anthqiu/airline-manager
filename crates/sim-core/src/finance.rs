@@ -53,6 +53,9 @@ pub struct Ledger {
     /// proceeds (not a cash cost). Absent in reports written before M2.
     #[serde(default)]
     pub aircraft_sale_loss_cents: i64,
+    /// Cabin refits and retrofits paid this period.
+    #[serde(default)]
+    pub modification_cents: i64,
 }
 
 impl Ledger {
@@ -82,6 +85,7 @@ impl Ledger {
             + self.marketing_cents
             + self.lease_penalty_cents
             + self.interest_cents
+            + self.modification_cents
     }
 
     /// Revenue minus all costs.
@@ -114,10 +118,11 @@ impl Ledger {
         self.lease_penalty_cents += other.lease_penalty_cents;
         self.interest_cents += other.interest_cents;
         self.aircraft_sale_loss_cents += other.aircraft_sale_loss_cents;
+        self.modification_cents += other.modification_cents;
     }
 }
 
-/// What one route direction flew and sold in a month.
+/// What one configuration flew on one route segment in a month.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LegActivity<'a> {
     /// Departures.
@@ -128,14 +133,13 @@ pub struct LegActivity<'a> {
     pub distance_km: u32,
     /// Aircraft type.
     pub aircraft_type: &'a AircraftType,
-    /// Installed seats per departure.
-    pub seats: u32,
-    /// Passengers flown.
-    pub boarded: u32,
-    /// Passengers denied boarding.
-    pub denied: u32,
-    /// Ticket revenue after refunds. Unit: cents.
-    pub ticket_revenue_cents: i64,
+    /// Fuel burn multiplier of the aircraft's retrofits (1.0 for none).
+    pub fuel_burn_factor: f64,
+    /// Installed seats per departure, per cabin class (first, business,
+    /// premium economy, economy).
+    pub seats: [u32; 4],
+    /// Passengers flown this month, per cabin class.
+    pub boarded: [u32; 4],
 }
 
 /// Rounds a non-negative cost computed in floating point to whole cents.
@@ -143,41 +147,50 @@ fn cents(value: f64) -> i64 {
     value.round() as i64
 }
 
-/// Variable revenue and costs of one route direction for one month.
+/// Operating costs and ancillary revenue of one configuration on one route
+/// segment for one month.
 ///
-/// Covers everything that scales with flying and passengers; aircraft
-/// ownership, overhead and interest are airline-level costs.
+/// Covers everything that scales with flying and passengers; ticket sales
+/// are booked by market with [`sales_ledger`], and aircraft ownership,
+/// overhead and interest are airline-level costs.
 ///
 /// # Arguments
-/// * `leg` - What was flown and sold.
+/// * `leg` - What was flown.
 /// * `fuel_index` - Fuel price index of the internal economy.
-/// * `preset` - The airline's service preset.
-/// * `rules` - Unit costs.
+/// * `preset` - The route's service preset.
+/// * `rules` - Unit costs and cabin multipliers.
 ///
 /// # Determinism
 /// Uses `libm::sqrt`; every category is rounded to whole cents on its own.
 pub fn leg_ledger(leg: &LegActivity<'_>, fuel_index: f64, preset: &ServicePresetRules, rules: &Rules) -> Ledger {
     let c = &rules.costs;
+    let cabin = &rules.cabin;
     let t = leg.aircraft_type;
     let departures = i64::from(leg.departures);
     let block_minutes_total = departures * i64::from(leg.block_minutes);
     let block_hours = block_minutes_total as f64 / 60.0;
-    let boarded = i64::from(leg.boarded);
+    let seats_per_departure: u32 = leg.seats.iter().sum();
+    let boarded: i64 = leg.boarded.iter().map(|&b| i64::from(b)).sum();
     // Part of the burn follows the payload: fuller aircraft burn more.
-    let seats_flown = departures * i64::from(leg.seats);
+    let seats_flown = departures * i64::from(seats_per_departure);
     let load_factor = if seats_flown > 0 {
         (boarded as f64 / seats_flown as f64).min(1.0)
     } else {
         0.0
     };
     let load_scale = 1.0 - c.fuel_load_share + c.fuel_load_share * load_factor;
-    let fuel_kg = block_hours * f64::from(t.fuel_kg_per_hour) * load_scale;
+    let fuel_kg = block_hours * f64::from(t.fuel_kg_per_hour) * leg.fuel_burn_factor * load_scale;
     let mtow_tonnes = f64::from(t.mtow_kg) / 1000.0;
     let navigation_per_departure =
         f64::from(leg.distance_km) / 100.0 * c.navigation_cents_per_100km as f64 * libm::sqrt(mtow_tonnes / 50.0);
+    let weighted = |weights: &[f64; 4], values: &[u32; 4]| -> f64 {
+        weights.iter().zip(values).map(|(w, &v)| w * f64::from(v)).sum()
+    };
+    let crew_seats = weighted(&cabin.crew_seat_weight, &leg.seats);
     Ledger {
-        ticket_revenue_cents: leg.ticket_revenue_cents,
-        ancillary_revenue_cents: boarded * preset.ancillary_cents_per_passenger,
+        ancillary_revenue_cents: cents(
+            weighted(&cabin.ancillary_multiplier, &leg.boarded) * preset.ancillary_cents_per_passenger as f64,
+        ),
         fuel_cents: cents(fuel_kg * c.fuel_cents_per_kg as f64 * fuel_index),
         airport_fees_cents: cents(departures as f64 * mtow_tonnes * c.landing_cents_per_tonne as f64)
             + boarded * c.passenger_fee_cents,
@@ -185,13 +198,27 @@ pub fn leg_ledger(leg: &LegActivity<'_>, fuel_index: f64, preset: &ServicePreset
         handling_cents: seats_flown * c.handling_cents_per_seat + boarded * c.handling_cents_per_passenger,
         crew_cents: cents(
             block_hours
-                * (c.cockpit_cents_per_block_hour + c.cabin_cents_per_block_hour_per_seat * i64::from(leg.seats))
-                    as f64,
+                * (c.cockpit_cents_per_block_hour as f64 + c.cabin_cents_per_block_hour_per_seat as f64 * crew_seats),
         ),
         maintenance_cents: cents(block_hours * t.maintenance_cents_per_block_hour as f64),
-        service_cents: boarded * preset.service_cents_per_passenger,
-        distribution_cents: cents(leg.ticket_revenue_cents.max(0) as f64 * c.distribution_share),
-        compensation_cents: i64::from(leg.denied) * rules.booking.denied_boarding_compensation_cents,
+        service_cents: cents(
+            weighted(&cabin.service_cost_multiplier, &leg.boarded) * preset.service_cents_per_passenger as f64,
+        ),
+        ..Ledger::default()
+    }
+}
+
+/// Ticket sales of one market for one month: revenue, distribution cost and
+/// denied-boarding compensation.
+///
+/// # Arguments
+/// * `ticket_revenue_cents` - Ticket revenue after refunds, all cabins.
+/// * `denied` - Passengers denied boarding.
+pub fn sales_ledger(ticket_revenue_cents: i64, denied: u32, rules: &Rules) -> Ledger {
+    Ledger {
+        ticket_revenue_cents,
+        distribution_cents: cents(ticket_revenue_cents.max(0) as f64 * rules.costs.distribution_share),
+        compensation_cents: i64::from(denied) * rules.booking.denied_boarding_compensation_cents,
         ..Ledger::default()
     }
 }
@@ -271,12 +298,12 @@ mod tests {
             block_minutes: 92,
             distance_km: 1000,
             aircraft_type: n180,
-            seats: 180,
-            boarded: 150,
-            denied: 0,
-            ticket_revenue_cents: 150 * 16000,
+            fuel_burn_factor: 1.0,
+            seats: [0, 0, 0, 180],
+            boarded: [0, 0, 0, 150],
         };
-        let ledger = leg_ledger(&leg, 1.0, &rules.service.standard, &rules);
+        let mut ledger = leg_ledger(&leg, 1.0, &rules.service.standard, &rules);
+        ledger.add(&sales_ledger(150 * 16000, 0, &rules));
         let per_seat_km = ledger.cash_costs() as f64 / (180.0 * 1000.0);
         // Direct operating cost of 4-15 cents per seat-km before ownership and
         // overhead: above real-world levels, because the game tunes fares and

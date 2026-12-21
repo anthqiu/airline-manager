@@ -16,6 +16,7 @@ feed the map's airport importance ranking (`[map.importance]` in `rules.toml`).
 | `iata_code` | string | 3 letters, unique | Airport key used by every other data file |
 | `icao_code` | string | 4 letters or empty | ICAO location indicator |
 | `name` | string | | Display name |
+| `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `municipality` | string | may be empty | City or town served |
 | `iso_country` | string | ISO 3166-1 alpha-2 | Country |
 | `latitude_deg` | float | -90..=90 | Latitude of the airport reference point, degrees north |
@@ -39,6 +40,7 @@ assumptions to be tuned there, not by editing this file.
 | --- | --- | --- | --- |
 | `city_code` | string | unique | City key: the IATA metropolitan code (`LON`, `PAR`) where one exists, otherwise the IATA code of the main airport |
 | `name` | string | | Display name |
+| `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `iso_country` | string | ISO 3166-1 alpha-2 | Country |
 | `region` | string | | World Bank region key, e.g. `europe_central_asia`; `other` if unknown |
 | `latitude_deg` | float | -90..=90 | City centre latitude |
@@ -62,16 +64,21 @@ leisure demand on a city pair uses the mean of the two cities' curves.
 One row per aircraft type: real passenger aircraft that still fly (no
 freighters), keyed by ICAO type designator (`A21N-XLR` stands in for the
 A321XLR, which shares `A21N`). Figures are game approximations. Types still built can
-be had new; every type can be had used within its age range, capped by
+be bought or leased new; every type can be had used within its age range, capped by
 `[fleet] used_max_age_years` in `rules.toml`.
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
 | `type_code` | string | unique | Type key used by scenarios: the ICAO type designator |
 | `name` | string | | Display name |
+| `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `family` | string | | Family key; each family in a fleet adds a fixed monthly cost |
-| `seats_max` | integer | >= seats_standard | Most seats the cabin can hold |
-| `seats_standard` | integer | > 0 | Seats in the single-class layout used in M1 |
+| `body` | `narrow` / `wide` | | Fuselage: narrow bodies have business, premium economy and economy; wide bodies also first |
+| `seats_max` | integer | > 0 | Most seats the cabin holds, all economy at compact legroom; with `abreast_economy` it sets the seating length (`ceil(seats_max / abreast_economy)` rows at the compact economy pitch) |
+| `abreast_economy` | integer | > 0 | Economy seats per row |
+| `abreast_premium_economy` | integer | > 0 | Premium economy seats per row |
+| `abreast_business` | integer | > 0 | Business seats per row |
+| `abreast_first` | integer | >= 0 | First class seats per row (0 on narrow bodies) |
 | `range_km` | integer | km, > 0 | Range with a full load |
 | `cruise_kmh` | integer | km/h, > 0 | Cruise speed |
 | `fuel_kg_per_hour` | integer | kg/h | Average fuel burn per block hour |
@@ -81,7 +88,7 @@ be had new; every type can be had used within its age range, capped by
 | `maintenance_cents_per_block_hour` | integer | cents | Maintenance cost per block hour |
 | `list_price_cents` | integer | cents, > 0 | New-aircraft price |
 | `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent of a new aircraft |
-| `in_production` | bool | `true` / `false` | Whether new aircraft can be leased or bought |
+| `in_production` | bool | `true` / `false` | Whether new aircraft can be leased or bought (the 747-8, A380 and Concorde count as built) |
 | `used_min_age_years` | integer | years, >= 1 | Youngest used aircraft on offer |
 | `used_max_age_years` | integer | years, >= used_min_age_years | Oldest used aircraft on offer (the oldest airframes still flying) |
 
@@ -90,12 +97,27 @@ be had new; every type can be had used within its age range, capped by
 Every tunable number of the simulation: demand model, share model, fares and
 booking, operations, unit costs, service presets, fleet, finance and the
 internal economy. Each key is documented in the file with its unit and range.
+The sections added with cabins and multi-stop routes are `[network]` (most
+airports on a route, fare level band), `[cabin]` (seat pitches, legroom,
+per-class demand, fares and costs, refit price), `[cabin.presets.*]` (the six
+layout presets: business or leisure, by route class) and `[retrofit]` (price,
+monthly fee and effect of each retrofit, downtime of a modification).
 
 ## `scenarios/*.toml`
 
 A starting position: the player airline, its fleet and routes (by airport and
 type codes), sandbox settings and an optional script of player actions by turn.
 `[[routes]]` and `[[script]]` may be omitted.
+
+A route lists `origin`, optional `via` stops (airport codes, in order) and
+`destination`; it is flown out through the stops and back the same way. Its
+`aircraft_type` flies it with the layout of the first fleet entry of that
+type. A fleet entry may set `layout_purpose` (`business` / `leisure`) and
+`layout_route_class` (`regional` / `continental` / `long_haul`) to pick one
+of the six layout presets; otherwise the type's suggested preset is used. An
+optional `fare_level_bp` sets the fares of every cabin class as a share of
+the suggested fares (in the game each class has its own level).
+Script actions name routes the same way (`origin`, `via`, `destination`).
 
 `custom_start = true` lets a new game replace the home base and the airline
 name. Such a scenario must not list starting routes, because routes are tied
@@ -113,7 +135,9 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The app keeps saves in `<app data dir>/saves/` and rotates three
+hash. The current format version is 3 (one fare level per cabin class);
+version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
+by giving every class the route's old fare level, and version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.
 
 ## Map basemap

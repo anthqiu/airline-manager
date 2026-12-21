@@ -7,14 +7,14 @@
 //! never move.
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
+use crate::cabin::{AircraftConfig, CabinLayout, Retrofits};
 use crate::calendar::GameDate;
 use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
 use crate::rules::{RouteClassRules, ServicePresetRules, ServicePresets};
-use crate::schedule::{RotationLeg, RotationMode};
+use crate::schedule::{Direction, RotationLeg, RotationMode};
 
 /// Sandbox settings of one game. They can change during play through commands
 /// (not yet exposed in M1).
@@ -55,7 +55,7 @@ impl ServicePreset {
 }
 
 /// Kind of route by distance, for the default service preset of new routes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum RouteClass {
@@ -171,7 +171,8 @@ pub enum Ownership {
         /// Current book value. Unit: cents.
         book_value_cents: i64,
     },
-    /// Dry-leased for a monthly rent.
+    /// Leased for a monthly rent. Every lease is a dry lease: the airline
+    /// flies the aircraft with its own crews.
     DryLease {
         /// Rent. Unit: cents per month.
         rent_cents_per_month: i64,
@@ -196,6 +197,11 @@ pub enum AircraftStatus {
     },
     /// In the fleet and available for flying.
     Active,
+    /// In the fleet but in the hangar for a cabin refit or a retrofit.
+    Modification {
+        /// Turn index in which the aircraft flies again.
+        return_turn: u32,
+    },
     /// Returned to the lessor or sold; kept only so IDs stay dense.
     Gone,
 }
@@ -213,6 +219,11 @@ pub struct Aircraft {
     pub airline: AirlineId,
     /// Type.
     pub aircraft_type: AircraftTypeId,
+    /// Cabin layout.
+    pub cabin: CabinLayout,
+    /// Retrofits fitted.
+    #[serde(default)]
+    pub retrofits: Retrofits,
     /// Owned or leased.
     pub ownership: Ownership,
     /// Age. Unit: months.
@@ -232,42 +243,69 @@ impl Aircraft {
         match self.status {
             AircraftStatus::Active => true,
             AircraftStatus::OnOrder { delivery_turn, .. } => delivery_turn <= turn,
+            AircraftStatus::Modification { return_turn } => return_turn <= turn,
             AircraftStatus::Gone => false,
+        }
+    }
+
+    /// Whether the aircraft has been delivered and not left the fleet: it
+    /// costs rent or depreciation and ages, whether flying or in the hangar.
+    pub fn is_in_fleet(&self) -> bool {
+        matches!(
+            self.status,
+            AircraftStatus::Active | AircraftStatus::Modification { .. }
+        )
+    }
+
+    /// The configuration (type, cabin layout and retrofits) the aircraft counts as.
+    pub fn config(&self) -> AircraftConfig {
+        AircraftConfig {
+            aircraft_type: self.aircraft_type,
+            cabin: self.cabin,
+            retrofits: self.retrofits,
         }
     }
 }
 
-/// A commercial route: an airline flying between two airports in both directions.
+/// A configuration and how many round trips per week it flies on a route.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct RouteAssignment {
+    /// The aircraft configuration.
+    pub config: AircraftConfig,
+    /// Round trips per week (at least 1).
+    pub weekly_round_trips: u16,
+}
+
+/// A commercial route: an airline flying a list of airports out and back.
 ///
-/// The player sets the weekly round trips and the aircraft type. Aircraft
-/// with manual rotations fly some of them; the planner in
-/// [`crate::schedule`] gives the rest to automatic aircraft of that type.
+/// A route with stops `[A, B, C]` flies A-B and B-C outbound, then C-B and
+/// B-A back; every pair of stops in flying order is a market it serves
+/// (A-B, A-C and B-C outbound). Segments are numbered in round-trip order:
+/// `0..n-1` outbound, `n-1..2(n-1)` back, for `n` stops.
+///
+/// The player sets the configurations that fly the route and their weekly
+/// round trips. Aircraft with manual rotations fly some of them; the planner
+/// in [`crate::schedule`] gives the rest to automatic aircraft of each configuration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Route {
     /// Dense ID; equals the route's index in [`World::routes`].
     pub id: RouteId,
     /// Operating airline.
     pub airline: AirlineId,
-    /// First airport; "outbound" flights leave from here.
-    pub origin: AirportId,
-    /// Second airport.
-    pub destination: AirportId,
-    /// City served by `origin`.
-    pub origin_city: CityId,
-    /// City served by `destination`.
-    pub destination_city: CityId,
-    /// Market of outbound passengers (origin city to destination city).
-    pub market_out: MarketId,
-    /// Market of inbound passengers.
-    pub market_back: MarketId,
-    /// Great-circle distance between the airports, rounded. Unit: km.
-    pub distance_km: u32,
-    /// Aircraft type flying the route.
-    pub aircraft_type: AircraftTypeId,
-    /// Round trips per week the airline wants to fly (the target for the planner).
-    pub weekly_round_trips: u16,
-    /// Economy base fare (bucket multiplier 1.0). Unit: cents.
-    pub base_fare_cents: i64,
+    /// Airports in outbound order; at least two, no city twice.
+    pub stops: Vec<AirportId>,
+    /// City served by each stop.
+    pub stop_cities: Vec<CityId>,
+    /// Great-circle distance of each outbound leg (stop `i` to `i + 1`), rounded. Unit: km.
+    pub leg_km: Vec<u32>,
+    /// Configurations flying the route; never empty, no configuration twice.
+    pub assignments: Vec<RouteAssignment>,
+    /// Fare level of each cabin class (first, business, premium economy,
+    /// economy) in every market of the route: the share of the suggested
+    /// fare of that class charged. Unit: basis points (10000 = suggested).
+    pub fare_levels_bp: [u16; 4],
     /// Seats protected for the top fare buckets. Unit: basis points.
     pub protection_bp: u16,
     /// Service on board and on the ground for this route.
@@ -281,6 +319,75 @@ pub struct Route {
     pub months_operated: u32,
     /// Whether the route is open. Closed routes keep their ID.
     pub is_open: bool,
+}
+
+impl Route {
+    /// First airport.
+    pub fn origin(&self) -> AirportId {
+        self.stops[0]
+    }
+
+    /// Last airport.
+    pub fn destination(&self) -> AirportId {
+        self.stops[self.stops.len() - 1]
+    }
+
+    /// Number of segments of one round trip: `2 * (stops - 1)`.
+    pub fn segment_count(&self) -> usize {
+        2 * self.leg_km.len()
+    }
+
+    /// The stops a segment flies from and to (indices into [`Route::stops`])
+    /// and its direction.
+    pub fn segment_stops(&self, segment: usize) -> (usize, usize, Direction) {
+        let legs = self.leg_km.len();
+        if segment < legs {
+            (segment, segment + 1, Direction::Out)
+        } else {
+            let k = segment - legs;
+            (legs - k, legs - k - 1, Direction::Back)
+        }
+    }
+
+    /// The airports a segment flies from and to.
+    pub fn segment_airports(&self, segment: usize) -> (AirportId, AirportId) {
+        let (from, to, _) = self.segment_stops(segment);
+        (self.stops[from], self.stops[to])
+    }
+
+    /// Distance of a segment. Unit: km.
+    pub fn segment_km(&self, segment: usize) -> u32 {
+        let (from, to, _) = self.segment_stops(segment);
+        self.leg_km[from.min(to)]
+    }
+
+    /// The segment flying from stop `from` to the next stop in `direction`.
+    pub fn segment_from(&self, from: usize, direction: Direction) -> usize {
+        match direction {
+            Direction::Out => from,
+            Direction::Back => self.leg_km.len() + (self.leg_km.len() - from),
+        }
+    }
+
+    /// Distance flown by one round trip's outbound half. Unit: km.
+    pub fn flown_km(&self) -> u32 {
+        self.leg_km.iter().sum()
+    }
+
+    /// Round trips per week over all configurations.
+    pub fn weekly_round_trips(&self) -> u32 {
+        self.assignments.iter().map(|a| u32::from(a.weekly_round_trips)).sum()
+    }
+
+    /// Whether the route is flown by this configuration.
+    pub fn is_flown_by(&self, config: &AircraftConfig) -> bool {
+        self.assignments.iter().any(|a| a.config == *config)
+    }
+
+    /// Whether the route visits the same airports as `stops`, in either direction.
+    pub fn has_stops(&self, stops: &[AirportId]) -> bool {
+        self.stops == stops || self.stops.iter().rev().eq(stops.iter())
+    }
 }
 
 /// The whole dynamic state of a game.
@@ -315,14 +422,9 @@ impl World {
     /// Never in practice: serialising plain data structures to JSON cannot fail
     /// (non-finite floats are written as `null`).
     pub fn state_hash(&self) -> StateHash {
-        let mut hasher = Sha256::new();
-        hasher.update(b"airline-manager/world/v1");
         // serde_json only fails on maps with non-string keys or on custom
         // Serialize errors; the world has neither.
-        if let Ok(bytes) = serde_json::to_vec(self) {
-            hasher.update(bytes);
-        }
-        StateHash(hasher.finalize().into())
+        StateHash::of_world_json(&serde_json::to_vec(self).unwrap_or_default())
     }
 
     /// The airline with this ID, if it exists.
@@ -338,6 +440,11 @@ impl World {
     /// Open routes of one airline, in ID order.
     pub fn open_routes(&self, airline: AirlineId) -> impl Iterator<Item = &Route> {
         self.routes.iter().filter(move |r| r.is_open && r.airline == airline)
+    }
+
+    /// Open routes of one airline that serve an airport, in ID order.
+    pub fn routes_at(&self, airline: AirlineId, airport: AirportId) -> impl Iterator<Item = &Route> {
+        self.open_routes(airline).filter(move |r| r.stops.contains(&airport))
     }
 
     /// Aircraft of one airline that can fly in the current month, in ID order.

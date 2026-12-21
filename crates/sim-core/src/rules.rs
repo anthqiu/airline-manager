@@ -7,7 +7,9 @@
 
 use serde::Deserialize;
 
+use crate::cabin::{CabinClass, Legroom};
 use crate::error::DataError;
+use crate::world::RouteClass;
 
 const FILE: &str = "rules.toml";
 
@@ -26,6 +28,9 @@ pub struct Rules {
     pub service: ServicePresets,
     pub service_score: ServiceScoreRules,
     pub fleet: FleetRules,
+    pub network: NetworkRules,
+    pub cabin: CabinRules,
+    pub retrofit: RetrofitRuleSet,
     pub finance: FinanceRules,
     pub economy: EconomyRules,
     pub map: MapRules,
@@ -77,6 +82,118 @@ pub struct LeisureDemandRules {
     pub air_share_width_km: f64,
 }
 
+/// Routes with stops (`[network]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NetworkRules {
+    pub max_route_airports: usize,
+}
+
+/// Cabin classes, pitches and the class split of demand (`[cabin]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CabinRules {
+    pub first_pitch_in: u32,
+    pub business_pitch_narrow_in: u32,
+    pub business_pitch_wide_in: u32,
+    pub premium_economy_pitch_narrow_in: u32,
+    pub premium_economy_pitch_wide_in: u32,
+    pub economy_pitch_in: [u32; 3],
+    pub economy_legroom_quality: [f64; 3],
+    pub spill_down_share: f64,
+    pub fare_multiplier_regional: [f64; 3],
+    pub fare_multiplier_continental: [f64; 3],
+    pub fare_multiplier_long_haul: [f64; 3],
+    pub premium_fare_elasticity: f64,
+    pub business_demand_regional: [f64; 3],
+    pub business_demand_continental: [f64; 3],
+    pub business_demand_long_haul: [f64; 3],
+    pub leisure_demand_regional: [f64; 3],
+    pub leisure_demand_continental: [f64; 3],
+    pub leisure_demand_long_haul: [f64; 3],
+    pub service_cost_multiplier: [f64; 4],
+    pub crew_seat_weight: [f64; 4],
+    pub ancillary_multiplier: [f64; 4],
+    pub refit_cents_per_seat: i64,
+    pub presets: CabinPresetRules,
+}
+
+impl CabinRules {
+    /// Fare multiples of first, business and premium economy for a market of this class.
+    pub fn fare_multipliers(&self, class: RouteClass) -> [f64; 3] {
+        match class {
+            RouteClass::Regional => self.fare_multiplier_regional,
+            RouteClass::Continental => self.fare_multiplier_continental,
+            RouteClass::LongHaul => self.fare_multiplier_long_haul,
+        }
+    }
+
+    /// Shares of business and leisure passengers wanting first, business and
+    /// premium economy in a market of this class.
+    pub fn premium_demand(&self, class: RouteClass) -> ([f64; 3], [f64; 3]) {
+        match class {
+            RouteClass::Regional => (self.business_demand_regional, self.leisure_demand_regional),
+            RouteClass::Continental => (self.business_demand_continental, self.leisure_demand_continental),
+            RouteClass::LongHaul => (self.business_demand_long_haul, self.leisure_demand_long_haul),
+        }
+    }
+
+    /// Economy pitch for a legroom option. Unit: inches.
+    pub fn economy_pitch(&self, legroom: Legroom) -> u32 {
+        self.economy_pitch_in[legroom.index()]
+    }
+}
+
+/// The six cabin layout presets (`[cabin.presets.*]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CabinPresetRules {
+    pub business_regional: CabinPresetRule,
+    pub business_continental: CabinPresetRule,
+    pub business_long_haul: CabinPresetRule,
+    pub leisure_regional: CabinPresetRule,
+    pub leisure_continental: CabinPresetRule,
+    pub leisure_long_haul: CabinPresetRule,
+}
+
+/// One cabin layout preset: seating-length shares of first, business and
+/// premium economy by body, and the economy legroom.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CabinPresetRule {
+    pub narrow: [f64; 3],
+    pub wide: [f64; 3],
+    pub legroom: Legroom,
+}
+
+/// Retrofit rules (`[retrofit]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RetrofitRuleSet {
+    pub downtime_turns: u32,
+    pub efficient_engines: RetrofitRule,
+    pub long_range_tank: RetrofitRule,
+    pub wifi: RetrofitRule,
+}
+
+/// Price and effect of one retrofit.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RetrofitRule {
+    pub price_share: f64,
+    pub price_cents: i64,
+    pub monthly_cents: i64,
+    pub fuel_burn_factor: f64,
+    pub range_factor: f64,
+    pub quality_bonus: f64,
+}
+
 /// Market-share logit rules (`[share]`).
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -110,6 +227,7 @@ pub struct OutsideOptionRules {
     pub business_fare_ratio: f64,
     pub leisure_fare_ratio: f64,
     pub time_factor: f64,
+    pub cruise_kmh: f64,
 }
 
 /// Reference fares and the fare ladder (`[fares]`).
@@ -119,6 +237,8 @@ pub struct OutsideOptionRules {
 pub struct FareRules {
     pub reference_base_cents: i64,
     pub reference_cents_per_km: f64,
+    pub taper_from_km: f64,
+    pub tapered_cents_per_km: f64,
     pub max_adjustment: f64,
     pub ladder: [f64; 4],
 }
@@ -372,7 +492,9 @@ impl Rules {
             "must be 0..=3",
         )?;
         check(
-            self.outside_option.seats_per_departure >= 1.0 && self.outside_option.min_weekly_frequency > 0.0,
+            self.outside_option.seats_per_departure >= 1.0
+                && self.outside_option.min_weekly_frequency > 0.0
+                && self.outside_option.cruise_kmh > 0.0,
             "outside_option",
             "seats_per_departure must be >= 1 and min_weekly_frequency > 0",
         )?;
@@ -380,6 +502,13 @@ impl Rules {
             self.fares.ladder.windows(2).all(|w| w[0] < w[1]) && self.fares.ladder[0] > 0.0,
             "fares.ladder",
             "must be positive and strictly increasing",
+        )?;
+        check(
+            self.fares.taper_from_km > 0.0
+                && self.fares.tapered_cents_per_km > 0.0
+                && self.fares.tapered_cents_per_km <= self.fares.reference_cents_per_km,
+            "fares.taper_from_km",
+            "taper_from_km must be > 0 and tapered_cents_per_km within 0..=reference_cents_per_km",
         )?;
         check(
             (0.0..=1.0).contains(&self.fares.max_adjustment),
@@ -448,6 +577,80 @@ impl Rules {
             "regional_max_km must be below continental_max_km",
         )?;
         check(
+            (2..=6).contains(&self.network.max_route_airports),
+            "network.max_route_airports",
+            "must be within 2..=6",
+        )?;
+        let c = &self.cabin;
+        check(
+            c.economy_pitch_in.windows(2).all(|w| w[0] < w[1])
+                && c.economy_pitch_in.iter().all(|p| (26..=40).contains(p))
+                && c.first_pitch_in >= 30
+                && c.business_pitch_narrow_in >= 28
+                && c.business_pitch_wide_in >= 28
+                && c.premium_economy_pitch_narrow_in >= 28
+                && c.premium_economy_pitch_wide_in >= 28,
+            "cabin.*_pitch_in",
+            "pitches must be >= 28 (economy 26..=40, strictly increasing)",
+        )?;
+        check(
+            (0.0..=5.0).contains(&c.premium_fare_elasticity),
+            "cabin.premium_fare_elasticity",
+            "premium_fare_elasticity must be within 0..=5",
+        )?;
+        check(
+            (0.0..=1.0).contains(&c.spill_down_share)
+                && c.economy_legroom_quality.iter().all(|q| (-0.2..=0.2).contains(q)),
+            "cabin.spill_down_share",
+            "spill_down_share must be within 0..=1 and legroom quality within -0.2..=0.2",
+        )?;
+        for class in [RouteClass::Regional, RouteClass::Continental, RouteClass::LongHaul] {
+            let (business, leisure) = c.premium_demand(class);
+            check(
+                c.fare_multipliers(class).iter().all(|m| *m >= 1.0)
+                    && [business, leisure]
+                        .iter()
+                        .all(|s| s.iter().all(|x| *x >= 0.0) && s.iter().sum::<f64>() <= 1.0),
+                "cabin.fare_multiplier_* / *_demand_*",
+                "fare multipliers must be >= 1 and demand shares >= 0 with a sum <= 1",
+            )?;
+        }
+        let p = &c.presets;
+        for preset in [
+            &p.business_regional,
+            &p.business_continental,
+            &p.business_long_haul,
+            &p.leisure_regional,
+            &p.leisure_continental,
+            &p.leisure_long_haul,
+        ] {
+            check(
+                preset.narrow[CabinClass::First.index()] == 0.0
+                    && [preset.narrow, preset.wide]
+                        .iter()
+                        .all(|s| s.iter().all(|x| *x >= 0.0) && s.iter().sum::<f64>() < 1.0),
+                "cabin.presets",
+                "shares must be >= 0 with a sum < 1, and narrow first must be 0",
+            )?;
+        }
+        let r = &self.retrofit;
+        for retrofit in [&r.efficient_engines, &r.long_range_tank, &r.wifi] {
+            check(
+                retrofit.price_share >= 0.0
+                    && retrofit.price_cents >= 0
+                    && retrofit.monthly_cents >= 0
+                    && retrofit.fuel_burn_factor > 0.0
+                    && retrofit.range_factor > 0.0,
+                "retrofit",
+                "prices must be >= 0 and factors > 0",
+            )?;
+        }
+        check(
+            r.downtime_turns <= 12,
+            "retrofit.downtime_turns",
+            "must be within 0..=12",
+        )?;
+        check(
             self.finance.bankruptcy_after_negative_turns >= 1,
             "finance.bankruptcy_after_negative_turns",
             "must be >= 1",
@@ -466,7 +669,9 @@ impl Rules {
         Ok(())
     }
 
-    /// Suggested one-way base fare for a distance, before player adjustment.
+    /// Suggested one-way base fare for a distance, before player adjustment:
+    /// a base, plus a rate per km up to `taper_from_km` and a lower rate per
+    /// km beyond it (long-haul fares grow more slowly with distance).
     ///
     /// # Arguments
     /// * `distance_km` - Great-circle distance between the two airports.
@@ -474,7 +679,10 @@ impl Rules {
     /// # Returns
     /// The reference fare in cents, rounded to whole cents.
     pub fn reference_fare_cents(&self, distance_km: f64) -> i64 {
-        self.fares.reference_base_cents + (self.fares.reference_cents_per_km * distance_km).round() as i64
+        let f = &self.fares;
+        let near = distance_km.min(f.taper_from_km);
+        let far = (distance_km - f.taper_from_km).max(0.0);
+        f.reference_base_cents + (f.reference_cents_per_km * near + f.tapered_cents_per_km * far).round() as i64
     }
 }
 
@@ -488,8 +696,13 @@ mod tests {
     fn base_rules_parse_and_validate() {
         let rules = Rules::from_toml(RULES_TOML).unwrap();
         assert_eq!(rules.fares.ladder.len(), 4);
-        let expected = rules.fares.reference_base_cents + (rules.fares.reference_cents_per_km * 1000.0).round() as i64;
+        let f = &rules.fares;
+        let expected = f.reference_base_cents + (f.reference_cents_per_km * 1000.0).round() as i64;
         assert_eq!(rules.reference_fare_cents(1000.0), expected);
+        // Beyond the taper the fare grows by the lower rate only.
+        let far = f.taper_from_km + 1000.0;
+        let step = rules.reference_fare_cents(far) - rules.reference_fare_cents(f.taper_from_km);
+        assert_eq!(step, (f.tapered_cents_per_km * 1000.0).round() as i64);
     }
 
     #[test]

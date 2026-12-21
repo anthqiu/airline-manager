@@ -11,13 +11,9 @@ export type ReportRoute = {
  */
 route: RouteId, 
 /**
- * IATA code of the first airport.
+ * IATA codes of its airports in outbound order.
  */
-originCode: string, 
-/**
- * IATA code of the second airport.
- */
-destinationCode: string, 
+stopCodes: Array<string>, 
 /**
  * The month's results.
  */

@@ -2,8 +2,10 @@ import type { TFunction } from 'i18next';
 import type { AircraftTypeId } from '../../bindings/AircraftTypeId';
 import type { AirportId } from '../../bindings/AirportId';
 import type { Command } from '../../bindings/Command';
+import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteId } from '../../bindings/RouteId';
 import { formatMoney, formatPercentBp } from '../../utils/format';
+import { CABIN_CODES } from '../fleet/configLabel';
 
 /** Name lookups used to describe a command. */
 export type CommandLabels = {
@@ -33,27 +35,25 @@ export function describeCommand(
   switch (command.type) {
     case 'open_route':
       return t('game:commands.open_route', {
-        origin: labels.airport(command.origin),
-        destination: labels.airport(command.destination),
-        type: labels.aircraftType(command.aircraft_type),
-        trips: command.weekly_round_trips,
+        route: command.stops.map(labels.airport).join('–'),
+        types: describeAssignments(command.assignments, labels),
+        trips: command.assignments.reduce((sum, a) => sum + a.weeklyRoundTrips, 0),
       });
     case 'close_route':
       return t('game:commands.close_route', { route: labels.route(command.route) });
-    case 'set_frequency':
-      return t('game:commands.set_frequency', {
+    case 'set_route_fleet':
+      return t('game:commands.set_route_fleet', {
         route: labels.route(command.route),
-        trips: command.weekly_round_trips,
+        types: describeAssignments(command.assignments, labels),
       });
-    case 'set_route_aircraft_type':
-      return t('game:commands.set_route_aircraft_type', {
+    case 'set_fare_levels':
+      return t('game:commands.set_fare_levels', {
         route: labels.route(command.route),
-        type: labels.aircraftType(command.aircraft_type),
-      });
-    case 'set_base_fare':
-      return t('game:commands.set_base_fare', {
-        route: labels.route(command.route),
-        fare: money(command.base_fare_cents),
+        levels: command.fare_levels_bp.every((bp) => bp === command.fare_levels_bp[0])
+          ? formatPercentBp(command.fare_levels_bp[0], locale, 0)
+          : command.fare_levels_bp
+              .map((bp, c) => `${CABIN_CODES[c]} ${formatPercentBp(bp, locale, 0)}`)
+              .join(' · '),
       });
     case 'set_protection':
       return t('game:commands.set_protection', {
@@ -83,6 +83,12 @@ export function describeCommand(
         command.age_years > 0 ? 'game:commands.buy_aircraft_used' : 'game:commands.buy_aircraft',
         { type: labels.aircraftType(command.aircraft_type), age: command.age_years },
       );
+    case 'modify_aircraft':
+      return t('game:commands.modify_aircraft', { aircraft: command.aircraft });
+    case 'modify_configuration':
+      return t('game:commands.modify_configuration', {
+        type: labels.aircraftType(command.config.aircraftType),
+      });
     case 'sell_aircraft':
       return t('game:commands.sell_aircraft', { aircraft: command.aircraft });
     case 'set_service_default':
@@ -104,4 +110,11 @@ export function describeCommand(
     case 'repay':
       return t('game:commands.repay', { amount: money(command.amount_cents) });
   }
+}
+
+/** "A20N 7×, B789 3×": the types and weekly round trips of route assignments. */
+function describeAssignments(assignments: RouteAssignment[], labels: CommandLabels): string {
+  return assignments
+    .map((a) => `${labels.aircraftType(a.config.aircraftType)} ${a.weeklyRoundTrips}×`)
+    .join(', ');
 }

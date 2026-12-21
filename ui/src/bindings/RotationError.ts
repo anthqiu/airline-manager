@@ -17,7 +17,19 @@ leg: number,
 /**
  * The route.
  */
-route: RouteId, } | { "kind": "wrong_aircraft_type", 
+route: RouteId, } | { "kind": "unknown_segment", 
+/**
+ * Index of the leg in departure order.
+ */
+leg: number, 
+/**
+ * The route.
+ */
+route: RouteId, 
+/**
+ * The segment asked for.
+ */
+segment: number, } | { "kind": "wrong_configuration", 
 /**
  * Index of the leg in departure order.
  */

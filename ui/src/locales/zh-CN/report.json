@@ -49,11 +49,12 @@
   "noEvents": "没有其他事件。",
   "events": {
     "aircraft_delivered": "飞机 #{{aircraft}} 已交付。",
-    "rotation_reset": "#{{aircraft}} 的手动排班用到了已关闭或已换机型的航线，已恢复自动排班。",
+    "rotation_reset": "#{{aircraft}} 的手动轮换中有航线已关闭或不再使用它的构型，已改回自动排班。",
     "purchase_balance_paid": "已为飞机 #{{aircraft}} 付清余款 {{amount}}。",
     "lease_extended": "#{{aircraft}} 租约到期，已按最短租期自动续租。",
     "trips_not_scheduled_other": "{{route}}：每周有 {{count}} 班往返排不进飞机。",
     "negative_cash_other": "现金已连续 {{count}} 个月为负。",
-    "bankrupt": "公司已破产。"
+    "bankrupt": "公司已破产。",
+    "modification_done": "飞机 #{{aircraft}} 已完成改装，离开机库。"
   }
 }

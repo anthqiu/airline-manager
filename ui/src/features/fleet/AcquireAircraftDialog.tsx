@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AircraftCatalog } from '../../bindings/AircraftCatalog';
 import type { AircraftTypeInfo } from '../../bindings/AircraftTypeInfo';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
-import type { FleetTerms } from '../../bindings/FleetTerms';
 import { Dialog } from '../../components/Dialog';
-import { useCatalog, useSubmitCommand } from '../../hooks/gameQueries';
+import { useCatalog } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
-import { useUiStore } from '../../stores/uiStore';
-import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
-
-/** Which market the dialog shows. */
-type Market = 'new' | 'used';
+import { formatCount, formatMoney } from '../../utils/format';
+import { ACQUIRE_MODES, type AcquireMode, isOffered } from './acquireMode';
+import { OrderPanel } from './OrderPanel';
 
 /** Props of {@link AcquireAircraftDialog}. */
 export type AcquireAircraftDialogProps = {
@@ -22,181 +20,188 @@ export type AcquireAircraftDialogProps = {
 };
 
 /**
- * Lists aircraft to lease or buy: new aircraft of the types still in
- * production, or used aircraft of a chosen age with the core's prices.
+ * Gets aircraft, on three subpages: new aircraft to buy (types in
+ * production), used aircraft to buy, and aircraft to lease. Each lists only
+ * what matters for that choice; picking a type opens its order with the
+ * cabin editor.
  */
 export function AcquireAircraftDialog({ overview, onClose }: AcquireAircraftDialogProps) {
   const { t } = useTranslation('fleet');
-  const locale = useLocale();
   const catalog = useCatalog();
-  const submit = useSubmitCommand();
-  const [market, setMarket] = useState<Market>('new');
-  const types = useMemo(
-    () =>
-      (catalog.data?.aircraftTypes ?? [])
-        .filter((type) => (market === 'new' ? type.inProduction : type.usedOffers.length > 0))
-        .sort((a, b) => a.seats - b.seats || a.id - b.id),
-    [catalog.data, market],
-  );
+  const [mode, setMode] = useState<AcquireMode>('new');
+  const [selected, setSelected] = useState<AircraftTypeInfo | null>(null);
+  // Empty means every manufacturer.
+  const [manufacturer, setManufacturer] = useState('');
 
   return (
     <Dialog title={t('acquire')} onClose={onClose} isWide>
       {catalog.isError && <p className="error">{errorMessage(catalog.error)}</p>}
       {catalog.data && (
         <>
-          <div className="segmented" role="group" aria-label={t('market.label')}>
-            {(['new', 'used'] as const).map((option) => (
+          <div className="segmented" role="tablist" aria-label={t('mode.label')}>
+            {ACQUIRE_MODES.map((option) => (
               <button
                 key={option}
                 type="button"
-                aria-pressed={market === option}
-                onClick={() => setMarket(option)}
+                role="tab"
+                aria-selected={mode === option}
+                aria-pressed={mode === option}
+                onClick={() => {
+                  setMode(option);
+                  setSelected(null);
+                }}
               >
-                {t(`market.${option}`)}
+                {t(`mode.${option}`)}
               </button>
             ))}
           </div>
-          <p className="hint">
-            {t(market === 'new' ? 'terms' : 'usedTerms', {
-              leaseDelivery: catalog.data.terms.dryLeaseDeliveryTurns,
-              minTerm: catalog.data.terms.dryLeaseMinTermTurns,
-              buyDelivery: catalog.data.terms.purchaseDeliveryTurns,
-              count: catalog.data.terms.usedDeliveryTurns,
-              deposit: formatPercentBp(catalog.data.terms.purchaseDepositBp, locale, 0),
-            })}
-          </p>
-          <div className="type-cards">
-            {types.map((type) => (
-              <TypeCard
-                key={`${market}-${type.id}`}
-                type={type}
-                market={market}
+          <p className="hint">{modeTerms(mode, catalog.data, t)}</p>
+          <label className="inline-field">
+            {t('manufacturer.label')}
+            <select
+              value={manufacturer}
+              onChange={(event) => {
+                setManufacturer(event.target.value);
+                setSelected(null);
+              }}
+            >
+              <option value="">{t('manufacturer.all')}</option>
+              {manufacturersOf(catalog.data).map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="acquire-layout">
+            <TypeList
+              mode={mode}
+              manufacturer={manufacturer}
+              catalog={catalog.data}
+              selected={selected?.id ?? null}
+              onSelect={setSelected}
+            />
+            {selected ? (
+              <OrderPanel
+                key={`${mode}-${selected.id}`}
+                mode={mode}
+                type={selected}
                 terms={catalog.data.terms}
-                isBusy={submit.isPending}
-                onLease={(termTurns, ageYears) =>
-                  submit.mutate(
-                    {
-                      type: 'lease_aircraft',
-                      airline: overview.airline,
-                      aircraft_type: type.id,
-                      term_turns: termTurns,
-                      age_years: ageYears,
-                    },
-                    { onSuccess: () => notify(t('leaseQueued', { type: type.typeCode })) },
-                  )
-                }
-                onBuy={(ageYears) =>
-                  submit.mutate(
-                    {
-                      type: 'buy_aircraft',
-                      airline: overview.airline,
-                      aircraft_type: type.id,
-                      age_years: ageYears,
-                    },
-                    { onSuccess: () => notify(t('buyQueued', { type: type.typeCode })) },
-                  )
-                }
+                airline={overview.airline}
               />
-            ))}
+            ) : (
+              <p className="hint">{t('pickType')}</p>
+            )}
           </div>
-          {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
         </>
       )}
     </Dialog>
   );
 }
 
-/** Shows a toast after a successful order. */
-function notify(message: string) {
-  useUiStore.getState().showNotice(message);
+/** The terms line of a subpage. */
+function modeTerms(
+  mode: AcquireMode,
+  catalog: AircraftCatalog,
+  t: (key: string, values: Record<string, number>) => string,
+): string {
+  const terms = catalog.terms;
+  switch (mode) {
+    case 'new':
+      return t('terms.new', { count: terms.purchaseDeliveryTurns });
+    case 'used':
+      return t('terms.used', { count: terms.usedDeliveryTurns });
+    case 'lease':
+      return t('terms.lease', {
+        count: terms.dryLeaseDeliveryTurns,
+        minTerm: terms.dryLeaseMinTermTurns,
+      });
+  }
 }
 
-/** Props of {@link TypeCard}. */
-type TypeCardProps = {
-  type: AircraftTypeInfo;
-  market: Market;
-  terms: FleetTerms;
-  isBusy: boolean;
-  /** Lease for a term; age 0 is new. */
-  onLease: (termTurns: number, ageYears: number) => void;
-  /** Buy; age 0 is new. */
-  onBuy: (ageYears: number) => void;
+/** Every manufacturer in the catalog, alphabetically. */
+function manufacturersOf(catalog: AircraftCatalog): string[] {
+  return [...new Set(catalog.aircraftTypes.map((type) => type.manufacturer))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+}
+
+/** Props of {@link TypeList}. */
+type TypeListProps = {
+  mode: AcquireMode;
+  /** Only types of this manufacturer are listed; empty lists all. */
+  manufacturer: string;
+  catalog: AircraftCatalog;
+  selected: number | null;
+  onSelect: (type: AircraftTypeInfo) => void;
 };
 
-/** One aircraft type with its specifications, prices and order buttons. */
-function TypeCard({ type, market, terms, isBusy, onLease, onBuy }: TypeCardProps) {
+/** The types offered on a subpage, smallest first, with the figures that matter there. */
+function TypeList({ mode, manufacturer, catalog, selected, onSelect }: TypeListProps) {
   const { t } = useTranslation('fleet');
   const locale = useLocale();
-  const [termTurns, setTermTurns] = useState(terms.dryLeaseMinTermTurns);
-  const [ageYears, setAgeYears] = useState(type.usedOffers[0]?.ageYears ?? 0);
-  const used = type.usedOffers.find((offer) => offer.ageYears === ageYears);
-  const offer =
-    market === 'new' || !used
-      ? {
-          age: 0,
-          rent: type.dryLeaseCentsPerMonth,
-          price: type.listPriceCents,
-          deposit: type.purchaseDepositCents,
-        }
-      : {
-          age: used.ageYears,
-          rent: used.dryLeaseCentsPerMonth,
-          price: used.priceCents,
-          deposit: used.depositCents,
-        };
-  return (
-    <article className="type-card">
-      <h3>
-        {type.typeCode} <span className="hint">{type.name}</span>
-      </h3>
-      <dl className="stats">
-        <dt>{t('spec.seats')}</dt>
-        <dd>{type.seats}</dd>
-        <dt>{t('spec.range')}</dt>
-        <dd>{formatCount(type.rangeKm, locale)} km</dd>
-        <dt>{t('spec.speed')}</dt>
-        <dd>{formatCount(type.cruiseKmh, locale)} km/h</dd>
-        <dt>{t('spec.turnaround')}</dt>
-        <dd>{t('minutes', { count: type.minTurnaroundMinutes })}</dd>
-        <dt>{t('spec.family')}</dt>
-        <dd>{type.family}</dd>
-        <dt>{t('spec.rent')}</dt>
-        <dd>{formatMoney(offer.rent, locale)}</dd>
-        <dt>{t(market === 'new' ? 'spec.price' : 'spec.usedPrice')}</dt>
-        <dd>{formatMoney(offer.price, locale, true)}</dd>
-      </dl>
-      {market === 'used' && (
-        <label className="inline-field">
-          {t('age')}
-          <select value={ageYears} onChange={(event) => setAgeYears(Number(event.target.value))}>
-            {type.usedOffers.map((o) => (
-              <option key={o.ageYears} value={o.ageYears}>
-                {t('ageYears', { years: o.ageYears })}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="button-row">
-        <label className="inline-field">
-          {t('termTurns')}
-          <input
-            type="number"
-            min={terms.dryLeaseMinTermTurns}
-            step={12}
-            value={termTurns}
-            onChange={(event) =>
-              setTermTurns(Math.max(terms.dryLeaseMinTermTurns, Number(event.target.value) || 0))
-            }
-          />
-        </label>
-        <button type="button" disabled={isBusy} onClick={() => onLease(termTurns, offer.age)}>
-          {t('lease')}
-        </button>
-        <button type="button" disabled={isBusy} onClick={() => onBuy(offer.age)}>
-          {t('buy', { deposit: formatMoney(offer.deposit, locale, true) })}
-        </button>
-      </div>
-    </article>
+  const types = useMemo(
+    () =>
+      catalog.aircraftTypes
+        .filter((type) => isOffered(type, mode))
+        .filter((type) => manufacturer === '' || type.manufacturer === manufacturer)
+        .sort((a, b) => a.seatsMax - b.seatsMax || a.id - b.id),
+    [catalog, mode, manufacturer],
   );
+  return (
+    <table className="data-table type-list">
+      <thead>
+        <tr>
+          <th>{t('columns.type')}</th>
+          <th className="numeric">{t('spec.seats')}</th>
+          <th className="numeric">{t('spec.range')}</th>
+          {mode === 'new' && <th className="numeric">{t('spec.price')}</th>}
+          {mode === 'used' && <th className="numeric">{t('spec.usedPrices')}</th>}
+          {mode === 'lease' && <th className="numeric">{t('spec.rent')}</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {types.map((type) => {
+          const seats = type.presets.map((p) => p.totalSeats);
+          const usedPrices = type.usedOffers.map((o) => o.priceCents);
+          const rents = [
+            ...(type.inProduction ? [type.dryLeaseCentsPerMonth] : []),
+            ...type.usedOffers.map((o) => o.dryLeaseCentsPerMonth),
+          ];
+          return (
+            <tr
+              key={type.id}
+              className={type.id === selected ? 'selected' : ''}
+              onClick={() => onSelect(type)}
+            >
+              <td>
+                <button type="button" className="link-button" onClick={() => onSelect(type)}>
+                  {type.typeCode}
+                </button>{' '}
+                <span className="hint">{type.name}</span>
+              </td>
+              <td className="numeric">
+                {Math.min(...seats)}–{Math.max(...seats)}
+              </td>
+              <td className="numeric">{formatCount(type.rangeKm, locale)} km</td>
+              {mode === 'new' && (
+                <td className="numeric">{formatMoney(type.listPriceCents, locale, true)}</td>
+              )}
+              {mode === 'used' && <td className="numeric">{moneyRange(usedPrices, locale)}</td>}
+              {mode === 'lease' && <td className="numeric">{moneyRange(rents, locale)}</td>}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/** "low–high" of some amounts, or one amount. */
+function moneyRange(cents: number[], locale: string): string {
+  const low = Math.min(...cents);
+  const high = Math.max(...cents);
+  return low === high
+    ? formatMoney(low, locale, true)
+    : `${formatMoney(low, locale, true)}–${formatMoney(high, locale, true)}`;
 }

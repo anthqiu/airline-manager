@@ -9,11 +9,11 @@ export type RouteOutlook = {
  */
 passengers: number, 
 /**
- * Seats flown, both directions.
+ * Seats flown over all segments.
  */
 seats: number, 
 /**
- * Passenger load factor over both directions. Unit: basis points.
+ * Passenger load factor (passenger-km over seat-km). Unit: basis points.
  */
 loadFactorBp: number, 
 /**

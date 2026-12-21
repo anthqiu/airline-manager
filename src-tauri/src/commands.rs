@@ -9,12 +9,13 @@ use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
+use sim_core::cabin::{CabinLayout, Retrofits};
 use sim_core::command::Command;
 use sim_core::estimate::ChangeEstimate;
-use sim_core::ids::{AirportId, RouteId};
+use sim_core::ids::{AircraftId, AircraftTypeId, AirportId, RouteId};
 use sim_core::query::{
-    self, AircraftCatalog, AirportInfo, CompanyOverview, FleetRow, HistoryPoint, MarketInfo, MonthlyReport,
-    RouteDetail, RouteRow, ScheduleView,
+    self, AircraftCatalog, AirportInfo, CabinPreview, CompanyOverview, ConfigSummary, FleetRow, HistoryPoint,
+    MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
 };
 use sim_core::scenario::{PLAYER, StartChoices};
 use sim_core::session::{PendingCommand, Session};
@@ -224,13 +225,77 @@ pub fn list_airports(state: State<'_, AppState>) -> Result<Vec<AirportInfo>, App
     Ok(query::airports(&state.base_data()?.game))
 }
 
-/// Lists the aircraft types and the lease and purchase terms.
+/// Lists the aircraft types and the lease and purchase terms. Suggested
+/// cabin presets follow the player's service defaults when a game is in
+/// progress.
 ///
 /// # Errors
 /// [`AppError::Data`] if the base data is invalid.
 #[tauri::command]
 pub fn get_aircraft_catalog(state: State<'_, AppState>) -> Result<AircraftCatalog, AppError> {
-    Ok(query::aircraft_catalog(&state.base_data()?.game))
+    let data = state.base_data()?;
+    let defaults = state
+        .lock_game()
+        .as_ref()
+        .and_then(|game| {
+            let s = &game.session;
+            s.preview().airline(s.player()).map(|a| a.service_defaults)
+        })
+        .unwrap_or_default();
+    Ok(query::aircraft_catalog(&data.game, &defaults))
+}
+
+/// Previews a cabin layout and retrofits on a type, or on one of the
+/// player's aircraft (then also pricing the change). With `fill_economy`
+/// the economy rows are refilled to use the rest of the cabin.
+///
+/// # Errors
+/// [`AppError::NotFound`] for an unknown type or aircraft.
+#[tauri::command]
+pub fn get_cabin_preview(
+    aircraft_type: AircraftTypeId,
+    cabin: CabinLayout,
+    retrofits: Retrofits,
+    fill_economy: bool,
+    aircraft: Option<AircraftId>,
+    state: State<'_, AppState>,
+) -> Result<CabinPreview, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        if let Some(id) = aircraft
+            && s.preview()
+                .aircraft
+                .get(id.index())
+                .is_none_or(|a| a.airline != s.player())
+        {
+            return Err(AppError::NotFound);
+        }
+        query::cabin_preview(
+            s.preview(),
+            &data.game,
+            aircraft_type,
+            &cabin,
+            retrofits,
+            fill_economy,
+            aircraft,
+        )
+        .ok_or(AppError::NotFound)
+    })
+}
+
+/// Lists the configurations of the player's fleet with their aircraft counts.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_fleet_configs(state: State<'_, AppState>) -> Result<Vec<ConfigSummary>, AppError> {
+    with_game(&state, |data, game| {
+        Ok(query::fleet_configs(
+            game.session.preview(),
+            &data.game,
+            game.session.player(),
+        ))
+    })
 }
 
 /// Returns the player's company overview (with pending changes).
@@ -297,25 +362,14 @@ pub fn get_schedule(state: State<'_, AppState>) -> Result<ScheduleView, AppError
     })
 }
 
-/// Describes the market between two airports.
+/// Describes a route through a list of airports for the route planner.
 ///
 /// # Errors
-/// [`AppError::NotFound`] if an airport does not exist.
+/// [`AppError::NotFound`] if an airport does not exist or fewer than two are given.
 #[tauri::command]
-pub fn get_market(
-    origin: AirportId,
-    destination: AirportId,
-    state: State<'_, AppState>,
-) -> Result<MarketInfo, AppError> {
+pub fn get_market(stops: Vec<AirportId>, state: State<'_, AppState>) -> Result<MarketInfo, AppError> {
     with_game(&state, |data, game| {
-        query::market_info(
-            game.session.preview(),
-            &data.game,
-            game.session.player(),
-            origin,
-            destination,
-        )
-        .ok_or(AppError::NotFound)
+        query::market_info(game.session.preview(), &data.game, game.session.player(), &stops).ok_or(AppError::NotFound)
     })
 }
 

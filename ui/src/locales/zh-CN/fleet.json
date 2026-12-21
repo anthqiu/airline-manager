@@ -1,19 +1,29 @@
 {
   "title": "机队",
-  "acquire": "租赁或购买飞机",
+  "aircraftTitle": "飞机",
+  "acquire": "引进飞机",
   "empty": "没有飞机。",
-  "hint": "租赁的飞机在交付期后到达，可以提前退租但要付违约金。自有飞机可以低于账面价出售。",
+  "hint": "租赁的飞机可以提前退租，但要付违约金。自有飞机可以低于账面价出售。改客舱或加装改装项目期间飞机暂停运营。",
   "columns": {
     "id": "飞机",
     "type": "机型",
+    "config": "构型",
     "ownership": "合同",
     "age": "机龄",
     "use": "使用情况"
   },
+  "configs": {
+    "title": "构型",
+    "available": "在役",
+    "coming": "待交付或在机库",
+    "assigned": "航线每周往返"
+  },
   "owned": "自有 · 账面价 {{value}}",
   "dryLease": "租赁 · 每月 {{rent}}，至 {{end}}",
   "ageYears": "{{years}} 年",
+  "ageNew": "新机",
   "onOrder": "{{date}} 到达",
+  "inHangar": "机库改装中，至 {{date}}",
   "weeklyUse": "每周 {{legs}} 段，{{block}}（{{mode}}）",
   "rotation": {
     "auto": "自动",
@@ -23,28 +33,118 @@
   "return": "退租",
   "returnWithPenalty": "退租（违约金 {{penalty}}）",
   "confirm": "确认：{{action}}",
-  "terms": "只有仍在生产的机型可以买新或租新。新租飞机 {{leaseDelivery}} 个月后交付，最短租期 {{minTerm}} 个月。新购飞机 {{buyDelivery}} 个月后交付，下单时付 {{deposit}} 定金，交付时付清余款。",
   "leaseQueued": "已加入本月调整：租赁 {{type}}。",
   "buyQueued": "已加入本月调整：订购 {{type}}。",
+  "pickType": "选择一个机型来配置客舱并下单。",
+  "mode": {
+    "label": "引进方式",
+    "new": "购买新机",
+    "used": "购买二手",
+    "lease": "租赁"
+  },
+  "terms": {
+    "new_other": "仍在生产的机型，按订单制造。{{count}} 个月后交付；下单时付定金，交付时付清余款。",
+    "used_other": "二手飞机价格为该机龄的账面价值，{{count}} 个月后交付。机龄越老，服务评分越低。",
+    "lease_other": "租赁新机或二手机，{{count}} 个月后交付并开始运营。租期至少 {{minTerm}} 个月。"
+  },
   "spec": {
     "seats": "座位",
     "range": "航程",
     "speed": "巡航速度",
     "turnaround": "最短过站时间",
-    "family": "系列",
+    "cabinClasses": "客舱",
     "rent": "每月租金",
     "price": "新机价格",
-    "usedPrice": "该机龄价格"
+    "usedPrice": "该机龄价格",
+    "usedPrices": "二手价格"
+  },
+  "body": {
+    "narrow": "窄体：公务舱、超级经济舱、经济舱",
+    "wide": "宽体：头等舱、公务舱、超级经济舱、经济舱"
   },
   "minutes_other": "{{count}} 分钟",
   "termTurns": "租期（月）",
-  "lease": "租赁",
-  "buy": "购买（定金 {{deposit}}）",
-  "market": {
-    "label": "市场",
-    "new": "新飞机",
-    "used": "二手飞机"
-  },
   "age": "机龄",
-  "usedTerms_other": "二手飞机 {{count}} 个月后交付，价格为该机龄的账面价值，租金也更低，但机龄越老服务评分越低。租期至少 {{minTerm}} 个月；购买时先付 {{deposit}} 定金，交付时付清余款。"
+  "cabinClass": {
+    "F": "头等舱",
+    "J": "公务舱",
+    "W": "超级经济舱",
+    "Y": "经济舱"
+  },
+  "legroom": {
+    "compact": "紧凑",
+    "standard": "标准",
+    "spacious": "宽敞"
+  },
+  "cabin": {
+    "title": "客舱",
+    "preset": "布局",
+    "custom": "自定义布局",
+    "presetOption": "{{purpose}} · {{class}} · {{seats}}",
+    "suggested": "（推荐）",
+    "purpose": {
+      "business": "商务干线",
+      "leisure": "休闲航线"
+    },
+    "legroom": "经济舱腿部空间",
+    "pitches": "座椅间距：头等舱 {{first}}，公务舱 {{business}}，超级经济舱 {{premium}}。",
+    "endOf": "{{class}}结束位置",
+    "rows": "{{class}}排数",
+    "economyRows": "其余为经济舱：{{rows}} 排。",
+    "summary": "{{seats}} · 共 {{total}} 座（全经济舱最多 {{max}} 座）",
+    "fuelBurn": "油耗",
+    "monthlyFee": "改装月费",
+    "retrofitPrice": "改装",
+    "modificationPrice": "改装费用"
+  },
+  "retrofit": {
+    "title": "改装",
+    "fitted": "已加装",
+    "efficientEngines": {
+      "name": "节油发动机",
+      "short": "节油发动机",
+      "effect": "油耗降低 {{fuel}}，航程增加 {{range}}。"
+    },
+    "longRangeTank": {
+      "name": "加大油箱",
+      "short": "大油箱",
+      "effect": "航程增加 {{range}}，油耗增加 {{fuel}}。"
+    },
+    "wifi": {
+      "name": "机上网络",
+      "short": "Wi-Fi",
+      "effect": "大幅提升乘客吸引力（服务质量 +{{quality}}）；每月 {{fee}}。"
+    }
+  },
+  "order": {
+    "cost": "费用",
+    "retrofitsNow": "改装费（立即支付）",
+    "deposit": "下单定金",
+    "submit": {
+      "new": "订购",
+      "used": "购买",
+      "lease": "租赁"
+    },
+    "startFrom": "起始配置",
+    "startSuggested": "推荐布局",
+    "startConfig": "机队现有：{{config}}",
+    "startPick": "选择配置…"
+  },
+  "modify": {
+    "open": "改装",
+    "title": "改装 #{{aircraft}}（{{type}}）",
+    "current": "当前：{{config}}",
+    "submit": "改装",
+    "queued": "已加入本月调整：改装 #{{aircraft}}。",
+    "hint": "改装下个月生效，飞机不停场。改装项目不能拆除。",
+    "hintDowntime_other": "飞机将进机库 {{count}} 个月，期间不执飞任何航线。改装项目不能拆除。",
+    "all": "全部改装",
+    "allTitle": "改装全部 {{count}} 架：{{config}}",
+    "allHint": "这个配置所有已交付的飞机都会换成新的客舱和改装，执飞它的航线也会改用新配置。{{count}} 架总价：{{price}}。",
+    "allQueued": "已排队改装 {{count}} 架飞机，本月结算。"
+  },
+  "manufacturer": {
+    "label": "制造商",
+    "all": "全部制造商"
+  }
 }

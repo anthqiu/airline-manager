@@ -3,7 +3,7 @@ import type { AirportId } from "./AirportId";
 import type { RouteId } from "./RouteId";
 
 /**
- * A route as drawn on the map: a sampled great-circle arc.
+ * A route as drawn on the map: a sampled great-circle arc per leg.
  */
 export type RouteArc = { 
 /**
@@ -11,22 +11,26 @@ export type RouteArc = {
  */
 id: RouteId, 
 /**
- * Origin airport.
+ * First airport.
  */
 origin: AirportId, 
 /**
- * Destination airport.
+ * Last airport.
  */
 destination: AirportId, 
 /**
- * Great-circle distance, rounded to whole kilometres.
+ * Every airport in outbound order, the first and last included.
+ */
+stops: Array<AirportId>, 
+/**
+ * Length flown one way over every leg, rounded to whole kilometres.
  */
 distanceKm: number, 
 /**
  * Arc parts within the latitudes a Web Mercator map can show, as
  * `[lon_deg, lat_deg]` points with longitudes unwrapped across the
- * antimeridian (see [`crate::geo::great_circle_arc`]). Most routes have
- * one part; a route over a pole has two.
+ * antimeridian (see [`crate::geo::great_circle_arc`]). Each leg has one
+ * part, or two if it crosses a pole.
  */
 pathParts: Array<Array<[number, number]>>, 
 /**

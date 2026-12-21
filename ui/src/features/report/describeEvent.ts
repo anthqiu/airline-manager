@@ -26,6 +26,8 @@ export function describeEvent(
         aircraft: event.aircraft,
         amount: formatMoney(event.cents, locale),
       });
+    case 'modification_done':
+      return t('report:events.modification_done', { aircraft: event.aircraft });
     case 'lease_extended':
       return t('report:events.lease_extended', { aircraft: event.aircraft });
     case 'trips_not_scheduled':

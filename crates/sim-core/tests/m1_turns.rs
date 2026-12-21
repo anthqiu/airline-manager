@@ -21,16 +21,16 @@
 use std::sync::OnceLock;
 
 use proptest::prelude::*;
-use sim_core::command::{Command, CommandError, apply, fare_band, validate};
+use sim_core::command::{Command, CommandError, apply, fare_level_band, validate};
 use sim_core::game_data::{DataSources, GameData};
-use sim_core::ids::{AircraftId, RouteId};
+use sim_core::ids::{AircraftId, AircraftTypeId, RouteId};
 use sim_core::report::{CommandOutcome, TurnEvent, TurnReport};
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::schedule::{
-    Direction, MINUTES_PER_DAY, RotationError, RotationLeg, RotationMode, check_rotation, route_block_minutes,
+    MINUTES_PER_DAY, RotationError, RotationLeg, RotationMode, check_rotation, segment_block_minutes,
 };
 use sim_core::turn::advance_month;
-use sim_core::world::{AircraftStatus, World};
+use sim_core::world::{AircraftStatus, Route, RouteAssignment, World};
 
 const SOURCES: DataSources<'static> = DataSources {
     airports_csv: include_str!("../../../data/airports.csv"),
@@ -42,7 +42,7 @@ const SOURCES: DataSources<'static> = DataSources {
 const SCENARIO_TOML: &str = include_str!("fixtures/europe_test.toml");
 
 /// Final state hash after 60 turns of `europe_test` with its default seed.
-const EXPECTED_FINAL_HASH: &str = "4bcdd60aac2f1a4efbd51baf188d7fe6965608c9b6ef186b1dc1e69f4ca39bf9";
+const EXPECTED_FINAL_HASH: &str = "0695c8ab2938734cac3644a4a5ffa7978e65f7726a4eac08795fec4cb02fe8d4";
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -138,15 +138,22 @@ fn commands_are_validated_against_the_rules() {
     let id = |code: &str| data.airport_id(code).unwrap();
     let t72 = data.aircraft_type_id("AT76").unwrap();
     let n180 = data.aircraft_type_id("A20N").unwrap();
-    let open = |origin: &str, destination: &str, aircraft_type, weekly_round_trips| Command::OpenRoute {
-        airline: PLAYER,
-        origin: id(origin),
-        destination: id(destination),
-        aircraft_type,
-        weekly_round_trips,
-        base_fare_cents: None,
-        service_preset: None,
-    };
+    let open =
+        |origin: &str, destination: &str, aircraft_type: AircraftTypeId, weekly_round_trips| Command::OpenRoute {
+            airline: PLAYER,
+            stops: vec![id(origin), id(destination)],
+            assignments: vec![RouteAssignment {
+                config: world
+                    .aircraft
+                    .iter()
+                    .find(|a| a.aircraft_type == aircraft_type)
+                    .unwrap()
+                    .config(),
+                weekly_round_trips,
+            }],
+            fare_levels_bp: None,
+            service_preset: None,
+        };
 
     // Berlin-Lisbon is already flown.
     assert!(matches!(
@@ -171,14 +178,14 @@ fn commands_are_validated_against_the_rules() {
     );
 
     let route = RouteId(0);
-    let (_, min, max) = fare_band(world.routes[0].distance_km, data);
+    let (min, max) = fare_level_band(data);
     assert!(
         validate(
             &world,
             data,
-            &Command::SetBaseFare {
+            &Command::SetFareLevels {
                 route,
-                base_fare_cents: max
+                fare_levels_bp: [max; 4],
             }
         )
         .is_ok()
@@ -187,12 +194,12 @@ fn commands_are_validated_against_the_rules() {
         validate(
             &world,
             data,
-            &Command::SetBaseFare {
+            &Command::SetFareLevels {
                 route,
-                base_fare_cents: min - 1
+                fare_levels_bp: [min - 1; 4],
             }
         ),
-        Err(CommandError::FareOutOfBand { .. })
+        Err(CommandError::FareLevelOutOfBand { .. })
     ));
 }
 
@@ -264,13 +271,22 @@ fn every_rotation_meets_the_hard_constraints_and_all_trips_are_flown() {
             );
         }
         for route in &report.routes {
-            let target = u32::from(world.routes[route.route.index()].weekly_round_trips);
-            let days = report.date.days();
-            for direction in &route.directions {
-                assert_eq!(direction.departures, (target * days + 3) / 7, "{:?}", route.route);
+            let expected = expected_departures(&world.routes[route.route.index()], report.date.days());
+            for segment in &route.segments {
+                assert_eq!(segment.departures, expected, "{:?}", route.route);
             }
         }
     }
+}
+
+/// Departures per segment in a month of `days` days: every configuration
+/// flies its weekly round trips spread over the month.
+fn expected_departures(route: &Route, days: u32) -> u32 {
+    route
+        .assignments
+        .iter()
+        .map(|a| (u32::from(a.weekly_round_trips) * days + 3) / 7)
+        .sum()
 }
 
 /// A Berlin-Amsterdam round trip every day, leaving Berlin at 07:00 local time (06:00 UTC).
@@ -279,21 +295,22 @@ fn daily_amsterdam_rotation(world: &World) -> (RouteId, Vec<RotationLeg>) {
     let route = world
         .routes
         .iter()
-        .find(|r| data.airport(r.destination).iata_code == "AMS")
+        .find(|r| data.airport(r.destination()).iata_code == "AMS")
         .unwrap();
-    let block = route_block_minutes(route, data) as u16;
-    let turnaround = data.aircraft_type(route.aircraft_type).min_turnaround_minutes as u16;
+    let aircraft_type = data.aircraft_type(route.assignments[0].config.aircraft_type);
+    let block = segment_block_minutes(route, 0, aircraft_type, data) as u16;
+    let turnaround = aircraft_type.min_turnaround_minutes as u16;
     let mut legs = Vec::new();
     for day in 0..7u16 {
         let out = day * MINUTES_PER_DAY as u16 + 360;
         legs.push(RotationLeg {
             route: route.id,
-            direction: Direction::Out,
+            segment: 0,
             departure_minute: out,
         });
         legs.push(RotationLeg {
             route: route.id,
-            direction: Direction::Back,
+            segment: 1,
             departure_minute: out + block + turnaround,
         });
     }
@@ -331,10 +348,10 @@ fn manual_rotations_fly_alongside_the_planner() {
     sorted.sort();
     assert_eq!(world.aircraft[0].rotation, sorted);
     let amsterdam_report = report.routes.iter().find(|r| r.route == amsterdam).unwrap();
-    let target = u32::from(world.routes[amsterdam.index()].weekly_round_trips);
+    let target = world.routes[amsterdam.index()].weekly_round_trips();
     assert_eq!(
-        amsterdam_report.directions[0].departures,
-        (target * report.date.days() + 3) / 7
+        amsterdam_report.segments[0].departures,
+        expected_departures(&world.routes[amsterdam.index()], report.date.days())
     );
     let auto_amsterdam_legs: usize = world
         .aircraft
@@ -386,7 +403,13 @@ fn manual_rotations_are_checked() {
     ));
 
     // A return leg that leaves before the turnaround is done.
-    let block = route_block_minutes(&world.routes[amsterdam.index()], data) as u16;
+    let route = &world.routes[amsterdam.index()];
+    let block = segment_block_minutes(
+        route,
+        0,
+        data.aircraft_type(route.assignments[0].config.aircraft_type),
+        data,
+    ) as u16;
     legs[1].departure_minute = legs[0].departure_minute + block + 5;
     assert!(matches!(
         set(&legs),
@@ -397,17 +420,17 @@ fn manual_rotations_are_checked() {
     let vienna = world
         .routes
         .iter()
-        .find(|r| data.airport(r.destination).iata_code == "VIE")
+        .find(|r| data.airport(r.destination()).iata_code == "VIE")
         .unwrap()
         .id;
     let wrong_type = [RotationLeg {
         route: vienna,
-        direction: Direction::Out,
+        segment: 0,
         departure_minute: 400,
     }];
     assert!(matches!(
         set(&wrong_type),
-        Err(CommandError::InvalidRotation(RotationError::WrongAircraftType { .. }))
+        Err(CommandError::InvalidRotation(RotationError::WrongConfiguration { .. }))
     ));
 }
 
@@ -426,11 +449,11 @@ proptest! {
         let mut world = scenario().build_world(data, seed).unwrap();
         for step in fare_steps {
             let mut commands = Vec::new();
+            let (min, max) = fare_level_band(data);
             for route in world.routes.iter().filter(|r| r.is_open) {
-                let (_, min, max) = fare_band(route.distance_km, data);
-                commands.push(Command::SetBaseFare {
+                commands.push(Command::SetFareLevels {
                     route: route.id,
-                    base_fare_cents: min + (max - min) * i64::from(step) / 100,
+                    fare_levels_bp: [min + ((u32::from(max - min) * step) / 100) as u16; 4],
                 });
                 commands.push(Command::SetOverbooking { route: route.id, overbooking_bp });
                 commands.push(Command::SetProtection { route: route.id, protection_bp });
@@ -442,13 +465,32 @@ proptest! {
             let a = &report.airlines[PLAYER.index()];
             prop_assert_eq!(a.cash_cents - before, a.ledger.cash_flow() + a.net_borrowing_cents);
             for route in &report.routes {
-                for d in &route.directions {
-                    prop_assert!(d.settlement.boarded <= d.seats * d.departures);
-                    let authorized = (f64::from(d.seats) * (1.0 + f64::from(overbooking_bp) / 10000.0)
-                        * f64::from(d.departures)).floor() as u32;
-                    prop_assert!(d.settlement.sold_total() <= authorized);
+                for s in &route.segments {
+                    for class in 0..4 {
+                        prop_assert!(s.boarded[class] <= s.seats[class]);
+                    }
+                    let economy_authorized =
+                        (f64::from(s.seats[3]) * (1.0 + f64::from(overbooking_bp) / 10000.0)).floor() as u32;
+                    let economy_sold: u32 = route
+                        .markets
+                        .iter()
+                        .filter(|m| m.direction == route_direction(s.segment, route.stops.len()))
+                        .map(|m| m.economy.sold_total())
+                        .sum();
+                    if route.stops.len() == 2 {
+                        prop_assert!(economy_sold <= economy_authorized);
+                    }
                 }
             }
         }
+    }
+}
+
+/// Direction of a segment of a route with `stops` airports.
+fn route_direction(segment: u8, stops: usize) -> sim_core::schedule::Direction {
+    if usize::from(segment) < stops - 1 {
+        sim_core::schedule::Direction::Out
+    } else {
+        sim_core::schedule::Direction::Back
     }
 }

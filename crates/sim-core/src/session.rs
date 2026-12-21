@@ -149,7 +149,9 @@ impl Session {
             .iter()
             .flat_map(|p| &p.applied.charges)
             .map(|c| match *c {
-                Charge::RouteLaunch { cents, .. } | Charge::LeaseReturnPenalty { cents, .. } => cents,
+                Charge::RouteLaunch { cents, .. }
+                | Charge::LeaseReturnPenalty { cents, .. }
+                | Charge::AircraftModification { cents, .. } => cents,
                 Charge::AircraftDeposit { .. } | Charge::AircraftSale { .. } => 0,
             })
             .sum()

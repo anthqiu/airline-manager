@@ -19,29 +19,44 @@ describe('describeCommand', () => {
         {
           type: 'open_route',
           airline: 0,
-          origin: 0,
-          destination: 1,
-          aircraft_type: 0,
-          weekly_round_trips: 14,
-          base_fare_cents: null,
+          stops: [0, 1],
+          assignments: [
+            {
+              config: {
+                aircraftType: 0,
+                cabin: { rows: [0, 4, 0, 24], legroom: 'standard' },
+                retrofits: { efficientEngines: false, longRangeTank: false, wifi: false },
+              },
+              weeklyRoundTrips: 14,
+            },
+          ],
+          fare_levels_bp: null,
           service_preset: null,
         },
         i18n.t,
         LABELS,
         'en',
       ),
-    ).toBe('Open AMS–LHR with A19N, 14× weekly');
+    ).toBe('Open AMS–LHR with A19N 14×');
   });
 
   it('formats fares and rates', () => {
     expect(
       describeCommand(
-        { type: 'set_base_fare', route: 0, base_fare_cents: 12900 },
+        { type: 'set_fare_levels', route: 0, fare_levels_bp: [11000, 11000, 11000, 11000] },
         i18n.t,
         LABELS,
         'en',
       ),
-    ).toBe('AMS–LHR: base fare $129');
+    ).toBe('AMS–LHR: fares at 110% of suggested');
+    expect(
+      describeCommand(
+        { type: 'set_fare_levels', route: 0, fare_levels_bp: [10000, 12000, 10000, 9000] },
+        i18n.t,
+        LABELS,
+        'en',
+      ),
+    ).toBe('AMS–LHR: fares at F 100% · J 120% · W 100% · Y 90% of suggested');
     expect(
       describeCommand(
         { type: 'set_protection', route: 0, protection_bp: 2500 },

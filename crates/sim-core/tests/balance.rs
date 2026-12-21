@@ -58,3 +58,21 @@ fn owning_the_start_fleet_is_not_clearly_better_than_leasing() {
         );
     }
 }
+
+const US_EAST_TOML: &str = include_str!("../../../data/scenarios/us_east_hubs.toml");
+
+/// Every type of the reference network, leased and flying its typical
+/// stage, stays near the start fleet's margins: no type, wide-body
+/// long-haul included, makes much more than the leased start.
+#[test]
+fn no_fleet_type_clearly_out_earns_the_start_fleet() {
+    let data = data();
+    let scenario = Scenario::from_toml("us_east_hubs.toml", US_EAST_TOML).unwrap();
+    for entry in scenario_fleet(&scenario, data, Some(Holding::Leased)).unwrap() {
+        let at = |load_factor| margin(&fleet_month(&[entry], load_factor, TYPICAL_YIELD_SHARE, &data.rules));
+        let (partly, full) = (at(0.7), at(1.0));
+        let code = &entry.aircraft_type.type_code;
+        assert!((-0.05..=0.16).contains(&partly), "{code} at 70%: {partly}");
+        assert!((0.10..=0.25).contains(&full), "{code} full: {full}");
+    }
+}
