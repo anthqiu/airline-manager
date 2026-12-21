@@ -18,10 +18,13 @@ export const MAP_COLORS = {
 } as const;
 
 /** Width and opacity of other airlines' route lines. */
-export const RIVAL_ROUTE_STYLE = { widthPx: 1, opacity: 0.45 } as const;
+export const RIVAL_ROUTE_STYLE = { widthPx: 1, opacity: 0.8 } as const;
 
-/** Opacity of route lines: normal and hovered. */
-export const ROUTE_OPACITY = { normal: 0.8, hovered: 1 } as const;
+/**
+ * Opacity of route lines: normal, hovered, and dimmed (routes that do not
+ * call at the one airport selected on the map).
+ */
+export const ROUTE_OPACITY = { normal: 0.8, hovered: 1, dimmed: 0.25 } as const;
 
 /** Dot radius of airports by importance tier at zoom 1 and zoom 6. Unit: CSS pixels. */
 export const AIRPORT_RADIUS_PX = {

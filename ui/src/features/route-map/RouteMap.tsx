@@ -76,6 +76,11 @@ export type RouteMapProps = {
   focus?: MapFocus | null;
   /** Called when the player clicks an airport. */
   onAirportClick?: (airport: AirportId) => void;
+  /**
+   * The one airport selected on the map, or `null`. While one is selected,
+   * routes that do not call at it are dimmed.
+   */
+  focusAirport?: AirportId | null;
   /** Called when the player clicks one of their routes. */
   onRouteClick?: (route: RouteId) => void;
   /** Called when the player clicks another airline's route (competitor layer shown). */
@@ -83,6 +88,9 @@ export type RouteMapProps = {
   /** Called with a message if the map fails to load. */
   onError?: (message: string) => void;
 };
+
+/** Whether a route line is the hovered one, from MapLibre feature state. */
+const IS_HOVERED: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
 
 /** How far from an airport dot a click or hover still hits it. Unit: CSS pixels. */
 const AIRPORT_HIT_RADIUS_PX = 6;
@@ -114,6 +122,7 @@ export function RouteMap({
   projection,
   focus,
   onAirportClick,
+  focusAirport = null,
   onRouteClick,
   onRivalRouteClick,
   onError,
@@ -246,6 +255,35 @@ export function RouteMap({
     );
   }, [isReady, rivalNetwork, airlineName]);
 
+  // Dim the routes that do not call at the selected airport.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!isReady || !map) {
+      return;
+    }
+    const through = (n: RouteNetwork | null) =>
+      new Set(
+        (n?.routes ?? [])
+          .filter((r) => focusAirport !== null && r.stops.includes(focusAirport))
+          .map((r) => r.id),
+      );
+    const opacity = (kept: Set<number>, normal: number): number | ExpressionSpecification =>
+      focusAirport === null
+        ? normal
+        : ['case', ['in', ['id'], ['literal', [...kept]]], normal, ROUTE_OPACITY.dimmed];
+    const own = through(network);
+    const rival = through(rivalNetwork);
+    map.setPaintProperty('routes', 'line-opacity', [
+      'case',
+      IS_HOVERED,
+      ROUTE_OPACITY.hovered,
+      opacity(own, ROUTE_OPACITY.normal),
+    ]);
+    map.setPaintProperty('rival-routes', 'line-opacity', opacity(rival, RIVAL_ROUTE_STYLE.opacity));
+    polarRef.current?.setKeptRoutes(focusAirport === null ? null : own);
+    map.triggerRepaint();
+  }, [isReady, network, rivalNetwork, focusAirport]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (isReady && map) {
@@ -311,7 +349,7 @@ function addLayers(
   for (const id of ['rival-routes', 'routes', 'all-airports']) {
     map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   }
-  const isHovered: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
+  const isHovered = IS_HOVERED;
   map.addLayer({
     id: 'rival-routes',
     type: 'line',
