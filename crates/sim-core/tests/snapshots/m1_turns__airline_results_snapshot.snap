@@ -19,7 +19,7 @@ expression: picked
           "navigation_cents": 112303364,
           "handling_cents": 91294200,
           "crew_cents": 149543998,
-          "maintenance_cents": 211049666,
+          "maintenance_cents": 159485466,
           "service_cents": 202700250,
           "distribution_cents": 724552219,
           "compensation_cents": 4475000,
@@ -30,12 +30,14 @@ expression: picked
           "lease_penalty_cents": 0,
           "interest_cents": 0,
           "aircraft_sale_loss_cents": 0,
-          "modification_cents": 0
+          "modification_cents": 0,
+          "checks_cents": 0,
+          "disruption_cents": 50684749
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
         "aircraft_sales_cents": 0,
-        "cash_cents": 5571678417,
+        "cash_cents": 5572557868,
         "debt_cents": 0,
         "passengers": 185983,
         "departures": 1832,
@@ -46,11 +48,35 @@ expression: picked
         "denied_boardings": 179,
         "active_aircraft": 10,
         "utilization_minutes_per_day": 524,
-        "service_score": 596,
-        "brand_score": 598
+        "service_score": 581,
+        "brand_score": 591,
+        "flights_scheduled": 1838,
+        "flights_on_time": 1514,
+        "flights_cancelled": 9,
+        "technical_failures": 9,
+        "spare_swaps": 0
       }
     ],
-    []
+    [
+      {
+        "kind": "check_announced",
+        "aircraft": 2,
+        "check": "c",
+        "starts": {
+          "year": 1,
+          "month": 4
+        }
+      },
+      {
+        "kind": "check_announced",
+        "aircraft": 3,
+        "check": "d",
+        "starts": {
+          "year": 1,
+          "month": 4
+        }
+      }
+    ]
   ],
   [
     {
@@ -61,16 +87,16 @@ expression: picked
       {
         "airline": 0,
         "ledger": {
-          "ticket_revenue_cents": 3672681570,
-          "ancillary_revenue_cents": 152878500,
-          "fuel_cents": 566367426,
-          "airport_fees_cents": 871905200,
+          "ticket_revenue_cents": 3653939619,
+          "ancillary_revenue_cents": 152237250,
+          "fuel_cents": 563985516,
+          "airport_fees_cents": 868772800,
           "navigation_cents": 112303364,
-          "handling_cents": 91924200,
+          "handling_cents": 91695000,
           "crew_cents": 149543998,
-          "maintenance_cents": 211049666,
-          "service_cents": 205119000,
-          "distribution_cents": 734536313,
+          "maintenance_cents": 159485466,
+          "service_cents": 204317550,
+          "distribution_cents": 730787922,
           "compensation_cents": 4950000,
           "aircraft_rent_cents": 199115000,
           "depreciation_cents": 60600000,
@@ -79,24 +105,31 @@ expression: picked
           "lease_penalty_cents": 0,
           "interest_cents": 0,
           "aircraft_sale_loss_cents": 0,
-          "modification_cents": 0
+          "modification_cents": 0,
+          "checks_cents": 0,
+          "disruption_cents": 47125710
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
         "aircraft_sales_cents": 0,
-        "cash_cents": 13309870863,
+        "cash_cents": 12661891890,
         "debt_cents": 0,
-        "passengers": 188083,
+        "passengers": 187319,
         "departures": 1832,
         "block_minutes": 162572,
         "seat_km": 233990812,
-        "passenger_km": 178042782,
-        "load_factor_bp": 7608,
+        "passenger_km": 177068476,
+        "load_factor_bp": 7567,
         "denied_boardings": 198,
         "active_aircraft": 10,
         "utilization_minutes_per_day": 524,
-        "service_score": 596,
-        "brand_score": 596
+        "service_score": 583,
+        "brand_score": 584,
+        "flights_scheduled": 1838,
+        "flights_on_time": 1514,
+        "flights_cancelled": 5,
+        "technical_failures": 5,
+        "spare_swaps": 0
       }
     ],
     []
@@ -110,17 +143,17 @@ expression: picked
       {
         "airline": 0,
         "ledger": {
-          "ticket_revenue_cents": 3767063378,
-          "ancillary_revenue_cents": 156724200,
-          "fuel_cents": 630568414,
-          "airport_fees_cents": 894769000,
+          "ticket_revenue_cents": 3731771285,
+          "ancillary_revenue_cents": 155391750,
+          "fuel_cents": 625944014,
+          "airport_fees_cents": 888336100,
           "navigation_cents": 118369364,
-          "handling_cents": 94535100,
+          "handling_cents": 94064400,
           "crew_cents": 156103102,
-          "maintenance_cents": 220878732,
-          "service_cents": 209657250,
-          "distribution_cents": 753412677,
-          "compensation_cents": 3975000,
+          "maintenance_cents": 166917200,
+          "service_cents": 208050750,
+          "distribution_cents": 746354256,
+          "compensation_cents": 3900000,
           "aircraft_rent_cents": 229115000,
           "depreciation_cents": 60600000,
           "overhead_cents": 53000000,
@@ -128,27 +161,54 @@ expression: picked
           "lease_penalty_cents": 0,
           "interest_cents": 0,
           "aircraft_sale_loss_cents": 0,
-          "modification_cents": 0
+          "modification_cents": 0,
+          "checks_cents": 84400000,
+          "disruption_cents": 70895030
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
         "aircraft_sales_cents": 0,
-        "cash_cents": 13859274802,
+        "cash_cents": 13093605709,
         "debt_cents": 0,
-        "passengers": 192632,
+        "passengers": 191063,
         "departures": 1894,
         "block_minutes": 169764,
         "seat_km": 245015528,
-        "passenger_km": 184252765,
-        "load_factor_bp": 7520,
-        "denied_boardings": 159,
+        "passenger_km": 182550755,
+        "load_factor_bp": 7450,
+        "denied_boardings": 156,
         "active_aircraft": 11,
         "utilization_minutes_per_day": 497,
-        "service_score": 597,
-        "brand_score": 596
+        "service_score": 573,
+        "brand_score": 583,
+        "flights_scheduled": 1897,
+        "flights_on_time": 1531,
+        "flights_cancelled": 13,
+        "technical_failures": 7,
+        "spare_swaps": 0
       }
     ],
     [
+      {
+        "kind": "check_started",
+        "aircraft": 0,
+        "check": "c",
+        "until": {
+          "year": 2,
+          "month": 2
+        },
+        "cents": 44000000
+      },
+      {
+        "kind": "check_started",
+        "aircraft": 6,
+        "check": "c",
+        "until": {
+          "year": 2,
+          "month": 2
+        },
+        "cents": 40400000
+      },
       {
         "kind": "aircraft_delivered",
         "aircraft": 10

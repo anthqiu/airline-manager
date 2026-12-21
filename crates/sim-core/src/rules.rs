@@ -24,6 +24,8 @@ pub struct Rules {
     pub fares: FareRules,
     pub booking: BookingRules,
     pub ops: OpsRules,
+    pub operations: OperationsRules,
+    pub maintenance: MaintenanceRules,
     pub costs: CostRules,
     pub service: ServicePresets,
     pub service_score: ServiceScoreRules,
@@ -274,6 +276,42 @@ pub struct OpsRules {
     pub airport_close_minute: u32,
 }
 
+/// Delays, technical failures and cancellations (`[operations]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OperationsRules {
+    pub primary_delay_probability: f64,
+    pub primary_delay_median_minutes: f64,
+    pub primary_delay_sigma: f64,
+    pub congestion_multiplier: [f64; 3],
+    pub technical_failure_probability: f64,
+    pub technical_failure_per_year: f64,
+    pub technical_failure_delay_minutes: u32,
+    pub spare_swap_delay_minutes: u32,
+    pub spare_swaps_per_month: u32,
+    pub on_time_minutes: u32,
+    pub en_route_recovery_minutes: u32,
+    pub cancel_after_minutes: u32,
+    pub delay_cents_per_seat_minute: i64,
+    pub cancellation_cents_per_passenger: i64,
+    pub max_turnaround_buffer_minutes: u16,
+}
+
+/// Heavy maintenance checks (`[maintenance]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaintenanceRules {
+    pub c_check_interval_turns: u32,
+    pub c_check_downtime_turns: u32,
+    pub c_check_cost_share: f64,
+    pub d_check_interval_turns: u32,
+    pub d_check_downtime_turns: u32,
+    pub d_check_cost_share: f64,
+    pub warning_turns: u32,
+}
+
 /// Unit costs (`[costs]`).
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -333,6 +371,9 @@ pub struct ServiceScoreRules {
     pub denied_boarding_penalty_per_percent: u16,
     pub age_penalty_from_years: u32,
     pub age_penalty_per_year: u16,
+    pub on_time_target_percent: f64,
+    pub late_penalty_per_percent: u16,
+    pub cancellation_penalty_per_percent: u16,
     pub brand_window_months: usize,
 }
 
@@ -464,6 +505,39 @@ impl Rules {
             imp.world_top_rank >= 1 && imp.world_major_rank >= imp.world_top_rank,
             "map.importance.world_major_rank",
             "must satisfy 1 <= world_top_rank <= world_major_rank",
+        )?;
+        let o = &self.operations;
+        check(
+            (0.0..=1.0).contains(&o.primary_delay_probability)
+                && o.primary_delay_median_minutes > 0.0
+                && (0.0..=3.0).contains(&o.primary_delay_sigma)
+                && o.congestion_multiplier.iter().all(|m| (0.0..=5.0).contains(m))
+                && o.primary_delay_probability * o.congestion_multiplier.iter().fold(0.0, |a: f64, b| a.max(*b)) <= 1.0
+                && (0.0..=0.1).contains(&o.technical_failure_probability)
+                && (0.0..=0.01).contains(&o.technical_failure_per_year),
+            "operations",
+            "a probability, multiplier or delay is outside its documented range",
+        )?;
+        check(
+            o.on_time_minutes < o.cancel_after_minutes
+                && o.en_route_recovery_minutes <= 60
+                && o.max_turnaround_buffer_minutes <= 240,
+            "operations.cancel_after_minutes",
+            "must be above on_time_minutes; max_turnaround_buffer_minutes must be <= 240",
+        )?;
+        let m = &self.maintenance;
+        check(
+            (1..=120).contains(&m.c_check_interval_turns)
+                && (1..=12).contains(&m.c_check_downtime_turns)
+                && m.c_check_downtime_turns < m.c_check_interval_turns
+                && m.d_check_interval_turns > m.c_check_interval_turns
+                && m.d_check_interval_turns <= 240
+                && (1..=12).contains(&m.d_check_downtime_turns)
+                && (0.0..=0.2).contains(&m.c_check_cost_share)
+                && (0.0..=0.2).contains(&m.d_check_cost_share)
+                && m.warning_turns <= 12,
+            "maintenance",
+            "an interval, downtime or cost share is outside its documented range",
         )?;
         let d = &self.demand;
         check(

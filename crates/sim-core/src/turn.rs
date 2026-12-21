@@ -6,13 +6,16 @@
 //! 1. Commands: apply the submitted commands.
 //! 2. AI decisions: not in M1 (one player airline, no AI).
 //! 3. Environment: step the internal economy model.
-//! 4. Fleet changes: deliveries, aircraft back from the hangar, lease renewals.
+//! 4. Fleet changes: deliveries, aircraft back from the hangar, C and D
+//!    checks starting, lease renewals.
 //! 5. Schedule expansion: departures and seats per route segment this month.
 //! 6. Demand: market demand with season, economy, growth and price terms.
 //! 7. Share and booking: split demand between airlines and the outside
 //!    option, then between cabins, and book every market a route serves.
-//! 8. Operations: not in M1 (no delays or cancellations yet).
-//! 9. Finance: costs, revenue, cash, service and brand scores.
+//! 8. Operations: delays, technical failures and cancellations along every
+//!    aircraft's rotation ([`crate::operations`]).
+//! 9. Finance: costs (delay and cancellation costs included), revenue,
+//!    cash, service and brand scores.
 //! 10. Periodic checks and report: bankruptcy, ageing, advance the calendar.
 //!
 //! # Markets, services and segments
@@ -41,7 +44,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::booking::{FlightInput, MonthSettlement, book_flight, settle_month, settle_month_expected};
 use crate::cabin::{AircraftConfig, CabinClass, config_quality, fuel_burn_factor, retrofit_monthly_cents, seats};
-use crate::calendar::departures_in_month;
+use crate::calendar::{GameDate, departures_in_month};
 use crate::command::{Charge, Command, apply, market_base_fare_cents, premium_fares_cents};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand, ramp_up_factor};
 use crate::finance::{
@@ -51,7 +54,9 @@ use crate::finance::{
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AirlineId, MarketId, RouteId};
+use crate::maintenance::{check_cost_cents, due_check, next_check, start_check};
 use crate::market::{Offer, allocate, average_fare_ratio};
+use crate::operations::{LegStats, simulate_month};
 use crate::report::{AirlineReport, CommandOutcome, MarketReport, RouteReport, SegmentReport, TurnEvent, TurnReport};
 use crate::rng::{Stage, stage_rng};
 use crate::schedule::{Direction, RotationMode, plan_airline, rotation_counts, segment_block_minutes};
@@ -319,6 +324,7 @@ pub(crate) fn run_month(
 
     // Stage 4: fleet changes.
     progress(TurnStage::FleetChanges);
+    let bankrupt: Vec<bool> = world.airlines.iter().map(|a| a.bankrupt).collect();
     for aircraft in &mut world.aircraft {
         match aircraft.status {
             AircraftStatus::OnOrder {
@@ -340,7 +346,36 @@ pub(crate) fn run_month(
                 aircraft.status = AircraftStatus::Active;
                 events.push(TurnEvent::ModificationDone { aircraft: aircraft.id });
             }
+            AircraftStatus::Maintenance { check, return_turn } if return_turn <= turn => {
+                aircraft.status = AircraftStatus::Active;
+                events.push(TurnEvent::CheckDone {
+                    aircraft: aircraft.id,
+                    check,
+                });
+            }
             _ => {}
+        }
+        if aircraft.status == AircraftStatus::Active && !bankrupt[aircraft.airline.index()] {
+            if let Some(check) = due_check(aircraft, turn) {
+                let return_turn = start_check(aircraft, check, turn, &rules.maintenance);
+                let cost = check_cost_cents(data.aircraft_type(aircraft.aircraft_type), check, &rules.maintenance);
+                ledgers[aircraft.airline.index()].checks_cents += cost;
+                events.push(TurnEvent::CheckStarted {
+                    aircraft: aircraft.id,
+                    check,
+                    until: GameDate::from_turn_index(return_turn),
+                    cents: cost,
+                });
+            } else {
+                let (check, start) = next_check(aircraft);
+                if start == turn + rules.maintenance.warning_turns {
+                    events.push(TurnEvent::CheckAnnounced {
+                        aircraft: aircraft.id,
+                        check,
+                        starts: GameDate::from_turn_index(start),
+                    });
+                }
+            }
         }
         if aircraft.is_in_fleet()
             && let Ownership::DryLease { lease_end_turn, .. } = &mut aircraft.ownership
@@ -398,8 +433,8 @@ pub(crate) fn run_month(
                 let block = segment_block_minutes(route, s, aircraft_type, data);
                 let per_departure = seats(aircraft_type, &config.cabin);
                 segment.departures += departures;
-                for c in 0..4 {
-                    segment.seats[c] += per_departure[c] * departures;
+                for (offered, per) in segment.seats.iter_mut().zip(per_departure) {
+                    *offered += per * departures;
                 }
                 segment.block_departure_minutes += u64::from(departures) * u64::from(block);
                 segment.turnaround_departure_minutes +=
@@ -712,8 +747,10 @@ pub(crate) fn run_month(
         }
     }
 
-    // Stage 8: operations (no delays or cancellations yet).
+    // Stage 8: operations.
     progress(TurnStage::Operations);
+    let mut operations_rng = stage_rng(world.seed, date.year, date.month, Stage::Operations);
+    let operations = simulate_month(world, data, days, &mut operations_rng);
 
     // Stage 9: finance.
     progress(TurnStage::Finance);
@@ -770,6 +807,11 @@ pub(crate) fn run_month(
             }
             let seats_total: u32 = segment.seats.iter().sum();
             let boarded_total: u32 = segment.boarded.iter().sum();
+            if let Some(ops) = operations.segments.get(&(route.id, s as u8)) {
+                let ledger = disruption_ledger(ops, segment.departures, seats_total, boarded_total, rules);
+                route_ledgers[route_index].add(&ledger);
+                ledgers[a].add(&ledger);
+            }
             stats[a].departures += segment.departures;
             stats[a].seat_km += u64::from(seats_total) * u64::from(km);
             stats[a].passenger_km += u64::from(boarded_total) * u64::from(km);
@@ -867,7 +909,20 @@ pub(crate) fn run_month(
         let denied_penalty = denied_percent * f64::from(rules.service_score.denied_boarding_penalty_per_percent);
         let age_over = (fleet_age_years[a] - f64::from(rules.service_score.age_penalty_from_years)).max(0.0);
         let age_penalty = age_over * f64::from(rules.service_score.age_penalty_per_year);
-        let penalty = (denied_penalty + age_penalty).round().clamp(0.0, 1000.0);
+        let ops = &operations.airlines[a];
+        let (late_penalty, cancellation_penalty) = if ops.scheduled() > 0 {
+            let rules = &rules.service_score;
+            let on_time_percent = f64::from(ops.on_time_bp()) / 100.0;
+            (
+                (rules.on_time_target_percent - on_time_percent).max(0.0) * f64::from(rules.late_penalty_per_percent),
+                f64::from(ops.cancelled_bp()) / 100.0 * f64::from(rules.cancellation_penalty_per_percent),
+            )
+        } else {
+            (0.0, 0.0)
+        };
+        let penalty = (denied_penalty + age_penalty + late_penalty + cancellation_penalty)
+            .round()
+            .clamp(0.0, 1000.0);
         let score = (preset_score - penalty).round().clamp(0.0, 1000.0) as u16;
         airline.service_penalty = penalty as u16;
         airline.service_score = score;
@@ -939,6 +994,11 @@ pub(crate) fn run_month(
                     .unwrap_or(0) as u32,
                 service_score: airline.service_score,
                 brand_score: airline.brand_score,
+                flights_scheduled: operations.airlines[a].scheduled(),
+                flights_on_time: operations.airlines[a].on_time,
+                flights_cancelled: operations.airlines[a].cancelled,
+                technical_failures: operations.airlines[a].technical_failures,
+                spare_swaps: operations.airlines[a].spare_swaps,
             }
         })
         .collect();
@@ -948,6 +1008,12 @@ pub(crate) fn run_month(
         .enumerate()
         .map(|(route_index, rf)| {
             let route = &world.routes[rf.route.index()];
+            let mut ops = LegStats::default();
+            for s in 0..route.segment_count() {
+                if let Some(stats) = operations.segments.get(&(route.id, s as u8)) {
+                    ops.add(stats);
+                }
+            }
             RouteReport {
                 route: route.id,
                 airline: route.airline,
@@ -985,6 +1051,9 @@ pub(crate) fn run_month(
                     })
                     .collect(),
                 ledger: route_ledgers[route_index],
+                flights_scheduled: ops.scheduled(),
+                flights_on_time: ops.on_time,
+                flights_cancelled: ops.cancelled,
             }
         })
         .collect();
@@ -998,6 +1067,21 @@ pub(crate) fn run_month(
         routes,
         commands: outcomes,
         events,
+    }
+}
+
+/// Delay costs and cancellation compensation of one route segment.
+///
+/// Delay minutes are charged per installed seat of an average departure;
+/// each cancelled leg compensates an average departure's passengers.
+fn disruption_ledger(ops: &LegStats, departures: u32, seats: u32, boarded: u32, rules: &crate::rules::Rules) -> Ledger {
+    let o = &rules.operations;
+    let per_departure = |total: u32| -> f64 { f64::from(total) / f64::from(departures.max(1)) };
+    let delay = ops.excess_delay_minutes as f64 * per_departure(seats) * o.delay_cents_per_seat_minute as f64;
+    let cancellations = f64::from(ops.cancelled) * per_departure(boarded) * o.cancellation_cents_per_passenger as f64;
+    Ledger {
+        disruption_cents: (delay + cancellations).round() as i64,
+        ..Ledger::default()
     }
 }
 

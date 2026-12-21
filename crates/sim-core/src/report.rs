@@ -11,6 +11,7 @@ use crate::calendar::GameDate;
 use crate::command::{Applied, CommandError};
 use crate::finance::Ledger;
 use crate::ids::{AircraftId, AirlineId, AirportId, MarketId, RouteId};
+use crate::maintenance::CheckKind;
 use crate::schedule::Direction;
 
 /// Everything that happened in one simulated month.
@@ -76,6 +77,22 @@ pub struct AirlineReport {
     pub service_score: u16,
     /// Brand score after this month, 0..=1000.
     pub brand_score: u16,
+    /// Legs scheduled this month (flown or cancelled), as simulated in
+    /// stage 8. Absent (0) in reports written before M3.
+    #[serde(default)]
+    pub flights_scheduled: u32,
+    /// Legs that departed at most `on_time_minutes` late.
+    #[serde(default)]
+    pub flights_on_time: u32,
+    /// Legs cancelled.
+    #[serde(default)]
+    pub flights_cancelled: u32,
+    /// Technical failures, covered by a spare aircraft or not.
+    #[serde(default)]
+    pub technical_failures: u32,
+    /// Technical failures a spare aircraft covered.
+    #[serde(default)]
+    pub spare_swaps: u32,
 }
 
 /// Monthly results of one route.
@@ -95,6 +112,16 @@ pub struct RouteReport {
     /// Route revenue and costs, including its block-time share of aircraft
     /// ownership and overhead.
     pub ledger: Ledger,
+    /// Legs scheduled this month (flown or cancelled). Absent (0) in
+    /// reports written before M3.
+    #[serde(default)]
+    pub flights_scheduled: u32,
+    /// Legs that departed at most `on_time_minutes` late.
+    #[serde(default)]
+    pub flights_on_time: u32,
+    /// Legs cancelled.
+    #[serde(default)]
+    pub flights_cancelled: u32,
 }
 
 impl RouteReport {
@@ -225,6 +252,33 @@ pub enum TurnEvent {
     ModificationDone {
         /// The aircraft.
         aircraft: AircraftId,
+    },
+    /// An aircraft's next C or D check is `warning_turns` away.
+    CheckAnnounced {
+        /// The aircraft.
+        aircraft: AircraftId,
+        /// The check.
+        check: CheckKind,
+        /// First month it is in the hangar.
+        starts: GameDate,
+    },
+    /// An aircraft went into the hangar for a C or D check.
+    CheckStarted {
+        /// The aircraft.
+        aircraft: AircraftId,
+        /// The check.
+        check: CheckKind,
+        /// First month it flies again.
+        until: GameDate,
+        /// Cost of the check. Unit: cents.
+        cents: i64,
+    },
+    /// An aircraft came back from a C or D check.
+    CheckDone {
+        /// The aircraft.
+        aircraft: AircraftId,
+        /// The check.
+        check: CheckKind,
     },
     /// A lease reached its end and was extended by the minimum term.
     LeaseExtended {

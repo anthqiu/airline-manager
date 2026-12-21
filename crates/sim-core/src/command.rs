@@ -18,6 +18,7 @@ use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
+use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::world::{Aircraft, AircraftStatus, Ownership, Route, RouteAssignment, RouteClass, ServicePreset, World};
 
@@ -185,6 +186,24 @@ pub enum Command {
         /// The aircraft.
         aircraft: AircraftId,
     },
+    /// Starts an aircraft's next C or D check this turn instead of when it
+    /// is due, for example to take it out in the low season. The aircraft
+    /// is out of service for the check's downtime from this turn on, and
+    /// the check's intervals restart now.
+    StartCheck {
+        /// The aircraft; delivered and not in the hangar.
+        aircraft: AircraftId,
+        /// The check to do now.
+        check: CheckKind,
+    },
+    /// Changes the minutes the planner adds to every minimum turnaround in
+    /// the airline's automatic rotations.
+    SetTurnaroundBuffer {
+        /// The airline.
+        airline: AirlineId,
+        /// Buffer. Unit: minutes, at most the rules' maximum.
+        minutes: u16,
+    },
     /// Borrows money within the airline's credit limit.
     Borrow {
         /// The airline.
@@ -323,6 +342,15 @@ pub enum CommandError {
     /// Only delivered aircraft that are not in the hangar can be modified.
     #[error("aircraft {0:?} cannot be modified now")]
     NotModifiable(AircraftId),
+    /// Only delivered aircraft outside the hangar can start a check.
+    #[error("aircraft {0:?} cannot start a check now")]
+    NotCheckable(AircraftId),
+    /// A turnaround buffer above the rules' maximum.
+    #[error("turnaround buffer must be at most {max_minutes} minutes")]
+    BufferTooLong {
+        /// Largest buffer. Unit: minutes.
+        max_minutes: u16,
+    },
     /// Only leased, delivered aircraft can be returned.
     #[error("aircraft {0:?} is not a delivered leased aircraft")]
     NotReturnable(AircraftId),
@@ -437,6 +465,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::LeaseAircraft { airline, .. }
         | Command::BuyAircraft { airline, .. }
         | Command::SetServiceDefault { airline, .. }
+        | Command::SetTurnaroundBuffer { airline, .. }
         | Command::ModifyConfiguration { airline, .. }
         | Command::Borrow { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
@@ -450,6 +479,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SellAircraft { aircraft }
         | Command::ModifyAircraft { aircraft, .. }
         | Command::SetRotation { aircraft, .. }
+        | Command::StartCheck { aircraft, .. }
         | Command::SetAutoRotation { aircraft } => world.aircraft.get(aircraft.index()).map(|a| a.airline),
     }
 }
@@ -472,7 +502,7 @@ pub fn validate(world: &World, data: &GameData, command: &Command) -> Result<(),
 pub fn apply(world: &mut World, data: &GameData, command: &Command) -> Result<Applied, CommandError> {
     let mut next = world.clone();
     let applied = apply_unchecked(&mut next, data, command)?;
-    check_schedule(&next, data, command)?;
+    check_schedule(world, &next, data, command)?;
     *world = next;
     Ok(applied)
 }
@@ -520,6 +550,14 @@ fn check_offer(data: &GameData, aircraft_type: AircraftTypeId, age_years: u32) -
     } else {
         Err(CommandError::UsedAgeNotOffered { min_years, max_years })
     }
+}
+
+/// First C and D check turns of an aircraft joining the fleet at
+/// `delivery_turn`. A new aircraft starts both intervals on delivery; a used
+/// one is somewhere in them, spread by its ID since its history is unknown.
+fn acquisition_check_turns(id: AircraftId, age_months: u32, delivery_turn: u32, data: &GameData) -> (u32, u32) {
+    let phase = if age_months == 0 { (0, 1) } else { (id.0 % 12, 12) };
+    initial_check_turns(age_months, phase, delivery_turn, &data.rules.maintenance)
 }
 
 /// Turns from signing to delivery: leases arrive after the lease delay, new
@@ -697,8 +735,9 @@ pub fn longest_market_km(data: &GameData, stops: &[AirportId]) -> u32 {
     longest
 }
 
-/// Rejects commands after which the planner cannot fly every round trip.
-fn check_schedule(world: &World, data: &GameData, command: &Command) -> Result<(), CommandError> {
+/// Rejects commands after which the planner leaves out round trips it flew
+/// before: more weekly round trips of some route that fit no rotation.
+fn check_schedule(before: &World, world: &World, data: &GameData, command: &Command) -> Result<(), CommandError> {
     let airline = match command {
         Command::OpenRoute { airline, .. } => *airline,
         Command::SetRouteFleet { route, .. } => world.routes[route.index()].airline,
@@ -708,7 +747,17 @@ fn check_schedule(world: &World, data: &GameData, command: &Command) -> Result<(
         | Command::SetAutoRotation { aircraft } => world.aircraft[aircraft.index()].airline,
         _ => return Ok(()),
     };
-    match plan_airline(world, data, airline).unscheduled.into_iter().next() {
+    let after = plan_airline(world, data, airline).unscheduled;
+    if after.is_empty() {
+        return Ok(());
+    }
+    // Trips already left out before the command (aircraft in the hangar for
+    // a check, say) do not block it; only trips it leaves out do.
+    let earlier = plan_airline(before, data, airline).unscheduled;
+    match after
+        .into_iter()
+        .find(|(route, trips)| *trips > earlier.get(route).copied().unwrap_or(0))
+    {
         Some((route, round_trips)) => Err(CommandError::NotEnoughAircraft { route, round_trips }),
         None => Ok(()),
     }
@@ -855,6 +904,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let age_months = age_years * 12;
             let delivery_turn = world.date.turn_index() + delivery_turns(true, age_years, data);
             let id = AircraftId(world.aircraft.len() as u32);
+            let (next_c_check_turn, next_d_check_turn) = acquisition_check_turns(id, age_months, delivery_turn, data);
             world.aircraft.push(Aircraft {
                 id,
                 airline,
@@ -872,6 +922,8 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 },
                 rotation_mode: RotationMode::Auto,
                 rotation: Vec::new(),
+                next_c_check_turn,
+                next_d_check_turn,
             });
             applied.new_aircraft = Some(id);
             if modification > 0 {
@@ -935,6 +987,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             }
             let delivery_turn = world.date.turn_index() + delivery_turns(false, age_years, data);
             let id = AircraftId(world.aircraft.len() as u32);
+            let (next_c_check_turn, next_d_check_turn) = acquisition_check_turns(id, age_months, delivery_turn, data);
             world.aircraft.push(Aircraft {
                 id,
                 airline,
@@ -951,6 +1004,8 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 },
                 rotation_mode: RotationMode::Auto,
                 rotation: Vec::new(),
+                next_c_check_turn,
+                next_d_check_turn,
             });
             world.airlines[airline.index()].cash_cents -= deposit;
             applied.new_aircraft = Some(id);
@@ -1050,6 +1105,26 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let a = &mut world.aircraft[aircraft.index()];
             a.rotation_mode = RotationMode::Auto;
             a.rotation.clear();
+        }
+        Command::StartCheck { aircraft, check } => {
+            let turn = world.date.turn_index();
+            let a = fleet_aircraft(world, *aircraft)?;
+            if a.status != AircraftStatus::Active || !a.is_available_at(turn) {
+                return Err(CommandError::NotCheckable(*aircraft));
+            }
+            let a = &mut world.aircraft[aircraft.index()];
+            match check {
+                CheckKind::C => a.next_c_check_turn = turn,
+                CheckKind::D => a.next_d_check_turn = turn,
+            }
+        }
+        Command::SetTurnaroundBuffer { airline, minutes } => {
+            active_airline(world, *airline)?;
+            let max_minutes = rules.operations.max_turnaround_buffer_minutes;
+            if *minutes > max_minutes {
+                return Err(CommandError::BufferTooLong { max_minutes });
+            }
+            world.airlines[airline.index()].turnaround_buffer_minutes = *minutes;
         }
         Command::SetServiceDefault {
             airline,

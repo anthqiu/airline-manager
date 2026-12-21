@@ -163,7 +163,8 @@ fn airline_csv(reports: &[TurnReport]) -> String {
          maintenance_cents,service_cents,distribution_cents,compensation_cents,aircraft_rent_cents,\
          depreciation_cents,overhead_cents,marketing_cents,lease_penalty_cents,interest_cents,profit_cents,\
          cash_cents,debt_cents,denied_boardings,active_aircraft,utilization_minutes_per_day,service_score,\
-         brand_score,business_index,fuel_index\n",
+         brand_score,business_index,fuel_index,modification_cents,checks_cents,disruption_cents,\
+         flights_scheduled,flights_on_time,flights_cancelled,technical_failures,spare_swaps\n",
     );
     for r in reports {
         let Some(a) = r.airlines.get(PLAYER.index()) else {
@@ -172,7 +173,7 @@ fn airline_csv(reports: &[TurnReport]) -> String {
         let l = &a.ledger;
         let _ = writeln!(
             out,
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             r.date.year,
             r.date.month,
             a.passengers,
@@ -206,7 +207,15 @@ fn airline_csv(reports: &[TurnReport]) -> String {
             a.service_score,
             a.brand_score,
             r.business_index,
-            r.fuel_index
+            r.fuel_index,
+            l.modification_cents,
+            l.checks_cents,
+            l.disruption_cents,
+            a.flights_scheduled,
+            a.flights_on_time,
+            a.flights_cancelled,
+            a.technical_failures,
+            a.spare_swaps
         );
     }
     out

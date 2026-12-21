@@ -22,6 +22,11 @@ const NET_MARGIN_BP: RangeInclusive<i64> = -500..=1500;
 const FUEL_SHARE_BP: RangeInclusive<i64> = 1500..=3500;
 /// Average block time per aircraft per day. Unit: minutes.
 const UTILIZATION_MINUTES: RangeInclusive<i64> = 360..=720;
+/// Share of scheduled flights that departed on time. Real airlines fly
+/// about 70-85% on time. Unit: basis points.
+const ON_TIME_BP: RangeInclusive<i64> = 7000..=9500;
+/// Share of scheduled flights cancelled. Real airlines cancel 1-3%. Unit: basis points.
+const CANCELLED_BP: RangeInclusive<i64> = 0..=300;
 
 /// One failed check.
 #[derive(Debug)]
@@ -54,6 +59,7 @@ pub fn check_run(reports: &[TurnReport]) -> (Vec<(&'static str, i64)>, Vec<Failu
     let mut fuel = 0i128;
     let mut costs = 0i128;
     let mut utilization = 0i128;
+    let (mut scheduled, mut on_time, mut cancelled) = (0i128, 0i128, 0i128);
     let mut failures = Vec::new();
     for report in reports {
         let Some(a) = report.airlines.get(PLAYER.index()) else {
@@ -66,6 +72,9 @@ pub fn check_run(reports: &[TurnReport]) -> (Vec<(&'static str, i64)>, Vec<Failu
         fuel += i128::from(a.ledger.fuel_cents);
         costs += i128::from(a.ledger.costs());
         utilization += i128::from(a.utilization_minutes_per_day);
+        scheduled += i128::from(a.flights_scheduled);
+        on_time += i128::from(a.flights_on_time);
+        cancelled += i128::from(a.flights_cancelled);
         for (index, outcome) in report.commands.iter().enumerate() {
             if let CommandOutcome::Rejected { error } = outcome {
                 failures.push(Failure {
@@ -93,8 +102,17 @@ pub fn check_run(reports: &[TurnReport]) -> (Vec<(&'static str, i64)>, Vec<Failu
         ("net_margin_bp", ratio_bp(profit, revenue)),
         ("fuel_share_bp", ratio_bp(fuel, costs)),
         ("utilization_minutes_per_day", (utilization / turns) as i64),
+        ("on_time_bp", ratio_bp(on_time, scheduled)),
+        ("cancelled_bp", ratio_bp(cancelled, scheduled)),
     ];
-    let ranges = [&LOAD_FACTOR_BP, &NET_MARGIN_BP, &FUEL_SHARE_BP, &UTILIZATION_MINUTES];
+    let ranges = [
+        &LOAD_FACTOR_BP,
+        &NET_MARGIN_BP,
+        &FUEL_SHARE_BP,
+        &UTILIZATION_MINUTES,
+        &ON_TIME_BP,
+        &CANCELLED_BP,
+    ];
     for ((metric, value), range) in metrics.iter().zip(ranges) {
         if !range.contains(value) {
             failures.push(Failure {
