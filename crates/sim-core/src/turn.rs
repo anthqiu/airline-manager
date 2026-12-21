@@ -1065,3 +1065,24 @@ fn average_fleet_age_years(world: &World) -> Vec<f64> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RULES_TOML: &str = include_str!("../../../data/rules.toml");
+
+    #[test]
+    fn premium_shares_follow_each_class_fare_level() {
+        let rules = crate::rules::Rules::from_toml(RULES_TOML).unwrap_or_else(|e| panic!("{e}"));
+        let usual = [0.05, 0.30, 0.10];
+        assert_eq!(premium_shares(usual, [10000; 3], &rules), usual);
+        let dear = premium_shares(usual, [10000, 13000, 7000], &rules);
+        assert_eq!(dear[0], usual[0]);
+        assert!(dear[1] < usual[1], "dearer business loses passengers");
+        assert!(dear[2] > usual[2], "cheaper premium economy wins passengers");
+        // Shares never leave less than nothing for economy.
+        let crowded = premium_shares([0.4, 0.4, 0.4], [7000; 3], &rules);
+        assert!(crowded.iter().sum::<f64>() <= 1.0 + 1e-12);
+    }
+}

@@ -126,8 +126,14 @@ cruise_kmh = 830.0
 # ---------------------------------------------------------------------------
 [fares]
 # Reference one-way economy fare: base + per_km * distance. Unit: cents, cents per km.
-reference_base_cents = 9500
+reference_base_cents = 11000
 reference_cents_per_km = 9.5
+# Beyond taper_from_km each further km adds tapered_cents_per_km instead
+# (design assumption: long-haul fares grow more slowly with distance, which
+# keeps wide-body long-haul flying from out-earning the rest of the network).
+# Unit: km, cents per km. Range: taper_from_km > 0, 0 < tapered <= reference.
+taper_from_km = 3000
+tapered_cents_per_km = 7.0
 # The player sets a route fare level within this fraction of the suggested fare
 # (the fare level applies to every market of the route). Range: 0.0..=1.0.
 max_adjustment = 0.3
@@ -184,7 +190,7 @@ airport_close_minute = 1380
 # ---------------------------------------------------------------------------
 [costs]
 # Jet fuel price at fuel index 1.0. Unit: cents per kg.
-fuel_cents_per_kg = 120
+fuel_cents_per_kg = 140
 # Share of the fuel burn that follows the load factor: burn per block hour is
 # fuel_kg_per_hour * (1 - share + share * load_factor). A game simplification
 # (real burn varies far less with payload) that ties more of the cost to
@@ -206,7 +212,7 @@ cockpit_cents_per_block_hour = 40000
 # Cabin crew cost per block hour per installed seat. Unit: cents.
 cabin_cents_per_block_hour_per_seat = 100
 # Distribution cost as a fraction of ticket revenue. Range: 0.0..=0.3.
-distribution_share = 0.17
+distribution_share = 0.2
 # Fixed overhead per airline per month. Unit: cents.
 overhead_cents_per_month = 10000000
 # Overhead per aircraft in the fleet per month. Unit: cents.

@@ -237,6 +237,8 @@ pub struct OutsideOptionRules {
 pub struct FareRules {
     pub reference_base_cents: i64,
     pub reference_cents_per_km: f64,
+    pub taper_from_km: f64,
+    pub tapered_cents_per_km: f64,
     pub max_adjustment: f64,
     pub ladder: [f64; 4],
 }
@@ -502,6 +504,13 @@ impl Rules {
             "must be positive and strictly increasing",
         )?;
         check(
+            self.fares.taper_from_km > 0.0
+                && self.fares.tapered_cents_per_km > 0.0
+                && self.fares.tapered_cents_per_km <= self.fares.reference_cents_per_km,
+            "fares.taper_from_km",
+            "taper_from_km must be > 0 and tapered_cents_per_km within 0..=reference_cents_per_km",
+        )?;
+        check(
             (0.0..=1.0).contains(&self.fares.max_adjustment),
             "fares.max_adjustment",
             "must be within 0..=1",
@@ -660,7 +669,9 @@ impl Rules {
         Ok(())
     }
 
-    /// Suggested one-way base fare for a distance, before player adjustment.
+    /// Suggested one-way base fare for a distance, before player adjustment:
+    /// a base, plus a rate per km up to `taper_from_km` and a lower rate per
+    /// km beyond it (long-haul fares grow more slowly with distance).
     ///
     /// # Arguments
     /// * `distance_km` - Great-circle distance between the two airports.
@@ -668,7 +679,10 @@ impl Rules {
     /// # Returns
     /// The reference fare in cents, rounded to whole cents.
     pub fn reference_fare_cents(&self, distance_km: f64) -> i64 {
-        self.fares.reference_base_cents + (self.fares.reference_cents_per_km * distance_km).round() as i64
+        let f = &self.fares;
+        let near = distance_km.min(f.taper_from_km);
+        let far = (distance_km - f.taper_from_km).max(0.0);
+        f.reference_base_cents + (f.reference_cents_per_km * near + f.tapered_cents_per_km * far).round() as i64
     }
 }
 
@@ -682,8 +696,13 @@ mod tests {
     fn base_rules_parse_and_validate() {
         let rules = Rules::from_toml(RULES_TOML).unwrap();
         assert_eq!(rules.fares.ladder.len(), 4);
-        let expected = rules.fares.reference_base_cents + (rules.fares.reference_cents_per_km * 1000.0).round() as i64;
+        let f = &rules.fares;
+        let expected = f.reference_base_cents + (f.reference_cents_per_km * 1000.0).round() as i64;
         assert_eq!(rules.reference_fare_cents(1000.0), expected);
+        // Beyond the taper the fare grows by the lower rate only.
+        let far = f.taper_from_km + 1000.0;
+        let step = rules.reference_fare_cents(far) - rules.reference_fare_cents(f.taper_from_km);
+        assert_eq!(step, (f.tapered_cents_per_km * 1000.0).round() as i64);
     }
 
     #[test]
