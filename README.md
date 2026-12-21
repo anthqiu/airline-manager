@@ -2,9 +2,10 @@
 
 An open-source, single-player, turn-based airline management simulation for desktop.
 
-> **Status:** pre-alpha. Milestone M2 is in progress: the desktop app is a playable prototype. Start a sandbox airline
-> at any airport, open routes on the world map, lease or buy aircraft, set fares, end the month and read the monthly
-> report. Saves are stored in the app data folder.
+> **Status:** pre-alpha (0.3). Milestone M3 is in progress: the desktop app is a playable prototype with AI rival
+> airlines. Start a sandbox airline at any airport or take over a large US East network, open routes on the world map,
+> lease or buy aircraft, set fares and service presets, manage slots and hubs, end the month and read the monthly
+> report. VP automation, the tutorial and events come in later releases. Saves are stored in the app data folder.
 
 ## About the game
 
@@ -15,12 +16,12 @@ An open-source, single-player, turn-based airline management simulation for desk
   - Airports and slots (slot seasons with use-it-or-lose-it rules), bases and hubs
   - Fleet: buy, lease, refit, retire; C/D checks
   - Route planning and network design
-  - Weekly aircraft scheduling and hub banks
-  - Service levels (presets, partly automated)
+  - Weekly aircraft scheduling, connecting passengers at hubs and flight waves (banks)
+  - Service: items (catering, bags, seats, entertainment, Wi-Fi, ground) combined into editable presets
   - Fares and revenue management (fare ladders, seat protection, overbooking)
 - **World:** a global map with real geography. Airlines are fictional; aircraft types are real passenger aircraft with approximate figures. Manufacturer and model names are trademarks of their owners and are used only to identify the aircraft.
 - **Competition:** AI airlines with different strategies (low-cost, full-service, regional).
-- **Automation:** each system can be handed to an AI "VP" so you can focus on what you enjoy.
+- **Automation (planned):** each system can be handed to an AI "VP" so you can focus on what you enjoy.
 - **Modding:** data-only mods (CSV/TOML) for cities, airports, aircraft types, rules and scenarios.
 
 ## Platforms
