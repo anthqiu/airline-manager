@@ -140,6 +140,10 @@ max_adjustment = 0.3
 # Fare ladder: multipliers of the base fare for the four economy buckets
 # (saver, discount, standard, flex). Strictly increasing, all > 0.
 ladder = [0.6, 0.8, 1.0, 1.4]
+# Lowest and highest fare factor of one configuration on a route: its fares
+# as a multiple of the route's fares (Concorde on a route shared with
+# subsonic aircraft, say). Range: 0.1 <= low <= 1.0 <= high <= 5.0.
+aircraft_fare_factor_range = [0.5, 3.0]
 
 [booking]
 # Share of each segment's bookings arriving in each of the four booking periods

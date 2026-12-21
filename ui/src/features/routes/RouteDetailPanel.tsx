@@ -20,6 +20,7 @@ import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { CABIN_CODES, formatSeats } from '../fleet/configLabel';
 import { ServicePresetSelect } from '../service/ServicePresetSelect';
 import { AssignmentEditor } from './AssignmentEditor';
+import { FareGroupTable } from './FareGroupTable';
 
 /** Slider step of the overbooking rate. Unit: basis points. */
 const OVERBOOKING_STEP_BP = 50;
@@ -67,6 +68,8 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
       : detail.row.assignments.map((a) => ({
           config: a.config.config,
           weeklyRoundTrips: a.weeklyRoundTrips,
+          ...(a.seasonal ? { seasonal: a.seasonal } : {}),
+          ...(a.fareFactorBp !== null ? { fareFactorBp: a.fareFactorBp } : {}),
         }));
   const underScheduled = detail.row.assignments.filter(
     (a) => a.scheduledRoundTrips < a.weeklyRoundTrips,
@@ -171,6 +174,7 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
             options={detail.configOptions}
             value={assignments}
             onChange={(value) => setDraft({ type: 'set_route_fleet', route, assignments: value })}
+            fareFactorBandBp={detail.fareFactorBandBp}
           />
           {underScheduled.length > 0 && !draft && (
             <span className="tone-warning">
@@ -255,6 +259,12 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
 
       <h3>{t('ticketSales')}</h3>
       <TicketSalesTable rows={detail.ticketSales} />
+      {detail.fareGroups.length > 0 && (
+        <>
+          <h3>{t('fareGroups.title')}</h3>
+          <FareGroupTable groups={detail.fareGroups} />
+        </>
+      )}
 
       <h3>{t('markets.title')}</h3>
       {!detail.hasIntel && <p className="hint">{t('markets.intelHint')}</p>}

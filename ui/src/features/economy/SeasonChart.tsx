@@ -34,7 +34,16 @@ export function SeasonChart({ curves, label, height = 200 }: SeasonChartProps) {
       (value) => value.toFixed(2),
     );
     // Factors sit around 1.0; an axis from zero would flatten the curves.
-    return { ...base, yAxis: { ...(base.yAxis as object), scale: true } };
+    return {
+      ...base,
+      grid: { ...(base.grid as object), top: 52 },
+      yAxis: {
+        ...(base.yAxis as object),
+        scale: true,
+        name: t('seasonAxis'),
+        nameTextStyle: { align: 'left' },
+      },
+    };
   }, [curves, t]);
   return <EChart option={option} label={label} height={height} />;
 }

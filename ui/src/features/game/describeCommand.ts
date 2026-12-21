@@ -183,12 +183,15 @@ export function describeCommand(
   }
 }
 
-/** "A20N 7×, B789 3×": the types and weekly round trips of route assignments. */
+/**
+ * "A20N 7×, CONC 7× 200%": the types, weekly round trips (summer/winter for
+ * a seasonal schedule) and any fare factor of route assignments.
+ */
 function describeAssignments(assignments: RouteAssignment[], labels: CommandLabels): string {
   return assignments
     .map(
       (a) =>
-        `${labels.aircraftType(a.config.aircraftType)} ${a.seasonal ? `${a.seasonal.summer}/${a.seasonal.winter}` : a.weeklyRoundTrips}×`,
+        `${labels.aircraftType(a.config.aircraftType)} ${a.seasonal ? `${a.seasonal.summer}/${a.seasonal.winter}` : a.weeklyRoundTrips}×${a.fareFactorBp !== undefined ? ` ${a.fareFactorBp / 100}%` : ''}`,
     )
     .join(', ');
 }

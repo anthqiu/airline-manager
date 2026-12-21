@@ -3,6 +3,7 @@ import type { ConfigOption } from "./ConfigOption";
 import type { DemandOutlookMonth } from "./DemandOutlookMonth";
 import type { DemandSeason } from "./DemandSeason";
 import type { DiscountMode } from "./DiscountMode";
+import type { FareGroupReport } from "./FareGroupReport";
 import type { RouteMarket } from "./RouteMarket";
 import type { RouteMonth } from "./RouteMonth";
 import type { RouteRow } from "./RouteRow";
@@ -65,6 +66,15 @@ discountShareBp: number,
  * route has flown).
  */
 ticketSales: Array<TicketSales>, 
+/**
+ * Last month's results of each fare factor, when its configurations
+ * sell at different factors (empty otherwise).
+ */
+fareGroups: Array<FareGroupReport>, 
+/**
+ * Lowest and highest fare factor of a configuration. Unit: basis points.
+ */
+fareFactorBandBp: [number, number], 
 /**
  * Overbooking rate. Unit: basis points.
  */

@@ -53,6 +53,7 @@ fn a_loaded_game_plays_on_identically() {
         config: route.assignments[0].config,
         weekly_round_trips: 3,
         seasonal: None,
+        fare_factor_bp: None,
     }];
     let route = route.id;
     session

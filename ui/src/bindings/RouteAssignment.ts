@@ -19,4 +19,11 @@ weeklyRoundTrips: number,
  * A different frequency for summer and winter, if any. Absent (and
  * omitted from the encoding) for a year-round schedule.
  */
-seasonal?: SeasonalTrips, };
+seasonal?: SeasonalTrips, 
+/**
+ * Fares on this configuration's flights as a share of the route's
+ * fares, in every cabin; absent means 10000 (the route's fares). Lets
+ * a faster aircraft (Concorde) sell dearer on a route it shares.
+ * Unit: basis points. Range: `fares.aircraft_fare_factor_range`.
+ */
+fareFactorBp?: number, };

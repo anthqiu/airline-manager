@@ -87,6 +87,7 @@ fn undo_and_redo_rebuild_the_preview() {
                     config,
                     weekly_round_trips: 1,
                     seasonal: None,
+                    fare_factor_bp: None,
                 }],
             },
         )
@@ -564,6 +565,7 @@ fn queries_describe_a_new_network() {
                     config,
                     weekly_round_trips: 14,
                     seasonal: None,
+                    fare_factor_bp: None,
                 }],
                 fare_levels_bp: None,
                 service_preset: None,
@@ -584,6 +586,7 @@ fn queries_describe_a_new_network() {
                     config,
                     weekly_round_trips: 14,
                     seasonal: None,
+                    fare_factor_bp: None,
                 }],
                 fare_levels_bp: None,
                 service_preset: None,

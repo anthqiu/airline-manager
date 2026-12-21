@@ -77,7 +77,9 @@
     "seasonTrips": {
       "summer": "Round trips per week, summer season",
       "winter": "Round trips per week, winter season"
-    }
+    },
+    "fareFactor": "Fares on this aircraft (% of the route fares)",
+    "fareFactorHint": "Lets a faster or better aircraft sell dearer on a route it shares: Concorde at 200%, say. Business travellers pay more to save time; leisure travellers mostly pick the cheaper flights."
   },
   "onTime": "On time",
   "onTimeValue_other": "{{rate}}, {{count}} cancelled",
@@ -102,5 +104,14 @@
       "manual": "The share of seats the cheap buckets may sell: economy saver and discount, and the discount fare of business and premium economy. The rest is kept for late, higher fares.",
       "seasonal": "Pick a share for low, mid and peak months; the month is judged by the demand factor."
     }
+  },
+  "fareGroups": {
+    "title": "Sales by fare factor (last month)",
+    "factor": "Fare factor",
+    "departures": "Departures",
+    "seats": "Seats",
+    "boarded": "Passengers",
+    "loadFactor": "Load factor",
+    "revenue": "Ticket revenue"
   }
 }

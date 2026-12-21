@@ -125,7 +125,10 @@ export function AirportPanel({ airport, onRouteClick, onPlanFrom, onClose }: Air
         <SeasonChart
           curves={[
             { name: t('economy:curve.business'), factors: d.city.businessSeason },
-            { name: t(`economy:curve.${d.city.seasonCurve}`), factors: d.city.leisureSeason },
+            {
+              name: t('economy:leisureCurve', { curve: t(`economy:curve.${d.city.seasonCurve}`) }),
+              factors: d.city.leisureSeason,
+            },
           ]}
           label={t('airport.seasonChart')}
           height={160}
