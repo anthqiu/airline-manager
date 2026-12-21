@@ -186,6 +186,81 @@ airport_open_minute = 360
 airport_close_minute = 1380
 
 # ---------------------------------------------------------------------------
+# Operations: delays, technical failures and cancellations (turn stage 8).
+# Every leg flown this month is simulated in order along its aircraft's
+# rotation: a leg's delay is what the previous leg's delay leaves after the
+# slack in the schedule, plus its own primary delay. See
+# crates/sim-core/src/operations.rs. All values are design assumptions.
+# ---------------------------------------------------------------------------
+[operations]
+# Chance that a departure gets a primary delay (weather, air traffic control,
+# ground handling) at an uncongested airport. Range: 0.0..=1.0.
+primary_delay_probability = 0.18
+# Primary delays are log-normal: median and log standard deviation.
+# Unit: minutes; sigma is unitless. Range: median > 0, sigma 0.0..=3.0.
+primary_delay_median_minutes = 16.0
+primary_delay_sigma = 0.8
+# Multiplier of primary_delay_probability at the departure airport by map
+# tier: world top, world major, other. The product with
+# primary_delay_probability must stay <= 1. Range: 0.0..=5.0.
+congestion_multiplier = [1.5, 1.2, 1.0]
+# Chance that a departure has a technical failure, for a new aircraft and
+# added per year of age. Range: 0.0..=0.1 and 0.0..=0.01.
+technical_failure_probability = 0.002
+technical_failure_per_year = 0.0002
+# Delay of a technical failure when no spare aircraft of the type can take
+# over. Unit: minutes.
+technical_failure_delay_minutes = 300
+# Delay when a spare aircraft takes over the flight. Unit: minutes.
+spare_swap_delay_minutes = 60
+# Technical failures one spare aircraft (an aircraft of the airline that can
+# fly but has no legs this month) can cover per month. Range: 0..=31.
+spare_swaps_per_month = 4
+# A flight arriving at most this late counts as on time. Unit: minutes.
+on_time_minutes = 15
+# Schedule padding in block times: a late flight wins back up to this much in
+# the air, so its arrival delay is its departure delay minus this. Unit:
+# minutes. Range: 0..=60.
+en_route_recovery_minutes = 10
+# A flight is cancelled when its departure delay reaches this, or when it
+# would land in the arrival airport's curfew. Its passengers are rebooked
+# and compensated; the aircraft's day goes on without the delay. Unit:
+# minutes; must be above on_time_minutes.
+cancel_after_minutes = 240
+# Cost of each minute of departure delay beyond on_time_minutes (crew
+# overtime, passenger care, knock-on handling), per installed seat.
+# Unit: cents per seat-minute.
+delay_cents_per_seat_minute = 25
+# Compensation, care and rebooking per passenger of a cancelled flight.
+# Unit: cents.
+cancellation_cents_per_passenger = 30000
+# Largest turnaround buffer an airline can ask the planner to add on top of
+# each type's minimum turnaround. Unit: minutes. Range: 0..=240.
+max_turnaround_buffer_minutes = 90
+
+# ---------------------------------------------------------------------------
+# Heavy maintenance (gameplay design doc, "Fleet management"). Line
+# maintenance and A checks are part of each type's maintenance cost per
+# block hour; C and D checks take the aircraft out of service for whole
+# turns. A D check includes a C check and restarts both intervals.
+# ---------------------------------------------------------------------------
+[maintenance]
+# Turns between C checks. Range: 1..=120.
+c_check_interval_turns = 24
+# Turns in the hangar for a C check. Range: 1..=12, below the interval.
+c_check_downtime_turns = 1
+# Cost of a C check as a share of the type's list price. Range: 0.0..=0.2.
+c_check_cost_share = 0.004
+# Turns between D checks. Range: above c_check_interval_turns, up to 240.
+d_check_interval_turns = 96
+# Turns in the hangar for a D check. Range: 1..=12.
+d_check_downtime_turns = 5
+# Cost of a D check as a share of the type's list price. Range: 0.0..=0.2.
+d_check_cost_share = 0.025
+# A check is announced this many turns before it starts. Range: 0..=12.
+warning_turns = 3
+
+# ---------------------------------------------------------------------------
 # Costs.
 # ---------------------------------------------------------------------------
 [costs]
@@ -255,6 +330,13 @@ denied_boarding_penalty_per_percent = 40
 age_penalty_from_years = 10
 # Score lost per year of average fleet age above age_penalty_from_years. Unit: per mille.
 age_penalty_per_year = 10
+# Share of flights the airline is expected to fly on time; each percentage
+# point below it costs late_penalty_per_percent. Unit: percent. Range: 0..=100.
+on_time_target_percent = 85.0
+# Score lost per percentage point of on-time flights below the target. Unit: per mille.
+late_penalty_per_percent = 4
+# Score lost per 1% of flights cancelled. Unit: per mille.
+cancellation_penalty_per_percent = 10
 # Number of months averaged into the brand score. Range: 1..=60.
 brand_window_months = 12
 

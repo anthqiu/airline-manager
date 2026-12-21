@@ -34,5 +34,9 @@
     "regional": "区域支线",
     "continental": "洲内干线",
     "long_haul": "远程航线"
+  },
+  "check": {
+    "c": "C 检",
+    "d": "D 检"
   }
 }

@@ -15,6 +15,7 @@ use crate::finance::{
     residual_value_cents, sales_ledger,
 };
 use crate::game_data::GameData;
+use crate::maintenance::{CheckKind, check_cost_cents};
 use crate::rules::Rules;
 use crate::scenario::{Scenario, ScenarioError, ScenarioOwnership};
 use crate::schedule::{block_minutes, weekly_round_trip_capacity};
@@ -111,14 +112,20 @@ pub fn round_trips_per_week(aircraft_type: &AircraftType, stage_km: u32, rules: 
 ///
 /// # Returns
 /// The airline's ledger for a 30.4-day month, including overhead for the
-/// whole fleet, rent or depreciation, and no interest or marketing.
+/// whole fleet, rent or depreciation, C and D checks spread over their
+/// intervals, and no interest, marketing or delay costs. Aircraft fly the
+/// share of months they are not in the hangar for a check.
 pub fn fleet_month(fleet: &[FleetEntry<'_>], load_factor: f64, yield_share: f64, rules: &Rules) -> Ledger {
     let weeks_per_month = 365.0 / 12.0 / 7.0;
+    let m = &rules.maintenance;
+    let availability = 1.0
+        - f64::from(m.c_check_downtime_turns) / f64::from(m.c_check_interval_turns)
+        - f64::from(m.d_check_downtime_turns) / f64::from(m.d_check_interval_turns);
     let mut ledger = Ledger::default();
     let mut families: Vec<&str> = Vec::new();
     for entry in fleet {
         let t = entry.aircraft_type;
-        let trips = f64::from(round_trips_per_week(t, entry.stage_km, rules)) * weeks_per_month;
+        let trips = f64::from(round_trips_per_week(t, entry.stage_km, rules)) * weeks_per_month * availability;
         let departures = (trips * 2.0).round() as u32 * entry.count;
         let seats = seats(t, &entry.cabin);
         let boarded = seats.map(|s| (f64::from(departures) * f64::from(s) * load_factor).round() as u32);
@@ -149,6 +156,9 @@ pub fn fleet_month(fleet: &[FleetEntry<'_>], load_factor: f64, yield_share: f64,
         ));
         let count = i64::from(entry.count);
         ledger.overhead_cents += rules.costs.overhead_cents_per_aircraft * count;
+        let checks = check_cost_cents(t, CheckKind::C, m) as f64 / f64::from(m.c_check_interval_turns)
+            + check_cost_cents(t, CheckKind::D, m) as f64 / f64::from(m.d_check_interval_turns);
+        ledger.checks_cents += checks.round() as i64 * count;
         match entry.holding {
             Holding::Leased => {
                 ledger.aircraft_rent_cents += lease_rent_at_age_cents(t, entry.age_months, rules) * count

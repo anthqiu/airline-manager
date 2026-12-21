@@ -13,6 +13,7 @@ use crate::calendar::GameDate;
 use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
+use crate::maintenance::CheckKind;
 use crate::rules::{RouteClassRules, ServicePresetRules, ServicePresets};
 use crate::schedule::{Direction, RotationLeg, RotationMode};
 
@@ -136,6 +137,11 @@ pub struct Airline {
     /// from every route's preset score. Unit: per mille.
     #[serde(default)]
     pub service_penalty: u16,
+    /// Minutes the planner adds to each type's minimum turnaround when it
+    /// builds the airline's automatic rotations: fewer trips fit, but delays
+    /// spread less. At most `[operations] max_turnaround_buffer_minutes`.
+    #[serde(default)]
+    pub turnaround_buffer_minutes: u16,
     /// Last month's service score (passenger-weighted over routes, after the
     /// penalty), 0..=1000 (per mille).
     pub service_score: u16,
@@ -202,6 +208,13 @@ pub enum AircraftStatus {
         /// Turn index in which the aircraft flies again.
         return_turn: u32,
     },
+    /// In the fleet but in the hangar for a C or D check.
+    Maintenance {
+        /// The check.
+        check: CheckKind,
+        /// Turn index in which the aircraft flies again.
+        return_turn: u32,
+    },
     /// Returned to the lessor or sold; kept only so IDs stay dense.
     Gone,
 }
@@ -235,17 +248,32 @@ pub struct Aircraft {
     /// Weekly rotation, sorted by departure time. Empty when the aircraft
     /// does not fly (no routes for its type, or not yet delivered).
     pub rotation: Vec<RotationLeg>,
+    /// Turn index in which the next C check starts; the aircraft cannot fly
+    /// from then until the check is done. See [`crate::maintenance`].
+    /// [`UNSCHEDULED`](crate::maintenance::UNSCHEDULED) in saves written
+    /// before checks existed, until the game is restored.
+    #[serde(default = "crate::maintenance::unscheduled")]
+    pub next_c_check_turn: u32,
+    /// Turn index in which the next D check starts.
+    #[serde(default = "crate::maintenance::unscheduled")]
+    pub next_d_check_turn: u32,
 }
 
 impl Aircraft {
     /// Whether the aircraft can fly in the month with this turn index.
+    ///
+    /// An aircraft whose next check starts at or before `turn` cannot fly:
+    /// stage 4 of that turn moves it into the hangar.
     pub fn is_available_at(&self, turn: u32) -> bool {
-        match self.status {
+        let ready = match self.status {
             AircraftStatus::Active => true,
             AircraftStatus::OnOrder { delivery_turn, .. } => delivery_turn <= turn,
-            AircraftStatus::Modification { return_turn } => return_turn <= turn,
+            AircraftStatus::Modification { return_turn } | AircraftStatus::Maintenance { return_turn, .. } => {
+                return_turn <= turn
+            }
             AircraftStatus::Gone => false,
-        }
+        };
+        ready && self.next_c_check_turn.min(self.next_d_check_turn) > turn
     }
 
     /// Whether the aircraft has been delivered and not left the fleet: it
@@ -253,7 +281,7 @@ impl Aircraft {
     pub fn is_in_fleet(&self) -> bool {
         matches!(
             self.status,
-            AircraftStatus::Active | AircraftStatus::Modification { .. }
+            AircraftStatus::Active | AircraftStatus::Modification { .. } | AircraftStatus::Maintenance { .. }
         )
     }
 

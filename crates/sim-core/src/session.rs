@@ -24,6 +24,7 @@ use crate::command::{Applied, Charge, Command, CommandError, acting_airline, app
 use crate::estimate::{ChangeEstimate, estimate_change};
 use crate::game_data::GameData;
 use crate::ids::{AirlineId, RouteId};
+use crate::maintenance::schedule_unknown_checks;
 use crate::report::TurnReport;
 use crate::turn::{TurnStage, advance_month_with_progress};
 use crate::world::World;
@@ -87,7 +88,9 @@ impl Session {
     /// Restores a session with queued commands, for example from a save.
     ///
     /// Commands are queued again in order; one that no longer applies is
-    /// dropped (the real turn would reject it anyway).
+    /// dropped (the real turn would reject it anyway). Aircraft from saves
+    /// written before C and D checks existed get their checks scheduled
+    /// ([`schedule_unknown_checks`]).
     ///
     /// # Returns
     /// The session and the number of commands that were dropped.
@@ -98,6 +101,8 @@ impl Session {
         pending: &[Command],
         data: &GameData,
     ) -> (Session, usize) {
+        let mut world = world;
+        schedule_unknown_checks(&mut world, &data.rules.maintenance);
         let mut session = Session::new(world, player, reports);
         let dropped = pending
             .iter()

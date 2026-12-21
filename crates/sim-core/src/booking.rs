@@ -255,8 +255,7 @@ fn settle_with(
     out.denied = out.denied.max(shows.saturating_sub(capacity));
     out.boarded = shows - out.denied;
 
-    for bucket in 0..4 {
-        let fare = fares_cents[bucket];
+    for (bucket, &fare) in fares_cents.iter().enumerate() {
         out.ticket_revenue_cents += i64::from(out.sold[bucket]) * fare;
         if rules.refundable[bucket] {
             out.ticket_revenue_cents -= i64::from(out.no_shows[bucket]) * fare;

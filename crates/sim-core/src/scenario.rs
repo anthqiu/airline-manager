@@ -19,6 +19,7 @@ use crate::error::DataError;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use crate::maintenance::initial_check_turns;
 use crate::rules::Rules;
 use crate::schedule::RotationMode;
 use crate::world::{
@@ -72,6 +73,10 @@ pub struct ScenarioAirline {
     pub debt_cents: i64,
     /// Service preset of new routes by route class.
     pub service_defaults: ServiceDefaults,
+    /// Minutes added to every minimum turnaround by the planner. Unit:
+    /// minutes. Optional; 0 when absent.
+    #[serde(default)]
+    pub turnaround_buffer_minutes: u16,
 }
 
 /// Starting ownership of a fleet entry.
@@ -381,6 +386,7 @@ impl Scenario {
                 cash_cents: self.airline.cash_cents,
                 debt_cents: self.airline.debt_cents,
                 service_defaults: defaults,
+                turnaround_buffer_minutes: self.airline.turnaround_buffer_minutes,
                 service_penalty: 0,
                 service_score: score,
                 brand_score: score,
@@ -404,8 +410,17 @@ impl Scenario {
                     lease_end_turn: entry.lease_turns_remaining.max(1) - 1,
                 },
             };
-            for _ in 0..entry.count {
+            for index in 0..entry.count {
                 let id = AircraftId(world.aircraft.len() as u32);
+                // Aircraft of one entry share an age; spreading them over the
+                // check intervals keeps them from all going into the hangar
+                // in the same month.
+                let (next_c_check_turn, next_d_check_turn) = initial_check_turns(
+                    entry.age_months,
+                    (index, entry.count),
+                    world.date.turn_index(),
+                    &rules.maintenance,
+                );
                 world.aircraft.push(Aircraft {
                     id,
                     airline: PLAYER,
@@ -417,6 +432,8 @@ impl Scenario {
                     rotation: Vec::new(),
                     cabin,
                     retrofits: Retrofits::default(),
+                    next_c_check_turn,
+                    next_d_check_turn,
                 });
             }
         }

@@ -85,7 +85,7 @@ be bought or leased new; every type can be had used within its age range, capped
 | `mtow_kg` | integer | kg, > 0 | Maximum take-off weight (landing and navigation fees) |
 | `min_runway_m` | integer | m | Shortest usable runway (not checked yet: there is no runway data) |
 | `min_turnaround_minutes` | integer | minutes | Shortest turnaround |
-| `maintenance_cents_per_block_hour` | integer | cents | Maintenance cost per block hour |
+| `maintenance_cents_per_block_hour` | integer | cents | Line maintenance and A checks per block hour; C and D checks are charged separately (`[maintenance]` in `rules.toml`) |
 | `list_price_cents` | integer | cents, > 0 | New-aircraft price |
 | `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent of a new aircraft |
 | `in_production` | bool | `true` / `false` | Whether new aircraft can be leased or bought (the 747-8, A380 and Concorde count as built) |

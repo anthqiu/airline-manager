@@ -172,7 +172,7 @@ pub fn utc_offset_minutes(airport: &Airport) -> i32 {
 }
 
 /// Whether an airport is open at a moment, by its local time of day.
-fn is_open(utc_minute: i32, offset: i32, ops: &OpsRules) -> bool {
+pub(crate) fn is_open(utc_minute: i32, offset: i32, ops: &OpsRules) -> bool {
     let local = (utc_minute + offset).rem_euclid(MINUTES_PER_DAY);
     let (open, close) = (ops.airport_open_minute as i32, ops.airport_close_minute as i32);
     open <= local && local <= close
@@ -542,6 +542,7 @@ fn place_tasks(
     trips: &[Trip],
     tasks: &mut [Task],
     aircraft_type: &AircraftType,
+    buffer_minutes: u16,
     ops: &OpsRules,
 ) -> Vec<u32> {
     tasks.sort_by(|a, b| {
@@ -551,7 +552,7 @@ fn place_tasks(
             .then(trips[a.trip].route.cmp(&trips[b.trip].route))
             .then(a.trip.cmp(&b.trip))
     });
-    let turnaround = aircraft_type.min_turnaround_minutes as i32;
+    let turnaround = aircraft_type.min_turnaround_minutes as i32 + i32::from(buffer_minutes);
     let mut unscheduled = vec![0; trips.len()];
     for task in tasks.iter() {
         let trip = &trips[task.trip];
@@ -604,6 +605,11 @@ fn place_tasks(
     unscheduled
 }
 
+/// The airline's turnaround buffer, 0 for an unknown airline.
+fn airline_buffer(world: &World, airline: AirlineId) -> u16 {
+    world.airline(airline).map_or(0, |a| a.turnaround_buffer_minutes)
+}
+
 /// Plans the weekly rotations of an airline's automatic aircraft.
 ///
 /// For each configuration, every open route it flies needs its weekly round
@@ -621,10 +627,18 @@ fn place_tasks(
 /// visited in a fixed order.
 pub fn plan_airline(world: &World, data: &GameData, airline: AirlineId) -> AirlinePlan {
     let ops = &data.rules.ops;
+    let buffer = airline_buffer(world, airline);
     let mut plan = AirlinePlan::default();
     for (config, mut work) in airline_workload(world, data, airline) {
         let aircraft_type = data.aircraft_type(config.aircraft_type);
-        let unscheduled = place_tasks(&mut work.fleet, &work.trips, &mut work.tasks, aircraft_type, ops);
+        let unscheduled = place_tasks(
+            &mut work.fleet,
+            &work.trips,
+            &mut work.tasks,
+            aircraft_type,
+            buffer,
+            ops,
+        );
         for (trip, count) in work.trips.iter().zip(unscheduled) {
             if let (Some(route), true) = (trip.route, count > 0) {
                 *plan.unscheduled.entry(route).or_default() += count;
@@ -671,11 +685,12 @@ pub fn spare_round_trips(
         return vec![0; configs.len()];
     }
     let mut workload = airline_workload(world, data, airline);
+    let buffer = airline_buffer(world, airline);
     configs
         .iter()
         .map(|&(config, limit)| match workload.remove(&config) {
             Some(work) if !work.fleet.is_empty() && limit > 0 => {
-                spare_for_config(work, data, config, stops, leg_km, limit)
+                spare_for_config(work, data, config, buffer, stops, leg_km, limit)
             }
             _ => 0,
         })
@@ -687,6 +702,7 @@ fn spare_for_config(
     work: ConfigWorkload,
     data: &GameData,
     config: AircraftConfig,
+    buffer: u16,
     stops: &[AirportId],
     leg_km: &[u32],
     limit: u32,
@@ -713,7 +729,7 @@ fn spare_for_config(
             .copied()
             .chain(spread_tasks(probe, extra, duration))
             .collect();
-        place_tasks(&mut fleet, &trips, &mut tasks, aircraft_type, ops)
+        place_tasks(&mut fleet, &trips, &mut tasks, aircraft_type, buffer, ops)
             .iter()
             .sum()
     };

@@ -36,7 +36,10 @@
     "marketing_cents": "Marketing",
     "lease_penalty_cents": "Lease penalties",
     "interest_cents": "Interest",
-    "aircraft_sale_loss_cents": "Loss on aircraft sales"
+    "aircraft_sale_loss_cents": "Loss on aircraft sales",
+    "modification_cents": "Refits and retrofits",
+    "checks_cents": "C and D checks",
+    "disruption_cents": "Delays and cancellations"
   },
   "cashMovements": "Other cash movements",
   "netBorrowing": "Net borrowing",
@@ -58,6 +61,11 @@
     "negative_cash_one": "Cash has been negative for {{count}} month.",
     "negative_cash_other": "Cash has been negative for {{count}} months.",
     "bankrupt": "The airline went bankrupt.",
-    "modification_done": "Aircraft #{{aircraft}} is back from the hangar with its new cabin or retrofits."
-  }
+    "modification_done": "Aircraft #{{aircraft}} is back from the hangar with its new cabin or retrofits.",
+    "check_announced": "#{{aircraft}} goes into its {{check}} check in {{date}}.",
+    "check_started": "#{{aircraft}} is in its {{check}} check until {{date}} ({{amount}}).",
+    "check_done": "#{{aircraft}} is back from its {{check}} check."
+  },
+  "onTime": "On time",
+  "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures"
 }

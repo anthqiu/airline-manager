@@ -138,6 +138,13 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
           </dd>
           <dt>{t('deniedBoardings')}</dt>
           <dd>{formatCount(last.deniedBoardings, locale)}</dd>
+          <dt>{t('onTime')}</dt>
+          <dd>
+            {t('onTimeValue', {
+              rate: formatPercentBp(last.onTimeBp, locale),
+              count: last.cancelledFlights,
+            })}
+          </dd>
           <dt>{t('columns.profit')}</dt>
           <dd className={last.outlook.profitCents < 0 ? 'tone-negative' : undefined}>
             {formatMoney(last.outlook.profitCents, locale)}

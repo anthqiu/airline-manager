@@ -80,4 +80,13 @@ aircraft_sale_loss_cents: number,
 /**
  * Cabin refits and retrofits paid this period.
  */
-modification_cents: number, };
+modification_cents: number, 
+/**
+ * C and D checks started this period. Absent in reports written before M3.
+ */
+checks_cents: number, 
+/**
+ * Delay costs and compensation for cancelled flights. Absent in reports
+ * written before M3.
+ */
+disruption_cents: number, };

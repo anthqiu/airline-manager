@@ -27,6 +27,8 @@ pub enum Stage {
     Demand = 6,
     /// Share allocation and booking simulation (stage 7).
     Booking = 7,
+    /// Delays, technical failures and cancellations (stage 8).
+    Operations = 8,
 }
 
 /// Creates the random stream for one stage of one month.

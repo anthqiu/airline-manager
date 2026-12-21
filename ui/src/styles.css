@@ -288,6 +288,13 @@ button.danger {
   justify-content: space-between;
 }
 
+.schedule-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
 .callout {
   padding: 8px 12px;
   margin-bottom: 12px;

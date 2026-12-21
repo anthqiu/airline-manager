@@ -34,4 +34,12 @@ deniedBoardings: number,
 /**
  * Average ticket revenue per passenger. Unit: cents.
  */
-averageFareCents: number, };
+averageFareCents: number, 
+/**
+ * Share of the route's flights that departed on time. Unit: basis points.
+ */
+onTimeBp: number, 
+/**
+ * Flights cancelled.
+ */
+cancelledFlights: number, };

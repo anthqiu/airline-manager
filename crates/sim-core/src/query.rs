@@ -31,6 +31,7 @@ use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
 use crate::importance::AirportTier;
+use crate::maintenance::{CheckKind, due_check, next_check, start_check};
 use crate::report::{TurnEvent, TurnReport};
 use crate::schedule::{
     Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
@@ -235,6 +236,14 @@ pub struct FleetTerms {
     pub early_return_penalty_bp: u32,
     /// Retrofit effects.
     pub retrofits: RetrofitTerms,
+    /// Turns between C checks.
+    pub c_check_interval_turns: u32,
+    /// Turns an aircraft spends in a C check.
+    pub c_check_downtime_turns: u32,
+    /// Turns between D checks.
+    pub d_check_interval_turns: u32,
+    /// Turns an aircraft spends in a D check.
+    pub d_check_downtime_turns: u32,
 }
 
 /// Aircraft types and contract terms.
@@ -351,6 +360,10 @@ pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults) -> Aircraft
                 wifi_monthly_cents: r.wifi.monthly_cents,
                 wifi_quality_bp: to_bp(r.wifi.quality_bonus),
             },
+            c_check_interval_turns: data.rules.maintenance.c_check_interval_turns,
+            c_check_downtime_turns: data.rules.maintenance.c_check_downtime_turns,
+            d_check_interval_turns: data.rules.maintenance.d_check_interval_turns,
+            d_check_downtime_turns: data.rules.maintenance.d_check_downtime_turns,
         },
     }
 }
@@ -524,6 +537,13 @@ pub struct CompanyOverview {
     pub active_aircraft: u32,
     /// Aircraft ordered or leased but not yet delivered.
     pub aircraft_on_order: u32,
+    /// Delivered aircraft that cannot fly this month: in the hangar for a
+    /// check, a cabin refit or a retrofit.
+    pub aircraft_in_hangar: u32,
+    /// Minutes the planner adds to every minimum turnaround.
+    pub turnaround_buffer_minutes: u16,
+    /// Largest turnaround buffer allowed. Unit: minutes.
+    pub max_turnaround_buffer_minutes: u16,
     /// Consecutive months that ended with negative cash.
     pub negative_cash_turns: u8,
     /// Months with negative cash that lead to bankruptcy (if enabled).
@@ -550,12 +570,13 @@ pub fn company_overview(
     let a = world.airline(airline)?;
     let turn = world.date.turn_index();
     let fleet = world.aircraft.iter().filter(|x| x.airline == airline);
-    let (mut active, mut on_order) = (0, 0);
+    let (mut active, mut on_order, mut in_hangar) = (0, 0, 0);
     for aircraft in fleet {
         match aircraft.status {
             AircraftStatus::Gone => {}
             _ if aircraft.is_available_at(turn) => active += 1,
-            _ => on_order += 1,
+            AircraftStatus::OnOrder { delivery_turn, .. } if delivery_turn > turn => on_order += 1,
+            _ => in_hangar += 1,
         }
     }
     Some(CompanyOverview {
@@ -576,6 +597,9 @@ pub fn company_overview(
         open_routes: world.open_routes(airline).count() as u32,
         active_aircraft: active,
         aircraft_on_order: on_order,
+        aircraft_in_hangar: in_hangar,
+        turnaround_buffer_minutes: a.turnaround_buffer_minutes,
+        max_turnaround_buffer_minutes: data.rules.operations.max_turnaround_buffer_minutes,
         negative_cash_turns: a.negative_cash_turns,
         bankruptcy_after_negative_turns: data.rules.finance.bankruptcy_after_negative_turns,
         bankruptcy_enabled: world.settings.bankruptcy_enabled,
@@ -603,6 +627,10 @@ pub struct RouteMonth {
     pub denied_boardings: u32,
     /// Average ticket revenue per passenger. Unit: cents.
     pub average_fare_cents: i64,
+    /// Share of the route's flights that departed on time. Unit: basis points.
+    pub on_time_bp: u32,
+    /// Flights cancelled.
+    pub cancelled_flights: u32,
 }
 
 fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
@@ -617,7 +645,17 @@ fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
         departures: r.departures(),
         denied_boardings: r.denied(),
         average_fare_cents: tickets.checked_div(i64::from(outlook.passengers)).unwrap_or(0),
+        on_time_bp: on_time_bp(r.flights_on_time, r.flights_scheduled),
+        cancelled_flights: r.flights_cancelled,
     })
+}
+
+/// On-time flights over scheduled flights in basis points; 10000 when none
+/// were scheduled (or the report predates delays).
+fn on_time_bp(on_time: u32, scheduled: u32) -> u32 {
+    (u64::from(on_time) * 10000)
+        .checked_div(u64::from(scheduled))
+        .map_or(10000, |v| v as u32)
 }
 
 /// One configuration flying a route.
@@ -1053,6 +1091,17 @@ pub struct FleetRow {
     pub sale_proceeds_cents: Option<i64>,
     /// Whether it can be refitted or retrofitted now (delivered and not in the hangar).
     pub can_modify: bool,
+    /// The check it is in the hangar for this month, if any (including one
+    /// that starts this month).
+    pub in_check: Option<CheckKind>,
+    /// First month it flies again after that check.
+    pub check_until: Option<GameDate>,
+    /// The next check after any current one.
+    pub next_check: CheckKind,
+    /// First month of the next check.
+    pub next_check_date: GameDate,
+    /// Whether a check can be started this month (delivered, not in the hangar).
+    pub can_start_check: bool,
 }
 
 fn weekly_block(legs: &[RotationLeg], world: &World, data: &GameData, t: &AircraftType) -> u32 {
@@ -1094,6 +1143,29 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
                 _ => None,
             };
             let delivered = a.status == AircraftStatus::Active;
+            let maintenance = &data.rules.maintenance;
+            let (in_check, check_until) = match a.status {
+                AircraftStatus::Maintenance { check, return_turn } if return_turn > turn => {
+                    (Some(check), Some(GameDate::from_turn_index(return_turn)))
+                }
+                AircraftStatus::Active => match due_check(a, turn) {
+                    Some(check) => (
+                        Some(check),
+                        Some(GameDate::from_turn_index(turn + check.downtime_turns(maintenance))),
+                    ),
+                    None => (None, None),
+                },
+                _ => (None, None),
+            };
+            // The check after any current one: starting a check restarts its intervals.
+            let (next_check, next_check_turn) = match in_check {
+                Some(check) if a.status == AircraftStatus::Active => {
+                    let mut after = a.clone();
+                    start_check(&mut after, check, turn, maintenance);
+                    next_check(&after)
+                }
+                _ => next_check(a),
+            };
             let (ownership, return_penalty_cents, sale_proceeds_cents) = match a.ownership {
                 Ownership::Owned { book_value_cents } => (
                     OwnershipView::Owned { book_value_cents },
@@ -1135,6 +1207,11 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
                 return_penalty_cents,
                 sale_proceeds_cents,
                 can_modify: delivered,
+                in_check,
+                check_until,
+                next_check,
+                next_check_date: GameDate::from_turn_index(next_check_turn),
+                can_start_check: delivered && a.is_available_at(turn),
             }
         })
         .collect()
@@ -1531,6 +1608,16 @@ pub struct MonthlyReport {
     pub active_aircraft: u32,
     /// Block time per aircraft per day. Unit: minutes.
     pub utilization_minutes_per_day: u32,
+    /// Flights scheduled (flown or cancelled).
+    pub flights_scheduled: u32,
+    /// Share of scheduled flights that departed on time. Unit: basis points.
+    pub on_time_bp: u32,
+    /// Flights cancelled.
+    pub flights_cancelled: u32,
+    /// Technical failures.
+    pub technical_failures: u32,
+    /// Technical failures a spare aircraft covered.
+    pub spare_swaps: u32,
     /// Service score after the month, 0..=1000.
     pub service_score: u16,
     /// Brand score after the month, 0..=1000.
@@ -1584,6 +1671,9 @@ pub fn monthly_report(
             | TurnEvent::PurchaseBalancePaid { aircraft, .. }
             | TurnEvent::ModificationDone { aircraft }
             | TurnEvent::LeaseExtended { aircraft, .. }
+            | TurnEvent::CheckAnnounced { aircraft, .. }
+            | TurnEvent::CheckStarted { aircraft, .. }
+            | TurnEvent::CheckDone { aircraft, .. }
             | TurnEvent::RotationReset { aircraft } => owns_aircraft(*aircraft),
             TurnEvent::TripsNotScheduled { route, .. } => owns_route(*route),
             TurnEvent::NegativeCash { airline: x, .. } | TurnEvent::Bankrupt { airline: x } => *x == airline,
@@ -1605,6 +1695,11 @@ pub fn monthly_report(
         denied_boardings: a.denied_boardings,
         active_aircraft: a.active_aircraft,
         utilization_minutes_per_day: a.utilization_minutes_per_day,
+        flights_scheduled: a.flights_scheduled,
+        on_time_bp: on_time_bp(a.flights_on_time, a.flights_scheduled),
+        flights_cancelled: a.flights_cancelled,
+        technical_failures: a.technical_failures,
+        spare_swaps: a.spare_swaps,
         service_score: a.service_score,
         brand_score: a.brand_score,
         business_index: report.business_index,

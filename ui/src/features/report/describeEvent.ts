@@ -35,6 +35,24 @@ export function describeEvent(
         route: labels.route(event.route),
         count: event.round_trips,
       });
+    case 'check_announced':
+      return t('report:events.check_announced', {
+        aircraft: event.aircraft,
+        check: t(`common:check.${event.check}`),
+        date: t('common:shortDate', event.starts),
+      });
+    case 'check_started':
+      return t('report:events.check_started', {
+        aircraft: event.aircraft,
+        check: t(`common:check.${event.check}`),
+        date: t('common:shortDate', event.until),
+        amount: formatMoney(event.cents, locale),
+      });
+    case 'check_done':
+      return t('report:events.check_done', {
+        aircraft: event.aircraft,
+        check: t(`common:check.${event.check}`),
+      });
     case 'negative_cash':
       return t('report:events.negative_cash', { count: event.months });
     case 'bankrupt':

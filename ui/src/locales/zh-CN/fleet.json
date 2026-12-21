@@ -10,7 +10,8 @@
     "config": "构型",
     "ownership": "合同",
     "age": "机龄",
-    "use": "使用情况"
+    "use": "使用情况",
+    "maintenance": "下次定检"
   },
   "configs": {
     "title": "构型",
@@ -146,5 +147,12 @@
   "manufacturer": {
     "label": "制造商",
     "all": "全部制造商"
-  }
+  },
+  "check": {
+    "inCheck": "{{check}}中，{{date}} 恢复",
+    "next": "{{date}} {{check}}",
+    "start": "现在做 {{check}}",
+    "hint": "C 检每 {{c}} 个月一次，停场 {{cDown}}；D 检每 {{d}} 个月一次，停场 {{dDown}}。定检期间照付租金但不能飞，请留备用机或提前租机顶替。提前做定检会从当月重新计算间隔。"
+  },
+  "months_other": "{{count}} 个月"
 }

@@ -2,15 +2,18 @@ import { useTranslation } from 'react-i18next';
 import type { AircraftTimeline } from '../../bindings/AircraftTimeline';
 import type { TimelineLeg } from '../../bindings/TimelineLeg';
 import { SERIES_COLORS } from '../../components/chartOptions';
-import { useSchedule, useSubmitCommand } from '../../hooks/gameQueries';
+import { useOverview, useReport, useSchedule, useSubmitCommand } from '../../hooks/gameQueries';
+import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { useCommandLabels } from '../game/useCommandLabels';
-import { formatClock, formatDuration } from '../../utils/format';
+import { formatClock, formatDuration, formatPercentBp } from '../../utils/format';
 
 /** Minutes in the weekly schedule. */
 const WEEK_MINUTES = 7 * 24 * 60;
 /** Minutes in a day. */
 const DAY_MINUTES = 24 * 60;
+/** Step between the turnaround buffer choices. Unit: minutes. */
+const BUFFER_STEP_MINUTES = 5;
 
 /**
  * The weekly schedule as a Gantt chart: one row per aircraft, one bar per
@@ -34,6 +37,7 @@ export function ScheduleScreen() {
       <header className="screen-header">
         <h1>{t('title')}</h1>
       </header>
+      <BufferControl />
       {schedule.data.unscheduled.length > 0 && (
         <div className="callout tone-warning">
           <strong>{t('unscheduledTitle')}</strong>
@@ -68,6 +72,60 @@ export function ScheduleScreen() {
       )}
       <p className="hint">{t('hint')}</p>
     </section>
+  );
+}
+
+/**
+ * The airline's turnaround buffer, which trades aircraft use for punctuality,
+ * with last month's on-time rate next to it.
+ */
+function BufferControl() {
+  const { t } = useTranslation('schedule');
+  const locale = useLocale();
+  const overview = useOverview();
+  const report = useReport();
+  const submit = useSubmitCommand();
+  if (!overview.data) {
+    return null;
+  }
+  const { airline, turnaroundBufferMinutes, maxTurnaroundBufferMinutes } = overview.data;
+  const choices = Array.from(
+    { length: Math.floor(maxTurnaroundBufferMinutes / BUFFER_STEP_MINUTES) + 1 },
+    (_, index) => index * BUFFER_STEP_MINUTES,
+  );
+  return (
+    <div className="schedule-settings">
+      <label className="inline-field">
+        {t('buffer.label')}
+        <select
+          value={turnaroundBufferMinutes}
+          disabled={submit.isPending}
+          onChange={(event) =>
+            submit.mutate({
+              type: 'set_turnaround_buffer',
+              airline,
+              minutes: Number(event.target.value),
+            })
+          }
+        >
+          {choices.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {t('buffer.value', { count: minutes })}
+            </option>
+          ))}
+        </select>
+      </label>
+      {report.data && report.data.flightsScheduled > 0 && (
+        <span className="hint">
+          {t('onTime', {
+            rate: formatPercentBp(report.data.onTimeBp, locale),
+            count: report.data.flightsCancelled,
+          })}
+        </span>
+      )}
+      <p className="hint">{t('buffer.hint')}</p>
+      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+    </div>
   );
 }
 

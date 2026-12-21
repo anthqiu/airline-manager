@@ -56,6 +56,13 @@ pub struct Ledger {
     /// Cabin refits and retrofits paid this period.
     #[serde(default)]
     pub modification_cents: i64,
+    /// C and D checks started this period. Absent in reports written before M3.
+    #[serde(default)]
+    pub checks_cents: i64,
+    /// Delay costs and compensation for cancelled flights. Absent in reports
+    /// written before M3.
+    #[serde(default)]
+    pub disruption_cents: i64,
 }
 
 impl Ledger {
@@ -86,6 +93,8 @@ impl Ledger {
             + self.lease_penalty_cents
             + self.interest_cents
             + self.modification_cents
+            + self.checks_cents
+            + self.disruption_cents
     }
 
     /// Revenue minus all costs.
@@ -119,6 +128,8 @@ impl Ledger {
         self.interest_cents += other.interest_cents;
         self.aircraft_sale_loss_cents += other.aircraft_sale_loss_cents;
         self.modification_cents += other.modification_cents;
+        self.checks_cents += other.checks_cents;
+        self.disruption_cents += other.disruption_cents;
     }
 }
 

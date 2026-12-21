@@ -105,6 +105,13 @@ export function describeCommand(
       return t('game:commands.set_rotation', { aircraft: command.aircraft });
     case 'set_auto_rotation':
       return t('game:commands.set_auto_rotation', { aircraft: command.aircraft });
+    case 'start_check':
+      return t('game:commands.start_check', {
+        aircraft: command.aircraft,
+        check: t(`common:check.${command.check}`),
+      });
+    case 'set_turnaround_buffer':
+      return t('game:commands.set_turnaround_buffer', { minutes: command.minutes });
     case 'borrow':
       return t('game:commands.borrow', { amount: money(command.amount_cents) });
     case 'repay':

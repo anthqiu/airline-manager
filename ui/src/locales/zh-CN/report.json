@@ -35,7 +35,10 @@
     "marketing_cents": "营销",
     "lease_penalty_cents": "退租违约金",
     "interest_cents": "利息",
-    "aircraft_sale_loss_cents": "飞机出售损失"
+    "aircraft_sale_loss_cents": "飞机出售损失",
+    "modification_cents": "改装",
+    "checks_cents": "C 检和 D 检",
+    "disruption_cents": "延误与取消"
   },
   "cashMovements": "其他现金变动",
   "netBorrowing": "净借款",
@@ -55,6 +58,11 @@
     "trips_not_scheduled_other": "{{route}}：每周有 {{count}} 班往返排不进飞机。",
     "negative_cash_other": "现金已连续 {{count}} 个月为负。",
     "bankrupt": "公司已破产。",
-    "modification_done": "飞机 #{{aircraft}} 已完成改装，离开机库。"
-  }
+    "modification_done": "飞机 #{{aircraft}} 已完成改装，离开机库。",
+    "check_announced": "#{{aircraft}} 将于 {{date}} 进行 {{check}}。",
+    "check_started": "#{{aircraft}} 进行 {{check}}，{{date}} 恢复运营（{{amount}}）。",
+    "check_done": "#{{aircraft}} 已完成 {{check}}，恢复运营。"
+  },
+  "onTime": "准点率",
+  "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次"
 }

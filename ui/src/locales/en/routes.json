@@ -72,5 +72,7 @@
     "add": "Add",
     "noOptions": "No aircraft in your fleet can fly this route: lease or buy one with the range for the longest leg.",
     "noneFree": "No fleet with the range for this route has time left: lease or buy more aircraft, or take some off other routes."
-  }
+  },
+  "onTime": "On time",
+  "onTimeValue_other": "{{rate}}, {{count}} cancelled"
 }

@@ -34,4 +34,17 @@ markets: Array<MarketReport>,
  * Route revenue and costs, including its block-time share of aircraft
  * ownership and overhead.
  */
-ledger: Ledger, };
+ledger: Ledger, 
+/**
+ * Legs scheduled this month (flown or cancelled). Absent (0) in
+ * reports written before M3.
+ */
+flights_scheduled: number, 
+/**
+ * Legs that departed at most `on_time_minutes` late.
+ */
+flights_on_time: number, 
+/**
+ * Legs cancelled.
+ */
+flights_cancelled: number, };
