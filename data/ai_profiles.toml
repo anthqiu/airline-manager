@@ -48,6 +48,8 @@ suffixes = ["Air", "Airways", "Air Lines", "Aviation", "Express", "Wings", "Skyw
 #                       borrows below it and repays debt above twice it.
 #   grow_above_lf_bp    Airline-wide load factor above which it leases another aircraft.
 #   lease_term_turns    Term of new leases. Unit: turns.
+#   hub_waves           Daily departure waves at the home base (0 = none,
+#                       up to hubs.max_waves in rules.toml).
 
 [profiles.low_cost]
 weight = 4
@@ -77,6 +79,7 @@ expand_every_turns = 2
 cash_reserve_months = 2
 grow_above_lf_bp = 8500
 lease_term_turns = 72
+hub_waves = 0
 
 [profiles.full_service]
 weight = 3
@@ -106,6 +109,7 @@ expand_every_turns = 3
 cash_reserve_months = 3
 grow_above_lf_bp = 8300
 lease_term_turns = 96
+hub_waves = 3
 
 [profiles.regional]
 weight = 3
@@ -135,3 +139,4 @@ expand_every_turns = 3
 cash_reserve_months = 2
 grow_above_lf_bp = 8300
 lease_term_turns = 60
+hub_waves = 0

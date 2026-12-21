@@ -36,9 +36,13 @@ cash_cents: number,
  */
 debt_cents: number, 
 /**
- * Passengers flown.
+ * Passengers flown (a connecting passenger counts once).
  */
 passengers: number, 
+/**
+ * Passengers among them who connected at a hub.
+ */
+connecting_passengers: number, 
 /**
  * Departures flown.
  */

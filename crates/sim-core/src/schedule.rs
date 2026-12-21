@@ -41,7 +41,7 @@ use crate::airport::Airport;
 use crate::cabin::AircraftConfig;
 use crate::game_data::GameData;
 use crate::ids::{AircraftId, AirlineId, AirportId, RouteId};
-use crate::rules::OpsRules;
+use crate::rules::{HubRules, OpsRules};
 use crate::world::{Aircraft, Route, World};
 
 /// Minutes in a week; rotations repeat with this period.
@@ -323,6 +323,8 @@ struct Trip {
     route: Option<RouteId>,
     origin: AirportId,
     legs: Vec<TripLeg>,
+    /// Daily departure waves at the origin (0 = depart as early as possible).
+    waves: u8,
 }
 
 /// One configuration's automatic aircraft and the round trips they must fly.
@@ -468,6 +470,43 @@ fn trip_legs(stops: &[AirportId], leg_km: &[u32], aircraft_type: &AircraftType, 
         .collect()
 }
 
+/// The departure time of a round trip from a hub with flight waves: the
+/// first wave at or after `earliest`, if one leaves by `latest_departure`;
+/// otherwise (or without waves) `earliest` itself.
+///
+/// # Arguments
+/// * `day_start` - Local midnight of the task's day at the hub, in UTC
+///   minutes from Monday 00:00.
+/// * `waves` - Waves a day; evenly spaced from `hubs.first_wave_minute` to
+///   `hubs.last_wave_minute` local time.
+fn next_wave(earliest: i32, day_start: i32, latest_departure: i32, waves: u8, hubs: &HubRules) -> i32 {
+    if waves == 0 {
+        return earliest;
+    }
+    let days_ahead = (earliest - day_start).div_euclid(MINUTES_PER_DAY).max(0);
+    for day in days_ahead..=days_ahead + 1 {
+        for k in 0..u32::from(waves) {
+            let wave = day_start + day * MINUTES_PER_DAY + wave_minute(k, waves, hubs);
+            if wave >= earliest {
+                return if wave <= latest_departure { wave } else { earliest };
+            }
+        }
+    }
+    earliest
+}
+
+/// Local departure time of wave `k` (from 0) of `waves` a day. Unit:
+/// minutes after midnight.
+fn wave_minute(k: u32, waves: u8, hubs: &HubRules) -> i32 {
+    let (first, last) = (i32::from(hubs.first_wave_minute), i32::from(hubs.last_wave_minute));
+    let step = if waves > 1 {
+        (last - first) / (i32::from(waves) - 1)
+    } else {
+        0
+    };
+    first + k as i32 * step
+}
+
 /// Block plus turnaround time of one round trip. Unit: minutes.
 fn trip_duration(legs: &[TripLeg], turnaround: u32) -> i32 {
     legs.iter().map(|l| l.block).sum::<i32>() + legs.len() as i32 * turnaround as i32
@@ -523,6 +562,7 @@ fn airline_workload(world: &World, data: &GameData, airline: AirlineId) -> BTree
                 route: Some(route.id),
                 origin: route.origin(),
                 legs,
+                waves: world.airline(airline).map_or(0, |a| a.waves_at(route.origin())),
             });
             config.tasks.extend(spread_tasks(trip, remaining, duration));
         }
@@ -544,6 +584,7 @@ fn place_tasks(
     aircraft_type: &AircraftType,
     buffer_minutes: u16,
     ops: &OpsRules,
+    hubs: &HubRules,
 ) -> Vec<u32> {
     tasks.sort_by(|a, b| {
         a.day
@@ -554,18 +595,35 @@ fn place_tasks(
     });
     let turnaround = aircraft_type.min_turnaround_minutes as i32 + i32::from(buffer_minutes);
     let mut unscheduled = vec![0; trips.len()];
+    let mut waves_taken: BTreeMap<AirportId, u32> = BTreeMap::new();
     for task in tasks.iter() {
         let trip = &trips[task.trip];
         let legs = &trip.legs;
         // The task's day, in the origin's local time.
         let day_start = task.day * MINUTES_PER_DAY - legs[0].from_offset;
         let latest_departure = day_start + ops.airport_close_minute as i32;
+        // Round trips from a hub with waves take the waves in turn, so the
+        // aircraft coming back from one wave feed the departures of the next.
+        let wave_floor = if trip.waves > 0 {
+            let wave = waves_taken.entry(trip.origin).or_insert(0);
+            let floor = day_start + wave_minute(*wave % u32::from(trip.waves), trip.waves, hubs);
+            *wave += 1;
+            floor
+        } else {
+            day_start
+        };
         let mut best: Option<(i32, usize, (Vec<i32>, i32))> = None;
         for (index, planned) in fleet.iter().enumerate() {
             if planned.station.is_some_and(|s| s != trip.origin) {
                 continue;
             }
-            let earliest = planned.free_at.max(day_start);
+            let earliest = next_wave(
+                planned.free_at.max(wave_floor),
+                day_start,
+                latest_departure,
+                trip.waves,
+                hubs,
+            );
             let Some(times) = earliest_trip(earliest, latest_departure, legs, turnaround, ops) else {
                 continue;
             };
@@ -638,6 +696,7 @@ pub fn plan_airline(world: &World, data: &GameData, airline: AirlineId) -> Airli
             aircraft_type,
             buffer,
             ops,
+            &data.rules.hubs,
         );
         for (trip, count) in work.trips.iter().zip(unscheduled) {
             if let (Some(route), true) = (trip.route, count > 0) {
@@ -690,7 +749,8 @@ pub fn spare_round_trips(
         .iter()
         .map(|&(config, limit)| match workload.remove(&config) {
             Some(work) if !work.fleet.is_empty() && limit > 0 => {
-                spare_for_config(work, data, config, buffer, stops, leg_km, limit)
+                let waves = world.airline(airline).map_or(0, |a| a.waves_at(stops[0]));
+                spare_for_config(work, data, config, (buffer, waves), stops, leg_km, limit)
             }
             _ => 0,
         })
@@ -702,7 +762,7 @@ fn spare_for_config(
     work: ConfigWorkload,
     data: &GameData,
     config: AircraftConfig,
-    buffer: u16,
+    (buffer, waves): (u16, u8),
     stops: &[AirportId],
     leg_km: &[u32],
     limit: u32,
@@ -721,6 +781,7 @@ fn spare_for_config(
         route: None,
         origin: stops[0],
         legs,
+        waves,
     });
     let unscheduled_with = |extra: u32| -> u32 {
         let mut fleet = fleet.clone();
@@ -729,9 +790,17 @@ fn spare_for_config(
             .copied()
             .chain(spread_tasks(probe, extra, duration))
             .collect();
-        place_tasks(&mut fleet, &trips, &mut tasks, aircraft_type, buffer, ops)
-            .iter()
-            .sum()
+        place_tasks(
+            &mut fleet,
+            &trips,
+            &mut tasks,
+            aircraft_type,
+            buffer,
+            ops,
+            &data.rules.hubs,
+        )
+        .iter()
+        .sum()
     };
     let baseline = unscheduled_with(0);
     let fits = |extra: u32| unscheduled_with(extra) <= baseline;

@@ -17,7 +17,7 @@ use sim_core::ids::{AircraftId, AirlineId, AirportId, CityId};
 use sim_core::maintenance::initial_check_turns;
 use sim_core::rng::{Stage, below, stage_rng, unit_f64};
 use sim_core::schedule::RotationMode;
-use sim_core::world::{Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, World};
+use sim_core::world::{Aircraft, AircraftStatus, Airline, HubWaves, Ownership, RouteAssignment, World};
 
 use crate::network::{RoutePlan, destinations, size_route};
 use crate::profile::{AiConfig, AiProfile};
@@ -210,6 +210,15 @@ fn found_airline(
         ai_profile: Some(key.to_string()),
         sale: None,
         dissolved: false,
+        hubs: Vec::new(),
+        hub_waves: if p.hub_waves > 0 {
+            vec![HubWaves {
+                airport: hub,
+                waves: p.hub_waves,
+            }]
+        } else {
+            Vec::new()
+        },
     });
     let turn = world.date.turn_index();
     for (config, count) in counts {

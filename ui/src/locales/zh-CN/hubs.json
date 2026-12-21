@@ -1,0 +1,34 @@
+{
+  "title": "枢纽",
+  "intro": "在枢纽，旅客可以在你自己的航班之间转机，后续航班须在落地后 {{min}} 至 {{max}} 内起飞。转机旅客只使用直飞旅客留下的空座。主基地始终是枢纽。",
+  "empty": "没有枢纽。",
+  "homeBase": "主基地",
+  "remove": "取消",
+  "columns": {
+    "airport": "枢纽",
+    "routes": "航线",
+    "connecting": "转机旅客",
+    "itineraries": "行程数",
+    "revenue": "收入",
+    "itinerary": "行程",
+    "weekly": "每周衔接",
+    "wait": "平均等待",
+    "demand": "需求",
+    "passengers": "旅客",
+    "waves": "航班波"
+  },
+  "add": {
+    "label": "新枢纽",
+    "option": "{{code}} · {{city}}（{{count}} 条航线）",
+    "button": "设为枢纽",
+    "cost": "每个每月 {{amount}}；已设 {{named}} / {{max}} 个。"
+  },
+  "itineraries": {
+    "title": "上月最繁忙的转机行程",
+    "empty": "上月没有转机旅客。"
+  },
+  "noWaves": "无",
+  "waveCount": "每天 {{count}} 个",
+  "wavesLabel": "{{airport}} 的航班波",
+  "wavesHint": "航班波把枢纽的出港航班集中到每天几个时段，上一波回来的航班可以衔接下一波。转机更多，但飞机可能要等下一波才能起飞。"
+}

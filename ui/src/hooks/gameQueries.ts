@@ -66,6 +66,11 @@ export function useSlotOverview() {
   return useQuery({ queryKey: [GAME_KEY, 'slots'], queryFn: coreApi.getSlotOverview });
 }
 
+/** The player's hubs and connecting itineraries (hub screen). */
+export function useHubOverview() {
+  return useQuery({ queryKey: [GAME_KEY, 'hubs'], queryFn: coreApi.getHubOverview });
+}
+
 /** The route list. */
 export function useRoutes() {
   return useQuery({ queryKey: [GAME_KEY, 'routes'], queryFn: coreApi.getRoutes });

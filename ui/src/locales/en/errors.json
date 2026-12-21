@@ -56,6 +56,10 @@
     "not_for_sale": "This airline is not for sale.",
     "no_slots": "Not enough slots at {{airport_code}}: the schedule needs {{needed}} weekly movements, you hold {{held}} and {{free}} are free. Request more for next season on the Slots screen.",
     "not_coordinated": "This airport is not coordinated: it needs no slots.",
-    "slots_in_use": "The schedule still uses these slots: it needs {{needed}} weekly movements at {{airport_code}}."
+    "slots_in_use": "The schedule still uses these slots: it needs {{needed}} weekly movements at {{airport_code}}.",
+    "too_many_hubs": "You can name at most {{max}} hubs besides your home base.",
+    "home_base_hub": "Your home base is always a hub.",
+    "not_a_hub": "This airport is not one of your hubs.",
+    "too_many_waves": "A hub can have at most {{max}} waves a day."
   }
 }

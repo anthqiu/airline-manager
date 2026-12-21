@@ -1,0 +1,34 @@
+{
+  "title": "Hubs",
+  "intro": "Passengers change planes between your own flights at your hubs when the onward flight leaves {{min}} to {{max}} after landing. Connecting passengers only take seats your direct passengers leave empty. Your home base is always a hub.",
+  "empty": "No hubs.",
+  "homeBase": "Home base",
+  "remove": "Remove",
+  "columns": {
+    "airport": "Hub",
+    "routes": "Routes",
+    "connecting": "Connecting passengers",
+    "itineraries": "Itineraries",
+    "revenue": "Revenue",
+    "itinerary": "Itinerary",
+    "weekly": "Connections a week",
+    "wait": "Average wait",
+    "demand": "Demand",
+    "passengers": "Passengers",
+    "waves": "Waves"
+  },
+  "add": {
+    "label": "New hub",
+    "option": "{{code}} · {{city}} ({{count}} routes)",
+    "button": "Make hub",
+    "cost": "{{amount}} a month each; {{named}} of {{max}} named."
+  },
+  "itineraries": {
+    "title": "Busiest connections last month",
+    "empty": "No connecting passengers last month."
+  },
+  "noWaves": "None",
+  "waveCount": "{{count}} a day",
+  "wavesLabel": "Flight waves at {{airport}}",
+  "wavesHint": "Flight waves time departures from a hub into a few daily waves, so flights coming back from one wave connect to the next. More connections, but aircraft may wait for the next wave."
+}

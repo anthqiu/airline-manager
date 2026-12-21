@@ -47,4 +47,9 @@ flights_on_time: number,
 /**
  * Legs cancelled.
  */
-flights_cancelled: number, };
+flights_cancelled: number, 
+/**
+ * Connecting passengers on board the route's segments (each counted
+ * once per segment flown), not in `markets`.
+ */
+connecting_passengers: number, };
