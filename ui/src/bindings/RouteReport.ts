@@ -52,4 +52,14 @@ flights_cancelled: number,
  * Connecting passengers on board the route's segments (each counted
  * once per segment flown), not in `markets`.
  */
-connecting_passengers: number, };
+connecting_passengers: number, 
+/**
+ * The route's demand factor this month: demand over an average month at
+ * a neutral economy. Absent (0) in reports written before M4.
+ */
+demand_factor: number, 
+/**
+ * Discount seat share the route sold this month. Unit: basis points.
+ * Absent (0) in reports written before M4.
+ */
+discount_share_bp: number, };

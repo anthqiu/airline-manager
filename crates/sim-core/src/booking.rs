@@ -22,6 +22,7 @@
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
+use crate::demand::SegmentDemand;
 use crate::rng::standard_normal;
 use crate::rules::BookingRules;
 
@@ -141,6 +142,10 @@ pub struct MonthSettlement {
     pub denied: u32,
     /// Ticket revenue after refunds to refundable no-shows. Unit: cents.
     pub ticket_revenue_cents: i64,
+    /// `ticket_revenue_cents` split by bucket. Absent (zero) in reports
+    /// written before M4. Unit: cents.
+    #[serde(default)]
+    pub bucket_revenue_cents: [i64; 4],
 }
 
 impl MonthSettlement {
@@ -256,12 +261,75 @@ fn settle_with(
     out.boarded = shows - out.denied;
 
     for (bucket, &fare) in fares_cents.iter().enumerate() {
-        out.ticket_revenue_cents += i64::from(out.sold[bucket]) * fare;
+        let mut revenue = i64::from(out.sold[bucket]) * fare;
         if rules.refundable[bucket] {
-            out.ticket_revenue_cents -= i64::from(out.no_shows[bucket]) * fare;
+            revenue -= i64::from(out.no_shows[bucket]) * fare;
         }
+        out.bucket_revenue_cents[bucket] = revenue;
+        out.ticket_revenue_cents += revenue;
     }
     out
+}
+
+/// Sales of one premium cabin (first, business or premium economy) of one
+/// service in a month.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct PremiumSales {
+    /// Passengers flown per bucket: discount, full. First class sells only
+    /// the full bucket.
+    pub sold: [u32; 2],
+    /// Ticket revenue per bucket. Unit: cents.
+    pub revenue_cents: [i64; 2],
+    /// Leisure passengers who found no discount seat and did not pay the
+    /// full fare; they look for a seat in the next cabin down.
+    pub spilled_leisure: f64,
+}
+
+/// Splits the passengers a premium cabin accepted between its discount and
+/// full buckets.
+///
+/// Business passengers buy the full fare. Leisure passengers buy the
+/// discount bucket while it has room (`discount_share` of the cabin's
+/// seats); of the rest, `leisure_upsell_rate` pay the full fare and the
+/// others are spilled. With `has_discount_bucket` false (first class)
+/// everyone pays the class fare.
+///
+/// # Arguments
+/// * `accepted` - Passengers who fit the cabin this month.
+/// * `seats` - Cabin seats available to this service this month.
+/// * `discount_share` - The route's discount seat share, 0..=1.
+/// * `class_fare_cents` - The class fare of the market.
+/// * `has_discount_bucket` - Whether the cabin sells two buckets.
+/// * `rules` - Premium ladder and leisure upsell rate.
+///
+/// # Determinism
+/// No RNG; counts are floored.
+pub fn sell_premium(
+    accepted: SegmentDemand,
+    seats: f64,
+    discount_share: f64,
+    class_fare_cents: i64,
+    has_discount_bucket: bool,
+    rules: &BookingRules,
+) -> PremiumSales {
+    if !has_discount_bucket {
+        let sold = accepted.total().floor() as u32;
+        return PremiumSales {
+            sold: [0, sold],
+            revenue_cents: [0, i64::from(sold) * class_fare_cents],
+            spilled_leisure: 0.0,
+        };
+    }
+    let discount = accepted.leisure.min((seats * discount_share).max(0.0));
+    let upsold = (accepted.leisure - discount) * rules.leisure_upsell_rate;
+    let spilled_leisure = accepted.leisure - discount - upsold;
+    let sold = [discount.floor() as u32, (accepted.business + upsold).floor() as u32];
+    let fare = |i: usize| (class_fare_cents as f64 * rules.premium_ladder[i]).round() as i64;
+    PremiumSales {
+        sold,
+        revenue_cents: [i64::from(sold[0]) * fare(0), i64::from(sold[1]) * fare(1)],
+        spilled_leisure,
+    }
 }
 
 #[cfg(test)]
@@ -368,5 +436,37 @@ mod tests {
             prop_assert!(month.boarded <= seats * departures);
             prop_assert_eq!(month.boarded + month.denied + month.no_shows.iter().sum::<u32>(), month.sold_total());
         }
+    }
+
+    #[test]
+    fn premium_leisure_buys_discount_seats_up_to_the_share() {
+        let r = rules();
+        let accepted = SegmentDemand {
+            business: 20.0,
+            leisure: 30.0,
+        };
+        let open = sell_premium(accepted, 60.0, 0.8, 100_000, true, &r);
+        assert_eq!(open.sold, [30, 20]);
+        assert_eq!(open.spilled_leisure, 0.0);
+        let tight = sell_premium(accepted, 60.0, 0.25, 100_000, true, &r);
+        // 15 discount seats; of the other 15 leisure passengers some pay full.
+        assert_eq!(tight.sold[0], 15);
+        let upsold = 15.0 * r.leisure_upsell_rate;
+        assert_eq!(tight.sold[1], (20.0 + upsold).floor() as u32);
+        assert!((tight.spilled_leisure - (15.0 - upsold)).abs() < 1e-9);
+        let full = (100_000.0 * r.premium_ladder[1]).round() as i64;
+        assert_eq!(tight.revenue_cents[1], i64::from(tight.sold[1]) * full);
+    }
+
+    #[test]
+    fn first_class_sells_one_bucket_at_the_class_fare() {
+        let r = rules();
+        let accepted = SegmentDemand {
+            business: 5.0,
+            leisure: 3.0,
+        };
+        let sold = sell_premium(accepted, 8.0, 0.5, 300_000, false, &r);
+        assert_eq!(sold.sold, [0, 8]);
+        assert_eq!(sold.revenue_cents, [0, 8 * 300_000]);
     }
 }

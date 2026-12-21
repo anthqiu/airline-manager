@@ -27,4 +27,9 @@ denied: number,
 /**
  * Ticket revenue after refunds to refundable no-shows. Unit: cents.
  */
-ticket_revenue_cents: number, };
+ticket_revenue_cents: number, 
+/**
+ * `ticket_revenue_cents` split by bucket. Absent (zero) in reports
+ * written before M4. Unit: cents.
+ */
+bucket_revenue_cents: [number, number, number, number], };

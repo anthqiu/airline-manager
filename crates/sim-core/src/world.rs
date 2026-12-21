@@ -14,6 +14,7 @@ use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId, ServicePresetId};
 use crate::maintenance::CheckKind;
+use crate::revenue::DiscountMode;
 use crate::rules::RouteClassRules;
 use crate::schedule::{Direction, RotationLeg, RotationMode};
 use crate::service::ServicePresetDef;
@@ -388,8 +389,13 @@ pub struct Route {
     /// economy) in every market of the route: the share of the suggested
     /// fare of that class charged. Unit: basis points (10000 = suggested).
     pub fare_levels_bp: [u16; 4],
-    /// Seats protected for the top fare buckets. Unit: basis points.
+    /// Seats protected for the top fare buckets in manual discount mode;
+    /// the discount seat share is its complement. Unit: basis points.
     pub protection_bp: u16,
+    /// How the route picks its discount seat share each month. Absent
+    /// (manual) in saves made before discount modes existed.
+    #[serde(default)]
+    pub discount_mode: DiscountMode,
     /// Service on board and on the ground for this route.
     #[serde(default)]
     pub service_preset: ServicePresetId,

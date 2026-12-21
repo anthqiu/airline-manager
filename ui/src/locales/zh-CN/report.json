@@ -72,5 +72,6 @@
     "slots_allocated": "{{airport}}：新一季申请 {{requested}} 个每周时刻，获批 {{count}} 个。"
   },
   "onTime": "准点率",
-  "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次"
+  "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次",
+  "ticketSales": "各票价档售票"
 }

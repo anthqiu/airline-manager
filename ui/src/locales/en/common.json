@@ -45,5 +45,28 @@
     "total": "Market demand",
     "business": "Business travellers",
     "hint": "Passengers per month, both directions, all airlines, at the suggested fare. Shaded: the likely range from the economy forecast."
+  },
+  "cabin": {
+    "first": "First",
+    "business": "Business",
+    "premium_economy": "Premium economy",
+    "economy": "Economy"
+  },
+  "fareBucket": {
+    "saver": "Saver",
+    "discount": "Discount",
+    "standard": "Standard",
+    "flex": "Flex",
+    "cabin_discount": "Discount",
+    "cabin_full": "Full fare"
+  },
+  "ticketSales": {
+    "cabin": "Cabin",
+    "bucket": "Fare",
+    "sold": "Tickets",
+    "share": "Share of cabin",
+    "averageFare": "Average fare",
+    "revenue": "Revenue",
+    "none": "No tickets sold yet."
   }
 }

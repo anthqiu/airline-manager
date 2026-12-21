@@ -12,8 +12,9 @@ use crate::calendar::GameDate;
 use crate::demand::{SegmentDemand, month_conditions, monthly_demand};
 use crate::economy::{EconomyForecast, EconomyPhase, ForecastPoint};
 use crate::game_data::GameData;
-use crate::ids::{AirportId, MarketId, RegionId};
+use crate::ids::{AirportId, RegionId};
 use crate::report::TurnReport;
+use crate::revenue::stop_markets;
 use crate::world::World;
 
 /// How many months ahead the phase of a cycle is judged on.
@@ -228,28 +229,6 @@ pub fn economy_outlook(world: &World, data: &GameData, reports: &[TurnReport]) -
         season_curves,
         business_curve: data.season_curves[data.business_curve].name.clone(),
     }
-}
-
-/// Every market between a list of stops, both directions, in stop order.
-fn stop_markets(data: &GameData, stops: &[AirportId]) -> Vec<MarketId> {
-    let cities: Vec<_> = stops
-        .iter()
-        .map(|s| data.airport_city.get(s.index()).copied().flatten())
-        .collect();
-    let mut markets = Vec::new();
-    for i in 0..cities.len() {
-        for j in i + 1..cities.len() {
-            let (Some(a), Some(b)) = (cities[i], cities[j]) else {
-                continue;
-            };
-            if a == b {
-                continue;
-            }
-            markets.extend(data.market_id(a, b));
-            markets.extend(data.market_id(b, a));
-        }
-    }
-    markets
 }
 
 /// Expected demand between a list of stops over the forecast months: the

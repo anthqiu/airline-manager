@@ -75,5 +75,6 @@
     "slots_allocated": "{{airport}}: {{count}} of the {{requested}} weekly slots requested were allocated for the new season."
   },
   "onTime": "On time",
-  "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures"
+  "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures",
+  "ticketSales": "Tickets sold by fare"
 }

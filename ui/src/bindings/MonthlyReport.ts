@@ -3,6 +3,7 @@ import type { GameDate } from "./GameDate";
 import type { Ledger } from "./Ledger";
 import type { LedgerTotals } from "./LedgerTotals";
 import type { ReportRoute } from "./ReportRoute";
+import type { TicketSales } from "./TicketSales";
 import type { TurnEvent } from "./TurnEvent";
 
 /**
@@ -13,6 +14,11 @@ export type MonthlyReport = {
  * The month.
  */
 date: GameDate, 
+/**
+ * Tickets sold per cabin and bucket over all the airline's routes
+ * (direct passengers).
+ */
+ticketSales: Array<TicketSales>, 
 /**
  * Revenue and cost categories.
  */

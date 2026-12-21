@@ -6,6 +6,9 @@ import type { RouteDetail } from '../../bindings/RouteDetail';
 import type { RouteId } from '../../bindings/RouteId';
 import { DemandOutlookChart } from '../../components/DemandOutlookChart';
 import { EChart } from '../../components/EChart';
+import { TicketSalesTable } from '../../components/TicketSalesTable';
+import type { DiscountMode } from '../../bindings/DiscountMode';
+import { type DiscountChange, DiscountEditor } from './DiscountEditor';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareLevelsEditor } from '../../components/FareLevelsEditor';
 import { timeSeriesOption } from '../../components/chartOptions';
@@ -18,8 +21,6 @@ import { CABIN_CODES, formatSeats } from '../fleet/configLabel';
 import { ServicePresetSelect } from '../service/ServicePresetSelect';
 import { AssignmentEditor } from './AssignmentEditor';
 
-/** Slider step of the protection share. Unit: basis points. */
-const PROTECTION_STEP_BP = 500;
 /** Slider step of the overbooking rate. Unit: basis points. */
 const OVERBOOKING_STEP_BP = 50;
 /** Premium cabins in the order the market list shows their fares, cheapest first (indices in the core's class order). */
@@ -70,7 +71,19 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
   const underScheduled = detail.row.assignments.filter(
     (a) => a.scheduledRoundTrips < a.weeklyRoundTrips,
   );
+  const discountMode: DiscountMode =
+    draft?.type === 'set_discount_mode'
+      ? draft.mode
+      : draft?.type === 'set_protection'
+        ? { kind: 'manual' }
+        : detail.discountMode;
   const protection = draft?.type === 'set_protection' ? draft.protection_bp : detail.protectionBp;
+  const handleDiscount = (change: DiscountChange) =>
+    setDraft(
+      change.kind === 'manual'
+        ? { type: 'set_protection', route, protection_bp: 10000 - change.discountShareBp }
+        : { type: 'set_discount_mode', route, mode: change.mode },
+    );
   const overbooking =
     draft?.type === 'set_overbooking' ? draft.overbooking_bp : detail.overbookingBp;
   const servicePreset =
@@ -186,22 +199,15 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
             onChange={(preset) => setDraft({ type: 'set_route_service', route, preset })}
           />
         </label>
-        <label className="field">
-          <span>
-            {t('protection')}: <strong>{formatPercentBp(protection, locale, 0)}</strong>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={10000}
-            step={PROTECTION_STEP_BP}
-            value={protection}
-            onChange={(event) =>
-              setDraft({ type: 'set_protection', route, protection_bp: Number(event.target.value) })
-            }
-          />
-          <span className="hint">{t('protectionHint')}</span>
-        </label>
+        <DiscountEditor
+          mode={discountMode}
+          manualShareBp={10000 - protection}
+          currentShareBp={detail.discountShareBp}
+          demandFactor={detail.demandFactor}
+          demandSeason={detail.demandSeason}
+          isDrafting={draft?.type === 'set_discount_mode' || draft?.type === 'set_protection'}
+          onChange={handleDiscount}
+        />
         <label className="field">
           <span>
             {t('overbooking')}: <strong>{formatPercentBp(overbooking, locale)}</strong>
@@ -246,6 +252,9 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
         </>
       )}
       {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+
+      <h3>{t('ticketSales')}</h3>
+      <TicketSalesTable rows={detail.ticketSales} />
 
       <h3>{t('markets.title')}</h3>
       {!detail.hasIntel && <p className="hint">{t('markets.intelHint')}</p>}

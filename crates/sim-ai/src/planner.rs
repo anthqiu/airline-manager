@@ -25,6 +25,7 @@ use sim_core::command::{Command, CommandError, credit_limit_cents, validate};
 use sim_core::game_data::GameData;
 use sim_core::ids::{AircraftTypeId, AirlineId, RouteId};
 use sim_core::report::{RouteReport, TurnReport};
+use sim_core::revenue::DiscountMode;
 use sim_core::rng::below;
 use sim_core::turn::AirlineAi;
 use sim_core::vp::VpRole;
@@ -282,6 +283,16 @@ impl<'a> Plan<'a> {
                 self.push(VpRole::Network, Command::CloseRoute { route: route.id });
                 closed = true;
                 continue;
+            }
+            // A pricing VP manages the discount seat share automatically.
+            if pricing && self.vp.is_some() && route.discount_mode == DiscountMode::Manual {
+                self.push(
+                    VpRole::Pricing,
+                    Command::SetDiscountMode {
+                        route: route.id,
+                        mode: DiscountMode::Auto,
+                    },
+                );
             }
             if pricing {
                 let [low, high] = p.fare_band_bp;

@@ -1629,3 +1629,14 @@ html.has-overlay-title-bar .top-bar {
 .route-info .data-table td {
   white-space: nowrap;
 }
+
+/* Ticket sales table: cabin names span their buckets; figures stay on one line. */
+.ticket-sales th[scope='row'] {
+  vertical-align: top;
+  text-align: left;
+  font-weight: 600;
+}
+
+.ticket-sales td.numeric {
+  white-space: nowrap;
+}

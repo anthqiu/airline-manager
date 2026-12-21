@@ -4,6 +4,7 @@ import type { Ledger } from '../../bindings/Ledger';
 import type { MonthlyReport } from '../../bindings/MonthlyReport';
 import type { ReportRoute } from '../../bindings/ReportRoute';
 import { StatCard } from '../../components/StatCard';
+import { TicketSalesTable } from '../../components/TicketSalesTable';
 import { useHistory, useReport } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
@@ -208,6 +209,8 @@ function ReportBody({ report }: { report: MonthlyReport }) {
             <dt>{t('debt')}</dt>
             <dd>{money(report.debtCents)}</dd>
           </dl>
+          <h3>{t('ticketSales')}</h3>
+          <TicketSalesTable rows={report.ticketSales} />
         </section>
         <section>
           <h2>{t('bestRoutes')}</h2>

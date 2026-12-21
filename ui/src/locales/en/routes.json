@@ -22,8 +22,6 @@
   "routeDemand": "Demand captured / market",
   "deniedBoardings": "Denied boardings",
   "settings": "Settings",
-  "protection": "Protected seats",
-  "protectionHint": "Seats kept back for late, higher-paying passengers.",
   "overbooking": "Overbooking",
   "overbookingHint": "Extra tickets sold to cover no-shows. Too many means denied boardings and compensation.",
   "apply": "Apply",
@@ -76,5 +74,27 @@
     "noneFree": "No fleet with the range for this route has time left: lease or buy more aircraft, or take some off other routes."
   },
   "onTime": "On time",
-  "onTimeValue_other": "{{rate}}, {{count}} cancelled"
+  "onTimeValue_other": "{{rate}}, {{count}} cancelled",
+  "ticketSales": "Tickets sold last month",
+  "discount": {
+    "title": "Discount seats",
+    "mode": {
+      "auto": "Automatic (follows season and economy)",
+      "manual": "Fixed share",
+      "seasonal": "By season (low / mid / peak)"
+    },
+    "share": "Discount seat share",
+    "season": {
+      "low": "Low season",
+      "mid": "Mid season",
+      "peak": "Peak season"
+    },
+    "now": "Next month: demand factor {{factor}} ({{season}})",
+    "nowShare": ", discount seats {{share}}.",
+    "hint": {
+      "auto": "Sells more discount seats when demand is weak and fewer in peaks and booms.",
+      "manual": "The share of seats the cheap buckets may sell: economy saver and discount, and the discount fare of business and premium economy. The rest is kept for late, higher fares.",
+      "seasonal": "Pick a share for low, mid and peak months; the month is judged by the demand factor."
+    }
+  }
 }
