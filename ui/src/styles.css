@@ -356,6 +356,28 @@ button.danger {
   margin-top: 10px;
 }
 
+/*
+ * A tall dialog keeps one height: the window's, up to 920px. The body fills
+ * it as a column, and whatever sits in it scrolls on its own.
+ */
+.dialog-tall {
+  display: flex;
+  flex-direction: column;
+  height: min(calc(100vh - 48px), 920px);
+  overflow: hidden;
+}
+
+.dialog-tall .dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dialog-tall .dialog-footer {
+  flex: none;
+}
+
 .dialog-footer {
   margin-top: 12px;
 }
@@ -1053,9 +1075,25 @@ html.has-overlay-title-bar .top-bar {
 .acquire-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   margin-top: 10px;
-  align-items: start;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The aircraft list scrolls; its header stays in view. */
+.type-list-scroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.type-list-scroll .type-list thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
 }
 
 .type-list tbody tr {
@@ -1063,6 +1101,8 @@ html.has-overlay-title-bar .top-bar {
 }
 
 .order-panel {
+  min-height: 0;
+  overflow-y: auto;
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--surface-raised);

@@ -34,7 +34,7 @@ export function AcquireAircraftDialog({ overview, onClose }: AcquireAircraftDial
   const [manufacturer, setManufacturer] = useState('');
 
   return (
-    <Dialog title={t('acquire')} onClose={onClose} isWide>
+    <Dialog title={t('acquire')} onClose={onClose} isWide isTall>
       {catalog.isError && <p className="error">{errorMessage(catalog.error)}</p>}
       {catalog.data && (
         <>
@@ -149,51 +149,54 @@ function TypeList({ mode, manufacturer, catalog, selected, onSelect }: TypeListP
     [catalog, mode, manufacturer],
   );
   return (
-    <table className="data-table type-list">
-      <thead>
-        <tr>
-          <th>{t('columns.type')}</th>
-          <th className="numeric">{t('spec.seats')}</th>
-          <th className="numeric">{t('spec.range')}</th>
-          {mode === 'new' && <th className="numeric">{t('spec.price')}</th>}
-          {mode === 'used' && <th className="numeric">{t('spec.usedPrices')}</th>}
-          {mode === 'lease' && <th className="numeric">{t('spec.rent')}</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {types.map((type) => {
-          const seats = type.presets.map((p) => p.totalSeats);
-          const usedPrices = type.usedOffers.map((o) => o.priceCents);
-          const rents = [
-            ...(type.inProduction ? [type.dryLeaseCentsPerMonth] : []),
-            ...type.usedOffers.map((o) => o.dryLeaseCentsPerMonth),
-          ];
-          return (
-            <tr
-              key={type.id}
-              className={type.id === selected ? 'selected' : ''}
-              onClick={() => onSelect(type)}
-            >
-              <td>
-                <button type="button" className="link-button" onClick={() => onSelect(type)}>
-                  {type.typeCode}
-                </button>{' '}
-                <span className="hint">{type.name}</span>
-              </td>
-              <td className="numeric">
-                {Math.min(...seats)}–{Math.max(...seats)}
-              </td>
-              <td className="numeric">{formatCount(type.rangeKm, locale)} km</td>
-              {mode === 'new' && (
-                <td className="numeric">{formatMoney(type.listPriceCents, locale, true)}</td>
-              )}
-              {mode === 'used' && <td className="numeric">{moneyRange(usedPrices, locale)}</td>}
-              {mode === 'lease' && <td className="numeric">{moneyRange(rents, locale)}</td>}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    // The list scrolls on its own; the order panel beside it sets the dialog's height.
+    <div className="type-list-scroll">
+      <table className="data-table type-list">
+        <thead>
+          <tr>
+            <th>{t('columns.type')}</th>
+            <th className="numeric">{t('spec.seats')}</th>
+            <th className="numeric">{t('spec.range')}</th>
+            {mode === 'new' && <th className="numeric">{t('spec.price')}</th>}
+            {mode === 'used' && <th className="numeric">{t('spec.usedPrices')}</th>}
+            {mode === 'lease' && <th className="numeric">{t('spec.rent')}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {types.map((type) => {
+            const seats = type.presets.map((p) => p.totalSeats);
+            const usedPrices = type.usedOffers.map((o) => o.priceCents);
+            const rents = [
+              ...(type.inProduction ? [type.dryLeaseCentsPerMonth] : []),
+              ...type.usedOffers.map((o) => o.dryLeaseCentsPerMonth),
+            ];
+            return (
+              <tr
+                key={type.id}
+                className={type.id === selected ? 'selected' : ''}
+                onClick={() => onSelect(type)}
+              >
+                <td>
+                  <button type="button" className="link-button" onClick={() => onSelect(type)}>
+                    {type.typeCode}
+                  </button>{' '}
+                  <span className="hint">{type.name}</span>
+                </td>
+                <td className="numeric">
+                  {Math.min(...seats)}–{Math.max(...seats)}
+                </td>
+                <td className="numeric">{formatCount(type.rangeKm, locale)} km</td>
+                {mode === 'new' && (
+                  <td className="numeric">{formatMoney(type.listPriceCents, locale, true)}</td>
+                )}
+                {mode === 'used' && <td className="numeric">{moneyRange(usedPrices, locale)}</td>}
+                {mode === 'lease' && <td className="numeric">{moneyRange(rents, locale)}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
