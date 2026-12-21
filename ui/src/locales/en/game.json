@@ -102,6 +102,8 @@
       "seasonal": "{{route}}: discount seats low {{low}} / mid {{mid}} / peak {{peak}}"
     },
     "store_aircraft": "Store aircraft #{{aircraft}}",
-    "reactivate_aircraft": "Reactivate aircraft #{{aircraft}}"
+    "reactivate_aircraft": "Reactivate aircraft #{{aircraft}}",
+    "set_fare_factor": "{{route}}: {{type}} fares at {{factor}} of the route's",
+    "clear_fare_factor": "{{route}}: {{type}} at the route's fares"
   }
 }

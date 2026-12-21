@@ -23,15 +23,15 @@
   "roles": {
     "pricing": {
       "name": "Pricing",
-      "does": "Raises a cabin's fare level when its route is full and lowers it when seats go empty."
+      "does": "Raises a cabin's fare level when its route is full and lowers it when seats go empty. Switches discount seats to automatic, and prices a much faster aircraft on a shared route (such as Concorde) above the route's fares by the time it saves."
     },
     "network": {
       "name": "Network",
-      "does": "Adds or drops weekly round trips with load factor, closes routes that keep losing money and opens new routes from your home base with idle aircraft."
+      "does": "Adds or drops weekly round trips with load factor, closes routes that keep losing money and opens new routes from your home base with idle aircraft. Gives routes with a strong seasonal swing their own summer and winter frequencies."
     },
     "fleet": {
       "name": "Fleet",
-      "does": "Leases another aircraft of the type you fly most when your routes are full and you can afford it."
+      "does": "Leases another aircraft of the type you fly most when your routes are full and you can afford it, bringing back a stored aircraft first. Stores spare idle aircraft (keeping one of each configuration) ahead of a low season or downturn."
     },
     "finance": {
       "name": "Finance",

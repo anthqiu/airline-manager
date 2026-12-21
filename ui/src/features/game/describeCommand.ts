@@ -63,6 +63,17 @@ export function describeCommand(
               .map((bp, c) => `${CABIN_CODES[c]} ${formatPercentBp(bp, locale, 0)}`)
               .join(' · '),
       });
+    case 'set_fare_factor':
+      return command.fare_factor_bp === null
+        ? t('game:commands.clear_fare_factor', {
+            route: labels.route(command.route),
+            type: labels.aircraftType(command.config.aircraftType),
+          })
+        : t('game:commands.set_fare_factor', {
+            route: labels.route(command.route),
+            type: labels.aircraftType(command.config.aircraftType),
+            factor: formatPercentBp(command.fare_factor_bp, locale, 0),
+          });
     case 'set_protection':
       return t('game:commands.set_protection', {
         route: labels.route(command.route),

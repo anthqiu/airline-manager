@@ -21,15 +21,20 @@ use std::collections::BTreeMap;
 
 use rand_chacha::ChaCha8Rng;
 use sim_core::cabin::{AircraftConfig, Retrofits, preset_layout, suggested_preset};
-use sim_core::command::{Command, CommandError, credit_limit_cents, validate};
+use sim_core::command::{Command, CommandError, aircraft_fare_factor_band, credit_limit_cents, validate};
 use sim_core::game_data::GameData;
+use sim_core::ids::AircraftId;
 use sim_core::ids::{AircraftTypeId, AirlineId, RouteId};
+use sim_core::outlook::demand_outlook;
+use sim_core::report::FareGroupReport;
 use sim_core::report::{RouteReport, TurnReport};
 use sim_core::revenue::DiscountMode;
 use sim_core::rng::below;
+use sim_core::schedule::segment_block_minutes;
+use sim_core::slots::{SeasonKind, season_of};
 use sim_core::turn::AirlineAi;
 use sim_core::vp::VpRole;
-use sim_core::world::{Airline, RouteAssignment, World};
+use sim_core::world::{AircraftStatus, Airline, Route, RouteAssignment, SeasonalTrips, World};
 
 use crate::network::{destinations, size_route};
 use crate::profile::{AiConfig, AiProfile};
@@ -118,6 +123,10 @@ impl AirlineAi for RivalAi {
                     role: vp.role,
                     review_share_bp: self.config.vp.review_share_bp[level],
                     candidates: self.config.vp.expansion_candidates[level],
+                    seasonal_split_min: self.config.vp.seasonal_split_min,
+                    store_below_outlook: self.config.vp.store_below_outlook,
+                    fast_min_saving: self.config.vp.fast_min_saving,
+                    fast_fare_per_hour: self.config.vp.fast_fare_per_hour,
                 }),
                 commands: Vec::new(),
             };
@@ -136,6 +145,7 @@ impl AirlineAi for RivalAi {
             }
             commands.extend(plan.commands);
         }
+        keep_fare_factors(&mut commands);
         commands
     }
 }
@@ -145,6 +155,10 @@ struct VpTurn {
     role: VpRole,
     review_share_bp: u32,
     candidates: usize,
+    seasonal_split_min: f64,
+    store_below_outlook: f64,
+    fast_min_saving: f64,
+    fast_fare_per_hour: f64,
 }
 
 struct Plan<'a> {
@@ -327,12 +341,38 @@ impl<'a> Plan<'a> {
                         },
                     );
                 }
+                if self.vp.is_some() {
+                    self.price_fast_configurations(route, r);
+                }
             }
             if !network {
                 continue;
             }
-            // Seasonal schedules are the player's plan; the VP leaves them alone.
             if route.assignments.iter().any(|a| a.seasonal.is_some()) {
+                // A network VP moves the current season's frequency; an AI
+                // airline has no seasonal schedules.
+                if self.vp.is_some()
+                    && let Some((assignments, added)) = self.adjust_seasonal(route, lf, margin_bp)
+                {
+                    wants_aircraft |= added;
+                    self.push(
+                        VpRole::Network,
+                        Command::SetRouteFleet {
+                            route: route.id,
+                            assignments,
+                        },
+                    );
+                }
+                continue;
+            }
+            if let Some(assignments) = self.seasonal_plan(route) {
+                self.push(
+                    VpRole::Network,
+                    Command::SetRouteFleet {
+                        route: route.id,
+                        assignments,
+                    },
+                );
                 continue;
             }
             let [fewest, most] = p.weekly_round_trips;
@@ -380,6 +420,22 @@ impl<'a> Plan<'a> {
         let busy = self.load_factor_bp() > self.p.grow_above_lf_bp;
         let has_idle = self.idle().iter().any(|(_, n)| *n >= 1.0);
         let affordable = self.airline.cash_cents > self.reserve_cents() * 3 / 2;
+        if self.vp.is_some() {
+            // Spare idle aircraft go into storage in a trough; when the
+            // network wants more, a stored aircraft comes back before a new
+            // one is leased.
+            if has_idle {
+                self.store_idle();
+                return;
+            }
+            if (busy || wants_aircraft)
+                && self.airline.cash_cents > self.reserve_cents()
+                && let Some(aircraft) = self.stored_to_reactivate()
+            {
+                self.push(VpRole::Fleet, Command::ReactivateAircraft { aircraft });
+                return;
+            }
+        }
         if !(busy || wants_aircraft) || has_idle || !affordable {
             return;
         }
@@ -414,6 +470,205 @@ impl<'a> Plan<'a> {
             retrofits: Retrofits::default(),
         };
         self.push(VpRole::Fleet, command);
+    }
+
+    /// Whether the network's expected demand over the next three months is
+    /// below `store_below_outlook` of the coming year's monthly average: a
+    /// low season or a downturn ahead.
+    fn demand_trough(&self) -> bool {
+        let Some(vp) = self.vp.as_ref() else {
+            return false;
+        };
+        let (mut soon, mut year, mut months) = (0.0, 0.0, 0usize);
+        for route in self.world.open_routes(self.airline.id) {
+            let outlook = demand_outlook(self.world, self.data, &route.stops);
+            months = months.max(outlook.len());
+            soon += outlook.iter().take(3).map(|m| f64::from(m.expected)).sum::<f64>();
+            year += outlook.iter().map(|m| f64::from(m.expected)).sum::<f64>();
+        }
+        months >= 3 && year > 0.0 && soon / 3.0 < vp.store_below_outlook * year / months as f64
+    }
+
+    /// Stores one idle active aircraft when demand is in a trough, keeping
+    /// one idle spare of each configuration.
+    fn store_idle(&mut self) {
+        let mut idle: BTreeMap<AircraftConfig, Vec<AircraftId>> = BTreeMap::new();
+        for a in self.world.available_aircraft(self.airline.id) {
+            if a.rotation.is_empty() && a.status == AircraftStatus::Active {
+                idle.entry(a.config()).or_default().push(a.id);
+            }
+        }
+        let Some(aircraft) = idle
+            .values()
+            .find(|ids| ids.len() >= 2)
+            .and_then(|ids| ids.last().copied())
+        else {
+            return;
+        };
+        if self.demand_trough() {
+            self.push(VpRole::Fleet, Command::StoreAircraft { aircraft });
+        }
+    }
+
+    /// The stored aircraft to bring back first: of the most flown type if
+    /// any, then the lowest ID.
+    fn stored_to_reactivate(&self) -> Option<AircraftId> {
+        let stored: Vec<_> = self
+            .world
+            .aircraft
+            .iter()
+            .filter(|a| {
+                a.airline == self.airline.id && matches!(a.status, AircraftStatus::Stored { return_turn: None, .. })
+            })
+            .collect();
+        let favourite = self.most_flown_type();
+        stored
+            .iter()
+            .find(|a| Some(a.aircraft_type) == favourite)
+            .or_else(|| stored.first())
+            .map(|a| a.id)
+    }
+
+    /// Summer and winter frequencies for a route whose two seasons' expected
+    /// demand differ by at least `seasonal_split_min` of their mean: each
+    /// configuration keeps its current frequency in the current season and
+    /// scales it by demand in the other.
+    fn seasonal_plan(&self, route: &Route) -> Option<Vec<RouteAssignment>> {
+        let vp = self.vp.as_ref()?;
+        let outlook = demand_outlook(self.world, self.data, &route.stops);
+        let (mut summer, mut winter) = ((0.0, 0u32), (0.0, 0u32));
+        for month in &outlook {
+            let side = match season_of(month.date, self.data).kind {
+                SeasonKind::Summer => &mut summer,
+                SeasonKind::Winter => &mut winter,
+            };
+            side.0 += f64::from(month.expected);
+            side.1 += 1;
+        }
+        if summer.1 == 0 || winter.1 == 0 {
+            return None;
+        }
+        let (s, w) = (summer.0 / f64::from(summer.1), winter.0 / f64::from(winter.1));
+        let mean = (s + w) / 2.0;
+        if mean <= 0.0 || (s - w).abs() / mean < vp.seasonal_split_min {
+            return None;
+        }
+        let current = match season_of(self.world.date, self.data).kind {
+            SeasonKind::Summer => s,
+            SeasonKind::Winter => w,
+        };
+        let most = self.p.weekly_round_trips[1];
+        let assignments: Vec<RouteAssignment> = route
+            .assignments
+            .iter()
+            .map(|a| {
+                let trips = f64::from(a.weekly_round_trips);
+                let scaled = |demand: f64| ((trips * demand / current).round() as u16).clamp(1, most);
+                RouteAssignment {
+                    seasonal: Some(SeasonalTrips {
+                        summer: scaled(s),
+                        winter: scaled(w),
+                    }),
+                    ..*a
+                }
+            })
+            .collect();
+        assignments
+            .iter()
+            .any(|a| a.seasonal.is_some_and(|t| t.summer != t.winter))
+            .then_some(assignments)
+    }
+
+    /// One more or one fewer round trip in the current season on a seasonal
+    /// route, by its load factor and margin, as for a year-round route.
+    ///
+    /// # Returns
+    /// The new assignments and whether a trip was added.
+    fn adjust_seasonal(&self, route: &Route, lf: u32, margin_bp: i32) -> Option<(Vec<RouteAssignment>, bool)> {
+        let p = self.p;
+        let [fewest, most] = p.weekly_round_trips;
+        let season = season_of(self.world.date, self.data).kind;
+        let mut assignments = route.assignments.clone();
+        let first = assignments.iter_mut().find(|a| a.seasonal.is_some())?;
+        let mut trips = first.seasonal?;
+        let now = trips.in_season(season);
+        let total = route.weekly_round_trips();
+        let (next, added) = if lf > p.add_trip_above_lf_bp && margin_bp > 0 && total < u32::from(most) {
+            (now + 1, true)
+        } else if lf < p.drop_trip_below_lf_bp && total > u32::from(fewest) && now > 1 {
+            (now - 1, false)
+        } else {
+            return None;
+        };
+        match season {
+            SeasonKind::Summer => trips.summer = next,
+            SeasonKind::Winter => trips.winter = next,
+        }
+        first.seasonal = Some(trips);
+        first.weekly_round_trips = next;
+        Some((assignments, added))
+    }
+
+    /// Prices each configuration that flies the route at least
+    /// `fast_min_saving` faster than the slowest one on its own: it starts
+    /// at 1 + `fast_fare_per_hour` per hour saved one way, then moves by the
+    /// fare step with its own load factor, like a route's fare level.
+    fn price_fast_configurations(&mut self, route: &Route, report: &RouteReport) {
+        let Some(vp) = self.vp.as_ref() else {
+            return;
+        };
+        if route.assignments.len() < 2 {
+            return;
+        }
+        let (fast_min_saving, fast_fare_per_hour) = (vp.fast_min_saving, vp.fast_fare_per_hour);
+        let one_way = |a: &RouteAssignment| -> u32 {
+            let t = self.data.aircraft_type(a.config.aircraft_type);
+            (0..route.stops.len() - 1)
+                .map(|s| segment_block_minutes(route, s, t, self.data))
+                .sum()
+        };
+        let minutes: Vec<u32> = route.assignments.iter().map(one_way).collect();
+        let slowest = minutes.iter().copied().max().unwrap_or(0);
+        if slowest == 0 {
+            return;
+        }
+        let (low, high) = aircraft_fare_factor_band(self.data);
+        let p = self.p;
+        for (a, &m) in route.assignments.iter().zip(&minutes) {
+            let saved = slowest - m;
+            if f64::from(saved) < fast_min_saving * f64::from(slowest) {
+                continue;
+            }
+            let target = match a.fare_factor_bp {
+                None => (10000.0 * (1.0 + fast_fare_per_hour * f64::from(saved) / 60.0)).round() as u16,
+                Some(factor) => {
+                    let group: Option<&FareGroupReport> =
+                        report.fare_groups.iter().find(|g| g.fare_factor_bp == factor);
+                    let Some(g) = group.filter(|g| g.seats > 0) else {
+                        continue;
+                    };
+                    let lf = (u64::from(g.boarded) * 10000 / u64::from(g.seats)) as u32;
+                    if lf > p.raise_fare_above_lf_bp {
+                        factor.saturating_add(p.fare_step_bp)
+                    } else if lf < p.cut_fare_below_lf_bp {
+                        factor.saturating_sub(p.fare_step_bp)
+                    } else {
+                        factor
+                    }
+                }
+            }
+            .clamp(low, high);
+            if Some(target) != a.fare_factor_bp {
+                self.push(
+                    VpRole::Pricing,
+                    Command::SetFareFactor {
+                        route: route.id,
+                        config: a.config,
+                        fare_factor_bp: Some(target),
+                    },
+                );
+            }
+        }
     }
 
     /// The type with the most aircraft in the airline's fleet; the lowest
@@ -529,5 +784,33 @@ impl<'a> Plan<'a> {
                 weekly_movements: needed.saturating_sub(held + free),
             },
         );
+    }
+}
+
+/// Carries the fare factors a pricing VP sets into the same month's
+/// SetRouteFleet commands of a network VP, which were built from the
+/// route as it was and would otherwise undo them.
+fn keep_fare_factors(commands: &mut [(VpRole, Command)]) {
+    let factors: Vec<(RouteId, AircraftConfig, Option<u16>)> = commands
+        .iter()
+        .filter_map(|(_, c)| match c {
+            Command::SetFareFactor {
+                route,
+                config,
+                fare_factor_bp,
+            } => Some((*route, *config, *fare_factor_bp)),
+            _ => None,
+        })
+        .collect();
+    for (_, command) in commands.iter_mut() {
+        if let Command::SetRouteFleet { route, assignments } = command {
+            for (r, config, factor) in &factors {
+                if r == route
+                    && let Some(a) = assignments.iter_mut().find(|a| a.config == *config)
+                {
+                    a.fare_factor_bp = *factor;
+                }
+            }
+        }
     }
 }

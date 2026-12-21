@@ -154,6 +154,16 @@ pub enum Command {
         /// The aircraft.
         aircraft: AircraftId,
     },
+    /// Sets the fare factor of one configuration on a route, leaving its
+    /// frequency alone ([`RouteAssignment::fare_factor_bp`]).
+    SetFareFactor {
+        /// The route.
+        route: RouteId,
+        /// A configuration flying it.
+        config: AircraftConfig,
+        /// The factor; `None` sells at the route's fares. Unit: basis points.
+        fare_factor_bp: Option<u16>,
+    },
     /// Parks an active aircraft in storage (a quiet season, a recession). It
     /// stops flying and pays storage instead of overhead; rent or
     /// depreciation go on and its check clocks stop. Pays
@@ -707,6 +717,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetFareLevels { route, .. }
         | Command::SetProtection { route, .. }
         | Command::SetDiscountMode { route, .. }
+        | Command::SetFareFactor { route, .. }
         | Command::SetOverbooking { route, .. }
         | Command::SetRouteService { route, .. } => world.route(*route).map(|r| r.airline),
         Command::ReturnAircraft { aircraft }
@@ -1169,6 +1180,21 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let assignments = in_season(assignments, season_of(world.date, data).kind);
             open_route_mut(world, *route)?.assignments = assignments;
             reset_stale_rotations(world);
+        }
+        Command::SetFareFactor {
+            route,
+            config,
+            fare_factor_bp,
+        } => {
+            let r = open_route_mut(world, *route)?;
+            let mut assignments = r.assignments.clone();
+            let assignment = assignments
+                .iter_mut()
+                .find(|a| a.config == *config)
+                .ok_or(CommandError::NoAssignments)?;
+            assignment.fare_factor_bp = *fare_factor_bp;
+            check_assignments(data, &assignments, &r.leg_km)?;
+            r.assignments = assignments;
         }
         Command::SetFareLevels { route, fare_levels_bp } => {
             check_fare_levels(fare_levels_bp, data)?;
