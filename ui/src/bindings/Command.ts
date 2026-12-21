@@ -12,6 +12,8 @@ import type { RouteAssignment } from "./RouteAssignment";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
 import type { ServicePresetId } from "./ServicePresetId";
+import type { VpPlan } from "./VpPlan";
+import type { VpRole } from "./VpRole";
 
 /**
  * A change requested by a player or an AI.
@@ -298,7 +300,31 @@ airline: AirlineId,
 /**
  * The preset.
  */
-preset: ServicePresetId, } | { "type": "repay", 
+preset: ServicePresetId, } | { "type": "hire_vp", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The system the VP runs.
+ */
+role: VpRole, 
+/**
+ * Skill level, `1..=vp::MAX_SKILL`.
+ */
+skill: number, 
+/**
+ * How the VP is paid.
+ */
+plan: VpPlan, } | { "type": "fire_vp", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The system.
+ */
+role: VpRole, } | { "type": "repay", 
 /**
  * The airline.
  */

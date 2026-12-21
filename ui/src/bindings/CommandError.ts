@@ -9,6 +9,7 @@ import type { RateField } from "./RateField";
 import type { RotationError } from "./RotationError";
 import type { RouteId } from "./RouteId";
 import type { ServicePresetId } from "./ServicePresetId";
+import type { VpRole } from "./VpRole";
 
 /**
  * Why a command was rejected.
@@ -108,7 +109,11 @@ max: number, } } | { "kind": "bad_preset_name", "detail": {
 /**
  * Longest name. Unit: characters.
  */
-max: number, } } | { "kind": "service_preset_in_use", "detail": { 
+max: number, } } | { "kind": "bad_vp_skill", "detail": { 
+/**
+ * The highest skill level.
+ */
+max: number, } } | { "kind": "no_vp", "detail": VpRole } | { "kind": "service_preset_in_use", "detail": { 
 /**
  * Open routes flying it.
  */

@@ -1,0 +1,41 @@
+{
+  "title": "VPs",
+  "intro": "Hire a VP to run a part of the airline for you. Each month a VP looks at last month's results and makes changes in its own area. Anything you change yourself in a month wins: the VP leaves that route or that loan alone.",
+  "payHint": "Salary plan: a monthly salary per aircraft in your fleet. Revenue-share plan: {{salaryShare}} of that salary plus {{lowShare}} (skill 1) to {{highShare}} (skill 5) of monthly revenue.",
+  "costLastMonth": "Your VPs cost {{amount}} last month.",
+  "hired": "Skill {{skill}} · {{plan}}",
+  "notHired": "Not hired",
+  "skill": "Skill",
+  "skillLevel": "{{level}}",
+  "plan": "Pay",
+  "plans": {
+    "salary": "Salary",
+    "revenue_share": "Revenue share"
+  },
+  "monthlyCost": "About {{amount}} a month",
+  "hire": "Hire",
+  "update": "Change",
+  "fire": "Let go",
+  "skillHint": "A more skilled VP looks at more routes each month, reacts to smaller changes in load factor and, for the network, looks at more destinations more often.",
+  "actions_one": "{{count}} change last month",
+  "actions_other": "{{count}} changes last month",
+  "noActions": "No changes last month.",
+  "roles": {
+    "pricing": {
+      "name": "Pricing",
+      "does": "Raises a cabin's fare level when its route is full and lowers it when seats go empty."
+    },
+    "network": {
+      "name": "Network",
+      "does": "Adds or drops weekly round trips with load factor, closes routes that keep losing money and opens new routes from your home base with idle aircraft."
+    },
+    "fleet": {
+      "name": "Fleet",
+      "does": "Leases another aircraft of the type you fly most when your routes are full and you can afford it."
+    },
+    "finance": {
+      "name": "Finance",
+      "does": "Borrows to keep a cash reserve of a few months of costs and repays debt when cash is well above it."
+    }
+  }
+}

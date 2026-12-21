@@ -11,7 +11,8 @@
     "competitors": "竞争对手",
     "slots": "时刻",
     "hubs": "枢纽",
-    "service": "服务"
+    "service": "服务",
+    "vps": "VP"
   },
   "turn": {
     "title": "正在结算本月…",
@@ -90,6 +91,8 @@
     "new_service_preset": "新建服务预设“{{name}}”",
     "edit_service_preset": "修改服务预设 {{preset}}",
     "delete_service_preset": "删除服务预设 {{preset}}",
-    "reset_service_preset": "恢复服务预设 {{preset}} 的默认设置"
+    "reset_service_preset": "恢复服务预设 {{preset}} 的默认设置",
+    "hire_vp": "聘请{{role}} VP（{{skill}} 级，{{plan}}）",
+    "fire_vp": "解聘{{role}} VP"
   }
 }

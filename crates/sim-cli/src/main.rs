@@ -1,7 +1,7 @@
 //! Headless runner for Airline Manager.
 //!
 //! ```text
-//! sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--ai <n>] [--csv <file>] [--routes-csv <file>] [--check]
+//! sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--ai <n>] [--vps <skill>] [--csv <file>] [--routes-csv <file>] [--check]
 //! sim-cli economics [<type_code>]
 //! ```
 //!
@@ -24,10 +24,12 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use sim_ai::{AiConfig, RivalAi, found_rivals};
+use sim_core::command::{Command, apply};
 use sim_core::game_data::GameData;
 use sim_core::report::TurnReport;
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::turn::{AiTurn, advance_month_with_ai};
+use sim_core::vp::{VpPlan, VpRole};
 
 const USAGE: &str = "usage:
   sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--ai <n>] [--csv <file>] [--routes-csv <file>] [--check]
@@ -39,6 +41,8 @@ struct RunArgs {
     turns: u32,
     seed: Option<u64>,
     ai: Option<u8>,
+    /// Hire every VP at this skill for the player (salary plan).
+    vps: Option<u8>,
     csv: Option<PathBuf>,
     routes_csv: Option<PathBuf>,
     check: bool,
@@ -53,6 +57,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<RunArgs, String>
         turns: 60,
         seed: None,
         ai: None,
+        vps: None,
         csv: None,
         routes_csv: None,
         check: false,
@@ -70,6 +75,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<RunArgs, String>
             "--turns" => run.turns = value.parse().map_err(|e| format!("--turns: {e}"))?,
             "--seed" => run.seed = Some(value.parse().map_err(|e| format!("--seed: {e}"))?),
             "--ai" => run.ai = Some(value.parse().map_err(|e| format!("--ai: {e}"))?),
+            "--vps" => run.vps = Some(value.parse().map_err(|e| format!("--vps: {e}"))?),
             "--csv" => run.csv = Some(PathBuf::from(value)),
             "--routes-csv" => run.routes_csv = Some(PathBuf::from(value)),
             _ => return Err(format!("unknown option {flag}\n{USAGE}")),
@@ -108,6 +114,17 @@ fn run(args: RunArgs) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let ai = RivalAi::new(AiConfig::from_toml(embedded::AI_PROFILES, &data).map_err(|e| e.to_string())?);
     found_rivals(&mut world, &data, ai.config(), args.ai.unwrap_or(scenario.ai_airlines));
+    if let Some(skill) = args.vps {
+        for role in VpRole::ALL {
+            let hire = Command::HireVp {
+                airline: PLAYER,
+                role,
+                skill,
+                plan: VpPlan::Salary,
+            };
+            apply(&mut world, &data, &hire).map_err(|e| e.to_string())?;
+        }
+    }
 
     // The line format is compared byte for byte across platforms: keep it stable.
     println!("# {} (seed {})", scenario.name, world.seed);

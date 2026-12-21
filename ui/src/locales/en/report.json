@@ -39,7 +39,8 @@
     "aircraft_sale_loss_cents": "Loss on aircraft sales",
     "modification_cents": "Refits and retrofits",
     "checks_cents": "C and D checks",
-    "disruption_cents": "Delays and cancellations"
+    "disruption_cents": "Delays and cancellations",
+    "management_cents": "VPs"
   },
   "cashMovements": "Other cash movements",
   "netBorrowing": "Net borrowing",

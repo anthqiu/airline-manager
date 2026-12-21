@@ -1,0 +1,41 @@
+{
+  "title": "VP",
+  "intro": "聘请 VP 替你管理航司的某一块业务。VP 每月看上月结果，在自己负责的范围内做调整。你自己当月改过的东西以你为准：VP 不会再动那条航线或那笔贷款。",
+  "payHint": "工资制：按机队每架飞机发月薪。收入抽成制：发 {{salaryShare}} 的工资，另加月收入的 {{lowShare}}（1 级）到 {{highShare}}（5 级）。",
+  "costLastMonth": "上月 VP 薪酬共 {{amount}}。",
+  "hired": "{{skill}} 级 · {{plan}}",
+  "notHired": "未聘请",
+  "skill": "能力",
+  "skillLevel": "{{level}} 级",
+  "plan": "薪酬",
+  "plans": {
+    "salary": "工资制",
+    "revenue_share": "收入抽成"
+  },
+  "monthlyCost": "约每月 {{amount}}",
+  "hire": "聘请",
+  "update": "修改",
+  "fire": "解聘",
+  "skillHint": "能力越高，VP 每月看的航线越多，对客座率变化反应越快；航网 VP 还会更常开新航线，考虑的目的地也更多。",
+  "actions_one": "上月做了 {{count}} 项调整",
+  "actions_other": "上月做了 {{count}} 项调整",
+  "noActions": "上月没有调整。",
+  "roles": {
+    "pricing": {
+      "name": "定价",
+      "does": "航线客满时提高该舱位票价档位，空座多时降低。"
+    },
+    "network": {
+      "name": "航网",
+      "does": "按客座率增减每周往返班次，关闭持续亏损的航线，用闲置飞机从主基地开新航线。"
+    },
+    "fleet": {
+      "name": "机队",
+      "does": "航线客满且资金充足时，再租一架你用得最多的机型。"
+    },
+    "finance": {
+      "name": "财务",
+      "does": "借款维持几个月成本的现金储备，现金远超储备时还债。"
+    }
+  }
+}

@@ -1437,3 +1437,43 @@ html.has-overlay-title-bar .top-bar {
 .service-matrix .preset-name {
   width: 140px;
 }
+
+.vp-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 12px;
+}
+
+.vp-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.vp-card header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.vp-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.vp-card .chip.muted {
+  color: var(--muted);
+}
+
+.vp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.vp-actions {
+  margin: 4px 0;
+  padding-left: 18px;
+  font-size: 12px;
+}

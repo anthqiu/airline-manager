@@ -106,6 +106,9 @@ monthly fee and effect of each retrofit, downtime of a modification).
 selection, entertainment, Wi-Fi, ground service) and what each level adds
 to the base score, cost and ancillary revenue, and the levels of the three
 built-in presets every airline starts with (see `crates/sim-core/src/service.rs`).
+`[vp]` sets what the player's VPs cost: a salary per aircraft by skill, or
+on the revenue-share plan part of it plus a share of revenue
+(see `crates/sim-core/src/vp.rs`).
 `[slots]` sets which airports are coordinated (by traffic rank), their
 capacity in weekly movements, the season start months, the use-it-or-lose-it
 threshold and the new-entrant rules (see `crates/sim-core/src/slots.rs`).
@@ -132,6 +135,10 @@ destinations, distances and aircraft types it flies, its starting money, and
 how it reacts each month to load factor and margin (fare and frequency steps,
 closing routes, leasing, expanding, cash reserve). Every key is documented in
 the file. All values are design assumptions to tune in play testing.
+`[vp]` sets how the player's VPs plan: the profile whose thresholds they
+start from, their fare band, frequency and route limits, and by skill level
+the share of routes they look at each month, how late they react (slack),
+how often a network VP opens a route and how many destinations it weighs.
 
 A route lists `origin`, optional `via` stops (airport codes, in order) and
 `destination`; it is flown out through the stops and back the same way. Its
@@ -159,12 +166,12 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The current format version is 8 (version 4 added C and D checks and the
+hash. The current format version is 9 (version 4 added C and D checks and the
 turnaround buffer, version 5 AI airlines and airline sale listings, version 6
 airport slots, version 7 hubs and connections, version 8 itemised service presets, which
 saves store by numeric ID (the old names `low_cost`, `standard`, `premium`
-still read); all only add fields with
-defaults, so versions 3 to 7 load
+still read), version 9 VPs; all only add fields with
+defaults, so versions 3 to 8 load
 unchanged, and an older world gets the slots its schedule flies on load); version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
 by giving every class the route's old fare level, and version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.

@@ -66,6 +66,7 @@ use crate::report::{
 use crate::rng::{Stage, stage_rng};
 use crate::schedule::{Direction, RotationMode, plan_airline, rotation_counts, segment_block_minutes};
 use crate::slots;
+use crate::vp::{self, VpAction, VpRole};
 use crate::world::{AircraftStatus, AirlineSale, Ownership, RouteClass, World};
 
 /// Decides the commands of AI-run airlines (stage 2 of the turn).
@@ -95,6 +96,30 @@ pub trait AirlineAi {
         last_report: Option<&TurnReport>,
         rng: &mut ChaCha8Rng,
     ) -> Vec<Command>;
+
+    /// The commands the VPs of an airline give this turn (see [`crate::vp`]).
+    ///
+    /// # Arguments
+    /// * `world` - The world at the start of the turn, before the player's commands.
+    /// * `data` - Static game data.
+    /// * `airline` - The airline; operating, with at least one VP.
+    /// * `last_report` - Last month's report, if a month has been played.
+    /// * `rng` - The stage-2 random stream, after every AI airline drew from it.
+    ///
+    /// # Returns
+    /// Each command with the role of the VP that gave it. The default
+    /// implementation gives none.
+    fn decide_vps(
+        &self,
+        world: &World,
+        data: &GameData,
+        airline: AirlineId,
+        last_report: Option<&TurnReport>,
+        rng: &mut ChaCha8Rng,
+    ) -> Vec<(VpRole, Command)> {
+        let _ = (world, data, airline, last_report, rng);
+        Vec::new()
+    }
 }
 
 /// An [`AirlineAi`] that never acts: AI airlines keep what they have.
@@ -375,7 +400,7 @@ pub(crate) fn run_month(
     let mut balances_due = vec![0i64; airline_count];
     let mut outcomes = Vec::with_capacity(commands.len());
     // AIs decide on the world as it was at the start of the turn.
-    let ai_commands = decide_ai(world, data, ai);
+    let (ai_commands, vp_commands) = decide_ai(world, data, ai, commands);
     for command in commands {
         match apply(world, data, command) {
             Ok(applied) => {
@@ -393,6 +418,15 @@ pub(crate) fn run_month(
         if let Ok(applied) = apply(world, data, command) {
             book_charges(&applied, &mut ledgers, &mut purchases, &mut sales);
             note_sale(command, &mut events);
+        }
+    }
+    // VPs act after the AIs; their commands on what the player changed this
+    // turn were dropped in `decide_ai`.
+    let mut vp_actions = Vec::new();
+    for (airline, role, command) in vp_commands {
+        if let Ok(applied) = apply(world, data, &command) {
+            book_charges(&applied, &mut ledgers, &mut purchases, &mut sales);
+            vp_actions.push(VpAction { airline, role, command });
         }
     }
     // Borrow, Repay, aircraft deposits and aircraft sales move cash during
@@ -1018,6 +1052,12 @@ pub(crate) fn run_month(
             + rules.costs.overhead_cents_per_family * families[a].len() as i64
             + rules.hubs.monthly_cost_cents * airline.hubs.len() as i64;
         fixed[a].interest_cents += monthly_interest_cents(airline.debt_cents, rules);
+        let revenue = ledgers[a].revenue();
+        ledgers[a].management_cents += airline
+            .vps
+            .iter()
+            .map(|vp| rules.vp.monthly_pay_cents(vp, stats[a].active_aircraft, revenue))
+            .sum::<i64>();
         ledgers[a].add(&fixed[a]);
     }
 
@@ -1226,6 +1266,7 @@ pub(crate) fn run_month(
         commands: outcomes,
         events,
         connections,
+        vp_actions,
     }
 }
 
@@ -1448,8 +1489,18 @@ fn book_connections(
 ///
 /// Delay minutes are charged per installed seat of an average departure;
 /// each cancelled leg compensates an average departure's passengers.
-/// Computes the AI airlines' commands for this turn, in airline ID order.
-fn decide_ai(world: &World, data: &GameData, ai: AiTurn<'_>) -> Vec<Command> {
+/// Computes the AI airlines' commands for this turn, in airline ID order,
+/// then the VPs' commands of the other airlines, in airline ID order.
+///
+/// A VP command that touches what the player changed this turn
+/// ([`vp::conflicts_with_player`]) is dropped.
+#[allow(clippy::type_complexity)]
+fn decide_ai(
+    world: &World,
+    data: &GameData,
+    ai: AiTurn<'_>,
+    player_commands: &[Command],
+) -> (Vec<Command>, Vec<(AirlineId, VpRole, Command)>) {
     let date = world.date;
     let mut rng = stage_rng(world.seed, date.year, date.month, Stage::AiDecisions);
     let mut commands = Vec::new();
@@ -1461,7 +1512,22 @@ fn decide_ai(world: &World, data: &GameData, ai: AiTurn<'_>) -> Vec<Command> {
                 .filter(|c| acting_airline(world, c).is_none_or(|a| a == airline.id)),
         );
     }
-    commands
+    let mut vp_commands = Vec::new();
+    for airline in world
+        .airlines
+        .iter()
+        .filter(|a| !a.is_ai() && !a.bankrupt && !a.vps.is_empty())
+    {
+        let decided = ai.ai.decide_vps(world, data, airline.id, ai.last_report, &mut rng);
+        vp_commands.extend(
+            decided
+                .into_iter()
+                .filter(|(_, c)| acting_airline(world, c).is_none_or(|a| a == airline.id))
+                .filter(|(_, c)| !vp::conflicts_with_player(c, player_commands))
+                .map(|(role, c)| (airline.id, role, c)),
+        );
+    }
+    (commands, vp_commands)
 }
 
 /// Reports a successful [`Command::BuyAirline`].

@@ -5,6 +5,7 @@ import type { ConnectionReport } from "./ConnectionReport";
 import type { GameDate } from "./GameDate";
 import type { RouteReport } from "./RouteReport";
 import type { TurnEvent } from "./TurnEvent";
+import type { VpAction } from "./VpAction";
 
 /**
  * Everything that happened in one simulated month.
@@ -43,4 +44,9 @@ events: Array<TurnEvent>,
  * inbound and outbound segment. Absent (empty) in reports written
  * before hubs existed.
  */
-connections: Array<ConnectionReport>, };
+connections: Array<ConnectionReport>, 
+/**
+ * Commands the airlines' VPs gave this month and that were applied.
+ * Absent (empty) in reports written before VPs.
+ */
+vp_actions: Array<VpAction>, };

@@ -37,6 +37,10 @@ pub struct TurnReport {
     /// before hubs existed.
     #[serde(default)]
     pub connections: Vec<ConnectionReport>,
+    /// Commands the airlines' VPs gave this month and that were applied.
+    /// Absent (empty) in reports written before VPs.
+    #[serde(default)]
+    pub vp_actions: Vec<crate::vp::VpAction>,
 }
 
 /// One connecting itinerary: passengers who changed aircraft at a hub

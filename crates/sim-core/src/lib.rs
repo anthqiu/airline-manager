@@ -54,6 +54,7 @@ pub mod session;
 pub mod slots;
 pub mod turn;
 pub mod view;
+pub mod vp;
 pub mod world;
 
 pub use error::DataError;

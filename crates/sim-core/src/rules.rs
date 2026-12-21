@@ -36,6 +36,7 @@ pub struct Rules {
     pub finance: FinanceRules,
     pub slots: SlotRules,
     pub hubs: HubRules,
+    pub vp: crate::vp::VpRules,
     pub economy: EconomyRules,
     pub map: MapRules,
 }
@@ -799,6 +800,15 @@ impl Rules {
                 && h.max_waves <= 12,
             "hubs",
             "connection minutes must satisfy min < max <= 1440, max_circuity >= 1, monthly_cost_cents >= 0 and first_wave_minute <= last_wave_minute < 1440, max_waves <= 12",
+        )?;
+        let vp = &self.vp;
+        check(
+            vp.salary_cents_per_aircraft.iter().all(|&c| c >= 0)
+                && vp.salary_cents_per_aircraft.windows(2).all(|w| w[0] <= w[1])
+                && (0.0..=1.0).contains(&vp.revenue_share_salary_share)
+                && vp.revenue_share_bp.iter().all(|&bp| bp <= 10_000),
+            "vp",
+            "salaries must be >= 0 and rise with skill, revenue_share_salary_share within 0..=1 and revenue shares <= 10000 bp",
         )?;
         let sl = &self.slots;
         check(

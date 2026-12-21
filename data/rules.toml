@@ -651,6 +651,21 @@ first_wave_minute = 420
 last_wave_minute = 1140
 
 # ---------------------------------------------------------------------------
+# VPs: AI managers the player hires to run pricing, network, fleet or
+# finance (see crates/sim-core/src/vp.rs; their behaviour by skill is in
+# ai_profiles.toml [vp]). Index 0 is skill 1, index 4 skill 5.
+# ---------------------------------------------------------------------------
+[vp]
+# Monthly salary per aircraft in the fleet, by skill. Must rise with skill.
+# Unit: cents. Range: >= 0.
+salary_cents_per_aircraft = [40000, 80000, 130000, 190000, 260000]
+# Share of that salary paid on the revenue-share plan. Range: 0..=1.
+revenue_share_salary_share = 0.4
+# Revenue share on the revenue-share plan, by skill. Unit: basis points of
+# the month's revenue. Range: 0..=10000.
+revenue_share_bp = [1, 2, 3, 4, 5]
+
+# ---------------------------------------------------------------------------
 # Internal economy model (no real-world data). Both indices are 1.0 at the start.
 # Business index = 1 + x + amplitude * sin(2 pi * month / period); x follows a
 # discrete Ornstein-Uhlenbeck process: x' = x - reversion * x + sigma * noise.

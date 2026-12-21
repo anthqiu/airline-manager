@@ -10,6 +10,12 @@
 //! 5. every few months, opens a route with its idle aircraft.
 //!
 //! Every decision is a [`Command`] that the turn validates like a player's.
+//!
+//! The player's VPs ([`sim_core::vp`]) run the same steps, each VP only for
+//! its own system, with a profile built from `[vp]` for its skill
+//! ([`AiConfig::vp_profile`]). A VP looks at only part of the routes each
+//! month (its review share), moves each cabin's fare by a step instead of
+//! setting one level for all, and leases the type the airline flies most.
 
 use std::collections::BTreeMap;
 
@@ -21,6 +27,7 @@ use sim_core::ids::{AircraftTypeId, AirlineId, RouteId};
 use sim_core::report::{RouteReport, TurnReport};
 use sim_core::rng::below;
 use sim_core::turn::AirlineAi;
+use sim_core::vp::VpRole;
 use sim_core::world::{Airline, RouteAssignment, World};
 
 use crate::network::{destinations, size_route};
@@ -72,14 +79,71 @@ impl AirlineAi for RivalAi {
             airline: a,
             p,
             report,
+            vp: None,
             commands: Vec::new(),
         };
         plan.finance();
-        let wants_aircraft = plan.routes();
+        let wants_aircraft = plan.routes(rng);
         plan.fleet(wants_aircraft, rng);
         plan.expand();
-        plan.commands
+        plan.commands.into_iter().map(|(_, c)| c).collect()
     }
+
+    fn decide_vps(
+        &self,
+        world: &World,
+        data: &GameData,
+        airline: AirlineId,
+        last_report: Option<&TurnReport>,
+        rng: &mut ChaCha8Rng,
+    ) -> Vec<(VpRole, Command)> {
+        let (Some(a), Some(report)) = (world.airline(airline), last_report) else {
+            return Vec::new();
+        };
+        let mut commands = Vec::new();
+        // Each VP plans on its own, in role order, with its own skill.
+        for vp in &a.vps {
+            let Some(p) = self.config.vp_profile(vp.skill) else {
+                continue;
+            };
+            let level = usize::from(vp.skill.clamp(1, 5) - 1);
+            let mut plan = Plan {
+                world,
+                data,
+                airline: a,
+                p: &p,
+                report,
+                vp: Some(VpTurn {
+                    role: vp.role,
+                    review_share_bp: self.config.vp.review_share_bp[level],
+                    candidates: self.config.vp.expansion_candidates[level],
+                }),
+                commands: Vec::new(),
+            };
+            match vp.role {
+                VpRole::Finance => plan.finance(),
+                VpRole::Pricing | VpRole::Network => {
+                    plan.routes(rng);
+                    if vp.role == VpRole::Network {
+                        plan.expand();
+                    }
+                }
+                VpRole::Fleet => {
+                    let wants_aircraft = plan.full_routes();
+                    plan.fleet(wants_aircraft, rng);
+                }
+            }
+            commands.extend(plan.commands);
+        }
+        commands
+    }
+}
+
+/// What a VP may do this turn.
+struct VpTurn {
+    role: VpRole,
+    review_share_bp: u32,
+    candidates: usize,
 }
 
 struct Plan<'a> {
@@ -88,10 +152,13 @@ struct Plan<'a> {
     airline: &'a Airline,
     p: &'a AiProfile,
     report: &'a TurnReport,
-    commands: Vec<Command>,
+    /// Set when a VP plans for the player's airline.
+    vp: Option<VpTurn>,
+    /// Each command with the system it belongs to.
+    commands: Vec<(VpRole, Command)>,
 }
 
-impl Plan<'_> {
+impl<'a> Plan<'a> {
     /// Cash costs of last month. Unit: cents.
     fn monthly_costs(&self) -> i64 {
         self.report
@@ -119,33 +186,72 @@ impl Plan<'_> {
             let room = credit_limit_cents(self.world, self.data, a.id) - a.debt_cents;
             let amount = (reserve - a.cash_cents).min(room);
             if amount > 0 {
-                self.commands.push(Command::Borrow {
-                    airline: a.id,
-                    amount_cents: amount,
-                });
+                self.push(
+                    VpRole::Finance,
+                    Command::Borrow {
+                        airline: a.id,
+                        amount_cents: amount,
+                    },
+                );
             }
         } else if a.debt_cents > 0 && a.cash_cents > 2 * reserve {
             let amount = (a.cash_cents - 2 * reserve).min(a.debt_cents);
             if amount > 0 {
-                self.commands.push(Command::Repay {
-                    airline: a.id,
-                    amount_cents: amount,
-                });
+                self.push(
+                    VpRole::Finance,
+                    Command::Repay {
+                        airline: a.id,
+                        amount_cents: amount,
+                    },
+                );
             }
         }
     }
 
-    /// Fares, frequencies and closures. Returns whether a busy route wanted
-    /// more round trips than the fleet may have room for.
-    fn routes(&mut self) -> bool {
-        let p = self.p;
-        let reports: BTreeMap<RouteId, &RouteReport> = self
-            .report
+    fn push(&mut self, role: VpRole, command: Command) {
+        self.commands.push((role, command));
+    }
+
+    /// Whether this plan may act for a system: an AI airline runs every
+    /// system, a VP only its own.
+    fn runs(&self, role: VpRole) -> bool {
+        self.vp.as_ref().is_none_or(|v| v.role == role)
+    }
+
+    /// Last month's reports of the airline's routes, by route.
+    fn route_reports(&self) -> BTreeMap<RouteId, &'a RouteReport> {
+        self.report
             .routes
             .iter()
             .filter(|r| r.airline == self.airline.id)
             .map(|r| (r.route, r))
-            .collect();
+            .collect()
+    }
+
+    /// Whether a busy, profitable route would take another round trip: what
+    /// makes the airline want another aircraft.
+    fn full_routes(&self) -> bool {
+        let reports = self.route_reports();
+        self.world.open_routes(self.airline.id).any(|route| {
+            reports.get(&route.id).is_some_and(|r| {
+                route.months_operated >= 2
+                    && r.load_factor_bp() > self.p.add_trip_above_lf_bp
+                    && r.ledger.profit() > 0
+                    && route.weekly_round_trips() < u32::from(self.p.weekly_round_trips[1])
+            })
+        })
+    }
+
+    /// Fares, frequencies and closures. Returns whether a busy route wanted
+    /// more round trips than the fleet may have room for.
+    ///
+    /// A VP looks at each route with its review share, drawn from `rng`;
+    /// an AI airline looks at every route and draws nothing.
+    fn routes(&mut self, rng: &mut ChaCha8Rng) -> bool {
+        let p = self.p;
+        let reports = self.route_reports();
+        let review_share_bp = self.vp.as_ref().map(|v| v.review_share_bp);
+        let (pricing, network) = (self.runs(VpRole::Pricing), self.runs(VpRole::Network));
         let mut closed = false;
         let mut wants_aircraft = false;
         for route in self.world.open_routes(self.airline.id) {
@@ -156,6 +262,11 @@ impl Plan<'_> {
             if route.months_operated < 2 {
                 continue;
             }
+            if let Some(share) = review_share_bp
+                && below(rng, 10_000) >= u64::from(share)
+            {
+                continue;
+            }
             let lf = r.load_factor_bp();
             let revenue = r.ledger.revenue();
             let margin_bp = if revenue > 0 {
@@ -163,25 +274,51 @@ impl Plan<'_> {
             } else {
                 i32::MIN
             };
-            if !closed && route.months_operated >= p.close_after_months && margin_bp < p.close_below_margin_bp {
-                self.commands.push(Command::CloseRoute { route: route.id });
+            if network
+                && !closed
+                && route.months_operated >= p.close_after_months
+                && margin_bp < p.close_below_margin_bp
+            {
+                self.push(VpRole::Network, Command::CloseRoute { route: route.id });
                 closed = true;
                 continue;
             }
-            let level = route.fare_levels_bp[3];
-            let [low, high] = p.fare_band_bp;
-            let new_level = if lf > p.raise_fare_above_lf_bp {
-                level.saturating_add(p.fare_step_bp).min(high)
-            } else if lf < p.cut_fare_below_lf_bp {
-                level.saturating_sub(p.fare_step_bp).max(low)
-            } else {
-                level
-            };
-            if new_level != level {
-                self.commands.push(Command::SetFareLevels {
-                    route: route.id,
-                    fare_levels_bp: [new_level; 4],
-                });
+            if pricing {
+                let [low, high] = p.fare_band_bp;
+                let step = |level: u16| {
+                    if lf > p.raise_fare_above_lf_bp {
+                        level.saturating_add(p.fare_step_bp).min(high)
+                    } else if lf < p.cut_fare_below_lf_bp {
+                        level.saturating_sub(p.fare_step_bp).max(low)
+                    } else {
+                        level
+                    }
+                };
+                let levels = route.fare_levels_bp;
+                // An AI airline sets one level for every cabin; a VP moves
+                // each cabin from where the player left it.
+                let new_levels = if self.vp.is_some() {
+                    levels.map(step)
+                } else {
+                    [step(levels[3]); 4]
+                };
+                let changed = if self.vp.is_some() {
+                    new_levels != levels
+                } else {
+                    new_levels[3] != levels[3]
+                };
+                if changed {
+                    self.push(
+                        VpRole::Pricing,
+                        Command::SetFareLevels {
+                            route: route.id,
+                            fare_levels_bp: new_levels,
+                        },
+                    );
+                }
+            }
+            if !network {
+                continue;
             }
             let [fewest, most] = p.weekly_round_trips;
             let mut assignments = route.assignments.clone();
@@ -197,10 +334,13 @@ impl Plan<'_> {
             } else {
                 continue;
             }
-            self.commands.push(Command::SetRouteFleet {
-                route: route.id,
-                assignments,
-            });
+            self.push(
+                VpRole::Network,
+                Command::SetRouteFleet {
+                    route: route.id,
+                    assignments,
+                },
+            );
         }
         wants_aircraft
     }
@@ -228,7 +368,12 @@ impl Plan<'_> {
         if !(busy || wants_aircraft) || has_idle || !affordable {
             return;
         }
-        let Some(type_id) = self.pick_type(rng) else {
+        let picked = if self.vp.is_some() {
+            self.most_flown_type()
+        } else {
+            self.pick_type(rng)
+        };
+        let Some(type_id) = picked else {
             return;
         };
         let t = self.data.aircraft_type(type_id);
@@ -245,14 +390,33 @@ impl Plan<'_> {
                 |a| a.cabin,
             );
         let age_years = if t.in_production { 0 } else { t.used_min_age_years };
-        self.commands.push(Command::LeaseAircraft {
+        let command = Command::LeaseAircraft {
             airline: self.airline.id,
             aircraft_type: type_id,
             term_turns: self.p.lease_term_turns.max(rules.fleet.dry_lease_min_term_turns),
             age_years,
             cabin: Some(cabin),
             retrofits: Retrofits::default(),
-        });
+        };
+        self.push(VpRole::Fleet, command);
+    }
+
+    /// The type with the most aircraft in the airline's fleet; the lowest
+    /// type ID wins a tie.
+    fn most_flown_type(&self) -> Option<AircraftTypeId> {
+        let mut counts: BTreeMap<AircraftTypeId, u32> = BTreeMap::new();
+        for a in self
+            .world
+            .aircraft
+            .iter()
+            .filter(|a| a.airline == self.airline.id && a.is_in_fleet())
+        {
+            *counts.entry(a.aircraft_type).or_default() += 1;
+        }
+        counts
+            .into_iter()
+            .max_by(|(a_id, a_n), (b_id, b_n)| a_n.cmp(b_n).then(b_id.cmp(a_id)))
+            .map(|(id, _)| id)
     }
 
     /// A type from the profile's fleet, drawn by its share.
@@ -288,7 +452,8 @@ impl Plan<'_> {
         }
         let hub = self.airline.home_base;
         let candidates = destinations(self.world, self.data, id, hub, self.p);
-        for destination in candidates.iter().take(EXPANSION_CANDIDATES) {
+        let take = self.vp.as_ref().map_or(EXPANSION_CANDIDATES, |v| v.candidates);
+        for destination in candidates.iter().take(take) {
             let Some(plan) = size_route(self.data, destination, &free, self.p) else {
                 continue;
             };
@@ -304,7 +469,7 @@ impl Plan<'_> {
             };
             match validate(self.world, self.data, &command) {
                 Ok(_) => {
-                    self.commands.push(command);
+                    self.push(VpRole::Network, command);
                     return;
                 }
                 Err(error) => self.ask_for_slots(&error),
@@ -335,14 +500,17 @@ impl Plan<'_> {
         let asked_now = self
             .commands
             .iter()
-            .any(|c| matches!(c, Command::RequestSlots { airport: a, .. } if *a == airport));
+            .any(|(_, c)| matches!(c, Command::RequestSlots { airport: a, .. } if *a == airport));
         if pending || asked_now {
             return;
         }
-        self.commands.push(Command::RequestSlots {
-            airline: id,
-            airport,
-            weekly_movements: needed.saturating_sub(held + free),
-        });
+        self.push(
+            VpRole::Network,
+            Command::RequestSlots {
+                airline: id,
+                airport,
+                weekly_movements: needed.saturating_sub(held + free),
+            },
+        );
     }
 }
