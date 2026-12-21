@@ -35,9 +35,10 @@ pub enum Command {
         stops: Vec<AirportId>,
         /// Configurations flying the route and their weekly round trips.
         assignments: Vec<RouteAssignment>,
-        /// Fare level in basis points of the suggested fare; `None` uses the
-        /// suggested fare (10000).
-        fare_level_bp: Option<u16>,
+        /// Fare level of each cabin class (first, business, premium economy,
+        /// economy) in basis points of its suggested fare; `None` uses the
+        /// suggested fares (10000 each).
+        fare_levels_bp: Option<[u16; 4]>,
         /// Service preset; `None` uses the airline's default for the route class.
         #[serde(default)]
         service_preset: Option<ServicePreset>,
@@ -56,13 +57,15 @@ pub enum Command {
         /// The new assignments; at least one, no configuration twice.
         assignments: Vec<RouteAssignment>,
     },
-    /// Changes the fare level of every market of a route.
-    SetFareLevel {
+    /// Changes the fare level of each cabin class in every market of a route.
+    SetFareLevels {
         /// The route.
         route: RouteId,
-        /// Base fare as a share of the suggested fare. Unit: basis points,
-        /// within the allowed band around 10000.
-        fare_level_bp: u16,
+        /// Fare of each class (first, business, premium economy, economy)
+        /// as a share of its suggested fare. Unit: basis points, each within
+        /// the allowed band around 10000. Classes the route has no seats in
+        /// keep their level for when seats are added.
+        fare_levels_bp: [u16; 4],
     },
     /// Changes the seats protected for the top fare buckets.
     SetProtection {
@@ -420,7 +423,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
         | Command::SetRouteFleet { route, .. }
-        | Command::SetFareLevel { route, .. }
+        | Command::SetFareLevels { route, .. }
         | Command::SetProtection { route, .. }
         | Command::SetOverbooking { route, .. }
         | Command::SetRouteService { route, .. } => world.route(*route).map(|r| r.airline),
@@ -561,16 +564,31 @@ pub fn market_base_fare_cents(distance_km: u32, fare_level_bp: u16, data: &GameD
     (suggested_fare_cents(distance_km, data) as f64 * f64::from(fare_level_bp) / 10000.0).round() as i64
 }
 
-fn check_fare_level(fare_level_bp: u16, data: &GameData) -> Result<(), CommandError> {
+/// Fares of first, business and premium economy in a market: the base fare
+/// at each class's own fare level times the class's multiple for the
+/// market's route class (`[cabin]` in `rules.toml`). Unit: cents.
+///
+/// # Arguments
+/// * `distance_km` - Airport-to-airport distance of the market. Unit: km.
+/// * `fare_levels_bp` - Fare level of each class (first, business, premium
+///   economy, economy). Unit: basis points.
+pub fn premium_fares_cents(distance_km: u32, fare_levels_bp: &[u16; 4], data: &GameData) -> [i64; 3] {
+    let class = RouteClass::of(distance_km, &data.rules.service.route_class);
+    let multipliers = data.rules.cabin.fare_multipliers(class);
+    std::array::from_fn(|c| {
+        (market_base_fare_cents(distance_km, fare_levels_bp[c], data) as f64 * multipliers[c]).round() as i64
+    })
+}
+
+fn check_fare_levels(fare_levels_bp: &[u16; 4], data: &GameData) -> Result<(), CommandError> {
     let (min_bp, max_bp) = fare_level_band(data);
-    if (min_bp..=max_bp).contains(&fare_level_bp) {
-        Ok(())
-    } else {
-        Err(CommandError::FareLevelOutOfBand {
+    match fare_levels_bp.iter().find(|bp| !(min_bp..=max_bp).contains(bp)) {
+        None => Ok(()),
+        Some(&fare_level_bp) => Err(CommandError::FareLevelOutOfBand {
             fare_level_bp,
             min_bp,
             max_bp,
-        })
+        }),
     }
 }
 
@@ -717,7 +735,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             airline,
             stops,
             assignments,
-            fare_level_bp,
+            fare_levels_bp,
             service_preset,
         } => {
             let airline = *airline;
@@ -727,8 +745,8 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 return Err(CommandError::DuplicateRoute(existing.id));
             }
             check_assignments(data, assignments, &leg_km)?;
-            let fare_level_bp = fare_level_bp.unwrap_or(10000);
-            check_fare_level(fare_level_bp, data)?;
+            let fare_levels_bp = fare_levels_bp.unwrap_or([10000; 4]);
+            check_fare_levels(&fare_levels_bp, data)?;
             let class = RouteClass::of(longest_market_km(data, stops), &rules.service.route_class);
             let id = RouteId(world.routes.len() as u32);
             world.routes.push(Route {
@@ -738,7 +756,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 stop_cities,
                 leg_km,
                 assignments: assignments.clone(),
-                fare_level_bp,
+                fare_levels_bp,
                 protection_bp: rules.booking.default_protection_bp,
                 service_preset: service_preset
                     .unwrap_or_else(|| world.airlines[airline.index()].service_defaults.preset(class)),
@@ -763,9 +781,9 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             r.assignments = assignments.clone();
             reset_stale_rotations(world);
         }
-        Command::SetFareLevel { route, fare_level_bp } => {
-            check_fare_level(*fare_level_bp, data)?;
-            open_route_mut(world, *route)?.fare_level_bp = *fare_level_bp;
+        Command::SetFareLevels { route, fare_levels_bp } => {
+            check_fare_levels(fare_levels_bp, data)?;
+            open_route_mut(world, *route)?.fare_levels_bp = *fare_levels_bp;
         }
         Command::SetProtection { route, protection_bp } => {
             if *protection_bp > 10000 {

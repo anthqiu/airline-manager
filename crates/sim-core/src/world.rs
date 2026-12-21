@@ -7,7 +7,6 @@
 //! never move.
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 use crate::cabin::{AircraftConfig, CabinLayout, Retrofits};
 use crate::calendar::GameDate;
@@ -303,9 +302,10 @@ pub struct Route {
     pub leg_km: Vec<u32>,
     /// Configurations flying the route; never empty, no configuration twice.
     pub assignments: Vec<RouteAssignment>,
-    /// Fare level of every market of the route: the share of the suggested
-    /// fare charged as base fare. Unit: basis points (10000 = suggested).
-    pub fare_level_bp: u16,
+    /// Fare level of each cabin class (first, business, premium economy,
+    /// economy) in every market of the route: the share of the suggested
+    /// fare of that class charged. Unit: basis points (10000 = suggested).
+    pub fare_levels_bp: [u16; 4],
     /// Seats protected for the top fare buckets. Unit: basis points.
     pub protection_bp: u16,
     /// Service on board and on the ground for this route.
@@ -422,14 +422,9 @@ impl World {
     /// Never in practice: serialising plain data structures to JSON cannot fail
     /// (non-finite floats are written as `null`).
     pub fn state_hash(&self) -> StateHash {
-        let mut hasher = Sha256::new();
-        hasher.update(b"airline-manager/world/v1");
         // serde_json only fails on maps with non-string keys or on custom
         // Serialize errors; the world has neither.
-        if let Ok(bytes) = serde_json::to_vec(self) {
-            hasher.update(bytes);
-        }
-        StateHash(hasher.finalize().into())
+        StateHash::of_world_json(&serde_json::to_vec(self).unwrap_or_default())
     }
 
     /// The airline with this ID, if it exists.

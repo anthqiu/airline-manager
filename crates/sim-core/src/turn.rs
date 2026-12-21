@@ -42,7 +42,7 @@ use serde::{Deserialize, Serialize};
 use crate::booking::{FlightInput, MonthSettlement, book_flight, settle_month, settle_month_expected};
 use crate::cabin::{AircraftConfig, CabinClass, config_quality, fuel_burn_factor, retrofit_monthly_cents, seats};
 use crate::calendar::departures_in_month;
-use crate::command::{Charge, Command, apply, market_base_fare_cents};
+use crate::command::{Charge, Command, apply, market_base_fare_cents, premium_fares_cents};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand, ramp_up_factor};
 use crate::finance::{
     Ledger, LegActivity, leg_ledger, monthly_depreciation_cents, monthly_interest_cents, residual_value_cents,
@@ -63,6 +63,21 @@ fn bucket_fares(base_fare_cents: i64, data: &GameData) -> [i64; 4] {
         .fares
         .ladder
         .map(|multiplier| (base_fare_cents as f64 * multiplier).round() as i64)
+}
+
+/// Shares of a market's passengers wanting first, business and premium
+/// economy once each class's fare level is applied: each usual share times
+/// `level^-elasticity` (`[cabin] premium_fare_elasticity`), scaled down
+/// together if they would leave nothing for economy. Economy takes the rest.
+///
+/// # Determinism
+/// Uses `libm::pow`.
+fn premium_shares(usual: [f64; 3], levels_bp: [u16; 3], rules: &crate::rules::Rules) -> [f64; 3] {
+    let elasticity = rules.cabin.premium_fare_elasticity;
+    let shares: [f64; 3] =
+        std::array::from_fn(|c| usual[c] * libm::pow(f64::from(levels_bp[c]) / 10000.0, -elasticity));
+    let total: f64 = shares.iter().sum();
+    if total > 1.0 { shares.map(|s| s / total) } else { shares }
 }
 
 /// One configuration's flying on one route segment this month.
@@ -120,8 +135,13 @@ struct Service {
     cabin_quality: f64,
     /// Seats of all cabins on its tightest segment, for splitting the airline's passengers.
     seat_capacity: u32,
-    /// Base fare. Unit: cents.
+    /// Economy base fare. Unit: cents.
     base_fare_cents: i64,
+    /// Fares of first, business and premium economy. Unit: cents.
+    premium_fares_cents: [i64; 3],
+    /// Fare level of first, business and premium economy, which moves
+    /// passengers between those cabins and economy. Unit: basis points.
+    premium_fare_levels_bp: [u16; 3],
     /// Passengers won, after ramp-up.
     demand: SegmentDemand,
 }
@@ -450,7 +470,17 @@ pub(crate) fn run_month(
                         trip_hours: minutes / 60.0,
                         cabin_quality: quality / (q - p) as f64,
                         seat_capacity,
-                        base_fare_cents: market_base_fare_cents(market_km, route.fare_level_bp, data),
+                        base_fare_cents: market_base_fare_cents(
+                            market_km,
+                            route.fare_levels_bp[CabinClass::Economy.index()],
+                            data,
+                        ),
+                        premium_fares_cents: premium_fares_cents(market_km, &route.fare_levels_bp, data),
+                        premium_fare_levels_bp: [
+                            route.fare_levels_bp[0],
+                            route.fare_levels_bp[1],
+                            route.fare_levels_bp[2],
+                        ],
                         demand: SegmentDemand::default(),
                     });
                 }
@@ -576,6 +606,8 @@ pub(crate) fn run_month(
                 let s = &services[i];
                 let class = RouteClass::of(s.market_km, &rules.service.route_class);
                 let (business, leisure) = rules.cabin.premium_demand(class);
+                let business = premium_shares(business, s.premium_fare_levels_bp, rules);
+                let leisure = premium_shares(leisure, s.premium_fare_levels_bp, rules);
                 let mut split = [SegmentDemand::default(); 4];
                 for c in 0..3 {
                     split[c] = SegmentDemand {
@@ -613,8 +645,7 @@ pub(crate) fn run_month(
                 };
                 want[k][c + 1].business += spill.business;
                 want[k][c + 1].leisure += spill.leisure;
-                let class = RouteClass::of(services[i].market_km, &rules.service.route_class);
-                let fare = (services[i].base_fare_cents as f64 * rules.cabin.fare_multipliers(class)[c]).round() as i64;
+                let fare = services[i].premium_fares_cents[c];
                 service_sales[i].premium_boarded[c] = boarded;
                 service_sales[i].premium_revenue_cents += i64::from(boarded) * fare;
                 for &s in &services[i].segments {

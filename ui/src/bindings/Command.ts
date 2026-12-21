@@ -29,10 +29,11 @@ stops: Array<AirportId>,
  */
 assignments: Array<RouteAssignment>, 
 /**
- * Fare level in basis points of the suggested fare; `None` uses the
- * suggested fare (10000).
+ * Fare level of each cabin class (first, business, premium economy,
+ * economy) in basis points of its suggested fare; `None` uses the
+ * suggested fares (10000 each).
  */
-fare_level_bp: number | null, 
+fare_levels_bp: [number, number, number, number] | null, 
 /**
  * Service preset; `None` uses the airline's default for the route class.
  */
@@ -48,16 +49,18 @@ route: RouteId,
 /**
  * The new assignments; at least one, no configuration twice.
  */
-assignments: Array<RouteAssignment>, } | { "type": "set_fare_level", 
+assignments: Array<RouteAssignment>, } | { "type": "set_fare_levels", 
 /**
  * The route.
  */
 route: RouteId, 
 /**
- * Base fare as a share of the suggested fare. Unit: basis points,
- * within the allowed band around 10000.
+ * Fare of each class (first, business, premium economy, economy)
+ * as a share of its suggested fare. Unit: basis points, each within
+ * the allowed band around 10000. Classes the route has no seats in
+ * keep their level for when seats are added.
  */
-fare_level_bp: number, } | { "type": "set_protection", 
+fare_levels_bp: [number, number, number, number], } | { "type": "set_protection", 
 /**
  * The route.
  */

@@ -20,8 +20,8 @@ use crate::cabin::{
 use crate::calendar::GameDate;
 use crate::command::{
     CommandError, config_range_km, credit_limit_cents, fare_level_band, longest_market_km, market_base_fare_cents,
-    modification_price_cents, purchase_deposit_cents, route_geometry, sale_proceeds_cents, suggested_fare_cents,
-    used_age_range,
+    modification_price_cents, premium_fares_cents, purchase_deposit_cents, route_geometry, sale_proceeds_cents,
+    suggested_fare_cents, used_age_range,
 };
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
 use crate::estimate::RouteOutlook;
@@ -654,8 +654,9 @@ pub struct RouteRow {
     pub weekly_round_trips: u16,
     /// Round trips per week the current plan fits onto aircraft.
     pub scheduled_round_trips: u16,
-    /// Fare level. Unit: basis points of the suggested fare.
-    pub fare_level_bp: u16,
+    /// Fare level of each cabin class (first, business, premium economy,
+    /// economy). Unit: basis points of the class's suggested fare.
+    pub fare_levels_bp: [u16; 4],
     /// Service preset of the route.
     pub service_preset: ServicePreset,
     /// Class of the route by its longest market.
@@ -732,7 +733,7 @@ fn route_row(
         weekly_round_trips: route.weekly_round_trips().min(u32::from(u16::MAX)) as u16,
         scheduled_round_trips: assignments.iter().map(|a| a.scheduled_round_trips).sum(),
         assignments,
-        fare_level_bp: route.fare_level_bp,
+        fare_levels_bp: route.fare_levels_bp,
         service_preset: route.service_preset,
         route_class: route_class(route, data),
         is_ramping_up: !route.established && route.months_operated < ramp_months,
@@ -885,6 +886,10 @@ pub struct RouteDetail {
     pub min_fare_level_bp: u16,
     /// Highest allowed fare level. Unit: basis points.
     pub max_fare_level_bp: u16,
+    /// Whether any configuration flying the route has seats in each cabin
+    /// class (first, business, premium economy, economy); a class without
+    /// seats has no fare to set.
+    pub classes_offered: [bool; 4],
     /// Markets served: every pair of stops that is a market, in stop order.
     pub markets: Vec<RouteMarket>,
     /// Segments in round-trip order.
@@ -901,15 +906,14 @@ pub struct RouteDetail {
     pub history: Vec<RouteMonth>,
 }
 
-/// Fares of one market at a fare level: base, buckets and premium cabins.
-fn market_fares(distance_km: u32, fare_level_bp: u16, data: &GameData) -> (i64, [i64; 4], [i64; 3]) {
-    let base = market_base_fare_cents(distance_km, fare_level_bp, data);
-    let class = RouteClass::of(distance_km, &data.rules.service.route_class);
-    let premium = data.rules.cabin.fare_multipliers(class);
+/// Fares of one market at per-class fare levels: economy base, economy
+/// buckets and premium cabins.
+fn market_fares(distance_km: u32, fare_levels_bp: &[u16; 4], data: &GameData) -> (i64, [i64; 4], [i64; 3]) {
+    let base = market_base_fare_cents(distance_km, fare_levels_bp[CabinClass::Economy.index()], data);
     (
         base,
         data.rules.fares.ladder.map(|m| (base as f64 * m).round() as i64),
-        premium.map(|m| (base as f64 * m).round() as i64),
+        premium_fares_cents(distance_km, fare_levels_bp, data),
     )
 }
 
@@ -938,7 +942,7 @@ pub fn route_detail(
             }
             let distance_km =
                 great_circle_km(data.airport(r.stops[i]).position, data.airport(r.stops[j]).position).round() as u32;
-            let (base, buckets, premium) = market_fares(distance_km, r.fare_level_bp, data);
+            let (base, buckets, premium) = market_fares(distance_km, &r.fare_levels_bp, data);
             let flown = last.map(|rep| {
                 rep.markets
                     .iter()
@@ -982,6 +986,9 @@ pub fn route_detail(
         row: route_row(r, data, &scheduled, reports.last()),
         min_fare_level_bp: min_bp,
         max_fare_level_bp: max_bp,
+        classes_offered: std::array::from_fn(|c| {
+            r.assignments.iter().any(|a| config_view(a.config, data).seats[c] > 0)
+        }),
         markets,
         segments,
         protection_bp: r.protection_bp,

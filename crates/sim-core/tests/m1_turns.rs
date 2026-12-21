@@ -42,7 +42,7 @@ const SOURCES: DataSources<'static> = DataSources {
 const SCENARIO_TOML: &str = include_str!("fixtures/europe_test.toml");
 
 /// Final state hash after 60 turns of `europe_test` with its default seed.
-const EXPECTED_FINAL_HASH: &str = "b2e869e9d91cc0c83bd16d8e74275e74e57d9ea2014410ea443a5ad26a1d1591";
+const EXPECTED_FINAL_HASH: &str = "9070ec6a14b714c1b47f366576ec95626313b69de22dda583326eaa41dd8c540";
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -151,7 +151,7 @@ fn commands_are_validated_against_the_rules() {
                     .config(),
                 weekly_round_trips,
             }],
-            fare_level_bp: None,
+            fare_levels_bp: None,
             service_preset: None,
         };
 
@@ -183,9 +183,9 @@ fn commands_are_validated_against_the_rules() {
         validate(
             &world,
             data,
-            &Command::SetFareLevel {
+            &Command::SetFareLevels {
                 route,
-                fare_level_bp: max
+                fare_levels_bp: [max; 4],
             }
         )
         .is_ok()
@@ -194,9 +194,9 @@ fn commands_are_validated_against_the_rules() {
         validate(
             &world,
             data,
-            &Command::SetFareLevel {
+            &Command::SetFareLevels {
                 route,
-                fare_level_bp: min - 1
+                fare_levels_bp: [min - 1; 4],
             }
         ),
         Err(CommandError::FareLevelOutOfBand { .. })
@@ -451,9 +451,9 @@ proptest! {
             let mut commands = Vec::new();
             let (min, max) = fare_level_band(data);
             for route in world.routes.iter().filter(|r| r.is_open) {
-                commands.push(Command::SetFareLevel {
+                commands.push(Command::SetFareLevels {
                     route: route.id,
-                    fare_level_bp: min + ((u32::from(max - min) * step) / 100) as u16,
+                    fare_levels_bp: [min + ((u32::from(max - min) * step) / 100) as u16; 4],
                 });
                 commands.push(Command::SetOverbooking { route: route.id, overbooking_bp });
                 commands.push(Command::SetProtection { route: route.id, protection_bp });

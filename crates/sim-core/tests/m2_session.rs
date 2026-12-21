@@ -66,15 +66,15 @@ fn undo_and_redo_rebuild_the_preview() {
     let world = m1_world();
     let route = first_route(&world);
     let mut session = Session::new(world.clone(), PLAYER, Vec::new());
-    let level = world.routes[route.index()].fare_level_bp;
+    let level = world.routes[route.index()].fare_levels_bp[3];
     let config = world.routes[route.index()].assignments[0].config;
 
     session
         .submit(
             data,
-            Command::SetFareLevel {
+            Command::SetFareLevels {
                 route,
-                fare_level_bp: level + 500,
+                fare_levels_bp: [level + 500; 4],
             },
         )
         .unwrap();
@@ -90,7 +90,7 @@ fn undo_and_redo_rebuild_the_preview() {
             },
         )
         .unwrap();
-    assert_eq!(session.preview().routes[route.index()].fare_level_bp, level + 500);
+    assert_eq!(session.preview().routes[route.index()].fare_levels_bp[3], level + 500);
     assert_eq!(session.world(), &world, "submitting never touches the committed world");
 
     assert!(session.undo(data));
@@ -174,9 +174,9 @@ fn ending_a_turn_matches_advance_month() {
     let world = m1_world();
     let route = first_route(&world);
     let commands = vec![
-        Command::SetFareLevel {
+        Command::SetFareLevels {
             route,
-            fare_level_bp: world.routes[route.index()].fare_level_bp - 500,
+            fare_levels_bp: [world.routes[route.index()].fare_levels_bp[3] - 500; 4],
         },
         Command::LeaseAircraft {
             airline: PLAYER,
@@ -451,9 +451,9 @@ fn estimates_react_to_fares_and_change_nothing() {
     let cheap = session
         .estimate(
             data,
-            &Command::SetFareLevel {
+            &Command::SetFareLevels {
                 route,
-                fare_level_bp: min,
+                fare_levels_bp: [min; 4],
             },
             Some(route),
         )
@@ -461,9 +461,9 @@ fn estimates_react_to_fares_and_change_nothing() {
     let dear = session
         .estimate(
             data,
-            &Command::SetFareLevel {
+            &Command::SetFareLevels {
                 route,
-                fare_level_bp: max,
+                fare_levels_bp: [max; 4],
             },
             Some(route),
         )
@@ -478,9 +478,9 @@ fn estimates_react_to_fares_and_change_nothing() {
     let again = session
         .estimate(
             data,
-            &Command::SetFareLevel {
+            &Command::SetFareLevels {
                 route,
-                fare_level_bp: min,
+                fare_levels_bp: [min; 4],
             },
             Some(route),
         )
@@ -490,9 +490,9 @@ fn estimates_react_to_fares_and_change_nothing() {
     let error = session
         .estimate(
             data,
-            &Command::SetFareLevel {
+            &Command::SetFareLevels {
                 route,
-                fare_level_bp: max + 1,
+                fare_levels_bp: [max + 1; 4],
             },
             Some(route),
         )
@@ -561,7 +561,7 @@ fn queries_describe_a_new_network() {
                     config,
                     weekly_round_trips: 14,
                 }],
-                fare_level_bp: None,
+                fare_levels_bp: None,
                 service_preset: None,
             },
             None,
@@ -580,7 +580,7 @@ fn queries_describe_a_new_network() {
                     config,
                     weekly_round_trips: 14,
                 }],
-                fare_level_bp: None,
+                fare_levels_bp: None,
                 service_preset: None,
             },
         )

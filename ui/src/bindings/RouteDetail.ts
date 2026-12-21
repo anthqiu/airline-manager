@@ -22,6 +22,12 @@ minFareLevelBp: number,
  */
 maxFareLevelBp: number, 
 /**
+ * Whether any configuration flying the route has seats in each cabin
+ * class (first, business, premium economy, economy); a class without
+ * seats has no fare to set.
+ */
+classesOffered: [boolean, boolean, boolean, boolean], 
+/**
  * Markets served: every pair of stops that is a market, in stop order.
  */
 markets: Array<RouteMarket>, 

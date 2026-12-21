@@ -115,7 +115,8 @@ A route lists `origin`, optional `via` stops (airport codes, in order) and
 type. A fleet entry may set `layout_purpose` (`business` / `leisure`) and
 `layout_route_class` (`regional` / `continental` / `long_haul`) to pick one
 of the six layout presets; otherwise the type's suggested preset is used. An
-optional `fare_level_bp` sets the fares as a share of the suggested fares.
+optional `fare_level_bp` sets the fares of every cabin class as a share of
+the suggested fares (in the game each class has its own level).
 Script actions name routes the same way (`origin`, `via`, `destination`).
 
 `custom_start = true` lets a new game replace the home base and the airline
@@ -134,8 +135,9 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The current format version is 2 (cabins, retrofits and multi-stop routes);
-version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
+hash. The current format version is 3 (one fare level per cabin class);
+version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
+by giving every class the route's old fare level, and version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.
 
 ## Map basemap

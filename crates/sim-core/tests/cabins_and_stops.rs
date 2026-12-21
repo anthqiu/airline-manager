@@ -7,7 +7,7 @@
 
 use std::sync::OnceLock;
 
-use sim_core::cabin::{AircraftConfig, LayoutPreset, LayoutPurpose, Retrofits, preset_layout, total_seats};
+use sim_core::cabin::{AircraftConfig, CabinClass, LayoutPreset, LayoutPurpose, Retrofits, preset_layout, total_seats};
 use sim_core::calendar::departures_in_month;
 use sim_core::command::{Applied, Command, CommandError, apply, delivery_turns};
 use sim_core::game_data::{DataSources, GameData};
@@ -63,7 +63,7 @@ fn open(world: &mut World, stops: &[&str], assignments: Vec<RouteAssignment>) ->
             airline: PLAYER,
             stops: stops.iter().map(|s| airport(s)).collect(),
             assignments,
-            fare_level_bp: None,
+            fare_levels_bp: None,
             service_preset: None,
         },
     )?;
@@ -327,6 +327,33 @@ fn a_route_can_mix_configurations_and_concorde() {
         + departures_in_month(5, days) * total_seats(a19n_t, &dense_config.cabin)
         + departures_in_month(7, days) * total_seats(concorde_t, &concorde_config.cabin);
     assert_eq!(seats, expected);
+
+    // Business has seats (the business-layout A19N); setting its fare level
+    // alone raises business fares, leaves economy alone and loses no seats.
+    let business = CabinClass::Business.index();
+    let before = query::route_detail(&world, data, PLAYER, route, &[]).unwrap();
+    assert!(before.classes_offered[business]);
+    let (_, max) = sim_core::command::fare_level_band(data);
+    let mut dear = world.clone();
+    apply(
+        &mut dear,
+        data,
+        &Command::SetFareLevels {
+            route,
+            fare_levels_bp: [10000, max, 10000, 10000],
+        },
+    )
+    .unwrap();
+    let after = query::route_detail(&dear, data, PLAYER, route, &[]).unwrap();
+    assert!(after.markets[0].premium_fares_cents[business] > before.markets[0].premium_fares_cents[business]);
+    assert_eq!(after.markets[0].base_fare_cents, before.markets[0].base_fare_cents);
+    // Same seed, same month: only the business fare differs.
+    let usual = advance_month(&mut world, data, &[]);
+    let pricey = advance_month(&mut dear, data, &[]);
+    let boarded = |report: &sim_core::report::TurnReport| {
+        report.routes.iter().find(|r| r.route == route).unwrap().segments[0].boarded[business]
+    };
+    assert!(boarded(&pricey) <= boarded(&usual));
 }
 
 #[test]

@@ -43,9 +43,10 @@ weeklyRoundTrips: number,
  */
 scheduledRoundTrips: number, 
 /**
- * Fare level. Unit: basis points of the suggested fare.
+ * Fare level of each cabin class (first, business, premium economy,
+ * economy). Unit: basis points of the class's suggested fare.
  */
-fareLevelBp: number, 
+fareLevelsBp: [number, number, number, number], 
 /**
  * Service preset of the route.
  */

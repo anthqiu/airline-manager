@@ -139,7 +139,8 @@ pub struct ScenarioRoute {
     pub aircraft_type: String,
     /// Round trips per week.
     pub weekly_round_trips: u16,
-    /// Fare level in basis points of the suggested fare; omitted means 10000.
+    /// Fare level of every cabin class in basis points of the suggested
+    /// fare; omitted means 10000.
     #[serde(default)]
     pub fare_level_bp: Option<u16>,
     /// Service preset; omitted means the airline's default for the route class.
@@ -196,7 +197,7 @@ pub enum ScriptAction {
         aircraft_type: Option<String>,
         weekly_round_trips: u16,
     },
-    /// Becomes [`Command::SetFareLevel`].
+    /// Becomes [`Command::SetFareLevels`] with the same level for every cabin class.
     SetFareLevel {
         origin: String,
         #[serde(default)]
@@ -429,7 +430,7 @@ impl Scenario {
                     config,
                     weekly_round_trips: route.weekly_round_trips,
                 }],
-                fare_level_bp: route.fare_level_bp,
+                fare_levels_bp: route.fare_level_bp.map(|bp| [bp; 4]),
                 service_preset: route.service_preset,
             };
             // Launch charges are not booked: the network exists before the game starts.
@@ -475,7 +476,7 @@ impl Scenario {
                         config: self.type_config(world, data, t)?,
                         weekly_round_trips: *weekly_round_trips,
                     }],
-                    fare_level_bp: *fare_level_bp,
+                    fare_levels_bp: fare_level_bp.map(|bp| [bp; 4]),
                     service_preset: *service_preset,
                 },
                 ScriptAction::CloseRoute {
@@ -514,9 +515,9 @@ impl Scenario {
                     via,
                     destination,
                     fare_level_bp,
-                } => Command::SetFareLevel {
+                } => Command::SetFareLevels {
                     route: route(origin, via, destination)?,
-                    fare_level_bp: *fare_level_bp,
+                    fare_levels_bp: [*fare_level_bp; 4],
                 },
                 ScriptAction::SetProtection {
                     origin,

@@ -106,6 +106,7 @@ pub struct CabinRules {
     pub fare_multiplier_regional: [f64; 3],
     pub fare_multiplier_continental: [f64; 3],
     pub fare_multiplier_long_haul: [f64; 3],
+    pub premium_fare_elasticity: f64,
     pub business_demand_regional: [f64; 3],
     pub business_demand_continental: [f64; 3],
     pub business_demand_long_haul: [f64; 3],
@@ -582,6 +583,11 @@ impl Rules {
                 && c.premium_economy_pitch_wide_in >= 28,
             "cabin.*_pitch_in",
             "pitches must be >= 28 (economy 26..=40, strictly increasing)",
+        )?;
+        check(
+            (0.0..=5.0).contains(&c.premium_fare_elasticity),
+            "cabin.premium_fare_elasticity",
+            "premium_fare_elasticity must be within 0..=5",
         )?;
         check(
             (0.0..=1.0).contains(&c.spill_down_share)
