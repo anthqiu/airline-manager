@@ -331,12 +331,12 @@ fare_multiplier_long_haul = [6.0, 3.8, 1.6]
 premium_fare_elasticity = 1.2
 # Share of each segment that wants first, business and premium economy, by
 # route class of the market; the rest wants economy. Each list sums to <= 1.
-business_demand_regional = [0.0, 0.25, 0.06]
-business_demand_continental = [0.0, 0.30, 0.08]
-business_demand_long_haul = [0.05, 0.40, 0.12]
-leisure_demand_regional = [0.0, 0.01, 0.03]
-leisure_demand_continental = [0.0, 0.02, 0.05]
-leisure_demand_long_haul = [0.003, 0.03, 0.10]
+business_demand_regional = [0.0, 0.25, 0.08]
+business_demand_continental = [0.0, 0.30, 0.11]
+business_demand_long_haul = [0.05, 0.40, 0.16]
+leisure_demand_regional = [0.0, 0.01, 0.05]
+leisure_demand_continental = [0.0, 0.02, 0.08]
+leisure_demand_long_haul = [0.003, 0.03, 0.14]
 # Catering and cabin service cost per passenger of first, business, premium
 # economy and economy, as a multiple of the service preset cost. Range: >= 0.
 service_cost_multiplier = [6.0, 3.5, 1.5, 1.0]
@@ -353,18 +353,18 @@ refit_cents_per_seat = 2000000
 # first, business and premium economy (narrow bodies: first must be 0);
 # economy fills the rest with the given legroom. Each share list sums to < 1.
 [cabin.presets.business_regional]
-narrow = [0.0, 0.12, 0.0]
-wide = [0.0, 0.15, 0.0]
+narrow = [0.0, 0.12, 0.05]
+wide = [0.0, 0.15, 0.06]
 legroom = "standard"
 
 [cabin.presets.business_continental]
-narrow = [0.0, 0.18, 0.08]
-wide = [0.0, 0.25, 0.08]
+narrow = [0.0, 0.18, 0.12]
+wide = [0.0, 0.25, 0.12]
 legroom = "standard"
 
 [cabin.presets.business_long_haul]
-narrow = [0.0, 0.30, 0.10]
-wide = [0.08, 0.32, 0.10]
+narrow = [0.0, 0.30, 0.14]
+wide = [0.08, 0.32, 0.15]
 legroom = "standard"
 
 [cabin.presets.leisure_regional]
@@ -373,26 +373,28 @@ wide = [0.0, 0.0, 0.0]
 legroom = "compact"
 
 [cabin.presets.leisure_continental]
-narrow = [0.0, 0.06, 0.0]
-wide = [0.0, 0.08, 0.06]
+narrow = [0.0, 0.06, 0.06]
+wide = [0.0, 0.08, 0.10]
 legroom = "compact"
 
 [cabin.presets.leisure_long_haul]
-narrow = [0.0, 0.10, 0.08]
-wide = [0.0, 0.12, 0.10]
+narrow = [0.0, 0.10, 0.12]
+wide = [0.0, 0.12, 0.15]
 legroom = "standard"
 
 # ---------------------------------------------------------------------------
 # Retrofits. Each can be chosen when ordering or leasing an aircraft, or added
-# later (the aircraft is then out of service for downtime_turns). A retrofit
+# later (the aircraft is then out of service for downtime_turns, if any). A retrofit
 # costs price_share of the type list price plus price_cents, and monthly_cents
 # per month while the aircraft is in the fleet. fuel_burn_factor and
 # range_factor multiply the type figures; quality_bonus is added to the
 # quality (0..1 scale) of every flight the aircraft flies.
 # ---------------------------------------------------------------------------
 [retrofit]
-# Turns an aircraft spends out of service for a retrofit or a cabin refit. Range: 0..=12.
-downtime_turns = 1
+# Turns an aircraft spends out of service for a retrofit or a cabin refit.
+# 0 = none: the aircraft flies its new configuration from the next turn
+# (maintainer choice, to keep the game simple). Range: 0..=12.
+downtime_turns = 0
 
 [retrofit.efficient_engines]
 price_share = 0.06

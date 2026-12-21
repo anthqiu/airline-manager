@@ -148,6 +148,21 @@ pub enum Command {
         /// The retrofits after the change; must include every current one.
         retrofits: Retrofits,
     },
+    /// Refits the cabin and adds retrofits on every delivered aircraft of one
+    /// configuration that is not in the hangar, as [`Command::ModifyAircraft`]
+    /// does for one. When no aircraft of the old configuration is left, routes
+    /// flying it fly the new one instead (merged with it where both fly a
+    /// route), unless the new one lacks the range for the route.
+    ModifyConfiguration {
+        /// The airline owning or leasing the aircraft.
+        airline: AirlineId,
+        /// The configuration to change.
+        config: AircraftConfig,
+        /// The new cabin layout (the current one to keep it).
+        cabin: CabinLayout,
+        /// The retrofits after the change; must include every current one.
+        retrofits: Retrofits,
+    },
     /// Changes the service preset an airline gives new routes of one class.
     /// Existing routes keep theirs.
     SetServiceDefault {
@@ -302,6 +317,9 @@ pub enum CommandError {
     /// A modification that changes nothing.
     #[error("the modification changes nothing")]
     NothingToModify,
+    /// The airline has no delivered aircraft of the configuration outside the hangar.
+    #[error("no aircraft of this configuration can be modified now")]
+    NoAircraftToModify,
     /// Only delivered aircraft that are not in the hangar can be modified.
     #[error("aircraft {0:?} cannot be modified now")]
     NotModifiable(AircraftId),
@@ -419,6 +437,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::LeaseAircraft { airline, .. }
         | Command::BuyAircraft { airline, .. }
         | Command::SetServiceDefault { airline, .. }
+        | Command::ModifyConfiguration { airline, .. }
         | Command::Borrow { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
@@ -969,38 +988,52 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             retrofits,
         } => {
             let id = *aircraft;
-            let a = fleet_aircraft(world, id)?;
-            if a.status != AircraftStatus::Active {
-                return Err(CommandError::NotModifiable(id));
+            let cost = modification_cost(world, data, id, cabin, *retrofits)?;
+            let airline = world.aircraft[id.index()].airline;
+            check_cash(world, airline, cost)?;
+            modify(world, data, id, cabin, *retrofits);
+            applied
+                .charges
+                .push(Charge::AircraftModification { airline, cents: cost });
+        }
+        Command::ModifyConfiguration {
+            airline,
+            config,
+            cabin,
+            retrofits,
+        } => {
+            let airline = *airline;
+            active_airline(world, airline)?;
+            let ids: Vec<AircraftId> = world
+                .aircraft
+                .iter()
+                .filter(|a| a.airline == airline && a.status == AircraftStatus::Active && a.config() == *config)
+                .map(|a| a.id)
+                .collect();
+            if ids.is_empty() {
+                return Err(CommandError::NoAircraftToModify);
             }
-            if !retrofits.contains(a.retrofits) {
-                return Err(CommandError::RetrofitRemoved);
+            let mut cost = 0;
+            for &id in &ids {
+                cost += modification_cost(world, data, id, cabin, *retrofits)?;
             }
-            let t = data.aircraft_type(a.aircraft_type);
-            check_layout(t, cabin, rules).map_err(CommandError::InvalidCabin)?;
-            let added = retrofits.added_to(a.retrofits);
-            let refit = *cabin != a.cabin;
-            if !refit && added.is_empty() {
-                return Err(CommandError::NothingToModify);
+            check_cash(world, airline, cost)?;
+            for &id in &ids {
+                modify(world, data, id, cabin, *retrofits);
             }
-            let cost = modification_price_cents(t, a, cabin, *retrofits, data);
-            let airline = a.airline;
-            let cash_cents = world.airlines[airline.index()].cash_cents;
-            if cost > cash_cents {
-                return Err(CommandError::NotEnoughCash {
-                    needed_cents: cost,
-                    cash_cents,
-                });
+            let new_config = AircraftConfig {
+                aircraft_type: config.aircraft_type,
+                cabin: *cabin,
+                retrofits: *retrofits,
+            };
+            let old_left = world
+                .aircraft
+                .iter()
+                .any(|a| a.airline == airline && a.status != AircraftStatus::Gone && a.config() == *config);
+            if !old_left {
+                move_assignments(world, data, airline, *config, new_config);
             }
-            let return_turn = world.date.turn_index() + rules.retrofit.downtime_turns;
-            let a = &mut world.aircraft[id.index()];
-            a.cabin = *cabin;
-            a.retrofits = *retrofits;
-            if return_turn > world.date.turn_index() {
-                a.status = AircraftStatus::Modification { return_turn };
-            }
-            a.rotation_mode = RotationMode::Auto;
-            a.rotation.clear();
+            reset_stale_rotations(world);
             applied
                 .charges
                 .push(Charge::AircraftModification { airline, cents: cost });
@@ -1058,6 +1091,86 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         }
     }
     Ok(applied)
+}
+
+/// Checks a modification of one aircraft and prices it.
+///
+/// # Errors
+/// [`CommandError`] if the aircraft cannot be modified now, the layout does
+/// not fit, a retrofit would be removed or nothing changes.
+fn modification_cost(
+    world: &World,
+    data: &GameData,
+    id: AircraftId,
+    cabin: &CabinLayout,
+    retrofits: Retrofits,
+) -> Result<i64, CommandError> {
+    let a = fleet_aircraft(world, id)?;
+    if a.status != AircraftStatus::Active {
+        return Err(CommandError::NotModifiable(id));
+    }
+    if !retrofits.contains(a.retrofits) {
+        return Err(CommandError::RetrofitRemoved);
+    }
+    let t = data.aircraft_type(a.aircraft_type);
+    check_layout(t, cabin, &data.rules).map_err(CommandError::InvalidCabin)?;
+    if *cabin == a.cabin && retrofits.added_to(a.retrofits).is_empty() {
+        return Err(CommandError::NothingToModify);
+    }
+    Ok(modification_price_cents(t, a, cabin, retrofits, data))
+}
+
+/// Fails with [`CommandError::NotEnoughCash`] unless the airline has `cents` in cash.
+fn check_cash(world: &World, airline: AirlineId, cents: i64) -> Result<(), CommandError> {
+    let cash_cents = world.airlines[airline.index()].cash_cents;
+    if cents > cash_cents {
+        Err(CommandError::NotEnoughCash {
+            needed_cents: cents,
+            cash_cents,
+        })
+    } else {
+        Ok(())
+    }
+}
+
+/// Gives an aircraft its new cabin and retrofits, sends it to the hangar for
+/// `[retrofit] downtime_turns` (none when 0: it flies the new configuration
+/// from the next turn) and puts it back on automatic planning.
+fn modify(world: &mut World, data: &GameData, id: AircraftId, cabin: &CabinLayout, retrofits: Retrofits) {
+    let return_turn = world.date.turn_index() + data.rules.retrofit.downtime_turns;
+    let now = world.date.turn_index();
+    let a = &mut world.aircraft[id.index()];
+    a.cabin = *cabin;
+    a.retrofits = retrofits;
+    if return_turn > now {
+        a.status = AircraftStatus::Modification { return_turn };
+    }
+    a.rotation_mode = RotationMode::Auto;
+    a.rotation.clear();
+}
+
+/// Moves an airline's route assignments from one configuration to another,
+/// adding the weekly round trips to the new one where a route already flies
+/// it. Routes beyond the new configuration's range keep the old one.
+fn move_assignments(world: &mut World, data: &GameData, airline: AirlineId, from: AircraftConfig, to: AircraftConfig) {
+    let range = config_range_km(&to, data);
+    for route in world.routes.iter_mut().filter(|r| r.is_open && r.airline == airline) {
+        if route.leg_km.iter().any(|&km| km > range) {
+            continue;
+        }
+        let Some(old) = route.assignments.iter().position(|a| a.config == from) else {
+            continue;
+        };
+        let trips = route.assignments[old].weekly_round_trips;
+        match route.assignments.iter().position(|a| a.config == to) {
+            Some(new) => {
+                let merged = &mut route.assignments[new].weekly_round_trips;
+                *merged = merged.saturating_add(trips);
+                route.assignments.remove(old);
+            }
+            None => route.assignments[old].config = to,
+        }
+    }
 }
 
 /// Price of modifying an aircraft to a cabin layout and retrofits: the

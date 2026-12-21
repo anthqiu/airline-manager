@@ -1153,6 +1153,12 @@ pub struct ConfigSummary {
     pub coming: u32,
     /// Round trips per week assigned to it over all routes.
     pub assigned_round_trips: u32,
+    /// Aircraft of it that [`crate::command::Command::ModifyConfiguration`] would change:
+    /// delivered and not in the hangar.
+    pub modifiable: u32,
+    /// The lowest-ID modifiable aircraft, to price a change for one
+    /// aircraft with [`cabin_preview`]; every one costs the same.
+    pub sample_aircraft: Option<AircraftId>,
 }
 
 /// Lists the configurations of an airline's fleet, sorted by configuration.
@@ -1162,6 +1168,7 @@ pub struct ConfigSummary {
 pub fn fleet_configs(world: &World, data: &GameData, airline: AirlineId) -> Vec<ConfigSummary> {
     let turn = world.date.turn_index();
     let mut configs: BTreeMap<AircraftConfig, (u32, u32, u32)> = BTreeMap::new();
+    let mut modifiable: BTreeMap<AircraftConfig, (u32, AircraftId)> = BTreeMap::new();
     for a in world
         .aircraft
         .iter()
@@ -1172,6 +1179,9 @@ pub fn fleet_configs(world: &World, data: &GameData, airline: AirlineId) -> Vec<
             entry.0 += 1;
         } else {
             entry.1 += 1;
+        }
+        if a.status == AircraftStatus::Active {
+            modifiable.entry(a.config()).or_insert((0, a.id)).0 += 1;
         }
     }
     for route in world.open_routes(airline) {
@@ -1186,6 +1196,8 @@ pub fn fleet_configs(world: &World, data: &GameData, airline: AirlineId) -> Vec<
             available,
             coming,
             assigned_round_trips: assigned,
+            modifiable: modifiable.get(&config).map_or(0, |m| m.0),
+            sample_aircraft: modifiable.get(&config).map(|m| m.1),
         })
         .collect()
 }

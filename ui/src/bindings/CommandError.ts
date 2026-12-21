@@ -67,7 +67,7 @@ min_years: number,
 /**
  * Oldest offered. Unit: years.
  */
-max_years: number, } } | { "kind": "invalid_cabin", "detail": CabinError } | { "kind": "retrofit_removed" } | { "kind": "nothing_to_modify" } | { "kind": "not_modifiable", "detail": AircraftId } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_enough_cash", "detail": { 
+max_years: number, } } | { "kind": "invalid_cabin", "detail": CabinError } | { "kind": "retrofit_removed" } | { "kind": "nothing_to_modify" } | { "kind": "no_aircraft_to_modify" } | { "kind": "not_modifiable", "detail": AircraftId } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_enough_cash", "detail": { 
 /**
  * Payment due now. Unit: cents.
  */

@@ -357,8 +357,9 @@ fn a_route_can_mix_configurations_and_concorde() {
 }
 
 #[test]
-fn a_retrofit_takes_the_aircraft_out_for_a_turn() {
+fn a_retrofit_applies_from_the_next_turn_without_downtime() {
     let data = data();
+    assert_eq!(data.rules.retrofit.downtime_turns, 0);
     let mut world = singapore();
     let at76 = world
         .aircraft
@@ -382,27 +383,7 @@ fn a_retrofit_takes_the_aircraft_out_for_a_turn() {
     );
     assert!(matches!(report.commands[0], CommandOutcome::Applied { .. }));
     assert!(report.airlines[0].ledger.modification_cents > 0);
-    assert!(matches!(
-        world.aircraft[at76.index()].status,
-        AircraftStatus::Modification { .. }
-    ));
-    // Retrofits cannot be removed, and the same aircraft cannot be modified twice at once.
-    assert_eq!(
-        apply(
-            &mut world,
-            data,
-            &Command::ModifyAircraft {
-                aircraft: at76,
-                cabin,
-                retrofits: Retrofits::default(),
-            },
-        )
-        .unwrap_err(),
-        CommandError::NotModifiable(at76)
-    );
-
-    let report = advance_month(&mut world, data, &[]);
-    assert!(report.events.contains(&TurnEvent::ModificationDone { aircraft: at76 }));
+    // No hangar time: the aircraft stays in service with its retrofit.
     assert_eq!(world.aircraft[at76.index()].status, AircraftStatus::Active);
     assert!(world.aircraft[at76.index()].retrofits.wifi);
     assert_eq!(
@@ -417,5 +398,71 @@ fn a_retrofit_takes_the_aircraft_out_for_a_turn() {
         )
         .unwrap_err(),
         CommandError::RetrofitRemoved
+    );
+}
+
+#[test]
+fn modifying_a_configuration_changes_every_aircraft_and_its_routes() {
+    let data = data();
+    let mut world = singapore();
+    let a19n = config_of(&world, "A19N");
+    // The sandbox start has two of them.
+    let count = world.aircraft.iter().filter(|a| a.config() == a19n).count();
+    assert_eq!(count, 2);
+    let route = open(
+        &mut world,
+        &["SIN", "KUL"],
+        vec![RouteAssignment {
+            config: a19n,
+            weekly_round_trips: 7,
+        }],
+    )
+    .unwrap();
+    let wifi = Retrofits {
+        wifi: true,
+        ..a19n.retrofits
+    };
+    apply(
+        &mut world,
+        data,
+        &Command::ModifyConfiguration {
+            airline: PLAYER,
+            config: a19n,
+            cabin: a19n.cabin,
+            retrofits: wifi,
+        },
+    )
+    .unwrap();
+    let modified = AircraftConfig {
+        retrofits: wifi,
+        ..a19n
+    };
+    assert!(world.aircraft.iter().all(|a| a.config() != a19n));
+    assert_eq!(world.aircraft.iter().filter(|a| a.config() == modified).count(), count);
+    // The route now flies the new configuration, same frequency.
+    assert_eq!(
+        world.routes[route.index()].assignments,
+        vec![RouteAssignment {
+            config: modified,
+            weekly_round_trips: 7,
+        }]
+    );
+    let summary = query::fleet_configs(&world, data, PLAYER);
+    let row = summary.iter().find(|c| c.config.config == modified).unwrap();
+    assert_eq!(row.modifiable, count as u32);
+    // Nothing left of the old configuration to modify.
+    assert_eq!(
+        apply(
+            &mut world,
+            data,
+            &Command::ModifyConfiguration {
+                airline: PLAYER,
+                config: a19n,
+                cabin: a19n.cabin,
+                retrofits: wifi,
+            },
+        )
+        .unwrap_err(),
+        CommandError::NoAircraftToModify
     );
 }
