@@ -1,24 +1,28 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AirlineId } from '../../bindings/AirlineId';
 import type { CompetitorRow } from '../../bindings/CompetitorRow';
 import { DataTable } from '../../components/DataTable';
 import { useCompetitors, usePending, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
+import { CompetitorDetailPanel } from './CompetitorDetailPanel';
 
 const column = createColumnHelper<CompetitorRow>();
 
 /**
  * Every airline in the game: the player's first, then the AI airlines by
  * last month's revenue, and the failed AI airlines listed for sale, which
- * the player can buy.
+ * the player can buy. Clicking an airline opens its routes and fleet below
+ * the table.
  */
 export function CompetitorsScreen() {
   const { t } = useTranslation('competitors');
   const locale = useLocale();
   const competitors = useCompetitors();
+  const [selected, setSelected] = useState<AirlineId | null>(null);
 
   const columns = useMemo(
     () => [
@@ -102,8 +106,14 @@ export function CompetitorsScreen() {
         columns={columns}
         data={flying}
         getRowId={(r) => String(r.airline)}
+        onRowClick={(r) => setSelected(r.airline === selected ? null : r.airline)}
+        selectedRowId={selected === null ? null : String(selected)}
         emptyText={t('empty')}
       />
+      <p className="hint">{t('openHint')}</p>
+      {selected !== null && (
+        <CompetitorDetailPanel airline={selected} onClose={() => setSelected(null)} />
+      )}
       <h2>{t('forSale.title')}</h2>
       <p className="hint">{t('forSale.hint')}</p>
       {forSale.length === 0 ? (

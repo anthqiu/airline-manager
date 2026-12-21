@@ -1,13 +1,8 @@
 {
-  "title": "Route map",
+  "title": "New route",
   "pickFirst": "Click airports in order, or search for them, to plan a route through them. Bigger dots are busier airports; your home base has a green ring.",
   "pickSecond": "{{code}} · {{name}} selected. Click the next airport of the route.",
   "clearPick": "Clear selection",
-  "projection": {
-    "label": "Projection",
-    "mercator": "Flat",
-    "globe": "Globe"
-  },
   "market": {
     "distance": "Distance flown one way",
     "demandOut": "Demand out (per month)",
@@ -44,5 +39,12 @@
     "fullStops": "The route has the most stops allowed ({{max}} airports).",
     "removeStop": "Remove {{code}}"
   },
-  "showRivals": "Show other airlines' routes"
+  "showRivals": "Show other airlines' routes",
+  "mode": {
+    "label": "Map mode",
+    "info": "Info",
+    "plan": "New route",
+    "infoTitle": "Map info",
+    "infoHint": "Click an airport to see everything about it, or a route for its results and competition. Turn on other airlines' routes to click theirs too."
+  }
 }

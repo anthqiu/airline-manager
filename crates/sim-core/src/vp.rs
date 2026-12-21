@@ -79,6 +79,7 @@ pub struct VpRules {
     pub salary_cents_per_aircraft: [i64; MAX_SKILL as usize],
     pub revenue_share_salary_share: f64,
     pub revenue_share_bp: [u32; MAX_SKILL as usize],
+    pub intel_role: VpRole,
 }
 
 impl VpRules {
@@ -186,6 +187,9 @@ pub struct VpOverview {
     /// What all hired VPs cost last month. Unit: cents.
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_last_month_cents: i64,
+    /// The role whose VP unlocks market intelligence (competitors' routes,
+    /// fleets, fares and results).
+    pub intel_role: VpRole,
 }
 
 /// Builds the VP screen for one airline.
@@ -246,6 +250,7 @@ pub fn vp_overview(world: &World, rules: &VpRules, viewer: AirlineId, last: Opti
         revenue_share_bp: rules.revenue_share_bp.to_vec(),
         revenue_share_salary_bp: (rules.revenue_share_salary_share * 10_000.0).round() as u32,
         cost_last_month_cents: last_airline.map_or(0, |r| r.ledger.management_cents),
+        intel_role: rules.intel_role,
     })
 }
 
@@ -257,6 +262,7 @@ mod tests {
         VpRules {
             salary_cents_per_aircraft: [100, 200, 300, 400, 500],
             revenue_share_salary_share: 0.5,
+            intel_role: VpRole::Network,
             revenue_share_bp: [10, 20, 30, 40, 50],
         }
     }

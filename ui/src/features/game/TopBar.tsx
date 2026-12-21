@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import { LanguageSelect } from '../../components/LanguageSelect';
 import { useEndTurn, usePending, usePendingActions } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
@@ -18,7 +19,8 @@ export type TopBarProps = {
 
 /**
  * The bar across the top of the game: airline, date, cash and debt, the
- * pending queue with undo and redo, save, main menu and end turn.
+ * pending queue with undo and redo, save, main menu, end turn and the
+ * interface language.
  */
 export function TopBar({ overview }: TopBarProps) {
   const { t } = useTranslation('game');
@@ -134,6 +136,7 @@ export function TopBar({ overview }: TopBarProps) {
         >
           {t('top.endTurn')}
         </button>
+        <LanguageSelect />
       </div>
       {endTurn.isError && <p className="error top-error">{errorMessage(endTurn.error)}</p>}
       {isSaveOpen && (

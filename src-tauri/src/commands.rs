@@ -14,7 +14,8 @@ use sim_core::cabin::{CabinLayout, Retrofits};
 use sim_core::command::Command;
 use sim_core::connections::{HubOverview, hub_overview};
 use sim_core::estimate::ChangeEstimate;
-use sim_core::ids::{AircraftId, AircraftTypeId, AirportId, RouteId};
+use sim_core::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use sim_core::intel::{self, AirportDetail, CompetitorDetail, RouteInfo};
 use sim_core::query::{
     self, AircraftCatalog, AirportInfo, CabinPreview, CompanyOverview, CompetitorRow, ConfigSummary, FleetRow,
     HistoryPoint, MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
@@ -311,6 +312,47 @@ pub fn get_vp_overview(state: State<'_, AppState>) -> Result<VpOverview, AppErro
     with_game(&state, |data, game| {
         let s = &game.session;
         vp_overview(s.preview(), &data.game.rules.vp, s.player(), s.reports().last()).ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns everything the map's info mode shows about an airport.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the airport does not exist.
+#[tauri::command]
+pub fn get_airport_detail(airport: AirportId, state: State<'_, AppState>) -> Result<AirportDetail, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        intel::airport_detail(s.preview(), &data.game, s.player(), airport, s.reports().last())
+            .ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns the map popup of any open route, the player's or a rival's.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the route does not exist or is closed.
+#[tauri::command]
+pub fn get_route_info(route: RouteId, state: State<'_, AppState>) -> Result<RouteInfo, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        intel::route_info(s.preview(), &data.game, s.player(), route, s.reports().last()).ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns one airline's routes and fleet for the Competitors screen.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the airline does not exist.
+#[tauri::command]
+pub fn get_competitor_detail(airline: AirlineId, state: State<'_, AppState>) -> Result<CompetitorDetail, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        intel::competitor_detail(s.preview(), &data.game, s.player(), airline, s.reports().last())
+            .ok_or(AppError::NotFound)
     })
 }
 

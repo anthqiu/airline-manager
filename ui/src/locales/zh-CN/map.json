@@ -1,13 +1,8 @@
 {
-  "title": "航线地图",
+  "title": "新建航线",
   "pickFirst": "按顺序点击或搜索机场，规划经停这些机场的航线。圆点越大表示客流越高，带绿圈的是你的主基地。",
   "pickSecond": "已选 {{code}} · {{name}}。点击航线的下一个机场。",
   "clearPick": "清除选择",
-  "projection": {
-    "label": "投影",
-    "mercator": "平面",
-    "globe": "地球"
-  },
   "market": {
     "distance": "单程飞行距离",
     "demandOut": "去程需求（每月）",
@@ -44,5 +39,12 @@
     "fullStops": "航线经停已达上限（{{max}} 个机场）。",
     "removeStop": "移除 {{code}}"
   },
-  "showRivals": "显示其他航司航线"
+  "showRivals": "显示其他航司航线",
+  "mode": {
+    "label": "地图模式",
+    "info": "信息",
+    "plan": "新建航线",
+    "infoTitle": "地图信息",
+    "infoHint": "点击机场查看它的全部信息，点击航线查看经营和竞争情况。勾选显示其他航司的航线后，也可以点击它们的航线。"
+  }
 }

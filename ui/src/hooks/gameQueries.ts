@@ -5,6 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import type { AirlineId } from '../bindings/AirlineId';
 import type { AircraftId } from '../bindings/AircraftId';
 import type { AircraftTypeId } from '../bindings/AircraftTypeId';
 import type { AirportId } from '../bindings/AirportId';
@@ -74,6 +75,33 @@ export function useHubOverview() {
 /** The player's VPs (VP screen). */
 export function useVpOverview() {
   return useQuery({ queryKey: [GAME_KEY, 'vps'], queryFn: coreApi.getVpOverview });
+}
+
+/** Everything the map's info mode shows about one airport; idle while `airport` is `null`. */
+export function useAirportDetail(airport: AirportId | null) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'airport', airport],
+    queryFn: () => coreApi.getAirportDetail(airport as AirportId),
+    enabled: airport !== null,
+  });
+}
+
+/** The map's popup of one route, any airline's; idle while `route` is `null`. */
+export function useRouteInfo(route: RouteId | null) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'route-info', route],
+    queryFn: () => coreApi.getRouteInfo(route as RouteId),
+    enabled: route !== null,
+  });
+}
+
+/** One airline's routes and fleet (Competitors screen); idle while `airline` is `null`. */
+export function useCompetitorDetail(airline: AirlineId | null) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'competitor', airline],
+    queryFn: () => coreApi.getCompetitorDetail(airline as AirlineId),
+    enabled: airline !== null,
+  });
 }
 
 /** The service items and the player's service presets. */

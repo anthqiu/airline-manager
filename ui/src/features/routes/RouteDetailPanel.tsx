@@ -247,6 +247,7 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
       {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
 
       <h3>{t('markets.title')}</h3>
+      {!detail.hasIntel && <p className="hint">{t('markets.intelHint')}</p>}
       <div className="market-list">
         {detail.markets.map((m) => (
           <section key={`${m.fromStop}-${m.toStop}`} className="market-block">

@@ -23,6 +23,12 @@ export type GameScreen =
   | 'report'
   | 'finance';
 
+/**
+ * What a click on the map does: `info` shows the airport's or route's
+ * details; `plan` picks airports as the stops of a new route.
+ */
+export type MapMode = 'info' | 'plan';
+
 /** UI-only state: navigation and selections. No game data lives here. */
 export type UiState = {
   /** Whether a game is in progress (the shell is shown instead of the start screen). */
@@ -41,6 +47,10 @@ export type UiState = {
   notice: string | null;
   /** Whether the map draws other airlines' routes. */
   isShowingRivals: boolean;
+  /** What a click on the map does. */
+  mapMode: MapMode;
+  /** Switches the map mode; leaving plan mode clears the pick. */
+  setMapMode: (mode: MapMode) => void;
   /** Shows or hides other airlines' routes on the map. */
   setShowingRivals: (isShowing: boolean) => void;
   /** Shows a toast. */
@@ -80,6 +90,12 @@ export const useUiStore = create<UiState>()((set) => ({
   reportIndex: null,
   notice: null,
   isShowingRivals: false,
+  mapMode: 'info',
+  setMapMode: (mapMode) =>
+    set((state) => ({
+      mapMode,
+      pickedAirports: mapMode === 'plan' ? state.pickedAirports : [],
+    })),
   setShowingRivals: (isShowingRivals) => set({ isShowingRivals }),
   showNotice: (notice) => set({ notice }),
   dismissNotice: () => set({ notice: null }),

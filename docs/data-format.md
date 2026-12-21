@@ -108,7 +108,10 @@ to the base score, cost and ancillary revenue, and the levels of the three
 built-in presets every airline starts with (see `crates/sim-core/src/service.rs`).
 `[vp]` sets what the player's VPs cost: a salary per aircraft by skill, or
 on the revenue-share plan part of it plus a share of revenue
-(see `crates/sim-core/src/vp.rs`).
+(see `crates/sim-core/src/vp.rs`). `intel_role` names the VP
+whose hiring unlocks market intelligence: other airlines' routes, fleets,
+fares and results on the map and the Competitors screen
+(see `crates/sim-core/src/intel.rs`).
 `[slots]` sets which airports are coordinated (by traffic rank), their
 capacity in weekly movements, the season start months, the use-it-or-lose-it
 threshold and the new-entrant rules (see `crates/sim-core/src/slots.rs`).

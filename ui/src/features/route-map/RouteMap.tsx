@@ -75,8 +75,10 @@ export type RouteMapProps = {
   focus?: MapFocus | null;
   /** Called when the player clicks an airport. */
   onAirportClick?: (airport: AirportId) => void;
-  /** Called when the player clicks a route. */
+  /** Called when the player clicks one of their routes. */
   onRouteClick?: (route: RouteId) => void;
+  /** Called when the player clicks another airline's route (competitor layer shown). */
+  onRivalRouteClick?: (route: RouteId) => void;
   /** Called with a message if the map fails to load. */
   onError?: (message: string) => void;
 };
@@ -112,6 +114,7 @@ export function RouteMap({
   focus,
   onAirportClick,
   onRouteClick,
+  onRivalRouteClick,
   onError,
 }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -120,7 +123,7 @@ export function RouteMap({
   const polarRef = useRef<PolarRouteLayer | null>(null);
   const routeLabelsRef = useRef(new Map<number, string>());
   const projectionRef = useRef(projection);
-  const handlersRef = useRef({ onAirportClick, onRouteClick, onError });
+  const handlersRef = useRef({ onAirportClick, onRouteClick, onRivalRouteClick, onError });
   const [isReady, setIsReady] = useState(false);
 
   const networkAirports = useMemo(() => network.airports.map((a) => a.id), [network]);
@@ -136,8 +139,8 @@ export function RouteMap({
   }, [networkAirports, homeBase, pickedAirports]);
 
   useEffect(() => {
-    handlersRef.current = { onAirportClick, onRouteClick, onError };
-  }, [onAirportClick, onRouteClick, onError]);
+    handlersRef.current = { onAirportClick, onRouteClick, onRivalRouteClick, onError };
+  }, [onAirportClick, onRouteClick, onRivalRouteClick, onError]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -285,7 +288,7 @@ function addLayers(
   polarRef: { current: PolarRouteLayer | null },
   routeLabels: Map<number, string>,
   handlersRef: {
-    current: Pick<RouteMapProps, 'onAirportClick' | 'onRouteClick'>;
+    current: Pick<RouteMapProps, 'onAirportClick' | 'onRouteClick' | 'onRivalRouteClick'>;
   },
 ): void {
   for (const id of ['rival-routes', 'routes', 'all-airports']) {
@@ -425,6 +428,7 @@ function addLayers(
       return {
         airport: id,
         route: undefined,
+        rivalRoute: undefined,
         label: cityName ? `${iataCode} · ${name} (${cityName})` : `${iataCode} · ${name}`,
       };
     }
@@ -436,9 +440,14 @@ function addLayers(
     if (route === undefined) {
       const rival = map.queryRenderedFeatures(event.point, { layers: ['rival-routes'] })[0];
       const airline = (rival?.properties as { airline?: string } | undefined)?.airline;
-      return { airport: undefined, route: undefined, label: airline };
+      return {
+        airport: undefined,
+        route: undefined,
+        rivalRoute: rival?.id !== undefined ? Number(rival.id) : undefined,
+        label: airline,
+      };
     }
-    return { airport: undefined, route, label: routeLabels.get(route) };
+    return { airport: undefined, route, rivalRoute: undefined, label: routeLabels.get(route) };
   };
 
   // One handler for all hover targets: MapLibre's per-layer events cannot see
@@ -464,6 +473,8 @@ function addLayers(
       handlersRef.current.onAirportClick?.(hit.airport);
     } else if (hit.route !== undefined) {
       handlersRef.current.onRouteClick?.(hit.route);
+    } else if (hit.rivalRoute !== undefined) {
+      handlersRef.current.onRivalRouteClick?.(hit.rivalRoute);
     }
   });
 }

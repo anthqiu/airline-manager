@@ -32,5 +32,6 @@
     "buy": "Buy",
     "queued": "Queued this month",
     "tooExpensive": "Not enough cash for the price."
-  }
+  },
+  "openHint": "Click an airline to see its routes and fleet."
 }

@@ -37,5 +37,6 @@
       "name": "Finance",
       "does": "Borrows to keep a cash reserve of a few months of costs and repays debt when cash is well above it."
     }
-  }
+  },
+  "intel": "Also brings market intelligence: other airlines' routes, fleets, fares and results on the map and the Competitors screen."
 }

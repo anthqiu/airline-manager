@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AirportId } from '../../bindings/AirportId';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import type { RouteId } from '../../bindings/RouteId';
 import { AirportSearch } from '../../components/AirportSearch';
 import {
   useAirports,
@@ -10,10 +12,12 @@ import {
   useRoutes,
 } from '../../hooks/gameQueries';
 import { errorMessage } from '../../services/errorMessage';
-import { useUiStore } from '../../stores/uiStore';
+import { type MapMode, useUiStore } from '../../stores/uiStore';
+import { AirportPanel } from './AirportPanel';
 import { MarketPanel } from './MarketPanel';
 import { MapLegend } from './MapLegend';
-import { type MapFocus, type MapProjection, RouteMap } from './RouteMap';
+import { RouteInfoDialog } from './RouteInfoDialog';
+import { type MapFocus, RouteMap } from './RouteMap';
 import { routeStyleIndex } from './routeStyle';
 
 /** Props of {@link MapScreen}. */
@@ -22,10 +26,16 @@ export type MapScreenProps = {
   overview: CompanyOverview;
 };
 
+/** Map modes in the order of the mode switch. */
+const MAP_MODES: MapMode[] = ['info', 'plan'];
+
 /**
- * The world map with the player's network. Clicking airports in order plans
- * a route through them (two or more stops); clicking a route opens its detail. A search box
- * finds an airport, flies the camera there and picks it.
+ * The world map (globe) with the player's network, in one of two modes. In
+ * info mode, clicking an airport shows everything about it in the side
+ * panel and clicking a route, the player's or a competitor's, opens its
+ * popup. In plan mode, clicking airports in order plans a new route through
+ * them, and clicking one of the player's routes opens its detail. A search
+ * box finds an airport and flies the camera there.
  */
 export function MapScreen({ overview }: MapScreenProps) {
   const { t } = useTranslation('map');
@@ -36,7 +46,10 @@ export function MapScreen({ overview }: MapScreenProps) {
   const pickAirport = useUiStore((s) => s.pickAirport);
   const clearPick = useUiStore((s) => s.clearPick);
   const openRoute = useUiStore((s) => s.openRoute);
-  const [projection, setProjection] = useState<MapProjection>('mercator');
+  const mode = useUiStore((s) => s.mapMode);
+  const setMode = useUiStore((s) => s.setMapMode);
+  const [infoAirport, setInfoAirport] = useState<AirportId | null>(null);
+  const [infoRoute, setInfoRoute] = useState<RouteId | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const routeStyles = useMemo(() => routeStyleIndex(routes.data ?? []), [routes.data]);
@@ -55,7 +68,21 @@ export function MapScreen({ overview }: MapScreenProps) {
   if (!network.data || !airports.data) {
     return <div className="status">{t('common:loading')}</div>;
   }
+  const isInfo = mode === 'info';
+  const handleAirport = (airport: AirportId) => {
+    if (isInfo) {
+      setInfoAirport(airport);
+    } else {
+      pickAirport(airport);
+    }
+  };
+  const handlePlanFrom = (airport: AirportId) => {
+    setMode('plan');
+    clearPick();
+    pickAirport(airport);
+  };
   const firstPick = airports.data.find((a) => a.id === picked[0]);
+  const shownAirports = isInfo ? (infoAirport === null ? [] : [infoAirport]) : picked;
   return (
     <div className="map-screen">
       <RouteMap
@@ -64,24 +91,51 @@ export function MapScreen({ overview }: MapScreenProps) {
         airlineName={airlineName}
         routeStyles={routeStyles}
         airports={airports.data}
-        pickedAirports={picked}
+        pickedAirports={shownAirports}
         homeBase={overview.homeBase}
-        projection={projection}
+        projection="globe"
         focus={focus}
-        onAirportClick={pickAirport}
-        onRouteClick={openRoute}
+        onAirportClick={handleAirport}
+        onRouteClick={isInfo ? setInfoRoute : openRoute}
+        onRivalRouteClick={isInfo ? setInfoRoute : undefined}
         onError={setMapError}
       />
       <aside className="panel map-panel">
+        <div className="segmented map-mode" role="group" aria-label={t('mode.label')}>
+          {MAP_MODES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={mode === option}
+              onClick={() => setMode(option)}
+            >
+              {t(`mode.${option}`)}
+            </button>
+          ))}
+        </div>
         <AirportSearch
           airports={airports.data}
           label={t('search')}
           onPick={(airport) => {
             setFocus({ lon: airport.lonDeg, lat: airport.latDeg, key: Date.now() });
-            pickAirport(airport.id);
+            handleAirport(airport.id);
           }}
         />
-        {picked.length >= 2 ? (
+        {isInfo ? (
+          infoAirport === null ? (
+            <>
+              <h2>{t('mode.infoTitle')}</h2>
+              <p className="hint">{t('mode.infoHint')}</p>
+            </>
+          ) : (
+            <AirportPanel
+              airport={infoAirport}
+              onRouteClick={setInfoRoute}
+              onPlanFrom={handlePlanFrom}
+              onClose={() => setInfoAirport(null)}
+            />
+          )
+        ) : picked.length >= 2 ? (
           <MarketPanel overview={overview} stops={picked} onClose={clearPick} />
         ) : (
           <>
@@ -99,27 +153,27 @@ export function MapScreen({ overview }: MapScreenProps) {
           </>
         )}
       </aside>
-      <div className="segmented map-projection" role="group" aria-label={t('projection.label')}>
-        {(['mercator', 'globe'] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={projection === option}
-            onClick={() => setProjection(option)}
-          >
-            {t(`projection.${option}`)}
-          </button>
-        ))}
+      <div className="map-corner">
+        <label className="map-rivals-toggle">
+          <input
+            type="checkbox"
+            checked={isShowingRivals}
+            onChange={(event) => setShowingRivals(event.target.checked)}
+          />
+          {t('showRivals')}
+        </label>
+        <MapLegend isShowingRivals={isShowingRivals} />
       </div>
-      <label className="map-rivals-toggle">
-        <input
-          type="checkbox"
-          checked={isShowingRivals}
-          onChange={(event) => setShowingRivals(event.target.checked)}
+      {infoRoute !== null && (
+        <RouteInfoDialog
+          route={infoRoute}
+          onOpenDetail={(route) => {
+            setInfoRoute(null);
+            openRoute(route);
+          }}
+          onClose={() => setInfoRoute(null)}
         />
-        {t('showRivals')}
-      </label>
-      <MapLegend isShowingRivals={isShowingRivals} />
+      )}
       {mapError && <div className="status">{mapError}</div>}
     </div>
   );

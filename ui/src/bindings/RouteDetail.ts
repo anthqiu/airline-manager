@@ -54,4 +54,9 @@ configOptions: Array<ConfigOption>,
 /**
  * Results of every month the route flew, oldest first.
  */
-history: Array<RouteMonth>, };
+history: Array<RouteMonth>, 
+/**
+ * Whether market carriers list other airlines: only with the market
+ * intelligence VP (`[vp] intel_role`), otherwise only this airline.
+ */
+hasIntel: boolean, };

@@ -75,27 +75,27 @@ pub struct AirportInfo {
 
 /// Lists every airport, in ID order.
 pub fn airports(data: &GameData) -> Vec<AirportInfo> {
-    data.airports
-        .iter()
-        .map(|a| {
-            let city = data.airport_city[a.id.index()].map(|c| data.city(c));
-            AirportInfo {
-                id: a.id,
-                iata_code: a.iata_code.clone(),
-                name: a.name.clone(),
-                municipality: a.municipality.clone(),
-                iso_country: a.iso_country.clone(),
-                lon_deg: a.position.lon_deg,
-                lat_deg: a.position.lat_deg,
-                city: city.map(|c| c.id),
-                city_name: city.map(|c| c.name.clone()),
-                city_population_thousands: city.map(|c| c.population_thousands),
-                size: a.size,
-                traffic_rank: data.airport_importance[a.id.index()].rank,
-                tier: data.airport_importance[a.id.index()].tier,
-            }
-        })
-        .collect()
+    data.airports.iter().map(|a| airport_info(data, a)).collect()
+}
+
+/// Builds the list entry of one airport.
+pub(crate) fn airport_info(data: &GameData, a: &crate::airport::Airport) -> AirportInfo {
+    let city = data.airport_city[a.id.index()].map(|c| data.city(c));
+    AirportInfo {
+        id: a.id,
+        iata_code: a.iata_code.clone(),
+        name: a.name.clone(),
+        municipality: a.municipality.clone(),
+        iso_country: a.iso_country.clone(),
+        lon_deg: a.position.lon_deg,
+        lat_deg: a.position.lat_deg,
+        city: city.map(|c| c.id),
+        city_name: city.map(|c| c.name.clone()),
+        city_population_thousands: city.map(|c| c.population_thousands),
+        size: a.size,
+        traffic_rank: data.airport_importance[a.id.index()].rank,
+        tier: data.airport_importance[a.id.index()].tier,
+    }
 }
 
 /// A cabin layout preset applied to one type.
@@ -460,7 +460,7 @@ pub struct ConfigView {
     pub range_km: u32,
 }
 
-fn config_view(config: AircraftConfig, data: &GameData) -> ConfigView {
+pub(crate) fn config_view(config: AircraftConfig, data: &GameData) -> ConfigView {
     let t = data.aircraft_type(config.aircraft_type);
     ConfigView {
         config,
@@ -633,7 +633,7 @@ pub struct RouteMonth {
     pub cancelled_flights: u32,
 }
 
-fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
+pub(crate) fn route_month(report: &TurnReport, route: RouteId) -> Option<RouteMonth> {
     let r = report.routes.iter().find(|r| r.route == route)?;
     let outlook = RouteOutlook::from_report(r);
     let tickets: i64 = r.markets.iter().map(|m| m.ticket_revenue_cents()).sum();
@@ -723,7 +723,7 @@ fn current_rotations(world: &World, data: &GameData, airline: AirlineId) -> Vec<
 
 /// Round trips per week scheduled per route and configuration: every
 /// round trip flies segment 0 exactly once.
-fn scheduled_round_trips(
+pub(crate) fn scheduled_round_trips(
     world: &World,
     data: &GameData,
     airline: AirlineId,
@@ -738,15 +738,15 @@ fn scheduled_round_trips(
     weekly
 }
 
-fn route_class(route: &Route, data: &GameData) -> RouteClass {
+pub(crate) fn route_class(route: &Route, data: &GameData) -> RouteClass {
     RouteClass::of(longest_market_km(data, &route.stops), &data.rules.service.route_class)
 }
 
-fn stop_codes(stops: &[AirportId], data: &GameData) -> Vec<String> {
+pub(crate) fn stop_codes(stops: &[AirportId], data: &GameData) -> Vec<String> {
     stops.iter().map(|&s| data.airport(s).iata_code.clone()).collect()
 }
 
-fn route_row(
+pub(crate) fn route_row(
     route: &Route,
     data: &GameData,
     scheduled: &BTreeMap<(RouteId, AircraftConfig), u16>,
@@ -913,7 +913,7 @@ pub struct MarketCarrier {
 }
 
 /// Airlines that flew passengers between two cities in a month, most first.
-fn market_carriers(
+pub(crate) fn market_carriers(
     world: &World,
     report: &TurnReport,
     cities: (CityId, CityId),
@@ -994,11 +994,14 @@ pub struct RouteDetail {
     pub config_options: Vec<ConfigOption>,
     /// Results of every month the route flew, oldest first.
     pub history: Vec<RouteMonth>,
+    /// Whether market carriers list other airlines: only with the market
+    /// intelligence VP (`[vp] intel_role`), otherwise only this airline.
+    pub has_intel: bool,
 }
 
 /// Fares of one market at per-class fare levels: economy base, economy
 /// buckets and premium cabins.
-fn market_fares(distance_km: u32, fare_levels_bp: &[u16; 4], data: &GameData) -> (i64, [i64; 4], [i64; 3]) {
+pub(crate) fn market_fares(distance_km: u32, fare_levels_bp: &[u16; 4], data: &GameData) -> (i64, [i64; 4], [i64; 3]) {
     let base = market_base_fare_cents(distance_km, fare_levels_bp[CabinClass::Economy.index()], data);
     (
         base,
@@ -1020,6 +1023,7 @@ pub fn route_detail(
     let r = world.route(route).filter(|r| r.is_open && r.airline == airline)?;
     let scheduled = scheduled_round_trips(world, data, airline);
     let (min_bp, max_bp) = fare_level_band(data);
+    let intel = crate::intel::has_intel(world, data, airline);
     let last = reports
         .last()
         .and_then(|rep| rep.routes.iter().find(|x| x.route == route));
@@ -1054,9 +1058,13 @@ pub fn route_detail(
                 premium_fares_cents: premium,
                 last_month_passengers: flown.map(|f| f.0),
                 last_month_demand: flown.map(|f| f.1),
-                carriers: reports
-                    .last()
-                    .map_or_else(Vec::new, |rep| market_carriers(world, rep, (ci, cj), data)),
+                carriers: {
+                    let mut carriers = reports
+                        .last()
+                        .map_or_else(Vec::new, |rep| market_carriers(world, rep, (ci, cj), data));
+                    crate::intel::visible_carriers(&mut carriers, intel, airline);
+                    carriers
+                },
             });
         }
     }
@@ -1089,6 +1097,7 @@ pub fn route_detail(
         max_overbooking_bp: data.rules.booking.max_overbooking_bp,
         config_options: config_options(world, data, airline, &r.stops, &r.leg_km, &assigned),
         history: reports.iter().filter_map(|report| route_month(report, route)).collect(),
+        has_intel: intel,
     })
 }
 

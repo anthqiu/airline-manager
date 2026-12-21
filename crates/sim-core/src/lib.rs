@@ -39,6 +39,7 @@ pub mod geo;
 pub mod hash;
 pub mod ids;
 pub mod importance;
+pub mod intel;
 pub mod maintenance;
 pub mod market;
 pub mod operations;
