@@ -1021,8 +1021,20 @@ a {
   cursor: pointer;
 }
 
-:focus:not(:focus-visible) {
+/*
+ * Focus ring: the browser default is a white ring with a black outer edge on
+ * the dark page, and it stays on drop-downs after a mouse click. Show an
+ * accent-coloured ring only while the keyboard moves focus (see
+ * services/focusRing.ts).
+ */
+:focus,
+:focus-visible {
   outline: none;
+}
+
+html.is-keyboard-focus :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /*
