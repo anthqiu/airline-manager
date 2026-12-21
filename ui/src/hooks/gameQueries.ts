@@ -193,6 +193,11 @@ export function useHistory() {
   return useQuery({ queryKey: [GAME_KEY, 'history'], queryFn: coreApi.getHistory });
 }
 
+/** The economy outlook (economy screen). */
+export function useEconomyOutlook() {
+  return useQuery({ queryKey: [GAME_KEY, 'economy'], queryFn: coreApi.getEconomyOutlook });
+}
+
 /** Every airport (static). */
 export function useAirports() {
   return useQuery({ queryKey: ['airports'], queryFn: coreApi.listAirports, staleTime: Infinity });

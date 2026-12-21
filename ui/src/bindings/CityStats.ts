@@ -29,6 +29,22 @@ businessIndex: number,
  */
 tourismIndex: number, 
 /**
+ * Key of the season curve its leisure demand follows, e.g. `north_warm`.
+ */
+seasonCurve: string, 
+/**
+ * That curve's demand multiplier for each month, January first.
+ */
+leisureSeason: Array<number>, 
+/**
+ * The business season curve, the same for every city.
+ */
+businessSeason: Array<number>, 
+/**
+ * Business-cycle index of the city's economic region (1.0 = neutral).
+ */
+regionEconomyIndex: number, 
+/**
  * IATA codes of every airport serving the city.
  */
 airportCodes: Array<string>, };

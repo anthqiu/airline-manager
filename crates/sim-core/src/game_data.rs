@@ -11,7 +11,7 @@ use crate::airport::{Airport, parse_airports_csv};
 use crate::city::{City, parse_cities_csv};
 use crate::demand::{Market, build_markets};
 use crate::error::DataError;
-use crate::ids::{AircraftTypeId, AirportId, CityId, MarketId};
+use crate::ids::{AircraftTypeId, AirportId, CityId, MarketId, RegionId};
 use crate::importance::{AirportImportance, rank_airports};
 use crate::rules::Rules;
 use crate::seasonality::{SeasonCurve, parse_seasonality_csv};
@@ -52,6 +52,8 @@ pub struct GameData {
     pub airport_importance: Vec<AirportImportance>,
     /// The city each airport serves, if any.
     pub airport_city: Vec<Option<CityId>>,
+    /// The economic region of each city, indexed by [`CityId`].
+    pub city_region: Vec<RegionId>,
     airport_by_code: BTreeMap<String, AirportId>,
     type_by_code: BTreeMap<String, AircraftTypeId>,
 }
@@ -85,6 +87,22 @@ impl GameData {
                 airport_city[airport.index()] = Some(city.id);
             }
         }
+        let city_region = cities
+            .iter()
+            .map(|city| {
+                rules
+                    .economy
+                    .regions
+                    .iter()
+                    .position(|r| r.key == city.region)
+                    .map(|i| RegionId(i as u32))
+                    .ok_or_else(|| DataError::OutOfRange {
+                        file: "cities.csv",
+                        field: format!("{} region", city.code),
+                        reason: format!("unknown region {} (see economy.regions in rules.toml)", city.region),
+                    })
+            })
+            .collect::<Result<Vec<_>, _>>()?;
         let markets = build_markets(&cities, &rules);
         let airport_importance = rank_airports(&airports, &airport_city, &cities, &rules.map.importance);
         Ok(GameData {
@@ -97,6 +115,7 @@ impl GameData {
             markets,
             airport_importance,
             airport_city,
+            city_region,
             airport_by_code,
             type_by_code,
         })

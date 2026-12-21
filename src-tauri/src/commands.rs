@@ -16,6 +16,7 @@ use sim_core::connections::{HubOverview, hub_overview};
 use sim_core::estimate::ChangeEstimate;
 use sim_core::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
 use sim_core::intel::{self, AirportDetail, CompetitorDetail, RouteInfo};
+use sim_core::outlook::{EconomyOutlook, economy_outlook};
 use sim_core::query::{
     self, AircraftCatalog, AirportInfo, CabinPreview, CompanyOverview, CompetitorRow, ConfigSummary, FleetRow,
     HistoryPoint, MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
@@ -674,6 +675,22 @@ pub fn get_report(index: Option<u32>, state: State<'_, AppState>) -> Result<Opti
 pub fn get_history(state: State<'_, AppState>) -> Result<Vec<HistoryPoint>, AppError> {
     with_game(&state, |_, game| {
         Ok(query::history(game.session.reports(), game.session.player()))
+    })
+}
+
+/// Returns the economy outlook: business-cycle and fuel indices with history
+/// and forecast, the economic regions and the season curves.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_economy_outlook(state: State<'_, AppState>) -> Result<EconomyOutlook, AppError> {
+    with_game(&state, |data, game| {
+        Ok(economy_outlook(
+            game.session.world(),
+            &data.game,
+            game.session.reports(),
+        ))
     })
 }
 

@@ -24,6 +24,11 @@ pub struct TurnReport {
     pub business_index: f64,
     /// Fuel price index used this month.
     pub fuel_index: f64,
+    /// Business-cycle index of each economic region this month, indexed by
+    /// [`RegionId`](crate::ids::RegionId). Absent (empty) in reports
+    /// written before regions existed.
+    #[serde(default)]
+    pub region_indices: Vec<f64>,
     /// One entry per airline, in ID order.
     pub airlines: Vec<AirlineReport>,
     /// One entry per route that was open this month, in ID order.

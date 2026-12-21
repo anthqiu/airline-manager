@@ -79,6 +79,7 @@ pub fn run() {
             commands::end_turn,
             commands::get_report,
             commands::get_history,
+            commands::get_economy_outlook,
             commands::save_game,
             commands::list_saves,
             commands::load_game,

@@ -696,6 +696,72 @@ index_ceiling = 2.0
 volatility_none = 0.0
 volatility_mild = 1.0
 volatility_severe = 2.0
+# Recessions and booms (design assumptions): a shock starts with these
+# chances per month while no other shock is building, deepens to its depth
+# (times 0.6..1.4 at random, times the volatility multiplier) over
+# shock_build_months, then fades by shock_recovery of what is left each month.
+# Chances: range 0.0..=0.2 each, sum <= 0.2. Depths: index points, range 0.0..=0.5.
+recession_chance = 0.008
+recession_depth = 0.10
+boom_chance = 0.006
+boom_depth = 0.05
+# Unit: months. Range: 1..=36.
+shock_build_months = 6
+# Range: 0.0..=1.0.
+shock_recovery = 0.06
+# Each region's own deviation from the world cycle: an OU process with this
+# mean reversion per month and noise standard deviation. Range: 0.0..=1.0 and 0.0..=0.2.
+region_reversion = 0.06
+region_sigma = 0.012
+# Months the economy outlook projects ahead. Range: 1..=60.
+forecast_months = 12
+# Half-width of the forecast band in standard deviations (1.28 = 80% band). Range: 0.0..=3.0.
+forecast_band_z = 1.28
+# The economy screen calls an index below 1 - phase_neutral_band a recession
+# or recovery; above it, an expansion or slowdown. Display only. Range: 0.0..=0.2.
+phase_neutral_band = 0.02
+
+# Economic regions, keyed like the `region` column of cities.csv (World Bank
+# regions). A region's index is 1 + world_beta * (world index - 1) + its own
+# deviation; a market uses the geometric mean of its two cities' regions.
+# world_beta: how closely the region follows the world cycle. Range: 0.0..=2.0.
+# growth_offset_per_year: long-run demand growth on top of the world rate
+# (design assumption: emerging regions grow faster). Unit: fraction per year.
+# Range: -0.05..=0.05.
+[[economy.regions]]
+key = "north_america"
+world_beta = 1.0
+growth_offset_per_year = -0.005
+
+[[economy.regions]]
+key = "europe_central_asia"
+world_beta = 1.0
+growth_offset_per_year = -0.008
+
+[[economy.regions]]
+key = "east_asia_pacific"
+world_beta = 0.9
+growth_offset_per_year = 0.012
+
+[[economy.regions]]
+key = "south_asia"
+world_beta = 0.7
+growth_offset_per_year = 0.02
+
+[[economy.regions]]
+key = "middle_east_north_africa"
+world_beta = 0.8
+growth_offset_per_year = 0.008
+
+[[economy.regions]]
+key = "latin_america_caribbean"
+world_beta = 1.2
+growth_offset_per_year = 0.004
+
+[[economy.regions]]
+key = "sub_saharan_africa"
+world_beta = 0.8
+growth_offset_per_year = 0.015
 
 # ---------------------------------------------------------------------------
 # Map display. Not a gameplay rule; affects only the geometry sent to the UI.

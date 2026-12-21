@@ -47,7 +47,10 @@
     "sizes": {
       "large": "大型",
       "medium": "中型"
-    }
+    },
+    "season": "休闲季节性",
+    "regionEconomy": "所在大区景气",
+    "seasonChart": "季节曲线"
   },
   "route": {
     "title": "{{route}} · {{airline}}",

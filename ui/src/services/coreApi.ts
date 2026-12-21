@@ -2,6 +2,7 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type { AirlineId } from '../bindings/AirlineId';
 import type { AirportDetail } from '../bindings/AirportDetail';
+import type { EconomyOutlook } from '../bindings/EconomyOutlook';
 import type { CompetitorDetail } from '../bindings/CompetitorDetail';
 import type { RouteInfo } from '../bindings/RouteInfo';
 import type { AircraftCatalog } from '../bindings/AircraftCatalog';
@@ -254,6 +255,11 @@ export const coreApi = {
    */
   getReport(index?: number): Promise<MonthlyReport | null> {
     return invoke('get_report', { index: index ?? null });
+  },
+
+  /** @returns The economy outlook: indices with history and forecast, regions, season curves. */
+  getEconomyOutlook(): Promise<EconomyOutlook> {
+    return invoke('get_economy_outlook');
   },
 
   /** @returns Results month by month, oldest first. */

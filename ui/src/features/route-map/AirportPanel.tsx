@@ -5,6 +5,7 @@ import { useAirportDetail } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
+import { SeasonChart } from '../economy/SeasonChart';
 import { IntelLocked } from '../intel/IntelLocked';
 
 /** Props of {@link AirportPanel}. */
@@ -112,7 +113,23 @@ export function AirportPanel({ airport, onRouteClick, onPlanFrom, onClose }: Air
           <dd>{number(d.city.tourismIndex)}</dd>
           <dt>{t('airport.cityAirports')}</dt>
           <dd>{d.city.airportCodes.join(', ')}</dd>
+          <dt>{t('airport.regionEconomy')}</dt>
+          <dd>
+            {t(`economy:region.${d.city.region}`)} · {number(d.city.regionEconomyIndex)}
+          </dd>
+          <dt>{t('airport.season')}</dt>
+          <dd>{t(`economy:curve.${d.city.seasonCurve}`)}</dd>
         </dl>
+      )}
+      {d.city !== null && (
+        <SeasonChart
+          curves={[
+            { name: t('economy:curve.business'), factors: d.city.businessSeason },
+            { name: t(`economy:curve.${d.city.seasonCurve}`), factors: d.city.leisureSeason },
+          ]}
+          label={t('airport.seasonChart')}
+          height={160}
+        />
       )}
 
       <h3>{t('airport.demand')}</h3>

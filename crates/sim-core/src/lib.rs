@@ -43,6 +43,7 @@ pub mod intel;
 pub mod maintenance;
 pub mod market;
 pub mod operations;
+pub mod outlook;
 pub mod query;
 pub mod report;
 pub mod rng;

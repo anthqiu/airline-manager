@@ -4,6 +4,7 @@ import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteDetail } from '../../bindings/RouteDetail';
 import type { RouteId } from '../../bindings/RouteId';
+import { DemandOutlookChart } from '../../components/DemandOutlookChart';
 import { EChart } from '../../components/EChart';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareLevelsEditor } from '../../components/FareLevelsEditor';
@@ -335,6 +336,13 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
           })}
         </tbody>
       </table>
+
+      {detail.demandOutlook.length > 0 && (
+        <>
+          <h3>{t('common:demandOutlook.title')}</h3>
+          <DemandOutlookChart outlook={detail.demandOutlook} />
+        </>
+      )}
 
       {detail.history.length > 0 && (
         <>

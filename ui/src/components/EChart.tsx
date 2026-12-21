@@ -1,5 +1,10 @@
 import { BarChart, LineChart } from 'echarts/charts';
-import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
+import {
+  GridComponent,
+  LegendComponent,
+  MarkLineComponent,
+  TooltipComponent,
+} from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { useEffect, useRef } from 'react';
@@ -9,6 +14,7 @@ echarts.use([
   BarChart,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
   TooltipComponent,
   CanvasRenderer,
 ]);
@@ -27,7 +33,7 @@ export type EChartProps = {
  * Renders an Apache ECharts chart and keeps it sized to its container.
  *
  * @remarks
- * Only the line and bar charts are registered, to keep the bundle small.
+ * Only the line and bar charts (with mark lines) are registered, to keep the bundle small.
  * Build options with the helpers in `chartOptions.ts`.
  */
 export function EChart({ option, height = 240, label }: EChartProps) {
