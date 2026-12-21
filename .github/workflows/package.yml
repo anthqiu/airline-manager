@@ -72,6 +72,13 @@ jobs:
           find target -path '*/release/bundle/*' -type f -name 'Airline Manager*' \
             \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) \
             -exec cp {} dist-installers/ \;
+          # Development builds carry the placeholder version 0.0.0 (installers need
+          # numeric versions); name their files after the commit like the app does.
+          hash="git-$(git rev-parse --short=9 HEAD)"
+          for f in dist-installers/*_0.0.0_*; do
+            [ -e "$f" ] || continue
+            mv "$f" "${f/_0.0.0_/_${hash}_}"
+          done
           ls -la dist-installers
       - uses: actions/upload-artifact@v7
         with:

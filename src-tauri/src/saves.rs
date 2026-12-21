@@ -98,7 +98,7 @@ pub fn snapshot(game: &Game) -> SaveGame {
     SaveGame {
         meta: SaveMeta {
             format_version: FORMAT_VERSION,
-            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            app_version: env!("APP_DISPLAY_VERSION").to_string(),
             scenario: game.scenario.clone(),
             airline_name: world.airline(player).map(|a| a.name.clone()).unwrap_or_default(),
             date: world.date,

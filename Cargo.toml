@@ -3,7 +3,9 @@ resolver = "3"
 members = ["crates/sim-core", "crates/sim-save", "crates/sim-cli", "src-tauri", "tools/data-gen"]
 
 [workspace.package]
-version = "0.1.0"
+# 0.0.0 marks a development build: the app shows "git-<commit hash>" instead.
+# Release branches set the real version here. See src-tauri/build.rs.
+version = "0.0.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/anthqiu/airline-manager"
