@@ -1400,3 +1400,17 @@ html.has-overlay-title-bar .top-bar {
   align-items: center;
   gap: 6px;
 }
+
+.waves-guide {
+  max-width: 720px;
+  margin: 4px 0 8px;
+}
+
+.waves-guide summary {
+  cursor: default;
+}
+
+.waves-guide ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}

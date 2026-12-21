@@ -30,5 +30,14 @@
   "noWaves": "None",
   "waveCount": "{{count}} a day",
   "wavesLabel": "Flight waves at {{airport}}",
-  "wavesHint": "Flight waves time departures from a hub into a few daily waves, so flights coming back from one wave connect to the next. More connections, but aircraft may wait for the next wave."
+  "wavesHint": "Flight waves time departures from a hub into a few daily waves, so flights coming back from one wave connect to the next. More connections, but aircraft may wait for the next wave.",
+  "wavesGuide": {
+    "title": "How many waves?",
+    "rule": "A flight connects only if the next departure leaves {{min}} to {{max}} after it lands. Pick the wave count whose gap between waves fits a typical round trip from this hub (flight time both ways plus turnarounds), so aircraft come back just before the next wave.",
+    "none": "None: aircraft leave as soon as they are ready. Best when few passengers connect here, or when keeping aircraft busy matters more than connections.",
+    "few": "1 or 2: waves are far apart, so most arrivals miss the window and short-haul aircraft sit waiting. Only for long-haul hubs where each aircraft flies one round trip a day.",
+    "three": "3: a good default for a mixed network of short and medium routes. Full-service rivals use 3.",
+    "four": "4: waves close together, for hubs with many short routes whose round trips fit between waves.",
+    "check": "After a turn, compare connecting passengers here with aircraft utilisation in the monthly report. If utilisation drops more than connections rise, use fewer waves."
+  }
 }

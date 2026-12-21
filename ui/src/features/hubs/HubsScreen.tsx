@@ -163,6 +163,22 @@ export function HubsScreen() {
         })}
       </p>
       <p className="hint">{t('wavesHint')}</p>
+      <details className="hint waves-guide">
+        <summary>{t('wavesGuide.title')}</summary>
+        <p>
+          {t('wavesGuide.rule', {
+            min: formatDuration(data.connectionMinutes[0]),
+            max: formatDuration(data.connectionMinutes[1]),
+          })}
+        </p>
+        <ul>
+          <li>{t('wavesGuide.none')}</li>
+          <li>{t('wavesGuide.few')}</li>
+          <li>{t('wavesGuide.three')}</li>
+          <li>{t('wavesGuide.four')}</li>
+        </ul>
+        <p>{t('wavesGuide.check')}</p>
+      </details>
       <DataTable
         label={t('title')}
         columns={hubColumns}
