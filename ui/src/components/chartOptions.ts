@@ -91,6 +91,38 @@ export type ForecastSeries = {
   high: number[];
 };
 
+/** One entry ECharts passes to an axis tooltip formatter. */
+type TooltipParam = {
+  seriesName?: string;
+  marker?: string;
+  value?: unknown;
+  axisValueLabel?: string;
+};
+
+/**
+ * Tooltip of a forecast chart: the month, then one row per series name with
+ * the first numeric value among the lines drawn for it.
+ */
+function forecastTooltip(params: unknown, formatValue: (value: number) => string): string {
+  const list = (Array.isArray(params) ? params : [params]) as TooltipParam[];
+  const escape = (text: string) =>
+    text.replace(
+      /[&<>"]/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c,
+    );
+  const seen = new Set<string>();
+  const rows: string[] = [];
+  for (const p of list) {
+    const name = p.seriesName ?? '';
+    if (typeof p.value !== 'number' || seen.has(name)) continue;
+    seen.add(name);
+    rows.push(
+      `${p.marker ?? ''}${escape(name)} <strong style="float:right;margin-left:16px">${escape(formatValue(p.value))}</strong>`,
+    );
+  }
+  return [escape(list[0]?.axisValueLabel ?? ''), ...rows].join('<br/>');
+}
+
 /**
  * Builds a chart option for indices with a past and a forecast: a solid line
  * for the history, a dashed line for the expected path and a shaded band
@@ -187,7 +219,9 @@ export function forecastOption(
     },
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (value: unknown) => (typeof value === 'number' ? formatValue(value) : ''),
+      // Each series is drawn as several lines (history, forecast, band);
+      // list one row per series name, from the first line with a value.
+      formatter: (params: unknown) => forecastTooltip(params, formatValue),
     },
     xAxis: {
       type: 'category',

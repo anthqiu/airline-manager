@@ -33,11 +33,11 @@
   },
   "seasons": "季节性",
   "seasonsHint": "商务出行全球遵循同一条曲线；休闲出行遵循行程两端城市各自的曲线。1.00 表示平均月份。",
-  "leisureCurve": "休闲曲线",
+  "leisureCurve": "休闲需求：{{curve}}",
   "curveOption": "{{name}}（{{count}} 个城市）",
   "monthShort": "{{month}}月",
   "curve": {
-    "business": "商务出行",
+    "business": "商务需求",
     "flat": "平稳",
     "north_city": "北半球城市",
     "north_warm": "北半球夏季目的地",
@@ -52,5 +52,6 @@
   "tipsTitle": "让运力匹配需求",
   "tipPeak": "旺季：提高票价，为晚订的高价票多保护座位；时刻允许的话增加班次。",
   "tipTrough": "淡季：降价填座，削减薄弱航线的班次，把 C 检和 D 检安排在这几个月。",
-  "tipCycle": "经济周期：景气时订购和租赁飞机要谨慎，因为交付较晚；衰退时到期退租、退役老旧飞机。"
+  "tipCycle": "经济周期：景气时订购和租赁飞机要谨慎，因为交付较晚；衰退时到期退租、退役老旧飞机。",
+  "seasonAxis": "需求系数（1.00 = 全年平均月份）"
 }
