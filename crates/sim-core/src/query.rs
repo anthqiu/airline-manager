@@ -19,9 +19,9 @@ use crate::cabin::{
 };
 use crate::calendar::GameDate;
 use crate::command::{
-    CommandError, config_range_km, credit_limit_cents, fare_level_band, longest_market_km, market_base_fare_cents,
-    modification_price_cents, premium_fares_cents, purchase_deposit_cents, route_geometry, sale_proceeds_cents,
-    suggested_fare_cents, used_age_range,
+    CommandError, aircraft_fare_factor_band, config_range_km, credit_limit_cents, fare_level_band, longest_market_km,
+    market_base_fare_cents, modification_price_cents, premium_fares_cents, purchase_deposit_cents, route_geometry,
+    sale_proceeds_cents, suggested_fare_cents, used_age_range,
 };
 use crate::demand::{SegmentDemand, current_conditions, monthly_demand};
 use crate::estimate::RouteOutlook;
@@ -33,13 +33,13 @@ use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, Marke
 use crate::importance::AirportTier;
 use crate::maintenance::{CheckKind, due_check, next_check, start_check};
 use crate::outlook::{DemandOutlookMonth, demand_outlook};
-use crate::report::{TurnEvent, TurnReport};
+use crate::report::{FareGroupReport, TurnEvent, TurnReport};
 use crate::revenue::{DemandSeason, DiscountMode, TicketSales, discount_share, route_demand_factor, ticket_sales};
 use crate::schedule::{
     Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
     spare_round_trips, weekly_round_trip_capacity,
 };
-use crate::world::{AircraftStatus, Ownership, Route, RouteClass, ServiceDefaults, World};
+use crate::world::{AircraftStatus, Ownership, Route, RouteClass, SeasonalTrips, ServiceDefaults, World};
 
 /// An airport as listed for the map and the new-game base picker.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -675,6 +675,10 @@ pub struct AssignmentRow {
     pub weekly_round_trips: u16,
     /// Round trips per week the current plan fits onto aircraft of it.
     pub scheduled_round_trips: u16,
+    /// Summer and winter frequencies, for a seasonal schedule.
+    pub seasonal: Option<SeasonalTrips>,
+    /// Its fares as a share of the route's, if set. Unit: basis points.
+    pub fare_factor_bp: Option<u16>,
 }
 
 /// One row of the route list.
@@ -766,6 +770,8 @@ pub(crate) fn route_row(
             config: config_view(a.config, data),
             weekly_round_trips: a.weekly_round_trips,
             scheduled_round_trips: scheduled.get(&(route.id, a.config)).copied().unwrap_or(0),
+            seasonal: a.seasonal,
+            fare_factor_bp: a.fare_factor_bp,
         })
         .collect();
     RouteRow {
@@ -1004,6 +1010,11 @@ pub struct RouteDetail {
     /// Tickets sold last month per cabin and bucket (all zero before the
     /// route has flown).
     pub ticket_sales: Vec<TicketSales>,
+    /// Last month's results of each fare factor, when its configurations
+    /// sell at different factors (empty otherwise).
+    pub fare_groups: Vec<FareGroupReport>,
+    /// Lowest and highest fare factor of a configuration. Unit: basis points.
+    pub fare_factor_band_bp: [u16; 2],
     /// Overbooking rate. Unit: basis points.
     pub overbooking_bp: u16,
     /// Highest allowed overbooking rate. Unit: basis points.
@@ -1128,6 +1139,14 @@ pub fn route_detail(
                 .flat_map(|report| report.routes.iter().filter(|x| x.route == route))
                 .flat_map(|x| x.markets.iter()),
         ),
+        fare_groups: reports
+            .last()
+            .and_then(|report| report.routes.iter().find(|x| x.route == route))
+            .map_or_else(Vec::new, |x| x.fare_groups.clone()),
+        fare_factor_band_bp: {
+            let (low, high) = aircraft_fare_factor_band(data);
+            [low, high]
+        },
         overbooking_bp: r.overbooking_bp,
         max_overbooking_bp: data.rules.booking.max_overbooking_bp,
         config_options: config_options(world, data, airline, &r.stops, &r.leg_km, &assigned),

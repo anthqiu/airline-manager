@@ -149,6 +149,19 @@ pub struct MonthSettlement {
 }
 
 impl MonthSettlement {
+    /// Adds another settlement of the same market.
+    pub fn add(&mut self, other: &Self) {
+        for b in 0..4 {
+            self.sold[b] += other.sold[b];
+            self.no_shows[b] += other.no_shows[b];
+            self.bucket_revenue_cents[b] += other.bucket_revenue_cents[b];
+        }
+        self.business_sold += other.business_sold;
+        self.boarded += other.boarded;
+        self.denied += other.denied;
+        self.ticket_revenue_cents += other.ticket_revenue_cents;
+    }
+
     /// All tickets sold.
     pub fn sold_total(&self) -> u32 {
         self.sold.iter().sum()

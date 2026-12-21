@@ -20,6 +20,8 @@ export type AssignmentEditorProps = {
   value: RouteAssignment[];
   /** Called with the changed list. */
   onChange: (value: RouteAssignment[]) => void;
+  /** Lowest and highest fare factor of a configuration, if known. Unit: basis points. */
+  fareFactorBandBp?: [number, number];
 };
 
 /**
@@ -30,7 +32,12 @@ export type AssignmentEditorProps = {
  * range covers the route and whose aircraft still have time for it; nothing
  * is picked until the player chooses.
  */
-export function AssignmentEditor({ options, value, onChange }: AssignmentEditorProps) {
+export function AssignmentEditor({
+  options,
+  value,
+  onChange,
+  fareFactorBandBp,
+}: AssignmentEditorProps) {
   const { t } = useTranslation('routes');
   const keyOf = (config: RouteAssignment['config']) => JSON.stringify(config);
   const optionOf = (config: RouteAssignment['config']) =>
@@ -49,11 +56,27 @@ export function AssignmentEditor({ options, value, onChange }: AssignmentEditorP
     update(index, (a) => ({ ...a, weeklyRoundTrips: clampTrips(trips) }));
   const setSeasonal = (index: number, isSeasonal: boolean) =>
     update(index, (a) => {
-      const yearRound: RouteAssignment = { config: a.config, weeklyRoundTrips: a.weeklyRoundTrips };
+      const yearRound: RouteAssignment = {
+        config: a.config,
+        weeklyRoundTrips: a.weeklyRoundTrips,
+        ...(a.fareFactorBp !== undefined ? { fareFactorBp: a.fareFactorBp } : {}),
+      };
       return isSeasonal
         ? { ...yearRound, seasonal: { summer: a.weeklyRoundTrips, winter: a.weeklyRoundTrips } }
         : yearRound;
     });
+  const setFareFactor = (index: number, percent: number) =>
+    update(index, (a) => {
+      const plain: RouteAssignment = {
+        config: a.config,
+        weeklyRoundTrips: a.weeklyRoundTrips,
+        ...(a.seasonal ? { seasonal: a.seasonal } : {}),
+      };
+      return percent > 0 && percent !== 100
+        ? { ...plain, fareFactorBp: Math.round(percent * 100) }
+        : plain;
+    });
+  const showsFareFactor = value.length > 1 || value.some((a) => a.fareFactorBp !== undefined);
   const setSeasonTrips = (index: number, season: 'summer' | 'winter', trips: number) =>
     update(index, (a) =>
       a.seasonal ? { ...a, seasonal: { ...a.seasonal, [season]: clampTrips(trips) } } : a,
@@ -125,6 +148,19 @@ export function AssignmentEditor({ options, value, onChange }: AssignmentEditorP
                   max={MAX_WEEKLY_ROUND_TRIPS}
                   value={assignment.weeklyRoundTrips}
                   onChange={(event) => setTrips(index, Number(event.target.value))}
+                />
+              </label>
+            )}
+            {showsFareFactor && (
+              <label className="stacked-field" title={t('assignments.fareFactorHint')}>
+                <span>{t('assignments.fareFactor')}</span>
+                <input
+                  type="number"
+                  step={5}
+                  min={fareFactorBandBp ? fareFactorBandBp[0] / 100 : undefined}
+                  max={fareFactorBandBp ? fareFactorBandBp[1] / 100 : undefined}
+                  value={(assignment.fareFactorBp ?? 10000) / 100}
+                  onChange={(event) => setFareFactor(index, Number(event.target.value))}
                 />
               </label>
             )}

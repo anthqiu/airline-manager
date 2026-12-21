@@ -151,6 +151,7 @@ fn commands_are_validated_against_the_rules() {
                     .config(),
                 weekly_round_trips,
                 seasonal: None,
+                fare_factor_bp: None,
             }],
             fare_levels_bp: None,
             service_preset: None,

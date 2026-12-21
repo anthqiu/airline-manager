@@ -184,9 +184,53 @@ pub struct RouteReport {
     /// Absent (0) in reports written before M4.
     #[serde(default)]
     pub discount_share_bp: u16,
+    /// For a route whose configurations sell at different fare factors,
+    /// what each factor sold, lowest factor first; empty otherwise.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fare_groups: Vec<FareGroupReport>,
+}
+
+/// What the flights of one fare factor on a route sold in a month.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct FareGroupReport {
+    /// Fare factor of the configurations in the group. Unit: basis points.
+    pub fare_factor_bp: u16,
+    /// Departures on the route's first segment, outbound.
+    pub departures: u32,
+    /// Seats offered over all segments.
+    pub seats: u32,
+    /// Passengers flown over all segments (a passenger flying two segments counts twice).
+    pub boarded: u32,
+    /// Ticket revenue of the passengers who boarded in its markets, connections excluded. Unit: cents.
+    pub ticket_revenue_cents: i64,
 }
 
 impl RouteReport {
+    /// Adds the results of another fare group of the same route: segments,
+    /// markets and costs sum; operations and connections are route-wide and
+    /// already counted.
+    pub(crate) fn merge_group(&mut self, other: &RouteReport) {
+        for (mine, theirs) in self.segments.iter_mut().zip(&other.segments) {
+            mine.departures += theirs.departures;
+            for c in 0..4 {
+                mine.seats[c] += theirs.seats[c];
+                mine.boarded[c] += theirs.boarded[c];
+            }
+        }
+        for theirs in &other.markets {
+            match self.markets.iter_mut().find(|m| {
+                m.direction == theirs.direction && m.from_stop == theirs.from_stop && m.to_stop == theirs.to_stop
+            }) {
+                Some(mine) => mine.add(theirs),
+                None => self.markets.push(theirs.clone()),
+            }
+        }
+        self.ledger.add(&other.ledger);
+        self.connecting_passengers += other.connecting_passengers;
+    }
+
     /// Passengers flown in all markets.
     pub fn passengers(&self) -> u32 {
         self.markets.iter().map(MarketReport::boarded).sum()
@@ -273,6 +317,21 @@ pub struct MarketReport {
 }
 
 impl MarketReport {
+    /// Adds another fare group's results in the same market.
+    fn add(&mut self, other: &MarketReport) {
+        self.route_demand += other.route_demand;
+        self.departures += other.departures;
+        self.economy.add(&other.economy);
+        for c in 0..3 {
+            self.premium_boarded[c] += other.premium_boarded[c];
+            for b in 0..2 {
+                self.premium_sold[c][b] += other.premium_sold[c][b];
+                self.premium_bucket_revenue_cents[c][b] += other.premium_bucket_revenue_cents[c][b];
+            }
+        }
+        self.premium_revenue_cents += other.premium_revenue_cents;
+    }
+
     /// Passengers flown in all cabins.
     pub fn boarded(&self) -> u32 {
         self.economy.boarded + self.premium_boarded.iter().sum::<u32>()

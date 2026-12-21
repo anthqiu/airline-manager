@@ -246,6 +246,7 @@ pub struct FareRules {
     pub tapered_cents_per_km: f64,
     pub max_adjustment: f64,
     pub ladder: [f64; 4],
+    pub aircraft_fare_factor_range: [f64; 2],
 }
 
 /// Booking simulation rules (`[booking]`).
@@ -634,6 +635,12 @@ impl Rules {
             (0.0..=1.0).contains(&self.fares.max_adjustment),
             "fares.max_adjustment",
             "must be within 0..=1",
+        )?;
+        let [low, high] = self.fares.aircraft_fare_factor_range;
+        check(
+            (0.1..=1.0).contains(&low) && (1.0..=5.0).contains(&high),
+            "fares.aircraft_fare_factor_range",
+            "must satisfy 0.1 <= low <= 1.0 <= high <= 5.0",
         )?;
         let b = &self.booking;
         for (name, weights) in [

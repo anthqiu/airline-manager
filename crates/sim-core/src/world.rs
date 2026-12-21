@@ -398,6 +398,13 @@ pub struct RouteAssignment {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub seasonal: Option<SeasonalTrips>,
+    /// Fares on this configuration's flights as a share of the route's
+    /// fares, in every cabin; absent means 10000 (the route's fares). Lets
+    /// a faster aircraft (Concorde) sell dearer on a route it shares.
+    /// Unit: basis points. Range: `fares.aircraft_fare_factor_range`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub fare_factor_bp: Option<u16>,
 }
 
 impl RouteAssignment {
@@ -407,7 +414,13 @@ impl RouteAssignment {
             config,
             weekly_round_trips,
             seasonal: None,
+            fare_factor_bp: None,
         }
+    }
+
+    /// The fare factor, 10000 when none is set. Unit: basis points.
+    pub fn fare_factor_bp(&self) -> u16 {
+        self.fare_factor_bp.unwrap_or(10000)
     }
 
     /// The most round trips per week it flies in any season: what its slots

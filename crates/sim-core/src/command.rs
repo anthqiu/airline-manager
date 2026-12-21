@@ -868,6 +868,13 @@ pub fn fare_level_band(data: &GameData) -> (u16, u16) {
     )
 }
 
+/// Lowest and highest fare factor of one configuration on a route
+/// ([`RouteAssignment::fare_factor_bp`]). Unit: basis points.
+pub fn aircraft_fare_factor_band(data: &GameData) -> (u16, u16) {
+    let [low, high] = data.rules.fares.aircraft_fare_factor_range;
+    ((10000.0 * low).ceil() as u16, (10000.0 * high).floor() as u16)
+}
+
 /// Suggested base fare of a market of this length, before the fare level. Unit: cents.
 pub fn suggested_fare_cents(distance_km: u32, data: &GameData) -> i64 {
     data.rules.reference_fare_cents(f64::from(distance_km))
@@ -917,6 +924,16 @@ fn check_assignments(data: &GameData, assignments: &[RouteAssignment], leg_km: &
     for (i, assignment) in assignments.iter().enumerate() {
         if assignments[..i].iter().any(|a| a.config == assignment.config) {
             return Err(CommandError::DuplicateConfiguration);
+        }
+        if let Some(factor_bp) = assignment.fare_factor_bp {
+            let (min_bp, max_bp) = aircraft_fare_factor_band(data);
+            if !(min_bp..=max_bp).contains(&factor_bp) {
+                return Err(CommandError::FareLevelOutOfBand {
+                    fare_level_bp: factor_bp,
+                    min_bp,
+                    max_bp,
+                });
+            }
         }
         if assignment.weekly_round_trips == 0 || assignment.seasonal.is_some_and(|s| s.summer == 0 || s.winter == 0) {
             return Err(CommandError::ZeroFrequency);

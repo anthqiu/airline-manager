@@ -61,7 +61,8 @@ use crate::maintenance::{check_cost_cents, due_check, next_check, start_check};
 use crate::market::{Offer, allocate, average_fare_ratio};
 use crate::operations::{LegStats, simulate_month};
 use crate::report::{
-    AirlineReport, CommandOutcome, ConnectionReport, MarketReport, RouteReport, SegmentReport, TurnEvent, TurnReport,
+    AirlineReport, CommandOutcome, ConnectionReport, FareGroupReport, MarketReport, RouteReport, SegmentReport,
+    TurnEvent, TurnReport,
 };
 use crate::revenue::{discount_share, route_demand_factor};
 use crate::rng::{Stage, stage_rng};
@@ -264,6 +265,10 @@ struct OnwardLeg {
 #[derive(Debug, Clone)]
 struct RouteFlying {
     route: RouteId,
+    /// Fare factor of the configurations in this entry. A route whose
+    /// configurations sell at different factors gets one entry per factor,
+    /// lowest first. Unit: basis points.
+    fare_factor_bp: u16,
     segments: Vec<SegmentFlying>,
 }
 
@@ -564,35 +569,55 @@ pub(crate) fn run_month(
         if world.airlines[route.airline.index()].bankrupt {
             continue;
         }
-        let mut segments = vec![SegmentFlying::default(); route.segment_count()];
-        for (s, segment) in segments.iter_mut().enumerate() {
-            for (&(r, seg, config), &per_week) in &weekly {
-                if r != route.id || usize::from(seg) != s {
-                    continue;
-                }
-                let aircraft_type = data.aircraft_type(config.aircraft_type);
-                let departures = departures_in_month(per_week, days);
-                let block = segment_block_minutes(route, s, aircraft_type, data);
-                let per_departure = seats(aircraft_type, &config.cabin);
-                segment.departures += departures;
-                for (offered, per) in segment.seats.iter_mut().zip(per_departure) {
-                    *offered += per * departures;
-                }
-                segment.block_departure_minutes += u64::from(departures) * u64::from(block);
-                segment.turnaround_departure_minutes +=
-                    u64::from(departures) * u64::from(aircraft_type.min_turnaround_minutes);
-                segment.quality_departures += f64::from(departures) * config_quality(&config, rules);
-                segment.flights.push(ConfigFlying {
-                    config,
-                    departures,
-                    block_minutes: block,
-                });
-            }
+        let factor_of = |config: &AircraftConfig| {
+            route
+                .assignments
+                .iter()
+                .find(|a| a.config == *config)
+                .map_or(10000, |a| a.fare_factor_bp())
+        };
+        let mut factors: Vec<u16> = weekly
+            .keys()
+            .filter(|(r, _, _)| *r == route.id)
+            .map(|(_, _, config)| factor_of(config))
+            .collect();
+        factors.sort_unstable();
+        factors.dedup();
+        if factors.is_empty() {
+            factors.push(10000);
         }
-        flying.push(RouteFlying {
-            route: route.id,
-            segments,
-        });
+        for fare_factor_bp in factors {
+            let mut segments = vec![SegmentFlying::default(); route.segment_count()];
+            for (s, segment) in segments.iter_mut().enumerate() {
+                for (&(r, seg, config), &per_week) in &weekly {
+                    if r != route.id || usize::from(seg) != s || factor_of(&config) != fare_factor_bp {
+                        continue;
+                    }
+                    let aircraft_type = data.aircraft_type(config.aircraft_type);
+                    let departures = departures_in_month(per_week, days);
+                    let block = segment_block_minutes(route, s, aircraft_type, data);
+                    let per_departure = seats(aircraft_type, &config.cabin);
+                    segment.departures += departures;
+                    for (offered, per) in segment.seats.iter_mut().zip(per_departure) {
+                        *offered += per * departures;
+                    }
+                    segment.block_departure_minutes += u64::from(departures) * u64::from(block);
+                    segment.turnaround_departure_minutes +=
+                        u64::from(departures) * u64::from(aircraft_type.min_turnaround_minutes);
+                    segment.quality_departures += f64::from(departures) * config_quality(&config, rules);
+                    segment.flights.push(ConfigFlying {
+                        config,
+                        departures,
+                        block_minutes: block,
+                    });
+                }
+            }
+            flying.push(RouteFlying {
+                route: route.id,
+                fare_factor_bp,
+                segments,
+            });
+        }
     }
 
     // The markets every route serves, with this month's departures.
@@ -647,12 +672,12 @@ pub(crate) fn run_month(
                         trip_hours: minutes / 60.0,
                         cabin_quality: quality / (q - p) as f64,
                         seat_capacity,
-                        base_fare_cents: market_base_fare_cents(
-                            market_km,
-                            route.fare_levels_bp[CabinClass::Economy.index()],
-                            data,
+                        base_fare_cents: scale_fare(
+                            market_base_fare_cents(market_km, route.fare_levels_bp[CabinClass::Economy.index()], data),
+                            rf.fare_factor_bp,
                         ),
-                        premium_fares_cents: premium_fares_cents(market_km, &route.fare_levels_bp, data),
+                        premium_fares_cents: premium_fares_cents(market_km, &route.fare_levels_bp, data)
+                            .map(|f| scale_fare(f, rf.fare_factor_bp)),
                         premium_fare_levels_bp: [
                             route.fare_levels_bp[0],
                             route.fare_levels_bp[1],
@@ -689,10 +714,18 @@ pub(crate) fn run_month(
         let market = data.market(market_id);
         let (origin, destination) = (data.city(market.origin), data.city(market.destination));
         let reference = market.reference_fare_cents as f64;
-        // One offer per airline: its services merged, weighted by departures.
+        // How each airline's passengers would split between its services.
+        let splits: Vec<Vec<SegmentDemand>> = airlines
+            .values()
+            .map(|indices| service_shares(indices, &services, reference, data))
+            .collect();
+        // One offer per airline: its services merged, weighted by departures;
+        // where they differ in fare or trip time, each segment sees the fare
+        // that gives the utility of the services it would choose.
         let offers: Vec<Offer> = airlines
             .iter()
-            .map(|(&airline, indices)| {
+            .zip(&splits)
+            .map(|((&airline, indices), split)| {
                 let mut offer = Offer {
                     weekly_frequency: 0.0,
                     quality: 0.0,
@@ -722,11 +755,33 @@ pub(crate) fn run_month(
                     offer.fare_ratio.leisure += w * fares[rules.share.leisure.perceived_bucket] as f64 / reference;
                     offer.trip_hours += w * s.trip_hours;
                 }
+                let trip_hours = offer.trip_hours / departures;
+                let mut fare_ratio = offer.fare_ratio.scaled(1.0 / departures);
+                if indices.len() > 1 {
+                    let chosen = |c: &crate::rules::SegmentShareRules, share: &dyn Fn(&SegmentDemand) -> f64| {
+                        let (mut ratio, mut hours) = (0.0, 0.0);
+                        for (&i, sh) in indices.iter().zip(split) {
+                            let s = &services[i];
+                            ratio += share(sh) * bucket_fares(s.base_fare_cents, data)[c.perceived_bucket] as f64
+                                / reference;
+                            hours += share(sh) * s.trip_hours;
+                        }
+                        if c.price > 0.0 {
+                            ratio + c.time_per_hour / c.price * (hours - trip_hours)
+                        } else {
+                            ratio
+                        }
+                    };
+                    fare_ratio = SegmentDemand {
+                        business: chosen(&rules.share.business, &|sh| sh.business),
+                        leisure: chosen(&rules.share.leisure, &|sh| sh.leisure),
+                    };
+                }
                 Offer {
                     weekly_frequency: departures / weeks,
                     quality: offer.quality / departures,
-                    fare_ratio: offer.fare_ratio.scaled(1.0 / departures),
-                    trip_hours: offer.trip_hours / departures,
+                    fare_ratio,
+                    trip_hours,
                 }
             })
             .collect();
@@ -749,14 +804,8 @@ pub(crate) fn run_month(
         let direct_hours =
             f64::from(first.market_km) / rules.outside_option.cruise_kmh + f64::from(rules.ops.taxi_minutes) / 60.0;
         let allocation = allocate(demand, &offers, direct_hours, rules);
-        for (indices, won) in airlines.values().zip(allocation.per_offer) {
-            let capacity: f64 = indices.iter().map(|&i| f64::from(services[i].seat_capacity)).sum();
-            for &i in indices {
-                let share = if capacity > 0.0 {
-                    f64::from(services[i].seat_capacity) / capacity
-                } else {
-                    1.0 / indices.len() as f64
-                };
+        for ((indices, won), shares) in airlines.values().zip(allocation.per_offer).zip(&splits) {
+            for (&i, share) in indices.iter().zip(shares) {
                 let ramp_of = |route_index: usize| {
                     let route = &world.routes[flying[route_index].route.index()];
                     if route.established {
@@ -769,7 +818,11 @@ pub(crate) fn run_month(
                     Some(onward) => ramp_of(services[i].route_index).min(ramp_of(onward.route_index)),
                     None => ramp_of(services[i].route_index),
                 };
-                services[i].demand = won.scaled(share * ramp);
+                services[i].demand = SegmentDemand {
+                    business: won.business * share.business,
+                    leisure: won.leisure * share.leisure,
+                }
+                .scaled(ramp);
             }
         }
     }
@@ -912,6 +965,12 @@ pub(crate) fn run_month(
     // Stage 9: finance.
     progress(TurnStage::Finance);
     let fuel_index = world.economy.fuel_index;
+    let mut segment_departures: BTreeMap<(RouteId, usize), u32> = BTreeMap::new();
+    for rf in &flying {
+        for (s, segment) in rf.segments.iter().enumerate() {
+            *segment_departures.entry((rf.route, s)).or_default() += segment.departures;
+        }
+    }
     let mut route_ledgers: Vec<Ledger> = vec![Ledger::default(); flying.len()];
     let mut route_block_minutes: Vec<u64> = vec![0; flying.len()];
     let mut stats = vec![AirlineStats::default(); airline_count];
@@ -965,7 +1024,13 @@ pub(crate) fn run_month(
             let seats_total: u32 = segment.seats.iter().sum();
             let boarded_total: u32 = segment.boarded.iter().sum();
             if let Some(ops) = operations.segments.get(&(route.id, s as u8)) {
-                let ledger = disruption_ledger(ops, segment.departures, seats_total, boarded_total, rules);
+                let mut ledger = disruption_ledger(ops, segment.departures, seats_total, boarded_total, rules);
+                let all = segment_departures.get(&(route.id, s)).copied().unwrap_or(0);
+                if all > segment.departures {
+                    ledger.disruption_cents = (u128::try_from(ledger.disruption_cents.max(0)).unwrap_or(0)
+                        * u128::from(segment.departures)
+                        / u128::from(all)) as i64;
+                }
                 route_ledgers[route_index].add(&ledger);
                 ledgers[a].add(&ledger);
             }
@@ -1228,7 +1293,7 @@ pub(crate) fn run_month(
         })
         .collect();
 
-    let routes = flying
+    let entry_reports: Vec<RouteReport> = flying
         .iter()
         .enumerate()
         .map(|(route_index, rf)| {
@@ -1284,9 +1349,11 @@ pub(crate) fn run_month(
                 connecting_passengers: route_connecting[route_index],
                 demand_factor: demand_factors[route_index],
                 discount_share_bp: (discount_shares[route_index] * 10000.0).round() as u16,
+                fare_groups: Vec::new(),
             }
         })
         .collect();
+    let routes = merge_fare_groups(&flying, entry_reports);
 
     world.date = date.next();
     TurnReport {
@@ -1301,6 +1368,107 @@ pub(crate) fn run_month(
         connections,
         vp_actions,
     }
+}
+
+/// A fare scaled by a fare factor. Unit: cents.
+fn scale_fare(cents: i64, factor_bp: u16) -> i64 {
+    if factor_bp == 10000 {
+        cents
+    } else {
+        (cents as f64 * f64::from(factor_bp) / 10000.0).round() as i64
+    }
+}
+
+/// How an airline's passengers in a market split between its services, per
+/// segment: by seats, weighted by how each segment values the service's
+/// fare and trip time (the share model's price and time terms). Services
+/// that differ only in seats split by seats, as before; a faster, dearer
+/// service (Concorde) wins more business than leisure passengers.
+///
+/// # Determinism
+/// Uses `libm::exp`; utilities are shifted by their maximum.
+fn service_shares(
+    indices: &[usize],
+    services: &[Service],
+    reference_cents: f64,
+    data: &GameData,
+) -> Vec<SegmentDemand> {
+    let rules = &data.rules;
+    let split = |coefficients: &crate::rules::SegmentShareRules| -> Vec<f64> {
+        let options: Vec<(f64, f64, f64)> = indices
+            .iter()
+            .map(|&i| {
+                let s = &services[i];
+                let fare = bucket_fares(s.base_fare_cents, data)[coefficients.perceived_bucket] as f64;
+                (
+                    f64::from(s.seat_capacity),
+                    fare / reference_cents.max(1.0),
+                    s.trip_hours,
+                )
+            })
+            .collect();
+        preference_split(&options, coefficients)
+    };
+    let business = split(&rules.share.business);
+    let leisure = split(&rules.share.leisure);
+    business
+        .into_iter()
+        .zip(leisure)
+        .map(|(business, leisure)| SegmentDemand { business, leisure })
+        .collect()
+}
+
+/// Shares of one segment's passengers between an airline's services, each
+/// given as (seats, fare ratio, trip hours): seats times
+/// `exp(-price * fare ratio - time * hours)`, normalised. Equal seats are
+/// used when no service has any.
+fn preference_split(options: &[(f64, f64, f64)], coefficients: &crate::rules::SegmentShareRules) -> Vec<f64> {
+    let utilities: Vec<f64> = options
+        .iter()
+        .map(|&(_, fare_ratio, hours)| -coefficients.price * fare_ratio - coefficients.time_per_hour * hours)
+        .collect();
+    let top = utilities.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let weights: Vec<f64> = options
+        .iter()
+        .zip(&utilities)
+        .map(|(&(seats, _, _), &u)| seats * libm::exp(u - top))
+        .collect();
+    let total: f64 = weights.iter().sum();
+    if total > 0.0 {
+        weights.iter().map(|w| w / total).collect()
+    } else {
+        vec![1.0 / options.len() as f64; options.len()]
+    }
+}
+
+/// Merges the reports of a route's fare groups into one report per route,
+/// listing what each group sold when there are several.
+fn merge_fare_groups(flying: &[RouteFlying], entries: Vec<RouteReport>) -> Vec<RouteReport> {
+    let group = |rf: &RouteFlying, report: &RouteReport| FareGroupReport {
+        fare_factor_bp: rf.fare_factor_bp,
+        departures: report.segments.first().map_or(0, |s| s.departures),
+        seats: report.segments.iter().map(|s| s.seats.iter().sum::<u32>()).sum(),
+        boarded: report.segments.iter().map(|s| s.boarded.iter().sum::<u32>()).sum(),
+        ticket_revenue_cents: report.markets.iter().map(MarketReport::ticket_revenue_cents).sum(),
+    };
+    let mut routes: Vec<RouteReport> = Vec::with_capacity(entries.len());
+    for (rf, report) in flying.iter().zip(entries) {
+        match routes.last_mut() {
+            Some(last) if last.route == report.route => {
+                if last.fare_groups.is_empty() {
+                    let first = flying.iter().find(|f| f.route == report.route).map(|f| (f, &*last));
+                    if let Some((f, r)) = first {
+                        let g = group(f, r);
+                        last.fare_groups.push(g);
+                    }
+                }
+                last.fare_groups.push(group(rf, &report));
+                last.merge_group(&report);
+            }
+            _ => routes.push(report),
+        }
+    }
+    routes
 }
 
 /// Seats of cabin `class` each service of a route may fill this month: on
@@ -1371,7 +1539,11 @@ fn connecting_services(
     services: &mut Vec<Service>,
 ) -> Vec<Link> {
     let rules = &data.rules;
-    let route_index_of: BTreeMap<RouteId, usize> = flying.iter().enumerate().map(|(i, rf)| (rf.route, i)).collect();
+    let route_index_of: BTreeMap<(RouteId, u16), usize> = flying
+        .iter()
+        .enumerate()
+        .map(|(i, rf)| ((rf.route, rf.fare_factor_bp), i))
+        .collect();
     let airline_of = |route_index: usize| world.routes[flying[route_index].route.index()].airline;
     let direct: BTreeSet<(AirlineId, MarketId)> = services
         .iter()
@@ -1384,11 +1556,17 @@ fn connecting_services(
             continue;
         }
         let aircraft_type = data.aircraft_type(aircraft.aircraft_type);
+        let config = aircraft.config();
         for leg in &aircraft.rotation {
-            let Some(&route_index) = route_index_of.get(&leg.route) else {
+            let route = &world.routes[leg.route.index()];
+            let factor = route
+                .assignments
+                .iter()
+                .find(|a| a.config == config)
+                .map_or(10000, |a| a.fare_factor_bp());
+            let Some(&route_index) = route_index_of.get(&(leg.route, factor)) else {
                 continue;
             };
-            let route = &world.routes[leg.route.index()];
             let segment = usize::from(leg.segment);
             let (from, to) = route.segment_airports(segment);
             weekly_legs.entry(aircraft.airline).or_default().push(WeeklyLeg {
@@ -1442,6 +1620,7 @@ fn connecting_services(
         let levels: [u16; 4] = std::array::from_fn(|c| {
             ((u32::from(first.fare_levels_bp[c]) + u32::from(second.fare_levels_bp[c])) / 2) as u16
         });
+        let factor_bp = ((u32::from(flying[r1].fare_factor_bp) + u32::from(flying[r2].fare_factor_bp)) / 2) as u16;
         let market_km = airport_km(link.origin, link.destination).round() as u32;
         let quality = |seg: &SegmentFlying| seg.quality_departures / f64::from(seg.departures.max(1));
         let seats = |seg: &SegmentFlying| seg.seats.iter().sum::<u32>();
@@ -1458,8 +1637,11 @@ fn connecting_services(
                 / 60.0,
             cabin_quality: (quality(seg1) + quality(seg2)) / 2.0,
             seat_capacity: seats(seg1).min(seats(seg2)),
-            base_fare_cents: market_base_fare_cents(market_km, levels[CabinClass::Economy.index()], data),
-            premium_fares_cents: premium_fares_cents(market_km, &levels, data),
+            base_fare_cents: scale_fare(
+                market_base_fare_cents(market_km, levels[CabinClass::Economy.index()], data),
+                factor_bp,
+            ),
+            premium_fares_cents: premium_fares_cents(market_km, &levels, data).map(|f| scale_fare(f, factor_bp)),
             premium_fare_levels_bp: [levels[0], levels[1], levels[2]],
             demand: SegmentDemand::default(),
             connection: Some(OnwardLeg {
@@ -1832,5 +2014,23 @@ mod tests {
         // Shares never leave less than nothing for economy.
         let crowded = premium_shares([0.4, 0.4, 0.4], [7000; 3], &rules);
         assert!(crowded.iter().sum::<f64>() <= 1.0 + 1e-12);
+    }
+
+    #[test]
+    fn business_pays_more_than_leisure_for_a_faster_flight() {
+        let rules = crate::rules::Rules::from_toml(RULES_TOML).unwrap_or_else(|e| panic!("{e}"));
+        // Equal seats: a subsonic flight at the route's fares, and Concorde
+        // at twice the fare, four hours faster.
+        let same = [(100.0, 1.0, 8.0), (100.0, 1.0, 8.0)];
+        assert_eq!(preference_split(&same, &rules.share.business), vec![0.5, 0.5]);
+        let options = [(100.0, 1.0, 8.0), (100.0, 2.0, 4.0)];
+        let business = preference_split(&options, &rules.share.business)[1];
+        let leisure = preference_split(&options, &rules.share.leisure)[1];
+        assert!(business > 0.5, "business takes Concorde at twice the fare: {business}");
+        assert!(leisure < 0.2, "leisure mostly flies subsonic: {leisure}");
+        assert_eq!(
+            preference_split(&[(0.0, 1.0, 1.0), (0.0, 2.0, 1.0)], &rules.share.leisure),
+            vec![0.5, 0.5]
+        );
     }
 }

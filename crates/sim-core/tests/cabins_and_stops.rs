@@ -170,6 +170,7 @@ fn a_multi_stop_route_serves_every_stop_pair() {
             config: a19n,
             weekly_round_trips: 7,
             seasonal: None,
+            fare_factor_bp: None,
         }],
     )
     .unwrap();
@@ -181,6 +182,7 @@ fn a_multi_stop_route_serves_every_stop_pair() {
             config: a19n,
             weekly_round_trips: 3,
             seasonal: None,
+            fare_factor_bp: None,
         }],
     )
     .unwrap();
@@ -193,6 +195,7 @@ fn a_multi_stop_route_serves_every_stop_pair() {
                 config: a19n,
                 weekly_round_trips: 1,
                 seasonal: None,
+                fare_factor_bp: None,
             }],
         ),
         Err(CommandError::DuplicateRoute(_))
@@ -266,16 +269,19 @@ fn a_route_can_mix_configurations_and_concorde() {
                 config: a19n,
                 weekly_round_trips: 7,
                 seasonal: None,
+                fare_factor_bp: None,
             },
             RouteAssignment {
                 config: dense_config,
                 weekly_round_trips: 5,
                 seasonal: None,
+                fare_factor_bp: None,
             },
             RouteAssignment {
                 config: concorde_config,
                 weekly_round_trips: 7,
                 seasonal: None,
+                fare_factor_bp: None,
             },
         ],
     )
@@ -299,11 +305,13 @@ fn a_route_can_mix_configurations_and_concorde() {
                     config: a19n,
                     weekly_round_trips: 1,
                     seasonal: None,
+                    fare_factor_bp: None,
                 },
                 RouteAssignment {
                     config: a19n,
                     weekly_round_trips: 1,
                     seasonal: None,
+                    fare_factor_bp: None,
                 },
             ],
         },
@@ -432,6 +440,7 @@ fn modifying_a_configuration_changes_every_aircraft_and_its_routes() {
             config: a19n,
             weekly_round_trips: 7,
             seasonal: None,
+            fare_factor_bp: None,
         }],
     )
     .unwrap();
@@ -463,6 +472,7 @@ fn modifying_a_configuration_changes_every_aircraft_and_its_routes() {
             config: modified,
             weekly_round_trips: 7,
             seasonal: None,
+            fare_factor_bp: None,
         }]
     );
     let summary = query::fleet_configs(&world, data, PLAYER);
