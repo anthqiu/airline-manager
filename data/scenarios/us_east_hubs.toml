@@ -17,6 +17,9 @@ seed = 20261220
 # Economic swings: "none", "mild" or "severe".
 volatility = "mild"
 bankruptcy_enabled = true
+# AI airlines founded at the start (data/ai_profiles.toml); a new game may
+# pick another number. Range: 0..=20.
+ai_airlines = 6
 
 [airline]
 name = "Aurora Atlantic Airways"

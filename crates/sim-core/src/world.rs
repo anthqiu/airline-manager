@@ -153,6 +153,38 @@ pub struct Airline {
     pub negative_cash_turns: u8,
     /// Set once the airline has gone bankrupt; it then stops operating.
     pub bankrupt: bool,
+    /// Key of the AI profile (in `ai_profiles.toml`) that runs the airline;
+    /// `None` for the player's airline. Omitted from the encoding when
+    /// `None`, so worlds without AI airlines hash as they did before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_profile: Option<String>,
+    /// The sale listing of a bankrupt AI airline, while it lasts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sale: Option<AirlineSale>,
+    /// Set when a bankrupt airline was sold or its listing ran out: it has
+    /// no fleet or routes left and only keeps its ID.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub dissolved: bool,
+}
+
+/// A bankrupt AI airline listed for sale (gameplay design doc, M3 decision:
+/// listed for `[airline_sale] listing_turns`, then it disappears).
+///
+/// The buyer pays the price, takes over the fleet (owned aircraft, leases
+/// and orders), reopens the routes that flew when the airline failed, and
+/// assumes its debt and its overdraft.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AirlineSale {
+    /// Asking price. Unit: cents.
+    pub price_cents: i64,
+    /// Last turn index in which the airline can be bought (inclusive).
+    pub until_turn: u32,
+    /// Routes that were open when the airline failed, in ID order.
+    pub routes: Vec<RouteId>,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 impl Airline {
@@ -165,6 +197,11 @@ impl Airline {
     pub fn route_quality(&self, preset_score: u16) -> f64 {
         let service = preset_score.saturating_sub(self.service_penalty);
         (f64::from(service) + f64::from(self.brand_score)) / 2000.0
+    }
+
+    /// Whether an AI profile runs the airline.
+    pub fn is_ai(&self) -> bool {
+        self.ai_profile.is_some()
     }
 }
 

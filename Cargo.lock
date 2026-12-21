@@ -23,6 +23,7 @@ version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
+ "sim-ai",
  "sim-core",
  "sim-save",
  "tauri",
@@ -2839,9 +2840,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "sim-ai"
+version = "0.0.0"
+dependencies = [
+ "libm",
+ "rand_chacha",
+ "serde",
+ "serde_json",
+ "sim-core",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
 name = "sim-cli"
 version = "0.0.0"
 dependencies = [
+ "sim-ai",
  "sim-core",
 ]
 

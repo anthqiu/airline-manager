@@ -9,18 +9,19 @@ use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
+use sim_ai::{MAX_AI_AIRLINES, found_rivals};
 use sim_core::cabin::{CabinLayout, Retrofits};
 use sim_core::command::Command;
 use sim_core::estimate::ChangeEstimate;
 use sim_core::ids::{AircraftId, AircraftTypeId, AirportId, RouteId};
 use sim_core::query::{
-    self, AircraftCatalog, AirportInfo, CabinPreview, CompanyOverview, ConfigSummary, FleetRow, HistoryPoint,
-    MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
+    self, AircraftCatalog, AirportInfo, CabinPreview, CompanyOverview, CompetitorRow, ConfigSummary, FleetRow,
+    HistoryPoint, MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
 };
 use sim_core::scenario::{PLAYER, StartChoices};
 use sim_core::session::{PendingCommand, Session};
-use sim_core::turn::{TurnStage, advance_month};
-use sim_core::view::{RouteNetwork, route_network};
+use sim_core::turn::{AiTurn, TurnStage, advance_month_with_ai};
+use sim_core::view::{RouteNetwork, rival_network, route_network};
 use tauri::{AppHandle, Emitter, Manager, State};
 use ts_rs::TS;
 
@@ -159,6 +160,8 @@ pub fn list_scenarios(state: State<'_, AppState>) -> Result<Vec<ScenarioSummary>
                     .airport_id(&s.airline.home_base)
                     .ok_or_else(|| AppError::Data(format!("unknown home base {}", s.airline.home_base)))?,
                 default_airline_name: s.airline.name.clone(),
+                default_ai_airlines: s.ai_airlines,
+                max_ai_airlines: MAX_AI_AIRLINES,
             })
         })
         .collect()
@@ -193,9 +196,11 @@ pub fn new_game(
         },
         u64::from,
     );
-    let world = s
+    let mut world = s
         .build_world_with(&data.game, seed, &choices)
         .map_err(|e| AppError::Scenario(e.to_string()))?;
+    let rivals = choices.ai_airlines.unwrap_or(s.ai_airlines).min(MAX_AI_AIRLINES);
+    found_rivals(&mut world, &data.game, data.ai.config(), rivals);
     let session = Session::new(world, PLAYER, Vec::new());
     let result = overview(&data, &session)?;
     *state.lock_game() = Some(Game { scenario, session });
@@ -215,6 +220,41 @@ pub fn get_route_network(state: State<'_, AppState>) -> Result<RouteNetwork, App
         return Ok(route_network(game.session.preview(), &data.game, game.session.player()));
     }
     Ok((*state.reference_network()?).clone())
+}
+
+/// Returns the other airlines' route networks for the map's competitor
+/// layer; empty when no game has started.
+///
+/// # Errors
+/// [`AppError::Data`] if the base data is invalid.
+#[tauri::command]
+pub fn get_rival_network(state: State<'_, AppState>) -> Result<RouteNetwork, AppError> {
+    let data = state.base_data()?;
+    Ok(match state.lock_game().as_ref() {
+        Some(game) => rival_network(game.session.preview(), &data.game, game.session.player()),
+        None => RouteNetwork {
+            airports: Vec::new(),
+            routes: Vec::new(),
+        },
+    })
+}
+
+/// Lists the airlines in the game: the player's first, then by last
+/// month's revenue, with bankrupt AI airlines for sale.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_competitors(state: State<'_, AppState>) -> Result<Vec<CompetitorRow>, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        Ok(query::competitors(
+            s.preview(),
+            &data.game,
+            s.player(),
+            s.reports().last(),
+        ))
+    })
 }
 
 /// Lists every airport for the map and the home base picker.
@@ -474,7 +514,7 @@ pub async fn end_turn(app: AppHandle, state: State<'_, AppState>) -> Result<Mont
         let game = slot.as_mut().ok_or(AppError::NoGame)?;
         let report = game
             .session
-            .end_turn(&data.game, &mut |stage| {
+            .end_turn(&data.game, &data.ai, &mut |stage| {
                 let _ = app.emit(
                     TURN_PROGRESS_EVENT,
                     TurnProgress {
@@ -623,12 +663,20 @@ pub async fn run_determinism_check(turns: u32, state: State<'_, AppState>) -> Re
         let mut world = scenario
             .build_world(&data.game, scenario.seed)
             .map_err(|e| AppError::Scenario(e.to_string()))?;
+        found_rivals(&mut world, &data.game, data.ai.config(), scenario.ai_airlines);
         let mut last_date = world.date;
+        let mut last_report = None;
         for _ in 0..turns {
             let commands = scenario
                 .commands_for_turn(&world, &data.game)
                 .map_err(|e| AppError::Scenario(e.to_string()))?;
-            last_date = advance_month(&mut world, &data.game, &commands).date;
+            let turn = AiTurn {
+                ai: &data.ai,
+                last_report: last_report.as_ref(),
+            };
+            let report = advance_month_with_ai(&mut world, &data.game, &commands, turn, &mut |_| {});
+            last_date = report.date;
+            last_report = Some(report);
         }
         let elapsed_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
         Ok(DeterminismReport {

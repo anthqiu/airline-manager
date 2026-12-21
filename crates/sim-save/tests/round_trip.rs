@@ -8,6 +8,7 @@ use sim_core::command::Command;
 use sim_core::game_data::{DataSources, GameData};
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::session::Session;
+use sim_core::turn::NoAi;
 use sim_core::world::RouteAssignment;
 use sim_save::{FORMAT_VERSION, SaveError, SaveGame, SaveMeta, read_meta, read_save, write_save};
 
@@ -45,7 +46,7 @@ fn a_loaded_game_plays_on_identically() {
     let world = scenario.build_world(&data, scenario.seed).unwrap();
     let mut session = Session::new(world, PLAYER, Vec::new());
     for _ in 0..6 {
-        session.end_turn(&data, &mut |_| {});
+        session.end_turn(&data, &NoAi, &mut |_| {});
     }
     let route = session.world().open_routes(PLAYER).next().unwrap();
     let assignments = vec![RouteAssignment {
@@ -74,8 +75,8 @@ fn a_loaded_game_plays_on_identically() {
     assert_eq!(dropped, 0);
     assert_eq!(restored.preview(), session.preview());
     for _ in 0..6 {
-        session.end_turn(&data, &mut |_| {});
-        restored.end_turn(&data, &mut |_| {});
+        session.end_turn(&data, &NoAi, &mut |_| {});
+        restored.end_turn(&data, &NoAi, &mut |_| {});
         assert_eq!(restored.world().state_hash(), session.world().state_hash());
     }
 

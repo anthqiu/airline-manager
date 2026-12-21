@@ -4,7 +4,8 @@
 //! simulation engine", in a fixed order:
 //!
 //! 1. Commands: apply the submitted commands.
-//! 2. AI decisions: not in M1 (one player airline, no AI).
+//! 2. AI decisions: commands of AI-run airlines, decided by an [`AirlineAi`]
+//!    from the world at the start of the turn and last month's report.
 //! 3. Environment: step the internal economy model.
 //! 4. Fleet changes: deliveries, aircraft back from the hangar, C and D
 //!    checks starting, lease renewals.
@@ -40,12 +41,13 @@
 
 use std::collections::BTreeMap;
 
+use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::booking::{FlightInput, MonthSettlement, book_flight, settle_month, settle_month_expected};
 use crate::cabin::{AircraftConfig, CabinClass, config_quality, fuel_burn_factor, retrofit_monthly_cents, seats};
 use crate::calendar::{GameDate, departures_in_month};
-use crate::command::{Charge, Command, apply, market_base_fare_cents, premium_fares_cents};
+use crate::command::{Applied, Charge, Command, acting_airline, apply, market_base_fare_cents, premium_fares_cents};
 use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand, ramp_up_factor};
 use crate::finance::{
     Ledger, LegActivity, leg_ledger, monthly_depreciation_cents, monthly_interest_cents, residual_value_cents,
@@ -60,7 +62,70 @@ use crate::operations::{LegStats, simulate_month};
 use crate::report::{AirlineReport, CommandOutcome, MarketReport, RouteReport, SegmentReport, TurnEvent, TurnReport};
 use crate::rng::{Stage, stage_rng};
 use crate::schedule::{Direction, RotationMode, plan_airline, rotation_counts, segment_block_minutes};
-use crate::world::{AircraftStatus, Ownership, RouteClass, World};
+use crate::world::{AircraftStatus, AirlineSale, Ownership, RouteClass, World};
+
+/// Decides the commands of AI-run airlines (stage 2 of the turn).
+///
+/// The `sim-ai` crate implements it; `sim-core` only calls it, so the core
+/// does not depend on any AI logic.
+pub trait AirlineAi {
+    /// The commands one AI airline submits this turn.
+    ///
+    /// # Arguments
+    /// * `world` - The world at the start of the turn, before the player's
+    ///   commands: AIs see the same public state the player saw.
+    /// * `data` - Static game data.
+    /// * `airline` - The AI airline; operating (not bankrupt).
+    /// * `last_report` - Last month's report, if a month has been played.
+    ///   AIs only see last month's results, as the player does.
+    /// * `rng` - The stage-2 random stream, shared by all AI airlines in ID order.
+    ///
+    /// # Returns
+    /// Commands acting for `airline`. Commands for other airlines and
+    /// commands that break a rule are dropped.
+    fn decide(
+        &self,
+        world: &World,
+        data: &GameData,
+        airline: AirlineId,
+        last_report: Option<&TurnReport>,
+        rng: &mut ChaCha8Rng,
+    ) -> Vec<Command>;
+}
+
+/// An [`AirlineAi`] that never acts: AI airlines keep what they have.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct NoAi;
+
+impl AirlineAi for NoAi {
+    fn decide(
+        &self,
+        _: &World,
+        _: &GameData,
+        _: AirlineId,
+        _: Option<&TurnReport>,
+        _: &mut ChaCha8Rng,
+    ) -> Vec<Command> {
+        Vec::new()
+    }
+}
+
+/// The AI and what it may look at for one turn.
+#[derive(Clone, Copy)]
+pub struct AiTurn<'a> {
+    /// Decides the AI airlines' commands.
+    pub ai: &'a dyn AirlineAi,
+    /// Last month's report, if any.
+    pub last_report: Option<&'a TurnReport>,
+}
+
+impl AiTurn<'static> {
+    /// No AI decisions this turn.
+    pub const NONE: AiTurn<'static> = AiTurn {
+        ai: &NoAi,
+        last_report: None,
+    };
+}
 
 /// Prices of the four economy fare buckets for a base fare.
 fn bucket_fares(base_fare_cents: i64, data: &GameData) -> [i64; 4] {
@@ -228,7 +293,7 @@ pub(crate) enum SimMode {
 /// # Determinism
 /// Same world, data and commands give a bit-identical world and report.
 pub fn advance_month(world: &mut World, data: &GameData, commands: &[Command]) -> TurnReport {
-    run_month(world, data, commands, SimMode::Live, &mut |_| {})
+    run_month(world, data, commands, AiTurn::NONE, SimMode::Live, &mut |_| {})
 }
 
 /// [`advance_month`] with a callback that is told each stage just before it runs.
@@ -244,7 +309,25 @@ pub fn advance_month_with_progress(
     commands: &[Command],
     progress: &mut dyn FnMut(TurnStage),
 ) -> TurnReport {
-    run_month(world, data, commands, SimMode::Live, progress)
+    run_month(world, data, commands, AiTurn::NONE, SimMode::Live, progress)
+}
+
+/// [`advance_month_with_progress`] with AI airlines deciding in stage 2.
+///
+/// Without AI airlines in the world this gives the same result as
+/// [`advance_month`].
+///
+/// # Determinism
+/// Same as [`advance_month`], given an [`AirlineAi`] that is itself
+/// deterministic and draws only from the stream it is handed.
+pub fn advance_month_with_ai(
+    world: &mut World,
+    data: &GameData,
+    commands: &[Command],
+    ai: AiTurn<'_>,
+    progress: &mut dyn FnMut(TurnStage),
+) -> TurnReport {
+    run_month(world, data, commands, ai, SimMode::Live, progress)
 }
 
 /// The turn pipeline shared by real turns and quick estimates.
@@ -252,6 +335,7 @@ pub(crate) fn run_month(
     world: &mut World,
     data: &GameData,
     commands: &[Command],
+    ai: AiTurn<'_>,
     mode: SimMode,
     progress: &mut dyn FnMut(TurnStage),
 ) -> TurnReport {
@@ -272,37 +356,30 @@ pub(crate) fn run_month(
     let mut sales = vec![0i64; airline_count];
     let mut balances_due = vec![0i64; airline_count];
     let mut outcomes = Vec::with_capacity(commands.len());
+    // AIs decide on the world as it was at the start of the turn.
+    let ai_commands = decide_ai(world, data, ai);
     for command in commands {
         match apply(world, data, command) {
             Ok(applied) => {
-                for charge in &applied.charges {
-                    match *charge {
-                        Charge::RouteLaunch { airline, cents } => ledgers[airline.index()].marketing_cents += cents,
-                        Charge::LeaseReturnPenalty { airline, cents } => {
-                            ledgers[airline.index()].lease_penalty_cents += cents
-                        }
-                        Charge::AircraftDeposit { airline, cents } => purchases[airline.index()] += cents,
-                        Charge::AircraftSale {
-                            airline,
-                            proceeds_cents,
-                            loss_cents,
-                        } => {
-                            sales[airline.index()] += proceeds_cents;
-                            ledgers[airline.index()].aircraft_sale_loss_cents += loss_cents;
-                        }
-                        Charge::AircraftModification { airline, cents } => {
-                            ledgers[airline.index()].modification_cents += cents
-                        }
-                    }
-                }
+                book_charges(&applied, &mut ledgers, &mut purchases, &mut sales);
+                note_sale(command, &mut events);
                 outcomes.push(CommandOutcome::Applied { applied });
             }
             Err(error) => outcomes.push(CommandOutcome::Rejected { error }),
         }
     }
+
+    // Stage 2: AI decisions. A command an earlier one made invalid is dropped.
+    progress(TurnStage::AiDecisions);
+    for command in &ai_commands {
+        if let Ok(applied) = apply(world, data, command) {
+            book_charges(&applied, &mut ledgers, &mut purchases, &mut sales);
+            note_sale(command, &mut events);
+        }
+    }
     // Borrow, Repay, aircraft deposits and aircraft sales move cash during
-    // stage 1; the borrowing part is what remains after the capital flows.
-    // Modification charges are paid in stage 9 with the other costs.
+    // stages 1 and 2; the borrowing part is what remains after the capital
+    // flows. Modification charges are paid in stage 9 with the other costs.
     let net_borrowing: Vec<i64> = world
         .airlines
         .iter()
@@ -310,9 +387,6 @@ pub(crate) fn run_month(
         .enumerate()
         .map(|(a, (airline, before))| airline.cash_cents - before + purchases[a] - sales[a])
         .collect();
-
-    // Stage 2: AI decisions (none yet).
-    progress(TurnStage::AiDecisions);
 
     // Stage 3: environment.
     progress(TurnStage::Environment);
@@ -327,10 +401,11 @@ pub(crate) fn run_month(
     let bankrupt: Vec<bool> = world.airlines.iter().map(|a| a.bankrupt).collect();
     for aircraft in &mut world.aircraft {
         match aircraft.status {
+            // A bankrupt airline takes no deliveries; a buyer would.
             AircraftStatus::OnOrder {
                 delivery_turn,
                 balance_due_cents,
-            } if delivery_turn <= turn => {
+            } if delivery_turn <= turn && !bankrupt[aircraft.airline.index()] => {
                 aircraft.status = AircraftStatus::Active;
                 events.push(TurnEvent::AircraftDelivered { aircraft: aircraft.id });
                 if balance_due_cents > 0 {
@@ -938,6 +1013,7 @@ pub(crate) fn run_month(
 
     // Stage 10: periodic checks, ageing, report.
     progress(TurnStage::Report);
+    let mut newly_bankrupt = Vec::new();
     for airline in world.airlines.iter_mut().filter(|a| !a.bankrupt) {
         if airline.cash_cents < 0 {
             airline.negative_cash_turns = airline.negative_cash_turns.saturating_add(1);
@@ -950,11 +1026,14 @@ pub(crate) fn run_month(
             {
                 airline.bankrupt = true;
                 events.push(TurnEvent::Bankrupt { airline: airline.id });
+                newly_bankrupt.push(airline.id);
             }
         } else {
             airline.negative_cash_turns = 0;
         }
     }
+    list_failed_airlines(world, data, &newly_bankrupt, &mut events);
+    dissolve_unsold_airlines(world, turn, &mut events);
     for route in world.routes.iter_mut().filter(|r| r.is_open) {
         if world.airlines[route.airline.index()].bankrupt {
             route.is_open = false;
@@ -1074,6 +1153,118 @@ pub(crate) fn run_month(
 ///
 /// Delay minutes are charged per installed seat of an average departure;
 /// each cancelled leg compensates an average departure's passengers.
+/// Computes the AI airlines' commands for this turn, in airline ID order.
+fn decide_ai(world: &World, data: &GameData, ai: AiTurn<'_>) -> Vec<Command> {
+    let date = world.date;
+    let mut rng = stage_rng(world.seed, date.year, date.month, Stage::AiDecisions);
+    let mut commands = Vec::new();
+    for airline in world.airlines.iter().filter(|a| a.is_ai() && !a.bankrupt) {
+        let decided = ai.ai.decide(world, data, airline.id, ai.last_report, &mut rng);
+        commands.extend(
+            decided
+                .into_iter()
+                .filter(|c| acting_airline(world, c).is_none_or(|a| a == airline.id)),
+        );
+    }
+    commands
+}
+
+/// Reports a successful [`Command::BuyAirline`].
+fn note_sale(command: &Command, events: &mut Vec<TurnEvent>) {
+    if let Command::BuyAirline { airline, target } = command {
+        events.push(TurnEvent::AirlineSold {
+            airline: *target,
+            buyer: *airline,
+        });
+    }
+}
+
+/// Books a command's charges: costs into the ledgers, capital payments into
+/// the purchase and sale totals.
+fn book_charges(applied: &Applied, ledgers: &mut [Ledger], purchases: &mut [i64], sales: &mut [i64]) {
+    for charge in &applied.charges {
+        match *charge {
+            Charge::RouteLaunch { airline, cents } => ledgers[airline.index()].marketing_cents += cents,
+            Charge::LeaseReturnPenalty { airline, cents } => ledgers[airline.index()].lease_penalty_cents += cents,
+            Charge::AircraftDeposit { airline, cents } | Charge::AirlineAcquisition { airline, cents } => {
+                purchases[airline.index()] += cents
+            }
+            Charge::AircraftSale {
+                airline,
+                proceeds_cents,
+                loss_cents,
+            } => {
+                sales[airline.index()] += proceeds_cents;
+                ledgers[airline.index()].aircraft_sale_loss_cents += loss_cents;
+            }
+            Charge::AircraftModification { airline, cents } => ledgers[airline.index()].modification_cents += cents,
+        }
+    }
+}
+
+/// The asking price of a failed airline: a share of its owned aircraft's
+/// book value, less the debt and overdraft the buyer assumes, at least the
+/// rules' minimum. Unit: cents.
+pub fn sale_price_cents(world: &World, data: &GameData, airline: AirlineId) -> i64 {
+    let f = &data.rules.finance;
+    let book: i64 = world
+        .aircraft
+        .iter()
+        .filter(|a| a.airline == airline && a.status != AircraftStatus::Gone)
+        .map(|a| match a.ownership {
+            Ownership::Owned { book_value_cents } => book_value_cents,
+            Ownership::DryLease { .. } => 0,
+        })
+        .sum();
+    let Some(a) = world.airline(airline) else {
+        return f.sale_min_price_cents;
+    };
+    let assumed = a.debt_cents + (-a.cash_cents).max(0);
+    let value = (book as f64 * f.sale_price_share_of_owned_book).round() as i64 - assumed;
+    value.max(f.sale_min_price_cents)
+}
+
+/// Lists AI airlines that failed this turn for sale, with the routes they
+/// flew. The player's airline is never listed: its failure ends the game.
+fn list_failed_airlines(world: &mut World, data: &GameData, failed: &[AirlineId], events: &mut Vec<TurnEvent>) {
+    let turn = world.date.turn_index();
+    for &id in failed {
+        if !world.airlines[id.index()].is_ai() {
+            continue;
+        }
+        let price_cents = sale_price_cents(world, data, id);
+        let until_turn = turn + data.rules.finance.sale_listing_turns;
+        let routes = world.open_routes(id).map(|r| r.id).collect();
+        world.airlines[id.index()].sale = Some(AirlineSale {
+            price_cents,
+            until_turn,
+            routes,
+        });
+        events.push(TurnEvent::AirlineListed {
+            airline: id,
+            price_cents,
+            until: GameDate::from_turn_index(until_turn),
+        });
+    }
+}
+
+/// Dissolves airlines whose sale listing ran out: their aircraft leave the
+/// game (leases end, owned aircraft and orders go back to the market).
+fn dissolve_unsold_airlines(world: &mut World, turn: u32, events: &mut Vec<TurnEvent>) {
+    for airline in world.airlines.iter_mut() {
+        if airline.sale.as_ref().is_some_and(|s| s.until_turn <= turn) {
+            airline.sale = None;
+            airline.dissolved = true;
+            events.push(TurnEvent::AirlineDissolved { airline: airline.id });
+        }
+    }
+    let dissolved: Vec<bool> = world.airlines.iter().map(|a| a.dissolved).collect();
+    for aircraft in world.aircraft.iter_mut().filter(|a| dissolved[a.airline.index()]) {
+        aircraft.status = AircraftStatus::Gone;
+        aircraft.rotation.clear();
+    }
+}
+
 fn disruption_ledger(ops: &LegStats, departures: u32, seats: u32, boarded: u32, rules: &crate::rules::Rules) -> Ledger {
     let o = &rules.operations;
     let per_departure = |total: u32| -> f64 { f64::from(total) / f64::from(departures.max(1)) };

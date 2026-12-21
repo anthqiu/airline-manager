@@ -3,6 +3,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use serde::Serialize;
+use sim_ai::{AiConfig, RivalAi};
 use sim_core::game_data::{DataSources, GameData};
 use sim_core::ids::AirportId;
 use sim_core::scenario::{PLAYER, Scenario};
@@ -21,6 +22,9 @@ const BASE_DATA: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../data/seasonality.csv"),
     rules_toml: include_str!("../../data/rules.toml"),
 };
+
+/// AI airline profiles (`data/ai_profiles.toml`), embedded like the base data.
+const AI_PROFILES: &str = include_str!("../../data/ai_profiles.toml");
 
 /// Scenarios offered on the new-game screen: key (file name without
 /// extension), file name and contents. The first one is the default.
@@ -57,6 +61,10 @@ pub struct ScenarioSummary {
     pub default_home_base: AirportId,
     /// The default airline name.
     pub default_airline_name: String,
+    /// AI airlines the scenario starts with unless the player picks another number.
+    pub default_ai_airlines: u8,
+    /// Most AI airlines a game can have.
+    pub max_ai_airlines: u8,
 }
 
 /// Parsed base data and scenarios.
@@ -65,6 +73,8 @@ pub struct BaseData {
     pub game: GameData,
     /// Scenarios by key, in the order of [`SCENARIOS`].
     pub scenarios: Vec<(String, Scenario)>,
+    /// The AI that founds and runs AI airlines.
+    pub ai: RivalAi,
 }
 
 impl BaseData {
@@ -108,7 +118,8 @@ impl AppState {
                             .map_err(|e| e.to_string())
                     })
                     .collect::<Result<Vec<_>, String>>()?;
-                Ok(Arc::new(BaseData { game, scenarios }))
+                let ai = RivalAi::new(AiConfig::from_toml(AI_PROFILES, &game).map_err(|e| e.to_string())?);
+                Ok(Arc::new(BaseData { game, scenarios, ai }))
             })
             .clone()
             .map_err(AppError::Data)

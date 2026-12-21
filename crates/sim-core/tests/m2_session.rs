@@ -21,7 +21,7 @@ use sim_core::query;
 use sim_core::report::{CommandOutcome, TurnEvent, TurnReport};
 use sim_core::scenario::{PLAYER, Scenario, ScenarioError, StartChoices};
 use sim_core::session::{Session, SessionError};
-use sim_core::turn::{TurnStage, advance_month};
+use sim_core::turn::{NoAi, TurnStage, advance_month};
 use sim_core::world::{AircraftStatus, Airline, RouteAssignment, World};
 
 const SOURCES: DataSources<'static> = DataSources {
@@ -195,7 +195,7 @@ fn ending_a_turn_matches_advance_month() {
         session.submit(data, c.clone()).unwrap();
     }
     let mut stages = Vec::new();
-    let report = session.end_turn(data, &mut |s| stages.push(s)).clone();
+    let report = session.end_turn(data, &NoAi, &mut |s| stages.push(s)).clone();
     assert_eq!(report, expected);
     assert!(
         report
@@ -251,13 +251,13 @@ fn bought_aircraft_are_paid_and_delivered() {
     let id = applied.new_aircraft.unwrap();
     assert_eq!(session.preview().airlines[0].cash_cents, cash_before - deposit);
 
-    let report = session.end_turn(data, &mut |_| {}).clone();
+    let report = session.end_turn(data, &NoAi, &mut |_| {}).clone();
     assert_eq!(report.airlines[0].aircraft_purchases_cents, deposit);
     assert_cash_balances(cash_before, &report);
 
     for _ in 1..terms.purchase_delivery_turns {
         let before = session.world().airlines[0].cash_cents;
-        let report = session.end_turn(data, &mut |_| {}).clone();
+        let report = session.end_turn(data, &NoAi, &mut |_| {}).clone();
         assert_cash_balances(before, &report);
         assert!(matches!(
             session.world().aircraft[id.index()].status,
@@ -265,7 +265,7 @@ fn bought_aircraft_are_paid_and_delivered() {
         ));
     }
     let before = session.world().airlines[0].cash_cents;
-    let report = session.end_turn(data, &mut |_| {}).clone();
+    let report = session.end_turn(data, &NoAi, &mut |_| {}).clone();
     assert_cash_balances(before, &report);
     assert_eq!(report.airlines[0].aircraft_purchases_cents, price - deposit);
     assert!(report.events.contains(&TurnEvent::AircraftDelivered { aircraft: id }));
@@ -427,7 +427,7 @@ fn selling_books_proceeds_and_the_loss() {
     session.submit(data, Command::SellAircraft { aircraft: id }).unwrap();
     let proceeds = sim_core::command::sale_proceeds_cents(book, data);
     assert_eq!(session.preview().airlines[0].cash_cents, cash_before + proceeds);
-    let report = session.end_turn(data, &mut |_| {}).clone();
+    let report = session.end_turn(data, &NoAi, &mut |_| {}).clone();
     assert_eq!(report.airlines[0].aircraft_sales_cents, proceeds);
     assert_eq!(report.airlines[0].ledger.aircraft_sale_loss_cents, book - proceeds);
     assert_cash_balances(cash_before, &report);
@@ -510,6 +510,7 @@ fn sandbox_start_takes_the_players_choices() {
     let choices = StartChoices {
         airline_name: Some("  Test Air ".into()),
         home_base: Some(airport("SIN")),
+        ai_airlines: None,
     };
     let world = scenario.build_world_with(data, 99, &choices).unwrap();
     assert_eq!(world.airlines[0].name, "Test Air");
@@ -531,6 +532,7 @@ fn queries_describe_a_new_network() {
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("SIN")),
+        ai_airlines: None,
     };
     let world = sandbox().build_world_with(data, 5, &choices).unwrap();
     let mut session = Session::new(world, PLAYER, Vec::new());
@@ -623,7 +625,7 @@ fn queries_describe_a_new_network() {
     assert_eq!(overview.open_routes, 1);
     assert_eq!(overview.active_aircraft, 3);
 
-    session.end_turn(data, &mut |_| {});
+    session.end_turn(data, &NoAi, &mut |_| {});
     let report = query::monthly_report(session.world(), data, PLAYER, &session.reports()[0]).unwrap();
     assert_eq!(report.routes.len(), 1);
     assert!(report.passengers > 0);

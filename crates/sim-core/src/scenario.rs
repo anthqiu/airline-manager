@@ -47,6 +47,11 @@ pub struct Scenario {
     /// starting routes are tied to their airports.
     #[serde(default)]
     pub custom_start: bool,
+    /// AI airlines founded when the game starts, 0..=20; a new game may
+    /// choose another number. The AI crate founds them after the world is
+    /// built. Optional; 0 when absent.
+    #[serde(default)]
+    pub ai_airlines: u8,
     /// The player airline.
     pub airline: ScenarioAirline,
     /// Starting fleet.
@@ -302,9 +307,13 @@ pub struct StartChoices {
     pub airline_name: Option<String>,
     /// Home base; `None` keeps the scenario's.
     pub home_base: Option<AirportId>,
+    /// Number of AI airlines, 0..=20; `None` keeps the scenario's. Allowed
+    /// in every scenario.
+    #[serde(default)]
+    pub ai_airlines: Option<u8>,
 }
 
-/// The only airline a scenario creates.
+/// The player's airline; AI airlines take the IDs after it.
 pub const PLAYER: AirlineId = AirlineId(0);
 
 impl Scenario {
@@ -393,6 +402,9 @@ impl Scenario {
                 service_history: vec![score],
                 negative_cash_turns: 0,
                 bankrupt: false,
+                ai_profile: None,
+                sale: None,
+                dissolved: false,
             }],
             aircraft: Vec::new(),
             routes: Vec::new(),

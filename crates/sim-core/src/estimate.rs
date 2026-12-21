@@ -13,7 +13,7 @@ use crate::command::{Command, CommandError, validate};
 use crate::game_data::GameData;
 use crate::ids::{AirlineId, RouteId};
 use crate::report::{RouteReport, TurnReport};
-use crate::turn::{SimMode, run_month};
+use crate::turn::{AiTurn, SimMode, run_month};
 use crate::world::World;
 
 /// Expected results of one route for one month.
@@ -91,7 +91,7 @@ pub struct ChangeEstimate {
 /// seeded stream, so the result is the same on every call.
 pub fn expected_month(world: &World, data: &GameData, commands: &[Command]) -> TurnReport {
     let mut copy = world.clone();
-    run_month(&mut copy, data, commands, SimMode::Expected, &mut |_| {})
+    run_month(&mut copy, data, commands, AiTurn::NONE, SimMode::Expected, &mut |_| {})
 }
 
 /// Estimates what adding `change` to the queued commands does to next month.

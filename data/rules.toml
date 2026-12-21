@@ -520,6 +520,15 @@ base_credit_cents = 2000000000
 loan_to_value = 0.6
 # Consecutive turns with negative cash before bankruptcy. Range: 1..=24.
 bankruptcy_after_negative_turns = 3
+# A bankrupt AI airline is listed for sale for this many turns, then it
+# disappears (its aircraft go back to lessors and the market). Range: 1..=24.
+sale_listing_turns = 6
+# Asking price of a bankrupt AI airline: this share of its owned aircraft's
+# book value, less its debt and overdraft, which the buyer assumes.
+# Range: 0.0..=1.0.
+sale_price_share_of_owned_book = 0.5
+# Lowest asking price. Unit: cents. Range: >= 0.
+sale_min_price_cents = 100000000
 
 # ---------------------------------------------------------------------------
 # Internal economy model (no real-world data). Both indices are 1.0 at the start.

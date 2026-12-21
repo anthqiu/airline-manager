@@ -29,7 +29,7 @@ use crate::finance::Ledger;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId};
 use crate::importance::AirportTier;
 use crate::maintenance::{CheckKind, due_check, next_check, start_check};
 use crate::report::{TurnEvent, TurnReport};
@@ -892,6 +892,58 @@ pub struct RouteMarket {
     pub last_month_passengers: Option<u32>,
     /// Last month's demand, both directions, all carriers, if it flew.
     pub last_month_demand: Option<u32>,
+    /// Airlines that flew passengers between the two cities last month
+    /// (this one included), most passengers first.
+    pub carriers: Vec<MarketCarrier>,
+}
+
+/// One airline's passengers in a city-pair market last month.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct MarketCarrier {
+    /// The airline.
+    pub airline: AirlineId,
+    /// Its name.
+    pub name: String,
+    /// Passengers flown in the market, both directions, on all its routes.
+    pub passengers: u32,
+    /// Those passengers as a share of the market's demand. Unit: basis points.
+    pub share_bp: u32,
+}
+
+/// Airlines that flew passengers between two cities in a month, most first.
+fn market_carriers(
+    world: &World,
+    report: &TurnReport,
+    cities: (CityId, CityId),
+    data: &GameData,
+) -> Vec<MarketCarrier> {
+    let ids = [data.market_id(cities.0, cities.1), data.market_id(cities.1, cities.0)];
+    let mut by_airline: BTreeMap<AirlineId, u32> = BTreeMap::new();
+    // Total demand per direction is the same on every route; count it once.
+    let mut demand: BTreeMap<MarketId, u32> = BTreeMap::new();
+    for route in &report.routes {
+        for m in route.markets.iter().filter(|m| ids.contains(&Some(m.market))) {
+            *by_airline.entry(route.airline).or_default() += m.boarded();
+            demand.insert(m.market, m.market_demand);
+        }
+    }
+    let total: u32 = demand.values().sum();
+    let mut carriers: Vec<MarketCarrier> = by_airline
+        .into_iter()
+        .filter(|&(_, passengers)| passengers > 0)
+        .map(|(airline, passengers)| MarketCarrier {
+            airline,
+            name: world.airline(airline).map_or_else(String::new, |a| a.name.clone()),
+            passengers,
+            share_bp: (u64::from(passengers) * 10000)
+                .checked_div(u64::from(total))
+                .unwrap_or(0) as u32,
+        })
+        .collect();
+    carriers.sort_by(|a, b| b.passengers.cmp(&a.passengers).then(a.airline.cmp(&b.airline)));
+    carriers
 }
 
 /// One segment of a route, with last month's seats and passengers.
@@ -1002,6 +1054,9 @@ pub fn route_detail(
                 premium_fares_cents: premium,
                 last_month_passengers: flown.map(|f| f.0),
                 last_month_demand: flown.map(|f| f.1),
+                carriers: reports
+                    .last()
+                    .map_or_else(Vec::new, |rep| market_carriers(world, rep, (ci, cj), data)),
             });
         }
     }
@@ -1676,7 +1731,12 @@ pub fn monthly_report(
             | TurnEvent::CheckDone { aircraft, .. }
             | TurnEvent::RotationReset { aircraft } => owns_aircraft(*aircraft),
             TurnEvent::TripsNotScheduled { route, .. } => owns_route(*route),
-            TurnEvent::NegativeCash { airline: x, .. } | TurnEvent::Bankrupt { airline: x } => *x == airline,
+            TurnEvent::NegativeCash { airline: x, .. } => *x == airline,
+            // News about other airlines failing and being sold is public.
+            TurnEvent::Bankrupt { .. }
+            | TurnEvent::AirlineListed { .. }
+            | TurnEvent::AirlineSold { .. }
+            | TurnEvent::AirlineDissolved { .. } => true,
         })
         .cloned()
         .collect();
@@ -1744,4 +1804,129 @@ pub fn history(reports: &[TurnReport], airline: AirlineId) -> Vec<HistoryPoint> 
             })
         })
         .collect()
+}
+
+/// Where an airline on the competitor list stands.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum CompetitorStatus {
+    /// Operating.
+    Flying,
+    /// Bankrupt and listed for sale.
+    ForSale {
+        /// Asking price. Unit: cents.
+        price_cents: i64,
+        /// Debt and overdraft the buyer assumes. Unit: cents.
+        assumed_debt_cents: i64,
+        /// Last month it can be bought.
+        until: GameDate,
+        /// Routes the buyer would reopen.
+        routes: u32,
+        /// Whether the viewing airline has the cash to buy it now.
+        can_buy: bool,
+    },
+    /// Bankrupt, not for sale (the player's own airline).
+    Bankrupt,
+    /// Sold or dissolved: no longer in the game. Listed so old reports can
+    /// still name it.
+    Gone,
+}
+
+/// One airline on the competitor list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct CompetitorRow {
+    /// The airline.
+    pub airline: AirlineId,
+    /// Its name.
+    pub name: String,
+    /// Whether it is the viewing airline.
+    pub is_self: bool,
+    /// Key of its AI profile (`low_cost`, `full_service`, `regional`);
+    /// `None` for the player.
+    pub profile: Option<String>,
+    /// IATA code of the home base.
+    pub hub_code: String,
+    /// City of the home base.
+    pub hub_city: String,
+    /// Open routes.
+    pub routes: u32,
+    /// Aircraft in the fleet.
+    pub aircraft: u32,
+    /// Last month's passengers.
+    pub passengers: u32,
+    /// Last month's revenue. Unit: cents.
+    pub revenue_cents: i64,
+    /// Last month's profit. Unit: cents.
+    pub profit_cents: i64,
+    /// Last month's load factor. Unit: basis points.
+    pub load_factor_bp: u32,
+    /// Brand score, 0..=1000.
+    pub brand_score: u16,
+    /// Flying, for sale or bankrupt.
+    pub status: CompetitorStatus,
+}
+
+/// Lists every airline, the viewing airline first, then by last month's
+/// revenue. Airlines that were sold or dissolved come last, marked
+/// [`CompetitorStatus::Gone`].
+///
+/// # Arguments
+/// * `viewer` - The player's airline: marked as self, and the one whose cash
+///   decides whether a listed airline can be bought.
+/// * `last` - Last month's report, if a month was played.
+pub fn competitors(world: &World, data: &GameData, viewer: AirlineId, last: Option<&TurnReport>) -> Vec<CompetitorRow> {
+    let cash = world.airline(viewer).map_or(0, |a| a.cash_cents);
+    let mut rows: Vec<CompetitorRow> = world
+        .airlines
+        .iter()
+        .map(|a| {
+            let month = last.and_then(|r| r.airlines.get(a.id.index()));
+            let hub = data.airport(a.home_base);
+            let status = match (&a.sale, a.bankrupt) {
+                _ if a.dissolved => CompetitorStatus::Gone,
+                (Some(sale), _) => CompetitorStatus::ForSale {
+                    price_cents: sale.price_cents,
+                    assumed_debt_cents: a.debt_cents + (-a.cash_cents).max(0),
+                    until: GameDate::from_turn_index(sale.until_turn),
+                    routes: sale.routes.len() as u32,
+                    can_buy: a.id != viewer && cash >= sale.price_cents,
+                },
+                (None, true) => CompetitorStatus::Bankrupt,
+                (None, false) => CompetitorStatus::Flying,
+            };
+            CompetitorRow {
+                airline: a.id,
+                name: a.name.clone(),
+                is_self: a.id == viewer,
+                profile: a.ai_profile.clone(),
+                hub_code: hub.iata_code.clone(),
+                hub_city: data.airport_city[hub.id.index()]
+                    .map_or_else(|| hub.municipality.clone(), |c| data.city(c).name.clone()),
+                routes: world.open_routes(a.id).count() as u32,
+                aircraft: world
+                    .aircraft
+                    .iter()
+                    .filter(|x| x.airline == a.id && x.is_in_fleet())
+                    .count() as u32,
+                passengers: month.map_or(0, |m| m.passengers),
+                revenue_cents: month.map_or(0, |m| m.ledger.revenue()),
+                profit_cents: month.map_or(0, |m| m.ledger.profit()),
+                load_factor_bp: month.map_or(0, |m| m.load_factor_bp),
+                brand_score: a.brand_score,
+                status,
+            }
+        })
+        .collect();
+    rows.sort_by(|a, b| {
+        let gone = |r: &CompetitorRow| r.status == CompetitorStatus::Gone;
+        b.is_self
+            .cmp(&a.is_self)
+            .then(gone(a).cmp(&gone(b)))
+            .then(b.revenue_cents.cmp(&a.revenue_cents))
+            .then(a.airline.cmp(&b.airline))
+    });
+    rows
 }
