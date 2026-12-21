@@ -6,18 +6,16 @@ import type { MarketInfo } from '../../bindings/MarketInfo';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { ServicePreset } from '../../bindings/ServicePreset';
 import { EstimateTable } from '../../components/EstimateTable';
-import { FareLevelSlider } from '../../components/FareLevelSlider';
+import { FareLevelsEditor, SUGGESTED_LEVELS_BP } from '../../components/FareLevelsEditor';
 import { useEstimate, useSubmitCommand } from '../../hooks/gameQueries';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { AssignmentEditor } from '../routes/AssignmentEditor';
+import { offeredClasses } from '../routes/assignments';
 
 /** Service presets in the order the form lists them. */
 const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
-
-/** The suggested fare level. Unit: basis points. */
-const SUGGESTED_LEVEL_BP = 10_000;
 
 /** Props of {@link OpenRouteForm}. */
 export type OpenRouteFormProps = {
@@ -39,7 +37,7 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
   const showNotice = useUiStore((s) => s.showNotice);
   // No aircraft are preselected: the player picks them from the fleets with spare time.
   const [assignments, setAssignments] = useState<RouteAssignment[]>([]);
-  const [fareLevel, setFareLevel] = useState(SUGGESTED_LEVEL_BP);
+  const [fareLevels, setFareLevels] = useState(SUGGESTED_LEVELS_BP);
   const [servicePreset, setServicePreset] = useState<ServicePreset>(market.defaultServicePreset);
 
   const command: Command | null =
@@ -50,7 +48,7 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
           airline: overview.airline,
           stops: market.stops,
           assignments,
-          fare_level_bp: fareLevel,
+          fare_levels_bp: fareLevels,
           service_preset: servicePreset,
         };
   const estimate = useEstimate(useDebouncedValue(command));
@@ -89,11 +87,12 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
           ))}
         </select>
       </label>
-      <FareLevelSlider
-        value={fareLevel}
+      <FareLevelsEditor
+        value={fareLevels}
+        offered={offeredClasses(assignments, market.configs)}
         min={market.minFareLevelBp}
         max={market.maxFareLevelBp}
-        onChange={setFareLevel}
+        onChange={setFareLevels}
       />
       {command &&
         (estimate.isError ? (

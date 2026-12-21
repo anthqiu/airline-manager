@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
@@ -7,7 +7,7 @@ import type { RouteId } from '../../bindings/RouteId';
 import type { ServicePreset } from '../../bindings/ServicePreset';
 import { EChart } from '../../components/EChart';
 import { EstimateTable } from '../../components/EstimateTable';
-import { FareLevelSlider } from '../../components/FareLevelSlider';
+import { FareLevelsEditor } from '../../components/FareLevelsEditor';
 import { timeSeriesOption } from '../../components/chartOptions';
 import { useEstimate, useRouteDetail, useSubmitCommand } from '../../hooks/gameQueries';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
@@ -21,6 +21,8 @@ import { AssignmentEditor } from './AssignmentEditor';
 const PROTECTION_STEP_BP = 500;
 /** Slider step of the overbooking rate. Unit: basis points. */
 const OVERBOOKING_STEP_BP = 50;
+/** Premium cabins in the order the market list shows their fares, cheapest first (indices in the core's class order). */
+const PREMIUM_DISPLAY_ORDER = [2, 1, 0] as const;
 /** Service presets in the order the form lists them. */
 const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
 
@@ -58,7 +60,8 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
   const route = detail.row.id;
   const estimate = useEstimate(useDebouncedValue(draft), route);
 
-  const fareLevel = draft?.type === 'set_fare_level' ? draft.fare_level_bp : detail.row.fareLevelBp;
+  const fareLevels =
+    draft?.type === 'set_fare_levels' ? draft.fare_levels_bp : detail.row.fareLevelsBp;
   const assignments: RouteAssignment[] =
     draft?.type === 'set_route_fleet'
       ? draft.assignments
@@ -164,11 +167,12 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
             </span>
           )}
         </div>
-        <FareLevelSlider
-          value={fareLevel}
+        <FareLevelsEditor
+          value={fareLevels}
+          offered={detail.classesOffered}
           min={detail.minFareLevelBp}
           max={detail.maxFareLevelBp}
-          onChange={(bp) => setDraft({ type: 'set_fare_level', route, fare_level_bp: bp })}
+          onChange={(bp) => setDraft({ type: 'set_fare_levels', route, fare_levels_bp: bp })}
         />
         <label className="field">
           <span>{t('service', { class: t(`common:routeClass.${detail.row.routeClass}`) })}</span>
@@ -251,44 +255,46 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
       {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
 
       <h3>{t('markets.title')}</h3>
-      <table className="data-table compact">
-        <thead>
-          <tr>
-            <th>{t('markets.market')}</th>
-            <th className="numeric">{t('markets.baseFare')}</th>
-            <th className="numeric">{t('markets.premiumFares')}</th>
-            <th className="numeric">{t('markets.passengers')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {detail.markets.map((m) => (
-            <tr key={`${m.fromStop}-${m.toStop}`}>
-              <td>
+      <div className="market-list">
+        {detail.markets.map((m) => (
+          <section key={`${m.fromStop}-${m.toStop}`} className="market-block">
+            <div className="market-name">
+              <strong>
                 {m.fromCode}–{m.toCode}
-              </td>
-              <td
-                className="numeric"
+              </strong>
+              <span className="hint">{formatCount(m.distanceKm, locale)} km</span>
+            </div>
+            <dl className="stats market-stats">
+              <dt>{t('markets.passengers')}</dt>
+              <dd>
+                {m.lastMonthPassengers === null
+                  ? '–'
+                  : `${formatCount(m.lastMonthPassengers, locale)} / ${formatCount(m.lastMonthDemand ?? 0, locale)}`}
+              </dd>
+              <dt>{t('markets.baseFare')}</dt>
+              <dd
                 title={t('markets.buckets', {
                   fares: m.bucketFaresCents.map((c) => formatMoney(c, locale)).join(' / '),
                 })}
               >
                 {formatMoney(m.baseFareCents, locale)}
-              </td>
-              <td className="numeric">
-                {m.premiumFaresCents
-                  .map((c, i) => `${CABIN_CODES[i]} ${formatMoney(c, locale, true)}`)
-                  .reverse()
-                  .join(' · ')}
-              </td>
-              <td className="numeric">
-                {m.lastMonthPassengers === null
-                  ? '–'
-                  : `${formatCount(m.lastMonthPassengers, locale)} / ${formatCount(m.lastMonthDemand ?? 0, locale)}`}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </dd>
+              <dt className="market-group">{t('markets.premiumFares')}</dt>
+              <dd />
+              {PREMIUM_DISPLAY_ORDER.map((c) => (
+                <Fragment key={c}>
+                  <dt className="market-sub">
+                    {t(`fleet:cabinClass.${CABIN_CODES[c]}`)} ({CABIN_CODES[c]})
+                  </dt>
+                  <dd>
+                    {detail.classesOffered[c] ? formatMoney(m.premiumFaresCents[c], locale) : '–'}
+                  </dd>
+                </Fragment>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
       <p className="hint">{t('markets.hint')}</p>
 
       <h3>{t('segments.title')}</h3>

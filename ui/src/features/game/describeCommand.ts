@@ -5,6 +5,7 @@ import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteId } from '../../bindings/RouteId';
 import { formatMoney, formatPercentBp } from '../../utils/format';
+import { CABIN_CODES } from '../fleet/configLabel';
 
 /** Name lookups used to describe a command. */
 export type CommandLabels = {
@@ -45,10 +46,14 @@ export function describeCommand(
         route: labels.route(command.route),
         types: describeAssignments(command.assignments, labels),
       });
-    case 'set_fare_level':
-      return t('game:commands.set_fare_level', {
+    case 'set_fare_levels':
+      return t('game:commands.set_fare_levels', {
         route: labels.route(command.route),
-        level: formatPercentBp(command.fare_level_bp, locale, 0),
+        levels: command.fare_levels_bp.every((bp) => bp === command.fare_levels_bp[0])
+          ? formatPercentBp(command.fare_levels_bp[0], locale, 0)
+          : command.fare_levels_bp
+              .map((bp, c) => `${CABIN_CODES[c]} ${formatPercentBp(bp, locale, 0)}`)
+              .join(' · '),
       });
     case 'set_protection':
       return t('game:commands.set_protection', {

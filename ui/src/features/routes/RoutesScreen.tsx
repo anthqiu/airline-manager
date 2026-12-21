@@ -80,7 +80,9 @@ export function RoutesScreen() {
         },
         meta: { isNumeric: true },
       }),
-      column.accessor('fareLevelBp', {
+      // Economy, the class every route sells; premium levels are on the route screen.
+      column.accessor((r) => r.fareLevelsBp[3], {
+        id: 'fareLevel',
         header: t('columns.fare'),
         cell: (info) => formatPercentBp(info.getValue(), locale, 0),
         meta: { isNumeric: true },

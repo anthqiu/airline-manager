@@ -72,7 +72,7 @@
     "lease_aircraft_used": "Lease a {{age}}-year-old {{type}} for {{turns}} months",
     "buy_aircraft_used": "Buy a {{age}}-year-old {{type}}",
     "set_route_fleet": "{{route}}: fly with {{types}}",
-    "set_fare_level": "{{route}}: fares at {{level}} of suggested",
-    "modify_aircraft": "Modify aircraft #{{aircraft}}"
+    "modify_aircraft": "Modify aircraft #{{aircraft}}",
+    "set_fare_levels": "{{route}}: fares at {{levels}} of suggested"
   }
 }

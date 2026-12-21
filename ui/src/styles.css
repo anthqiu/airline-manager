@@ -1253,3 +1253,50 @@ html.has-overlay-title-bar .top-bar {
   flex: 1;
   min-width: 0;
 }
+
+/* Market lists: the market name, then its figures indented one per line. */
+.market-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.market-block {
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.market-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.market-block .market-stats {
+  grid-template-columns: 1fr auto;
+  margin: 2px 0 0 14px;
+}
+
+.market-stats .market-sub {
+  padding-left: 14px;
+}
+
+.fare-level-row {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.fare-level-row strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fare-level-row.is-disabled {
+  opacity: 0.45;
+}
+
+.fare-level-note {
+  grid-column: 2 / -1;
+  margin-top: -4px;
+}

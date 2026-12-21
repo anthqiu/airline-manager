@@ -24,9 +24,12 @@
     "airlineProfit": "Airline profit"
   },
   "fare": {
-    "label": "Fare level",
+    "label": "Fare level by cabin class",
+    "classLabel": "{{class}} fare level",
     "reset": "Reset to suggested fares",
-    "hint": "Sets the base fare of every market on the route as a share of its suggested fare."
+    "noSeats": "No seats in this class on the route",
+    "range": "Each level is {{min}}–{{max}} of the suggested fare.",
+    "hint": "A class's level sets its fare in every market on the route; dearer premium cabins lose passengers to economy, cheaper ones win them over."
   },
   "routeClass": {
     "regional": "Regional",

@@ -30,7 +30,7 @@ describe('describeCommand', () => {
               weeklyRoundTrips: 14,
             },
           ],
-          fare_level_bp: null,
+          fare_levels_bp: null,
           service_preset: null,
         },
         i18n.t,
@@ -43,12 +43,20 @@ describe('describeCommand', () => {
   it('formats fares and rates', () => {
     expect(
       describeCommand(
-        { type: 'set_fare_level', route: 0, fare_level_bp: 11000 },
+        { type: 'set_fare_levels', route: 0, fare_levels_bp: [11000, 11000, 11000, 11000] },
         i18n.t,
         LABELS,
         'en',
       ),
     ).toBe('AMS–LHR: fares at 110% of suggested');
+    expect(
+      describeCommand(
+        { type: 'set_fare_levels', route: 0, fare_levels_bp: [10000, 12000, 10000, 9000] },
+        i18n.t,
+        LABELS,
+        'en',
+      ),
+    ).toBe('AMS–LHR: fares at F 100% · J 120% · W 100% · Y 90% of suggested');
     expect(
       describeCommand(
         { type: 'set_protection', route: 0, protection_bp: 2500 },

@@ -71,7 +71,7 @@
     "lease_aircraft_used": "租赁一架 {{age}} 年机龄的 {{type}}，{{turns}} 个月",
     "buy_aircraft_used": "购买一架 {{age}} 年机龄的 {{type}}",
     "set_route_fleet": "{{route}}：机型 {{types}}",
-    "set_fare_level": "{{route}}：票价为建议票价的 {{level}}",
-    "modify_aircraft": "改装飞机 #{{aircraft}}"
+    "modify_aircraft": "改装飞机 #{{aircraft}}",
+    "set_fare_levels": "{{route}}：票价为建议票价的 {{levels}}"
   }
 }

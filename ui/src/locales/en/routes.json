@@ -8,7 +8,7 @@
     "distance": "Distance",
     "type": "Aircraft",
     "frequency": "Weekly round trips",
-    "fare": "Fare level",
+    "fare": "Economy fare level",
     "passengers": "Passengers",
     "loadFactor": "Load factor",
     "profit": "Profit",

@@ -17,6 +17,29 @@ export function defaultAssignment(option: ConfigOption): RouteAssignment {
   };
 }
 
+/**
+ * Whether the picked configurations have seats in each cabin class (first,
+ * business, premium economy, economy), as the core reports their seats.
+ *
+ * @param assignments - Configurations picked for the route.
+ * @param options - Configurations as the core offers them for the route.
+ */
+export function offeredClasses(
+  assignments: RouteAssignment[],
+  options: ConfigOption[],
+): [boolean, boolean, boolean, boolean] {
+  const key = (config: RouteAssignment['config']) => JSON.stringify(config);
+  const seats = assignments.flatMap((a) =>
+    options.filter((o) => key(o.config.config) === key(a.config)).map((o) => o.config.seats),
+  );
+  return [0, 1, 2, 3].map((c) => seats.some((s) => s[c] > 0)) as [
+    boolean,
+    boolean,
+    boolean,
+    boolean,
+  ];
+}
+
 /** Why a configuration cannot be added to a route, or `null` if it can. */
 export type Unavailability = 'outOfRange' | 'noAircraft' | 'busy' | null;
 

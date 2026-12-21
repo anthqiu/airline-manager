@@ -76,30 +76,28 @@ export function MarketPanel({ overview, stops, onClose }: MarketPanelProps) {
         <dd>{formatCount(m.distanceKm, locale)} km</dd>
       </dl>
       {m.markets.length > 0 && (
-        <table className="data-table compact">
-          <thead>
-            <tr>
-              <th>{t('market.market')}</th>
-              <th className="numeric">{t('market.demandOut')}</th>
-              <th className="numeric">{t('market.demandBack')}</th>
-              <th className="numeric">{t('market.businessShare')}</th>
-              <th className="numeric">{t('market.suggestedFare')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {m.markets.map((pm) => (
-              <tr key={`${pm.fromStop}-${pm.toStop}`}>
-                <td>
+        <div className="market-list">
+          {m.markets.map((pm) => (
+            <section key={`${pm.fromStop}-${pm.toStop}`} className="market-block">
+              <div className="market-name">
+                <strong>
                   {pm.fromCode}–{pm.toCode}
-                </td>
-                <td className="numeric">{formatCount(pm.demandOut, locale)}</td>
-                <td className="numeric">{formatCount(pm.demandBack, locale)}</td>
-                <td className="numeric">{formatPercentBp(pm.businessShareBp, locale, 0)}</td>
-                <td className="numeric">{formatMoney(pm.suggestedFareCents, locale)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </strong>
+                <span className="hint">{formatCount(pm.distanceKm, locale)} km</span>
+              </div>
+              <dl className="stats market-stats">
+                <dt>{t('market.demandOut')}</dt>
+                <dd>{formatCount(pm.demandOut, locale)}</dd>
+                <dt>{t('market.demandBack')}</dt>
+                <dd>{formatCount(pm.demandBack, locale)}</dd>
+                <dt>{t('market.businessShare')}</dt>
+                <dd>{formatPercentBp(pm.businessShareBp, locale, 0)}</dd>
+                <dt>{t('market.suggestedFare')}</dt>
+                <dd>{formatMoney(pm.suggestedFareCents, locale)}</dd>
+              </dl>
+            </section>
+          ))}
+        </div>
       )}
       <p className="hint">{t('market.demandHint')}</p>
       {m.existingRoute !== null ? (
