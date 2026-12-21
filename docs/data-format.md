@@ -16,6 +16,7 @@ feed the map's airport importance ranking (`[map.importance]` in `rules.toml`).
 | `iata_code` | string | 3 letters, unique | Airport key used by every other data file |
 | `icao_code` | string | 4 letters or empty | ICAO location indicator |
 | `name` | string | | Display name |
+| `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `municipality` | string | may be empty | City or town served |
 | `iso_country` | string | ISO 3166-1 alpha-2 | Country |
 | `latitude_deg` | float | -90..=90 | Latitude of the airport reference point, degrees north |
@@ -39,6 +40,7 @@ assumptions to be tuned there, not by editing this file.
 | --- | --- | --- | --- |
 | `city_code` | string | unique | City key: the IATA metropolitan code (`LON`, `PAR`) where one exists, otherwise the IATA code of the main airport |
 | `name` | string | | Display name |
+| `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `iso_country` | string | ISO 3166-1 alpha-2 | Country |
 | `region` | string | | World Bank region key, e.g. `europe_central_asia`; `other` if unknown |
 | `latitude_deg` | float | -90..=90 | City centre latitude |
@@ -69,6 +71,7 @@ be bought or leased new; every type can be had used within its age range, capped
 | --- | --- | --- | --- |
 | `type_code` | string | unique | Type key used by scenarios: the ICAO type designator |
 | `name` | string | | Display name |
+| `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `family` | string | | Family key; each family in a fleet adds a fixed monthly cost |
 | `body` | `narrow` / `wide` | | Fuselage: narrow bodies have business, premium economy and economy; wide bodies also first |
 | `seats_max` | integer | > 0 | Most seats the cabin holds, all economy at compact legroom; with `abreast_economy` it sets the seating length (`ceil(seats_max / abreast_economy)` rows at the compact economy pitch) |

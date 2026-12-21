@@ -237,15 +237,22 @@ fn a_route_can_mix_configurations_and_concorde() {
         2
     );
 
-    // Singapore-Hong Kong is beyond the AT76, so the planner does not offer it.
+    // Singapore-Hong Kong is beyond the AT76: it is listed, but out of range.
     let market = query::market_info(&world, data, PLAYER, &[airport("SIN"), airport("HKG")]).unwrap();
-    assert!(
-        market
-            .configs
-            .iter()
-            .all(|c| c.config.config.aircraft_type != type_id("AT76"))
-    );
-    assert!(market.configs.iter().any(|c| c.config.config == concorde_config));
+    let at76 = market
+        .configs
+        .iter()
+        .find(|c| c.config.config.aircraft_type == type_id("AT76"))
+        .unwrap();
+    assert!(!at76.in_range);
+    assert_eq!(at76.spare_round_trips, 0);
+    // The new Concorde flies nothing yet, so it has time for the route.
+    let concorde_option = market
+        .configs
+        .iter()
+        .find(|c| c.config.config == concorde_config)
+        .unwrap();
+    assert!(concorde_option.in_range && concorde_option.spare_round_trips > 0);
 
     let route = open(
         &mut world,
@@ -266,6 +273,14 @@ fn a_route_can_mix_configurations_and_concorde() {
         ],
     )
     .unwrap();
+    // Seven weekly round trips use up part of the Concorde's spare time.
+    let detail = query::route_detail(&world, data, PLAYER, route, &[]).unwrap();
+    let after = detail
+        .config_options
+        .iter()
+        .find(|c| c.config.config == concorde_config)
+        .unwrap();
+    assert!(after.spare_round_trips < concorde_option.spare_round_trips);
     // A configuration listed twice is rejected.
     let twice = apply(
         &mut world,

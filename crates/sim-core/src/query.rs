@@ -34,7 +34,7 @@ use crate::importance::AirportTier;
 use crate::report::{TurnEvent, TurnReport};
 use crate::schedule::{
     Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
-    weekly_round_trip_capacity,
+    spare_round_trips, weekly_round_trip_capacity,
 };
 use crate::world::{AircraftStatus, Ownership, Route, RouteClass, ServiceDefaults, ServicePreset, World};
 
@@ -136,6 +136,8 @@ pub struct AircraftTypeInfo {
     pub type_code: String,
     /// Display name: the real manufacturer and model.
     pub name: String,
+    /// Manufacturer, which the aircraft market can be filtered by.
+    pub manufacturer: String,
     /// Family; each extra family in a fleet adds fixed cost.
     pub family: String,
     /// Narrow or wide body.
@@ -267,6 +269,7 @@ fn type_info(t: &AircraftType, defaults: &ServiceDefaults, data: &GameData) -> A
         id: t.id,
         type_code: t.type_code.clone(),
         name: t.name.clone(),
+        manufacturer: t.manufacturer.clone(),
         family: t.family.clone(),
         body: t.body,
         seats_max: t.seats_max,
@@ -750,7 +753,7 @@ pub fn route_list(world: &World, data: &GameData, airline: AirlineId, last: Opti
         .collect()
 }
 
-/// A configuration that can fly a route, with how much it can fly.
+/// A configuration of the airline's fleet, with whether and how much it can fly a route.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
@@ -759,20 +762,28 @@ pub struct ConfigOption {
     pub config: ConfigView,
     /// Aircraft of it that can fly this month.
     pub available: u32,
+    /// Whether its range covers the route's longest leg.
+    pub in_range: bool,
     /// Block time of every segment in round-trip order. Unit: minutes.
     pub block_minutes: Vec<u32>,
     /// Round trips one aircraft can fly per week, placed back to back
     /// within the curfew; the planner decides the real number.
     pub round_trips_per_aircraft_per_week: u32,
+    /// About how many more round trips a week its automatic aircraft have
+    /// time for on this route, on top of everything they already fly; 0 when
+    /// they are fully used or it cannot fly the route. See
+    /// [`crate::schedule::spare_round_trips`].
+    pub spare_round_trips: u32,
 }
 
-/// The configurations an airline can put on a route with these legs:
-/// those it has aircraft of this month whose range covers every leg, plus
-/// `keep` (already assigned), sorted by configuration.
+/// Every configuration an airline has aircraft of this month, plus `keep`
+/// (already assigned), sorted by configuration, with whether each can fly a
+/// route over these stops and how much spare time its aircraft have for it.
 fn config_options(
     world: &World,
     data: &GameData,
     airline: AirlineId,
+    stops: &[AirportId],
     leg_km: &[u32],
     keep: &[AircraftConfig],
 ) -> Vec<ConfigOption> {
@@ -782,20 +793,37 @@ fn config_options(
     }
     let longest = leg_km.iter().copied().max().unwrap_or(0);
     let ops = &data.rules.ops;
-    available
+    let mut options: Vec<ConfigOption> = available
         .into_iter()
-        .filter(|(config, count)| keep.contains(config) || (*count > 0 && config_range_km(config, data) >= longest))
         .map(|(config, count)| {
             let t = data.aircraft_type(config.aircraft_type);
             let blocks = leg_round_trip_blocks(leg_km, t, data);
             ConfigOption {
                 config: config_view(config, data),
                 available: count,
+                in_range: config_range_km(&config, data) >= longest,
                 round_trips_per_aircraft_per_week: weekly_round_trip_capacity(&blocks, t.min_turnaround_minutes, ops),
                 block_minutes: blocks,
+                spare_round_trips: 0,
             }
         })
-        .collect()
+        .collect();
+    let probes: Vec<(AircraftConfig, u32)> = options
+        .iter()
+        .map(|o| {
+            let limit = if o.in_range {
+                o.available * o.round_trips_per_aircraft_per_week
+            } else {
+                0
+            };
+            (o.config.config, limit)
+        })
+        .collect();
+    let spare = spare_round_trips(world, data, airline, stops, leg_km, &probes);
+    for (option, spare) in options.iter_mut().zip(spare) {
+        option.spare_round_trips = spare;
+    }
+    options
 }
 
 /// One market a route serves, both directions.
@@ -959,7 +987,7 @@ pub fn route_detail(
         protection_bp: r.protection_bp,
         overbooking_bp: r.overbooking_bp,
         max_overbooking_bp: data.rules.booking.max_overbooking_bp,
-        config_options: config_options(world, data, airline, &r.leg_km, &assigned),
+        config_options: config_options(world, data, airline, &r.stops, &r.leg_km, &assigned),
         history: reports.iter().filter_map(|report| route_month(report, route)).collect(),
     })
 }
@@ -1425,7 +1453,7 @@ pub fn market_info(world: &World, data: &GameData, airline: AirlineId, stops: &[
         stop_codes: stop_codes(stops, data),
         city_names: cities.iter().map(|c| c.map(|c| data.city(c).name.clone())).collect(),
         distance_km: leg_km.iter().sum(),
-        configs: config_options(world, data, airline, &leg_km, &[]),
+        configs: config_options(world, data, airline, stops, &leg_km, &[]),
         leg_km,
         problem,
         markets,

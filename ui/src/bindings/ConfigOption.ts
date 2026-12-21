@@ -2,7 +2,7 @@
 import type { ConfigView } from "./ConfigView";
 
 /**
- * A configuration that can fly a route, with how much it can fly.
+ * A configuration of the airline's fleet, with whether and how much it can fly a route.
  */
 export type ConfigOption = { 
 /**
@@ -14,6 +14,10 @@ config: ConfigView,
  */
 available: number, 
 /**
+ * Whether its range covers the route's longest leg.
+ */
+inRange: boolean, 
+/**
  * Block time of every segment in round-trip order. Unit: minutes.
  */
 blockMinutes: Array<number>, 
@@ -21,4 +25,11 @@ blockMinutes: Array<number>,
  * Round trips one aircraft can fly per week, placed back to back
  * within the curfew; the planner decides the real number.
  */
-roundTripsPerAircraftPerWeek: number, };
+roundTripsPerAircraftPerWeek: number, 
+/**
+ * About how many more round trips a week its automatic aircraft have
+ * time for on this route, on top of everything they already fly; 0 when
+ * they are fully used or it cannot fly the route. See
+ * [`crate::schedule::spare_round_trips`].
+ */
+spareRoundTrips: number, };

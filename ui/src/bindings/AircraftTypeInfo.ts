@@ -23,6 +23,10 @@ typeCode: string,
  */
 name: string, 
 /**
+ * Manufacturer, which the aircraft market can be filtered by.
+ */
+manufacturer: string, 
+/**
  * Family; each extra family in a fleet adds fixed cost.
  */
 family: string, 

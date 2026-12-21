@@ -32,6 +32,9 @@ pub struct AircraftType {
     pub type_code: String,
     /// Display name.
     pub name: String,
+    /// Manufacturer as shown to the player, e.g. `Airbus`; the aircraft
+    /// market filters on it.
+    pub manufacturer: String,
     /// Family key; types of one family share pilots and spares.
     pub family: String,
     /// Narrow or wide body.
@@ -144,12 +147,12 @@ pub fn parse_aircraft_types_csv(csv_text: &str) -> Result<Vec<AircraftType>, Dat
 pub(crate) mod tests {
     use super::*;
 
-    pub(crate) const HEADER: &str = "type_code,name,family,body,seats_max,abreast_economy,abreast_premium_economy,abreast_business,abreast_first,range_km,cruise_kmh,fuel_kg_per_hour,mtow_kg,min_runway_m,min_turnaround_minutes,maintenance_cents_per_block_hour,list_price_cents,dry_lease_cents_per_month,in_production,used_min_age_years,used_max_age_years\n";
+    pub(crate) const HEADER: &str = "type_code,name,manufacturer,family,body,seats_max,abreast_economy,abreast_premium_economy,abreast_business,abreast_first,range_km,cruise_kmh,fuel_kg_per_hour,mtow_kg,min_runway_m,min_turnaround_minutes,maintenance_cents_per_block_hour,list_price_cents,dry_lease_cents_per_month,in_production,used_min_age_years,used_max_age_years\n";
 
     /// A narrow body like an A320neo, for tests in other modules.
     pub(crate) fn narrowbody() -> AircraftType {
         let text = format!(
-            "{HEADER}N,Narrow,n,narrow,186,6,6,4,0,6000,830,2400,79000,2000,30,90000,10000000000,35000000,true,1,10\n"
+            "{HEADER}N,Narrow,Acme,n,narrow,186,6,6,4,0,6000,830,2400,79000,2000,30,90000,10000000000,35000000,true,1,10\n"
         );
         parse_aircraft_types_csv(&text).unwrap().remove(0)
     }
@@ -157,7 +160,7 @@ pub(crate) mod tests {
     /// A wide body like a 787-9, for tests in other modules.
     pub(crate) fn widebody() -> AircraftType {
         let text = format!(
-            "{HEADER}W,Wide,w,wide,423,9,7,4,4,14000,900,5400,254000,2800,65,200000,29200000000,105000000,true,1,12\n"
+            "{HEADER}W,Wide,Acme,w,wide,423,9,7,4,4,14000,900,5400,254000,2800,65,200000,29200000000,105000000,true,1,12\n"
         );
         parse_aircraft_types_csv(&text).unwrap().remove(0)
     }
@@ -165,7 +168,7 @@ pub(crate) mod tests {
     #[test]
     fn parses_and_assigns_ids() {
         let text = format!(
-            "{HEADER}A,Alpha,f,narrow,100,4,4,3,0,2000,800,2000,60000,1800,30,80000,100,10,true,1,5\nB,Beta,f,wide,300,9,7,4,4,2000,800,2000,60000,1800,30,80000,100,10,false,4,20\n"
+            "{HEADER}A,Alpha,Acme,f,narrow,100,4,4,3,0,2000,800,2000,60000,1800,30,80000,100,10,true,1,5\nB,Beta,Acme,f,wide,300,9,7,4,4,2000,800,2000,60000,1800,30,80000,100,10,false,4,20\n"
         );
         let types = parse_aircraft_types_csv(&text).unwrap();
         assert_eq!(types[1].id, AircraftTypeId(1));
@@ -177,7 +180,8 @@ pub(crate) mod tests {
 
     #[test]
     fn rejects_first_class_on_a_narrow_body() {
-        let text = format!("{HEADER}A,Alpha,f,narrow,100,4,4,3,2,2000,800,2000,60000,1800,30,80000,100,10,true,1,5\n");
+        let text =
+            format!("{HEADER}A,Alpha,Acme,f,narrow,100,4,4,3,2,2000,800,2000,60000,1800,30,80000,100,10,true,1,5\n");
         assert!(parse_aircraft_types_csv(&text).is_err());
     }
 }

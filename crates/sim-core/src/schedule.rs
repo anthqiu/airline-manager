@@ -294,6 +294,7 @@ pub struct AirlinePlan {
 }
 
 /// An automatic aircraft while its week is being filled.
+#[derive(Clone)]
 struct Planned {
     id: AircraftId,
     /// Airport where the aircraft starts and ends every round trip.
@@ -306,10 +307,30 @@ struct Planned {
 }
 
 /// One round trip the planner has to place.
+#[derive(Clone, Copy)]
 struct Task {
+    /// Day of the week it should depart, 0 = Monday.
     day: i32,
-    route: RouteId,
+    /// Index of the trip it flies in the list it is planned with.
+    trip: usize,
+    /// Block plus turnaround time of the round trip, for ordering. Unit: minutes.
     duration: i32,
+}
+
+/// A round trip pattern the planner places: the route it flies (`None` for
+/// a route being probed that does not exist yet), its first airport and its legs.
+struct Trip {
+    route: Option<RouteId>,
+    origin: AirportId,
+    legs: Vec<TripLeg>,
+}
+
+/// One configuration's automatic aircraft and the round trips they must fly.
+#[derive(Default)]
+struct ConfigWorkload {
+    fleet: Vec<Planned>,
+    trips: Vec<Trip>,
+    tasks: Vec<Task>,
 }
 
 /// One leg of a round trip being placed: block time and the UTC offsets of
@@ -426,6 +447,163 @@ pub fn leg_round_trip_blocks(leg_km: &[u32], aircraft_type: &AircraftType, data:
         .collect()
 }
 
+/// The legs of one round trip over `stops` flown by a type, with the UTC
+/// offsets of the airports, in segment order (outbound, then back).
+fn trip_legs(stops: &[AirportId], leg_km: &[u32], aircraft_type: &AircraftType, data: &GameData) -> Vec<TripLeg> {
+    let taxi = data.rules.ops.taxi_minutes;
+    let n = leg_km.len();
+    (0..2 * n)
+        .map(|segment| {
+            let (from, to) = if segment < n {
+                (segment, segment + 1)
+            } else {
+                (2 * n - segment, 2 * n - segment - 1)
+            };
+            TripLeg {
+                block: block_minutes(leg_km[from.min(to)], aircraft_type, taxi) as i32,
+                from_offset: utc_offset_minutes(data.airport(stops[from])),
+                to_offset: utc_offset_minutes(data.airport(stops[to])),
+            }
+        })
+        .collect()
+}
+
+/// Block plus turnaround time of one round trip. Unit: minutes.
+fn trip_duration(legs: &[TripLeg], turnaround: u32) -> i32 {
+    legs.iter().map(|l| l.block).sum::<i32>() + legs.len() as i32 * turnaround as i32
+}
+
+/// `count` round trips of `trip`, spread evenly over the days of the week.
+fn spread_tasks(trip: usize, count: u32, duration: i32) -> impl Iterator<Item = Task> {
+    (0..count).map(move |k| Task {
+        day: (k * 7 / count) as i32,
+        trip,
+        duration,
+    })
+}
+
+/// Every configuration's automatic aircraft that can fly this month and the
+/// round trips they must fly: each route's weekly round trips for the
+/// configuration, minus the ones manual rotations already fly.
+fn airline_workload(world: &World, data: &GameData, airline: AirlineId) -> BTreeMap<AircraftConfig, ConfigWorkload> {
+    let mut manual: BTreeMap<(RouteId, AircraftConfig), u32> = BTreeMap::new();
+    let mut workload: BTreeMap<AircraftConfig, ConfigWorkload> = BTreeMap::new();
+    for aircraft in world.available_aircraft(airline) {
+        match aircraft.rotation_mode {
+            RotationMode::Manual => {
+                let mut routes: Vec<RouteId> = aircraft.rotation.iter().map(|l| l.route).collect();
+                routes.sort();
+                routes.dedup();
+                for id in routes {
+                    if let Some(route) = world.route(id) {
+                        *manual.entry((id, aircraft.config())).or_default() +=
+                            manual_round_trips(&aircraft.rotation, route);
+                    }
+                }
+            }
+            RotationMode::Auto => workload.entry(aircraft.config()).or_default().fleet.push(Planned {
+                id: aircraft.id,
+                station: None,
+                free_at: i32::MIN,
+                first_departure: None,
+                legs: Vec::new(),
+            }),
+        }
+    }
+    for route in world.open_routes(airline) {
+        for assignment in &route.assignments {
+            let flown = manual.get(&(route.id, assignment.config)).copied().unwrap_or(0);
+            let remaining = u32::from(assignment.weekly_round_trips).saturating_sub(flown);
+            let aircraft_type = data.aircraft_type(assignment.config.aircraft_type);
+            let legs = trip_legs(&route.stops, &route.leg_km, aircraft_type, data);
+            let duration = trip_duration(&legs, aircraft_type.min_turnaround_minutes);
+            let config = workload.entry(assignment.config).or_default();
+            let trip = config.trips.len();
+            config.trips.push(Trip {
+                route: Some(route.id),
+                origin: route.origin(),
+                legs,
+            });
+            config.tasks.extend(spread_tasks(trip, remaining, duration));
+        }
+    }
+    workload
+}
+
+/// Places round trips on one configuration's aircraft, a day at a time,
+/// longest first within a day, each on the aircraft that can depart
+/// earliest. Every aircraft stays at one station, flying whole round trips
+/// from it.
+///
+/// # Returns
+/// How many round trips of each trip (by index) fit no aircraft.
+fn place_tasks(
+    fleet: &mut [Planned],
+    trips: &[Trip],
+    tasks: &mut [Task],
+    aircraft_type: &AircraftType,
+    ops: &OpsRules,
+) -> Vec<u32> {
+    tasks.sort_by(|a, b| {
+        a.day
+            .cmp(&b.day)
+            .then(b.duration.cmp(&a.duration))
+            .then(trips[a.trip].route.cmp(&trips[b.trip].route))
+            .then(a.trip.cmp(&b.trip))
+    });
+    let turnaround = aircraft_type.min_turnaround_minutes as i32;
+    let mut unscheduled = vec![0; trips.len()];
+    for task in tasks.iter() {
+        let trip = &trips[task.trip];
+        let legs = &trip.legs;
+        // The task's day, in the origin's local time.
+        let day_start = task.day * MINUTES_PER_DAY - legs[0].from_offset;
+        let latest_departure = day_start + ops.airport_close_minute as i32;
+        let mut best: Option<(i32, usize, (Vec<i32>, i32))> = None;
+        for (index, planned) in fleet.iter().enumerate() {
+            if planned.station.is_some_and(|s| s != trip.origin) {
+                continue;
+            }
+            let earliest = planned.free_at.max(day_start);
+            let Some(times) = earliest_trip(earliest, latest_departure, legs, turnaround, ops) else {
+                continue;
+            };
+            let first = planned.first_departure.unwrap_or(times.0[0]);
+            if times.1 + turnaround > first + MINUTES_PER_WEEK {
+                continue;
+            }
+            // Earliest departure wins; on a tie, an aircraft already
+            // based at the station, then the lowest ID.
+            let rank = (times.0[0], planned.station.is_none() as usize);
+            if best
+                .as_ref()
+                .is_none_or(|(t, i, _)| rank < (*t, fleet[*i].station.is_none() as usize))
+            {
+                best = Some((times.0[0], index, times));
+            }
+        }
+        match best {
+            Some((_, index, (departures, arrival))) => {
+                let planned = &mut fleet[index];
+                planned.station = Some(trip.origin);
+                planned.first_departure.get_or_insert(departures[0]);
+                planned.free_at = arrival + turnaround;
+                if let Some(route) = trip.route {
+                    for (segment, departure) in departures.iter().enumerate() {
+                        planned.legs.push(RotationLeg {
+                            route,
+                            segment: segment as u8,
+                            departure_minute: departure.rem_euclid(MINUTES_PER_WEEK) as u16,
+                        });
+                    }
+                }
+            }
+            None => unscheduled[task.trip] += 1,
+        }
+    }
+    unscheduled
+}
+
 /// Plans the weekly rotations of an airline's automatic aircraft.
 ///
 /// For each configuration, every open route it flies needs its weekly round
@@ -443,128 +621,125 @@ pub fn leg_round_trip_blocks(leg_km: &[u32], aircraft_type: &AircraftType, data:
 /// visited in a fixed order.
 pub fn plan_airline(world: &World, data: &GameData, airline: AirlineId) -> AirlinePlan {
     let ops = &data.rules.ops;
-    let mut manual: BTreeMap<(RouteId, AircraftConfig), u32> = BTreeMap::new();
-    let mut auto_by_config: BTreeMap<AircraftConfig, Vec<Planned>> = BTreeMap::new();
-    for aircraft in world.available_aircraft(airline) {
-        match aircraft.rotation_mode {
-            RotationMode::Manual => {
-                let mut routes: Vec<RouteId> = aircraft.rotation.iter().map(|l| l.route).collect();
-                routes.dedup();
-                routes.sort();
-                routes.dedup();
-                for id in routes {
-                    if let Some(route) = world.route(id) {
-                        *manual.entry((id, aircraft.config())).or_default() +=
-                            manual_round_trips(&aircraft.rotation, route);
-                    }
-                }
-            }
-            RotationMode::Auto => auto_by_config.entry(aircraft.config()).or_default().push(Planned {
-                id: aircraft.id,
-                station: None,
-                free_at: i32::MIN,
-                first_departure: None,
-                legs: Vec::new(),
-            }),
-        }
-    }
-
     let mut plan = AirlinePlan::default();
-    let mut tasks_by_config: BTreeMap<AircraftConfig, Vec<Task>> = BTreeMap::new();
-    for route in world.open_routes(airline) {
-        for assignment in &route.assignments {
-            let flown = manual.get(&(route.id, assignment.config)).copied().unwrap_or(0);
-            let remaining = u32::from(assignment.weekly_round_trips).saturating_sub(flown);
-            let aircraft_type = data.aircraft_type(assignment.config.aircraft_type);
-            let blocks: u32 = round_trip_blocks(route, aircraft_type, data).iter().sum();
-            let duration = (blocks + route.segment_count() as u32 * aircraft_type.min_turnaround_minutes) as i32;
-            let tasks = tasks_by_config.entry(assignment.config).or_default();
-            for k in 0..remaining {
-                tasks.push(Task {
-                    day: (k * 7 / remaining) as i32,
-                    route: route.id,
-                    duration,
-                });
-            }
-        }
-    }
-
-    for (config, mut tasks) in tasks_by_config {
-        tasks.sort_by(|a, b| {
-            a.day
-                .cmp(&b.day)
-                .then(b.duration.cmp(&a.duration))
-                .then(a.route.cmp(&b.route))
-        });
-        let mut fleet = auto_by_config.remove(&config).unwrap_or_default();
+    for (config, mut work) in airline_workload(world, data, airline) {
         let aircraft_type = data.aircraft_type(config.aircraft_type);
-        let turnaround = aircraft_type.min_turnaround_minutes as i32;
-        for task in &tasks {
-            let route = &world.routes[task.route.index()];
-            let legs: Vec<TripLeg> = (0..route.segment_count())
-                .map(|s| {
-                    let (from, to) = route.segment_airports(s);
-                    TripLeg {
-                        block: segment_block_minutes(route, s, aircraft_type, data) as i32,
-                        from_offset: utc_offset_minutes(data.airport(from)),
-                        to_offset: utc_offset_minutes(data.airport(to)),
-                    }
-                })
-                .collect();
-            // The task's day, in the origin's local time.
-            let day_start = task.day * MINUTES_PER_DAY - legs[0].from_offset;
-            let latest_departure = day_start + ops.airport_close_minute as i32;
-            let mut best: Option<(i32, usize, (Vec<i32>, i32))> = None;
-            for (index, planned) in fleet.iter().enumerate() {
-                if planned.station.is_some_and(|s| s != route.origin()) {
-                    continue;
-                }
-                let earliest = planned.free_at.max(day_start);
-                let Some(times) = earliest_trip(earliest, latest_departure, &legs, turnaround, ops) else {
-                    continue;
-                };
-                let first = planned.first_departure.unwrap_or(times.0[0]);
-                if times.1 + turnaround > first + MINUTES_PER_WEEK {
-                    continue;
-                }
-                // Earliest departure wins; on a tie, an aircraft already
-                // based at the station, then the lowest ID.
-                let rank = (times.0[0], planned.station.is_none() as usize);
-                if best
-                    .as_ref()
-                    .is_none_or(|(t, i, _)| rank < (*t, fleet[*i].station.is_none() as usize))
-                {
-                    best = Some((times.0[0], index, times));
-                }
-            }
-            match best {
-                Some((_, index, (departures, arrival))) => {
-                    let planned = &mut fleet[index];
-                    planned.station = Some(route.origin());
-                    planned.first_departure.get_or_insert(departures[0]);
-                    planned.free_at = arrival + turnaround;
-                    for (segment, departure) in departures.iter().enumerate() {
-                        planned.legs.push(RotationLeg {
-                            route: route.id,
-                            segment: segment as u8,
-                            departure_minute: departure.rem_euclid(MINUTES_PER_WEEK) as u16,
-                        });
-                    }
-                }
-                None => *plan.unscheduled.entry(task.route).or_default() += 1,
+        let unscheduled = place_tasks(&mut work.fleet, &work.trips, &mut work.tasks, aircraft_type, ops);
+        for (trip, count) in work.trips.iter().zip(unscheduled) {
+            if let (Some(route), true) = (trip.route, count > 0) {
+                *plan.unscheduled.entry(route).or_default() += count;
             }
         }
-        for mut planned in fleet {
+        for mut planned in work.fleet {
             planned.legs.sort();
             plan.rotations.insert(planned.id, planned.legs);
         }
     }
-    for fleet in auto_by_config.into_values() {
-        for planned in fleet {
-            plan.rotations.insert(planned.id, Vec::new());
+    plan
+}
+
+/// How many more round trips a week each of some configurations' automatic
+/// aircraft could fly over these stops on top of everything they already
+/// fly, as [`plan_airline`] would place them.
+///
+/// Extra round trips, spread over the week, are added until one of them, or
+/// of the round trips already planned, no longer fits. The count is found by
+/// doubling and then halving the step, so it assumes that if `n` extra round
+/// trips fit, fewer do too; the planner is greedy, so the answer is an
+/// estimate. Aircraft on manual rotations are not counted.
+///
+/// # Arguments
+/// * `stops` - The route's airports in order; need not be an open route.
+/// * `leg_km` - Length of each leg between consecutive stops. Unit: km.
+/// * `configs` - Each configuration to check with the most extra round trips to try.
+///
+/// # Returns
+/// The extra weekly round trips that fit, one per entry of `configs`, each at
+/// most its limit; 0 when the configuration's aircraft are fully used.
+///
+/// # Determinism
+/// Integer arithmetic only; same inputs, same answer.
+pub fn spare_round_trips(
+    world: &World,
+    data: &GameData,
+    airline: AirlineId,
+    stops: &[AirportId],
+    leg_km: &[u32],
+    configs: &[(AircraftConfig, u32)],
+) -> Vec<u32> {
+    if stops.len() < 2 || leg_km.len() + 1 != stops.len() {
+        return vec![0; configs.len()];
+    }
+    let mut workload = airline_workload(world, data, airline);
+    configs
+        .iter()
+        .map(|&(config, limit)| match workload.remove(&config) {
+            Some(work) if !work.fleet.is_empty() && limit > 0 => {
+                spare_for_config(work, data, config, stops, leg_km, limit)
+            }
+            _ => 0,
+        })
+        .collect()
+}
+
+/// [`spare_round_trips`] for one configuration's workload.
+fn spare_for_config(
+    work: ConfigWorkload,
+    data: &GameData,
+    config: AircraftConfig,
+    stops: &[AirportId],
+    leg_km: &[u32],
+    limit: u32,
+) -> u32 {
+    let ops = &data.rules.ops;
+    let aircraft_type = data.aircraft_type(config.aircraft_type);
+    let ConfigWorkload {
+        fleet,
+        mut trips,
+        tasks,
+    } = work;
+    let probe = trips.len();
+    let legs = trip_legs(stops, leg_km, aircraft_type, data);
+    let duration = trip_duration(&legs, aircraft_type.min_turnaround_minutes);
+    trips.push(Trip {
+        route: None,
+        origin: stops[0],
+        legs,
+    });
+    let unscheduled_with = |extra: u32| -> u32 {
+        let mut fleet = fleet.clone();
+        let mut tasks: Vec<Task> = tasks
+            .iter()
+            .copied()
+            .chain(spread_tasks(probe, extra, duration))
+            .collect();
+        place_tasks(&mut fleet, &trips, &mut tasks, aircraft_type, ops)
+            .iter()
+            .sum()
+    };
+    let baseline = unscheduled_with(0);
+    let fits = |extra: u32| unscheduled_with(extra) <= baseline;
+    // Largest known count that fits, and smallest known count that does not.
+    let (mut low, mut high) = (0, limit + 1);
+    let mut step = 1;
+    while low + step < high {
+        if fits(low + step) {
+            low += step;
+            step *= 2;
+        } else {
+            high = low + step;
+            break;
         }
     }
-    plan
+    while high - low > 1 {
+        let mid = low + (high - low) / 2;
+        if fits(mid) {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    low
 }
 
 #[cfg(test)]
