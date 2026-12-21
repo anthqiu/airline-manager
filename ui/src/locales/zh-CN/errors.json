@@ -60,6 +60,11 @@
     "too_many_hubs": "除主基地外最多只能设 {{max}} 个枢纽。",
     "home_base_hub": "主基地始终是枢纽。",
     "not_a_hub": "这个机场不是你的枢纽。",
-    "too_many_waves": "一个枢纽每天最多 {{max}} 个航班波。"
+    "too_many_waves": "一个枢纽每天最多 {{max}} 个航班波。",
+    "unknown_service_preset": "没有这个服务预设。",
+    "unknown_service_level": "未知的服务单项或档位：{{value}}。",
+    "too_many_service_presets": "最多只能有 {{max}} 个服务预设。",
+    "bad_preset_name": "预设名称需要 1 到 {{max}} 个字符。",
+    "service_preset_in_use": "此预设仍在使用中：{{routes}} 条航线或新航线默认设置在用它。"
   }
 }

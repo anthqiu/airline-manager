@@ -11,7 +11,7 @@ import type { RotationLeg } from "./RotationLeg";
 import type { RouteAssignment } from "./RouteAssignment";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
-import type { ServicePreset } from "./ServicePreset";
+import type { ServicePresetId } from "./ServicePresetId";
 
 /**
  * A change requested by a player or an AI.
@@ -39,7 +39,7 @@ fare_levels_bp: [number, number, number, number] | null,
 /**
  * Service preset; `None` uses the airline's default for the route class.
  */
-service_preset: ServicePreset | null, } | { "type": "close_route", 
+service_preset: ServicePresetId | null, } | { "type": "close_route", 
 /**
  * The route.
  */
@@ -86,7 +86,7 @@ route: RouteId,
 /**
  * The new preset.
  */
-preset: ServicePreset, } | { "type": "lease_aircraft", 
+preset: ServicePresetId, } | { "type": "lease_aircraft", 
 /**
  * Leasing airline.
  */
@@ -181,7 +181,7 @@ route_class: RouteClass,
 /**
  * The new default preset.
  */
-preset: ServicePreset, } | { "type": "set_rotation", 
+preset: ServicePresetId, } | { "type": "set_rotation", 
 /**
  * The aircraft.
  */
@@ -273,7 +273,32 @@ airport: AirportId,
 /**
  * Waves a day, `0..=hubs.max_waves`.
  */
-waves: number, } | { "type": "repay", 
+waves: number, } | { "type": "save_service_preset", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The preset to change; `None` makes a new one.
+ */
+preset: ServicePresetId | null, 
+/**
+ * Name of the airline's own preset, at most `[service]
+ * max_name_chars` characters; ignored for a built-in preset.
+ */
+name: string, 
+/**
+ * Chosen level of each item; items left out use their first level.
+ */
+levels: { [key in string]: string }, } | { "type": "delete_service_preset", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The preset.
+ */
+preset: ServicePresetId, } | { "type": "repay", 
 /**
  * The airline.
  */

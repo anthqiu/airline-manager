@@ -18,14 +18,13 @@ use crate::economy::{EconomyState, Volatility};
 use crate::error::DataError;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
-use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
+use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId, ServicePresetId};
 use crate::maintenance::initial_check_turns;
 use crate::rules::Rules;
 use crate::schedule::RotationMode;
 use crate::slots::{self, SlotState};
 use crate::world::{
-    Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, RouteClass, ServiceDefaults, ServicePreset, World,
-    WorldSettings,
+    Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, RouteClass, ServiceDefaults, World, WorldSettings,
 };
 
 /// A scenario file.
@@ -156,7 +155,7 @@ pub struct ScenarioRoute {
     pub fare_level_bp: Option<u16>,
     /// Service preset; omitted means the airline's default for the route class.
     #[serde(default)]
-    pub service_preset: Option<ServicePreset>,
+    pub service_preset: Option<ServicePresetId>,
 }
 
 /// A scripted action and the turn it happens in.
@@ -188,7 +187,7 @@ pub enum ScriptAction {
         #[serde(default)]
         fare_level_bp: Option<u16>,
         #[serde(default)]
-        service_preset: Option<ServicePreset>,
+        service_preset: Option<ServicePresetId>,
     },
     /// Becomes [`Command::CloseRoute`].
     CloseRoute {
@@ -248,7 +247,7 @@ pub enum ScriptAction {
     /// Becomes [`Command::SetServiceDefault`].
     SetServiceDefault {
         route_class: RouteClass,
-        preset: ServicePreset,
+        preset: ServicePresetId,
     },
     /// Becomes [`Command::SetRouteService`].
     SetRouteService {
@@ -256,7 +255,7 @@ pub enum ScriptAction {
         #[serde(default)]
         via: Vec<String>,
         destination: String,
-        preset: ServicePreset,
+        preset: ServicePresetId,
     },
     /// Becomes [`Command::Borrow`].
     Borrow { amount_cents: i64 },
@@ -378,7 +377,7 @@ impl Scenario {
             .to_string();
         let defaults = self.airline.service_defaults;
         // Until routes fly, the score is the continental default's.
-        let score = defaults.continental.rules(&rules.service).score;
+        let score = rules.service.builtin_effect(defaults.continental).score;
         let mut world = World {
             seed,
             date: GameDate::START,
@@ -408,6 +407,7 @@ impl Scenario {
                 dissolved: false,
                 hubs: Vec::new(),
                 hub_waves: Vec::new(),
+                service_presets: Vec::new(),
             }],
             aircraft: Vec::new(),
             routes: Vec::new(),

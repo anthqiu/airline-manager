@@ -27,7 +27,7 @@ pub struct Rules {
     pub operations: OperationsRules,
     pub maintenance: MaintenanceRules,
     pub costs: CostRules,
-    pub service: ServicePresets,
+    pub service: crate::service::ServiceRules,
     pub service_score: ServiceScoreRules,
     pub fleet: FleetRules,
     pub network: NetworkRules,
@@ -335,17 +335,6 @@ pub struct CostRules {
     pub route_launch_cents: i64,
 }
 
-/// The three service presets (`[service.*]`).
-#[allow(missing_docs)]
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ServicePresets {
-    pub low_cost: ServicePresetRules,
-    pub standard: ServicePresetRules,
-    pub premium: ServicePresetRules,
-    pub route_class: RouteClassRules,
-}
-
 /// Distance limits of the route classes (`[service.route_class]`).
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -353,16 +342,6 @@ pub struct ServicePresets {
 pub struct RouteClassRules {
     pub regional_max_km: u32,
     pub continental_max_km: u32,
-}
-
-/// Effects of one service preset.
-#[allow(missing_docs)]
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ServicePresetRules {
-    pub score: u16,
-    pub service_cents_per_passenger: i64,
-    pub ancillary_cents_per_passenger: i64,
 }
 
 /// Service and brand score rules (`[service_score]`).
@@ -679,6 +658,44 @@ impl Rules {
             "fleet",
             "a used-aircraft setting is outside its documented range",
         )?;
+        let sv = &self.service;
+        check(
+            sv.base.score <= 1000
+                && sv.base.service_cents_per_passenger >= 0
+                && sv.base.ancillary_cents_per_passenger >= 0
+                && sv.leisure_layout_below_score <= 1000
+                && (3..=50).contains(&sv.max_presets)
+                && (1..=60).contains(&sv.max_name_chars),
+            "service",
+            "base score must be within 0..=1000 with costs >= 0, leisure_layout_below_score <= 1000, max_presets within 3..=50 and max_name_chars within 1..=60",
+        )?;
+        for (i, item) in sv.items.iter().enumerate() {
+            let unique_item = sv.items[..i].iter().all(|other| other.key != item.key);
+            let unique_levels = item
+                .levels
+                .iter()
+                .enumerate()
+                .all(|(j, l)| item.levels[..j].iter().all(|o| o.key != l.key));
+            let first_is_zero = item.levels.first().is_some_and(|l| {
+                l.score == 0 && l.service_cents_per_passenger == 0 && l.ancillary_cents_per_passenger == 0
+            });
+            check(
+                unique_item && unique_levels && first_is_zero,
+                &format!("service.items.{}", item.key),
+                "item keys and level keys must be unique, and the first level must add nothing",
+            )?;
+        }
+        for (name, levels) in [
+            ("low_cost", &sv.presets.low_cost),
+            ("standard", &sv.presets.standard),
+            ("premium", &sv.presets.premium),
+        ] {
+            check(
+                sv.check_levels(levels).is_ok(),
+                &format!("service.presets.{name}"),
+                "names an item or level that [[service.items]] does not have",
+            )?;
+        }
         check(
             self.service.route_class.regional_max_km < self.service.route_class.continental_max_km,
             "service.route_class",

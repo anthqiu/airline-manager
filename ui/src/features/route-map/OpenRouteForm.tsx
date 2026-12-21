@@ -4,7 +4,7 @@ import type { Command } from '../../bindings/Command';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { MarketInfo } from '../../bindings/MarketInfo';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
-import type { ServicePreset } from '../../bindings/ServicePreset';
+import type { ServicePresetId } from '../../bindings/ServicePresetId';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareLevelsEditor, SUGGESTED_LEVELS_BP } from '../../components/FareLevelsEditor';
 import { useEstimate, useSubmitCommand } from '../../hooks/gameQueries';
@@ -13,9 +13,7 @@ import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { AssignmentEditor } from '../routes/AssignmentEditor';
 import { offeredClasses } from '../routes/assignments';
-
-/** Service presets in the order the form lists them. */
-const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
+import { ServicePresetSelect } from '../service/ServicePresetSelect';
 
 /** Props of {@link OpenRouteForm}. */
 export type OpenRouteFormProps = {
@@ -38,7 +36,7 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
   // No aircraft are preselected: the player picks them from the fleets with spare time.
   const [assignments, setAssignments] = useState<RouteAssignment[]>([]);
   const [fareLevels, setFareLevels] = useState(SUGGESTED_LEVELS_BP);
-  const [servicePreset, setServicePreset] = useState<ServicePreset>(market.defaultServicePreset);
+  const [servicePreset, setServicePreset] = useState<ServicePresetId>(market.defaultServicePreset);
 
   const command: Command | null =
     assignments.length === 0
@@ -76,16 +74,7 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
       </div>
       <label className="field">
         <span>{t('open.service', { class: t(`common:routeClass.${market.routeClass}`) })}</span>
-        <select
-          value={servicePreset}
-          onChange={(event) => setServicePreset(event.target.value as ServicePreset)}
-        >
-          {SERVICE_PRESETS.map((preset) => (
-            <option key={preset} value={preset}>
-              {t(`common:servicePreset.${preset}`)}
-            </option>
-          ))}
-        </select>
+        <ServicePresetSelect value={servicePreset} onChange={setServicePreset} />
       </label>
       <FareLevelsEditor
         value={fareLevels}

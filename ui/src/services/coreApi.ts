@@ -13,6 +13,7 @@ import type { Command } from '../bindings/Command';
 import type { CompanyOverview } from '../bindings/CompanyOverview';
 import type { CompetitorRow } from '../bindings/CompetitorRow';
 import type { HubOverview } from '../bindings/HubOverview';
+import type { ServiceOverview } from '../bindings/ServiceOverview';
 import type { SlotOverview } from '../bindings/SlotOverview';
 import type { ConfigSummary } from '../bindings/ConfigSummary';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
@@ -93,6 +94,11 @@ export const coreApi = {
   /** @returns The player's hubs, possible hubs and last month's busiest connecting itineraries. */
   getHubOverview(): Promise<HubOverview> {
     return invoke('get_hub_overview');
+  },
+
+  /** @returns The service items on offer and the player's service presets. */
+  getServiceOverview(): Promise<ServiceOverview> {
+    return invoke('get_service_overview');
   },
 
   /** @returns Every airport, in ID order. */

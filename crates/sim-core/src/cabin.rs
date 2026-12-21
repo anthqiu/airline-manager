@@ -19,7 +19,7 @@ use thiserror::Error;
 use crate::aircraft_type::{AircraftType, Body};
 use crate::ids::AircraftTypeId;
 use crate::rules::{CabinPresetRule, RetrofitRule, Rules};
-use crate::world::{RouteClass, ServiceDefaults, ServicePreset};
+use crate::world::{RouteClass, ServiceDefaults};
 
 /// A cabin class. The order is from the most to the least expensive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -358,12 +358,16 @@ pub fn typical_stage_km(aircraft_type: &AircraftType) -> u32 {
 }
 
 /// The preset suggested for a type: the route class of its typical stage
-/// length, for business routes unless the airline flies that class as low cost.
+/// length, for business routes unless the airline's default service for that
+/// class scores below `[service] leisure_layout_below_score`. The airline's
+/// own presets count as the standard preset here.
 pub fn suggested_preset(aircraft_type: &AircraftType, defaults: &ServiceDefaults, rules: &Rules) -> LayoutPreset {
     let class = RouteClass::of(typical_stage_km(aircraft_type), &rules.service.route_class);
-    let purpose = match defaults.preset(class) {
-        ServicePreset::LowCost => LayoutPurpose::Leisure,
-        ServicePreset::Standard | ServicePreset::Premium => LayoutPurpose::Business,
+    let score = rules.service.builtin_effect(defaults.preset(class)).score;
+    let purpose = if score < rules.service.leisure_layout_below_score {
+        LayoutPurpose::Leisure
+    } else {
+        LayoutPurpose::Business
     };
     LayoutPreset::new(purpose, class)
 }

@@ -4,7 +4,6 @@ import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteDetail } from '../../bindings/RouteDetail';
 import type { RouteId } from '../../bindings/RouteId';
-import type { ServicePreset } from '../../bindings/ServicePreset';
 import { EChart } from '../../components/EChart';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareLevelsEditor } from '../../components/FareLevelsEditor';
@@ -15,6 +14,7 @@ import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { CABIN_CODES, formatSeats } from '../fleet/configLabel';
+import { ServicePresetSelect } from '../service/ServicePresetSelect';
 import { AssignmentEditor } from './AssignmentEditor';
 
 /** Slider step of the protection share. Unit: basis points. */
@@ -23,9 +23,6 @@ const PROTECTION_STEP_BP = 500;
 const OVERBOOKING_STEP_BP = 50;
 /** Premium cabins in the order the market list shows their fares, cheapest first (indices in the core's class order). */
 const PREMIUM_DISPLAY_ORDER = [2, 1, 0] as const;
-/** Service presets in the order the form lists them. */
-const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
-
 /** Props of {@link RouteDetailPanel}. */
 export type RouteDetailPanelProps = {
   /** The route to show. */
@@ -183,22 +180,10 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
         />
         <label className="field">
           <span>{t('service', { class: t(`common:routeClass.${detail.row.routeClass}`) })}</span>
-          <select
+          <ServicePresetSelect
             value={servicePreset}
-            onChange={(event) =>
-              setDraft({
-                type: 'set_route_service',
-                route,
-                preset: event.target.value as ServicePreset,
-              })
-            }
-          >
-            {SERVICE_PRESETS.map((preset) => (
-              <option key={preset} value={preset}>
-                {t(`common:servicePreset.${preset}`)}
-              </option>
-            ))}
-          </select>
+            onChange={(preset) => setDraft({ type: 'set_route_service', route, preset })}
+          />
         </label>
         <label className="field">
           <span>

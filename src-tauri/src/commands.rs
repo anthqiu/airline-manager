@@ -20,6 +20,7 @@ use sim_core::query::{
     HistoryPoint, MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
 };
 use sim_core::scenario::{PLAYER, StartChoices};
+use sim_core::service::{ServiceOverview, service_overview};
 use sim_core::session::{PendingCommand, Session};
 use sim_core::slots::{SlotOverview, slot_overview};
 use sim_core::turn::{AiTurn, TurnStage, advance_month_with_ai};
@@ -282,6 +283,19 @@ pub fn get_hub_overview(state: State<'_, AppState>) -> Result<HubOverview, AppEr
     with_game(&state, |data, game| {
         let s = &game.session;
         Ok(hub_overview(s.preview(), &data.game, s.player(), s.reports().last()))
+    })
+}
+
+/// Returns the service items on offer and the player's service presets.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the player's airline is missing.
+#[tauri::command]
+pub fn get_service_overview(state: State<'_, AppState>) -> Result<ServiceOverview, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        service_overview(s.preview(), &data.game.rules.service, s.player()).ok_or(AppError::NotFound)
     })
 }
 

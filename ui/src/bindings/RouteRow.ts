@@ -4,7 +4,7 @@ import type { AssignmentRow } from "./AssignmentRow";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
 import type { RouteMonth } from "./RouteMonth";
-import type { ServicePreset } from "./ServicePreset";
+import type { ServicePresetId } from "./ServicePresetId";
 
 /**
  * One row of the route list.
@@ -50,7 +50,7 @@ fareLevelsBp: [number, number, number, number],
 /**
  * Service preset of the route.
  */
-servicePreset: ServicePreset, 
+servicePreset: ServicePresetId, 
 /**
  * Class of the route by its longest market.
  */

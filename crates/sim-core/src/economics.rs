@@ -15,11 +15,12 @@ use crate::finance::{
     residual_value_cents, sales_ledger,
 };
 use crate::game_data::GameData;
+use crate::ids::ServicePresetId;
 use crate::maintenance::{CheckKind, check_cost_cents};
 use crate::rules::Rules;
 use crate::scenario::{Scenario, ScenarioError, ScenarioOwnership};
 use crate::schedule::{block_minutes, weekly_round_trip_capacity};
-use crate::world::{RouteClass, ServicePreset};
+use crate::world::RouteClass;
 
 /// Average ticket price as a share of the suggested base fare, as measured
 /// on the M1 scenario: the fare ladder sells most seats below the base fare.
@@ -51,7 +52,7 @@ pub struct FleetEntry<'a> {
     /// Distance of the routes they fly. Unit: km.
     pub stage_km: u32,
     /// Service preset of those routes.
-    pub preset: ServicePreset,
+    pub preset: ServicePresetId,
 }
 
 /// A scenario's starting fleet, each type in its reference layout
@@ -151,7 +152,7 @@ pub fn fleet_month(fleet: &[FleetEntry<'_>], load_factor: f64, yield_share: f64,
                 boarded,
             },
             1.0,
-            entry.preset.rules(&rules.service),
+            &rules.service.builtin_effect(entry.preset),
             rules,
         ));
         let count = i64::from(entry.count);

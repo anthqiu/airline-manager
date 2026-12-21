@@ -5,6 +5,7 @@ import type { AirportId } from '../../bindings/AirportId';
 import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteId } from '../../bindings/RouteId';
+import type { ServicePresetId } from '../../bindings/ServicePresetId';
 import { formatMoney, formatPercentBp } from '../../utils/format';
 import { CABIN_CODES } from '../fleet/configLabel';
 
@@ -20,6 +21,8 @@ export type CommandLabels = {
   airline: (id: AirlineId) => string;
   /** Whether an airline is the player's. */
   isPlayer: (id: AirlineId) => boolean;
+  /** Name of one of the player's service presets. */
+  servicePreset: (id: ServicePresetId) => string;
 };
 
 /**
@@ -99,13 +102,24 @@ export function describeCommand(
     case 'set_service_default':
       return t('game:commands.set_service_default', {
         class: t(`common:routeClass.${command.route_class}`),
-        preset: t(`common:servicePreset.${command.preset}`),
+        preset: labels.servicePreset(command.preset),
       });
     case 'set_route_service':
       return t('game:commands.set_route_service', {
         route: labels.route(command.route),
-        preset: t(`common:servicePreset.${command.preset}`),
+        preset: labels.servicePreset(command.preset),
       });
+    case 'save_service_preset':
+      return command.preset === null
+        ? t('game:commands.new_service_preset', { name: command.name.trim() })
+        : t('game:commands.edit_service_preset', { preset: labels.servicePreset(command.preset) });
+    case 'delete_service_preset':
+      return t(
+        command.preset < 3
+          ? 'game:commands.reset_service_preset'
+          : 'game:commands.delete_service_preset',
+        { preset: labels.servicePreset(command.preset) },
+      );
     case 'set_rotation':
       return t('game:commands.set_rotation', { aircraft: command.aircraft });
     case 'set_auto_rotation':

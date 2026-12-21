@@ -5,7 +5,7 @@ import type { ConfigOption } from "./ConfigOption";
 import type { PlanMarket } from "./PlanMarket";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
-import type { ServicePreset } from "./ServicePreset";
+import type { ServicePresetId } from "./ServicePresetId";
 
 /**
  * What the route planner shows for a list of stops picked on the map.
@@ -62,7 +62,7 @@ routeClass: RouteClass,
 /**
  * The airline's default service preset for that class.
  */
-defaultServicePreset: ServicePreset, 
+defaultServicePreset: ServicePresetId, 
 /**
  * Configurations the airline can fly the route with now: aircraft
  * available this month and range for every leg. Others are left out.

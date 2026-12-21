@@ -1414,3 +1414,26 @@ html.has-overlay-title-bar .top-bar {
   margin: 4px 0;
   padding-left: 18px;
 }
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.service-matrix {
+  width: auto;
+}
+
+.service-matrix tbody th {
+  text-align: left;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.service-matrix .effect-row th,
+.service-matrix .effect-row td {
+  color: var(--muted);
+}
+
+.service-matrix .preset-name {
+  width: 140px;
+}

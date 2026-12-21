@@ -55,6 +55,7 @@ pub fn run() {
             commands::get_competitors,
             commands::get_slot_overview,
             commands::get_hub_overview,
+            commands::get_service_overview,
             commands::list_airports,
             commands::get_aircraft_catalog,
             commands::get_overview,

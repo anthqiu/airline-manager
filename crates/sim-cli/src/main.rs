@@ -325,7 +325,7 @@ fn economics(detail: Option<&str>) -> Result<(), String> {
         FleetEntry, Holding, TYPICAL_YIELD_SHARE, fleet_month, margin, round_trips_per_week, scenario_fleet,
         typical_stage_km,
     };
-    use sim_core::world::ServicePreset;
+    use sim_core::ids::ServicePresetId;
     let data = GameData::load(&embedded::BASE_DATA).map_err(|e| e.to_string())?;
     let rules = &data.rules;
     let pct = |m: f64| format!("{:>6.1}%", m * 100.0);
@@ -342,7 +342,7 @@ fn economics(detail: Option<&str>) -> Result<(), String> {
             age_months: if t.in_production { 0 } else { t.used_min_age_years * 12 },
             holding: Holding::Leased,
             stage_km: typical_stage_km(t),
-            preset: ServicePreset::Standard,
+            preset: ServicePresetId::STANDARD,
         };
         for lf in [0.7, 1.0] {
             let l = fleet_month(&[entry], lf, TYPICAL_YIELD_SHARE, rules);
@@ -382,7 +382,7 @@ fn economics(detail: Option<&str>) -> Result<(), String> {
             age_months,
             holding,
             stage_km,
-            preset: ServicePreset::Standard,
+            preset: ServicePresetId::STANDARD,
         };
         let row = |holding, lf| {
             let mut ledger = fleet_month(&[entry(holding)], lf, TYPICAL_YIELD_SHARE, rules);
