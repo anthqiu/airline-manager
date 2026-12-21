@@ -62,7 +62,7 @@
   "commands": {
     "open_route": "开通 {{route}}，机型 {{types}}",
     "close_route": "关闭 {{route}}",
-    "set_protection": "{{route}}：保留 {{rate}} 座位",
+    "set_protection": "{{route}}：折扣舱位固定为 {{rate}}",
     "set_overbooking": "{{route}}：超售 {{rate}}",
     "lease_aircraft": "租赁新 {{type}}，租期 {{turns}} 个月",
     "return_aircraft": "退租飞机 #{{aircraft}}",
@@ -94,6 +94,11 @@
     "delete_service_preset": "删除服务预设 {{preset}}",
     "reset_service_preset": "恢复服务预设 {{preset}} 的默认设置",
     "hire_vp": "聘请{{role}} VP（{{skill}} 级，{{plan}}）",
-    "fire_vp": "解聘{{role}} VP"
+    "fire_vp": "解聘{{role}} VP",
+    "set_discount_mode": {
+      "auto": "{{route}}：折扣舱位改为自动",
+      "manual": "{{route}}：折扣舱位固定",
+      "seasonal": "{{route}}：折扣舱位 淡季 {{low}} / 平季 {{mid}} / 旺季 {{peak}}"
+    }
   }
 }

@@ -34,6 +34,7 @@ use crate::importance::AirportTier;
 use crate::maintenance::{CheckKind, due_check, next_check, start_check};
 use crate::outlook::{DemandOutlookMonth, demand_outlook};
 use crate::report::{TurnEvent, TurnReport};
+use crate::revenue::{DemandSeason, DiscountMode, TicketSales, discount_share, route_demand_factor, ticket_sales};
 use crate::schedule::{
     Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
     spare_round_trips, weekly_round_trip_capacity,
@@ -967,7 +968,7 @@ pub struct RouteSegment {
 }
 
 /// Everything the route detail screen shows.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct RouteDetail {
@@ -985,8 +986,20 @@ pub struct RouteDetail {
     pub markets: Vec<RouteMarket>,
     /// Segments in round-trip order.
     pub segments: Vec<RouteSegment>,
-    /// Seats protected for the top buckets. Unit: basis points.
+    /// Seats protected for the top buckets in manual discount mode. Unit: basis points.
     pub protection_bp: u16,
+    /// How the route picks its discount seat share.
+    pub discount_mode: DiscountMode,
+    /// The route's demand factor in the coming month (season and economy
+    /// over an average month).
+    pub demand_factor: f64,
+    /// Kind of month the demand factor makes the coming month.
+    pub demand_season: DemandSeason,
+    /// Discount seat share the route will sell in the coming month. Unit: basis points.
+    pub discount_share_bp: u16,
+    /// Tickets sold last month per cabin and bucket (all zero before the
+    /// route has flown).
+    pub ticket_sales: Vec<TicketSales>,
     /// Overbooking rate. Unit: basis points.
     pub overbooking_bp: u16,
     /// Highest allowed overbooking rate. Unit: basis points.
@@ -1087,6 +1100,7 @@ pub fn route_detail(
         })
         .collect();
     let assigned: Vec<AircraftConfig> = r.assignments.iter().map(|a| a.config).collect();
+    let demand_factor = route_demand_factor(world, data, &r.stops);
     Some(RouteDetail {
         row: route_row(r, data, &scheduled, reports.last()),
         min_fare_level_bp: min_bp,
@@ -1097,6 +1111,19 @@ pub fn route_detail(
         markets,
         segments,
         protection_bp: r.protection_bp,
+        discount_mode: r.discount_mode,
+        demand_factor,
+        demand_season: DemandSeason::of(demand_factor, &data.rules.booking),
+        discount_share_bp: (discount_share(r.discount_mode, r.protection_bp, demand_factor, &data.rules.booking)
+            * 10000.0)
+            .round() as u16,
+        ticket_sales: ticket_sales(
+            reports
+                .last()
+                .into_iter()
+                .flat_map(|report| report.routes.iter().filter(|x| x.route == route))
+                .flat_map(|x| x.markets.iter()),
+        ),
         overbooking_bp: r.overbooking_bp,
         max_overbooking_bp: data.rules.booking.max_overbooking_bp,
         config_options: config_options(world, data, airline, &r.stops, &r.leg_km, &assigned),
@@ -1649,6 +1676,9 @@ pub struct ReportRoute {
 pub struct MonthlyReport {
     /// The month.
     pub date: GameDate,
+    /// Tickets sold per cabin and bucket over all the airline's routes
+    /// (direct passengers).
+    pub ticket_sales: Vec<TicketSales>,
     /// Revenue and cost categories.
     pub ledger: Ledger,
     /// Revenue, costs, profit and operating cash flow.
@@ -1756,6 +1786,13 @@ pub fn monthly_report(
         .collect();
     Some(MonthlyReport {
         date: report.date,
+        ticket_sales: ticket_sales(
+            report
+                .routes
+                .iter()
+                .filter(|r| r.airline == airline)
+                .flat_map(|r| r.markets.iter()),
+        ),
         ledger: a.ledger,
         totals: LedgerTotals::from(&a.ledger),
         cash_cents: a.cash_cents,

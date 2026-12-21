@@ -79,7 +79,19 @@ describe('describeCommand', () => {
         LABELS,
         'en',
       ),
-    ).toBe('AMS–LHR: protect 25% of seats');
+    ).toBe('AMS–LHR: discount seats fixed at 75%');
+    expect(
+      describeCommand(
+        {
+          type: 'set_discount_mode',
+          route: 0,
+          mode: { kind: 'seasonal', low_bp: 9000, mid_bp: 7000, peak_bp: 4000 },
+        },
+        i18n.t,
+        LABELS,
+        'en',
+      ),
+    ).toBe('AMS–LHR: discount seats low 90% / mid 70% / peak 40%');
   });
 
   it('has a message for every command in Chinese too', async () => {

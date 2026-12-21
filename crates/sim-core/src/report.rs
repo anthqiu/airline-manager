@@ -175,6 +175,14 @@ pub struct RouteReport {
     /// once per segment flown), not in `markets`.
     #[serde(default)]
     pub connecting_passengers: u32,
+    /// The route's demand factor this month: demand over an average month at
+    /// a neutral economy. Absent (0) in reports written before M4.
+    #[serde(default)]
+    pub demand_factor: f64,
+    /// Discount seat share the route sold this month. Unit: basis points.
+    /// Absent (0) in reports written before M4.
+    #[serde(default)]
+    pub discount_share_bp: u16,
 }
 
 impl RouteReport {
@@ -251,6 +259,14 @@ pub struct MarketReport {
     pub economy: MonthSettlement,
     /// Passengers flown in first, business and premium economy.
     pub premium_boarded: [u32; 3],
+    /// The same per bucket (discount, full); first class sells only the full
+    /// bucket. Absent (zero) in reports written before M4.
+    #[serde(default)]
+    pub premium_sold: [[u32; 2]; 3],
+    /// Ticket revenue of the same buckets. Absent (zero) in reports written
+    /// before M4. Unit: cents.
+    #[serde(default)]
+    pub premium_bucket_revenue_cents: [[i64; 2]; 3],
     /// Ticket revenue of first, business and premium economy. Unit: cents.
     pub premium_revenue_cents: i64,
 }

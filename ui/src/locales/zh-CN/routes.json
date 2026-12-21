@@ -22,8 +22,6 @@
   "routeDemand": "本航线需求 / 市场",
   "deniedBoardings": "拒载人数",
   "settings": "设置",
-  "protection": "保留座位",
-  "protectionHint": "为临近起飞、出价更高的旅客保留的座位。",
   "overbooking": "超售",
   "overbookingHint": "为抵消未登机旅客而多卖的票。过多会导致拒载和赔偿。",
   "apply": "应用",
@@ -75,5 +73,27 @@
     "noneFree": "航程足够的机队都已排满：请租赁或购买更多飞机，或从其他航线调出一些。"
   },
   "onTime": "准点率",
-  "onTimeValue_other": "{{rate}}，取消 {{count}} 班"
+  "onTimeValue_other": "{{rate}}，取消 {{count}} 班",
+  "ticketSales": "上月售票",
+  "discount": {
+    "title": "折扣舱位",
+    "mode": {
+      "auto": "自动（跟随季节和经济）",
+      "manual": "固定比例",
+      "seasonal": "按季节（淡季/平季/旺季）"
+    },
+    "share": "折扣舱位比例",
+    "season": {
+      "low": "淡季",
+      "mid": "平季",
+      "peak": "旺季"
+    },
+    "now": "下月：需求系数 {{factor}}（{{season}}）",
+    "nowShare": "，折扣舱位 {{share}}。",
+    "hint": {
+      "auto": "需求弱时多放折扣座位，旺季和经济繁荣时少放。",
+      "manual": "低价档最多可卖的座位比例：经济舱特价和折扣档，以及商务舱、超经的折扣票。其余座位留给临近起飞的高价票。",
+      "seasonal": "分别设置淡季、平季、旺季的比例；月份类型按需求系数判断。"
+    }
+  }
 }

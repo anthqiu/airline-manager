@@ -137,6 +137,7 @@ pub fn conflicts_with_player(vp_command: &Command, player_commands: &[Command]) 
         | C::SetRouteFleet { route, .. }
         | C::SetFareLevels { route, .. }
         | C::SetProtection { route, .. }
+        | C::SetDiscountMode { route, .. }
         | C::SetOverbooking { route, .. }
         | C::SetRouteService { route, .. } => Some(*route),
         _ => None,

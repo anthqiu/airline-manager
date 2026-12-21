@@ -48,6 +48,16 @@ economy: MonthSettlement,
  */
 premiumBoarded: [number, number, number], 
 /**
+ * The same per bucket (discount, full); first class sells only the full
+ * bucket. Absent (zero) in reports written before M4.
+ */
+premiumSold: [[number, number], [number, number], [number, number]], 
+/**
+ * Ticket revenue of the same buckets. Absent (zero) in reports written
+ * before M4. Unit: cents.
+ */
+premiumBucketRevenueCents: [[number, number], [number, number], [number, number]], 
+/**
  * Ticket revenue of first, business and premium economy. Unit: cents.
  */
 premiumRevenueCents: number, };

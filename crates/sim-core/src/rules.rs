@@ -267,6 +267,12 @@ pub struct BookingRules {
     pub default_overbooking_bp: u16,
     pub max_overbooking_bp: u16,
     pub denied_boarding_compensation_cents: i64,
+    pub premium_ladder: [f64; 2],
+    pub auto_discount_base: f64,
+    pub auto_discount_sensitivity: f64,
+    pub auto_discount_range: [f64; 2],
+    pub low_season_below: f64,
+    pub peak_season_above: f64,
 }
 
 /// Operations and scheduling rules (`[ops]`).
@@ -656,6 +662,21 @@ impl Rules {
             b.default_overbooking_bp <= b.max_overbooking_bp && b.default_protection_bp <= 10000,
             "booking.default_*_bp",
             "defaults must be within their maxima",
+        )?;
+        let [low, high] = b.auto_discount_range;
+        check(
+            b.premium_ladder[0] > 0.0
+                && b.premium_ladder[0] < b.premium_ladder[1]
+                && (0.0..=1.0).contains(&low)
+                && low <= b.auto_discount_base
+                && b.auto_discount_base <= high
+                && high <= 1.0
+                && (0.0..=5.0).contains(&b.auto_discount_sensitivity)
+                && b.low_season_below <= 1.0
+                && b.peak_season_above >= 1.0,
+            "booking",
+            "premium_ladder strictly increasing and > 0; 0 <= auto range low <= auto_discount_base <= high <= 1; \
+             auto_discount_sensitivity within 0..=5; low_season_below <= 1 <= peak_season_above",
         )?;
         check(
             self.service_score.brand_window_months >= 1,

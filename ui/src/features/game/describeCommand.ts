@@ -66,7 +66,17 @@ export function describeCommand(
     case 'set_protection':
       return t('game:commands.set_protection', {
         route: labels.route(command.route),
-        rate: formatPercentBp(command.protection_bp, locale, 0),
+        rate: formatPercentBp(10000 - command.protection_bp, locale, 0),
+      });
+    case 'set_discount_mode':
+      return t(`game:commands.set_discount_mode.${command.mode.kind}`, {
+        route: labels.route(command.route),
+        low:
+          command.mode.kind === 'seasonal' ? formatPercentBp(command.mode.low_bp, locale, 0) : '',
+        mid:
+          command.mode.kind === 'seasonal' ? formatPercentBp(command.mode.mid_bp, locale, 0) : '',
+        peak:
+          command.mode.kind === 'seasonal' ? formatPercentBp(command.mode.peak_bp, locale, 0) : '',
       });
     case 'set_overbooking':
       return t('game:commands.set_overbooking', {

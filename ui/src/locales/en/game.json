@@ -63,7 +63,7 @@
   "commands": {
     "open_route": "Open {{route}} with {{types}}",
     "close_route": "Close {{route}}",
-    "set_protection": "{{route}}: protect {{rate}} of seats",
+    "set_protection": "{{route}}: discount seats fixed at {{rate}}",
     "set_overbooking": "{{route}}: overbook {{rate}}",
     "lease_aircraft": "Lease a new {{type}} for {{turns}} months",
     "return_aircraft": "Return aircraft #{{aircraft}}",
@@ -95,6 +95,11 @@
     "delete_service_preset": "Delete service preset {{preset}}",
     "reset_service_preset": "Reset service preset {{preset}}",
     "hire_vp": "Hire {{role}} VP (skill {{skill}}, {{plan}})",
-    "fire_vp": "Let the {{role}} VP go"
+    "fire_vp": "Let the {{role}} VP go",
+    "set_discount_mode": {
+      "auto": "{{route}}: discount seats automatic",
+      "manual": "{{route}}: discount seats fixed",
+      "seasonal": "{{route}}: discount seats low {{low}} / mid {{mid}} / peak {{peak}}"
+    }
   }
 }

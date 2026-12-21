@@ -6,6 +6,7 @@ import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { CabinLayout } from "./CabinLayout";
 import type { CheckKind } from "./CheckKind";
+import type { DiscountMode } from "./DiscountMode";
 import type { Retrofits } from "./Retrofits";
 import type { RotationLeg } from "./RotationLeg";
 import type { RouteAssignment } from "./RouteAssignment";
@@ -72,7 +73,15 @@ route: RouteId,
 /**
  * Protected share. Unit: basis points, 0..=10000.
  */
-protection_bp: number, } | { "type": "set_overbooking", 
+protection_bp: number, } | { "type": "set_discount_mode", 
+/**
+ * The route.
+ */
+route: RouteId, 
+/**
+ * The new mode; seasonal shares within 0..=10000.
+ */
+mode: DiscountMode, } | { "type": "set_overbooking", 
 /**
  * The route.
  */

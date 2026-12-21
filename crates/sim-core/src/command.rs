@@ -21,6 +21,7 @@ use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId, ServicePresetId};
 use crate::maintenance::{CheckKind, initial_check_turns};
+use crate::revenue::DiscountMode;
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::service::{LevelsError, ServicePresetDef};
 use crate::slots;
@@ -73,12 +74,21 @@ pub enum Command {
         /// keep their level for when seats are added.
         fare_levels_bp: [u16; 4],
     },
-    /// Changes the seats protected for the top fare buckets.
+    /// Changes the seats protected for the top fare buckets and switches
+    /// the route to the manual discount mode (the discount seat share is
+    /// 10000 minus the protected share).
     SetProtection {
         /// The route.
         route: RouteId,
         /// Protected share. Unit: basis points, 0..=10000.
         protection_bp: u16,
+    },
+    /// Changes how a route picks its discount seat share each month.
+    SetDiscountMode {
+        /// The route.
+        route: RouteId,
+        /// The new mode; seasonal shares within 0..=10000.
+        mode: DiscountMode,
     },
     /// Changes a route's overbooking rate.
     SetOverbooking {
@@ -669,6 +679,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetRouteFleet { route, .. }
         | Command::SetFareLevels { route, .. }
         | Command::SetProtection { route, .. }
+        | Command::SetDiscountMode { route, .. }
         | Command::SetOverbooking { route, .. }
         | Command::SetRouteService { route, .. } => world.route(*route).map(|r| r.airline),
         Command::ReturnAircraft { aircraft }
@@ -1047,6 +1058,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 assignments: assignments.clone(),
                 fare_levels_bp,
                 protection_bp: rules.booking.default_protection_bp,
+                discount_mode: DiscountMode::Auto,
                 service_preset: service_preset
                     .unwrap_or_else(|| world.airlines[airline.index()].service_defaults.preset(class)),
                 overbooking_bp: rules.booking.default_overbooking_bp,
@@ -1081,7 +1093,24 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                     max_bp: 10000,
                 });
             }
-            open_route_mut(world, *route)?.protection_bp = *protection_bp;
+            let r = open_route_mut(world, *route)?;
+            r.protection_bp = *protection_bp;
+            r.discount_mode = DiscountMode::Manual;
+        }
+        Command::SetDiscountMode { route, mode } => {
+            if let DiscountMode::Seasonal {
+                low_bp,
+                mid_bp,
+                peak_bp,
+            } = mode
+                && [low_bp, mid_bp, peak_bp].iter().any(|&&v| v > 10000)
+            {
+                return Err(CommandError::RateOutOfRange {
+                    field: RateField::Protection,
+                    max_bp: 10000,
+                });
+            }
+            open_route_mut(world, *route)?.discount_mode = *mode;
         }
         Command::SetOverbooking { route, overbooking_bp } => {
             let max_bp = rules.booking.max_overbooking_bp;

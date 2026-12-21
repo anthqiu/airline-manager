@@ -46,6 +46,7 @@ pub mod operations;
 pub mod outlook;
 pub mod query;
 pub mod report;
+pub mod revenue;
 pub mod rng;
 pub mod rules;
 pub mod scenario;
