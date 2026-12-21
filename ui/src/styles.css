@@ -1015,6 +1015,15 @@ html.has-window-material .screen-nav {
   background: rgba(13, 25, 38, 0.6);
 }
 
+/*
+ * The page area stays opaque. Mica through the transparent WebView2 showed as a
+ * flat grey (#414953) panel behind Routes, Fleet and the other table pages, and
+ * after a resize it only covered the window's original size.
+ */
+html.has-window-material .screen {
+  background: #0b1622;
+}
+
 html.has-window-material .start-screen {
   background: radial-gradient(circle at 30% 20%, rgba(19, 48, 77, 0.6), transparent 60%);
 }
