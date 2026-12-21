@@ -29,6 +29,18 @@ export type GameScreen =
  */
 export type MapMode = 'info' | 'plan';
 
+/** The map camera, kept so the map returns to it after another screen. */
+export type MapView = {
+  /** Longitude and latitude of the centre, in degrees. */
+  center: [number, number];
+  /** Zoom level. */
+  zoom: number;
+  /** Rotation from north, in degrees. */
+  bearing: number;
+  /** Tilt, in degrees. */
+  pitch: number;
+};
+
 /**
  * How fares are shown where both work: `level` as a percentage of the
  * suggested fare, `fare` as money.
@@ -55,6 +67,10 @@ export type UiState = {
   isShowingRivals: boolean;
   /** What a click on the map does. */
   mapMode: MapMode;
+  /** The map camera as last left, or `null` before the map was moved. */
+  mapView: MapView | null;
+  /** Remembers the map camera. */
+  setMapView: (view: MapView) => void;
   /** How fares are shown in the route popup. */
   fareView: FareView;
   /** Switches how fares are shown. */
@@ -101,6 +117,8 @@ export const useUiStore = create<UiState>()((set) => ({
   notice: null,
   isShowingRivals: false,
   mapMode: 'info',
+  mapView: null,
+  setMapView: (mapView) => set({ mapView }),
   fareView: 'level',
   setFareView: (fareView) => set({ fareView }),
   setMapMode: (mapMode) =>
@@ -112,7 +130,14 @@ export const useUiStore = create<UiState>()((set) => ({
   showNotice: (notice) => set({ notice }),
   dismissNotice: () => set({ notice: null }),
   enterGame: (screen = 'map') =>
-    set({ isInGame: true, screen, selectedRoute: null, pickedAirports: [], reportIndex: null }),
+    set({
+      isInGame: true,
+      screen,
+      selectedRoute: null,
+      pickedAirports: [],
+      reportIndex: null,
+      mapView: null,
+    }),
   leaveGame: () => set({ isInGame: false }),
   setScreen: (screen) => set({ screen }),
   openRoute: (route) => set({ screen: 'routes', selectedRoute: route }),
