@@ -48,6 +48,10 @@ entity_id!(
     AirlineId
 );
 entity_id!(
+    /// Identifies an economic region (`[[economy.regions]]` in `rules.toml`).
+    RegionId
+);
+entity_id!(
     /// Identifies a directional city-pair [`Market`](crate::demand::Market).
     MarketId
 );

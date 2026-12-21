@@ -23,7 +23,7 @@ use crate::command::{
     modification_price_cents, premium_fares_cents, purchase_deposit_cents, route_geometry, sale_proceeds_cents,
     suggested_fare_cents, used_age_range,
 };
-use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
+use crate::demand::{SegmentDemand, current_conditions, monthly_demand};
 use crate::estimate::RouteOutlook;
 use crate::finance::Ledger;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
@@ -32,6 +32,7 @@ use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId, ServicePresetId};
 use crate::importance::AirportTier;
 use crate::maintenance::{CheckKind, due_check, next_check, start_check};
+use crate::outlook::{DemandOutlookMonth, demand_outlook};
 use crate::report::{TurnEvent, TurnReport};
 use crate::schedule::{
     Direction, MINUTES_PER_WEEK, RotationLeg, RotationMode, leg_round_trip_blocks, plan_airline, segment_block_minutes,
@@ -994,6 +995,9 @@ pub struct RouteDetail {
     pub config_options: Vec<ConfigOption>,
     /// Results of every month the route flew, oldest first.
     pub history: Vec<RouteMonth>,
+    /// Expected market demand over the coming months (season, growth and
+    /// economy forecast).
+    pub demand_outlook: Vec<DemandOutlookMonth>,
     /// Whether market carriers list other airlines: only with the market
     /// intelligence VP (`[vp] intel_role`), otherwise only this airline.
     pub has_intel: bool,
@@ -1097,6 +1101,7 @@ pub fn route_detail(
         max_overbooking_bp: data.rules.booking.max_overbooking_bp,
         config_options: config_options(world, data, airline, &r.stops, &r.leg_km, &assigned),
         history: reports.iter().filter_map(|report| route_month(report, route)).collect(),
+        demand_outlook: demand_outlook(world, data, &r.stops),
         has_intel: intel,
     })
 }
@@ -1523,6 +1528,9 @@ pub struct MarketInfo {
     /// Configurations the airline can fly the route with now: aircraft
     /// available this month and range for every leg. Others are left out.
     pub configs: Vec<ConfigOption>,
+    /// Expected demand of all markets over the coming months (season,
+    /// growth and economy forecast).
+    pub demand_outlook: Vec<DemandOutlookMonth>,
 }
 
 /// Describes a route through `stops` for the route planner.
@@ -1542,13 +1550,7 @@ pub fn market_info(world: &World, data: &GameData, airline: AirlineId, stops: &[
         .map(|w| great_circle_km(data.airport(w[0]).position, data.airport(w[1]).position).round() as u32)
         .collect();
     let cities: Vec<Option<CityId>> = stops.iter().map(|s| data.airport_city[s.index()]).collect();
-    let conditions = DemandConditions {
-        month_index: world.date.month_index(),
-        business_index: world.economy.business_index,
-        growth: growth_factor(world.date.year, world.settings.demand_growth_per_year),
-        curves: &data.season_curves,
-        business_curve: data.business_curve,
-    };
+    let conditions = current_conditions(world, data);
     let reference = SegmentDemand {
         business: 1.0,
         leisure: 1.0,
@@ -1623,6 +1625,7 @@ pub fn market_info(world: &World, data: &GameData, airline: AirlineId, stops: &[
         existing_route,
         route_class,
         default_service_preset,
+        demand_outlook: demand_outlook(world, data, stops),
     })
 }
 

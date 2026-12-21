@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sim_core::cabin::{AircraftConfig, total_seats};
 use sim_core::command::config_range_km;
-use sim_core::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
+use sim_core::demand::{SegmentDemand, current_conditions, monthly_demand};
 use sim_core::economics::round_trips_per_week;
 use sim_core::game_data::GameData;
 use sim_core::geo::great_circle_km;
@@ -40,13 +40,7 @@ pub struct Destination {
 /// # Determinism
 /// Uses `libm` through [`monthly_demand`]; no RNG.
 pub fn pair_demand(world: &World, data: &GameData, a: CityId, b: CityId) -> f64 {
-    let conditions = DemandConditions {
-        month_index: world.date.month_index(),
-        business_index: world.economy.business_index,
-        growth: growth_factor(world.date.year, world.settings.demand_growth_per_year),
-        curves: &data.season_curves,
-        business_curve: data.business_curve,
-    };
+    let conditions = current_conditions(world, data);
     let reference = SegmentDemand {
         business: 1.0,
         leisure: 1.0,

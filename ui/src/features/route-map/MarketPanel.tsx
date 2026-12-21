@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { AirportId } from '../../bindings/AirportId';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import { DemandOutlookChart } from '../../components/DemandOutlookChart';
 import { useMarket } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { commandErrorMessage, errorMessage } from '../../services/errorMessage';
@@ -100,6 +101,12 @@ export function MarketPanel({ overview, stops, onClose }: MarketPanelProps) {
         </div>
       )}
       <p className="hint">{t('market.demandHint')}</p>
+      {m.demandOutlook.length > 0 && (
+        <>
+          <h3>{t('common:demandOutlook.title')}</h3>
+          <DemandOutlookChart outlook={m.demandOutlook} />
+        </>
+      )}
       {m.existingRoute !== null ? (
         <button type="button" className="primary" onClick={() => openRoute(m.existingRoute)}>
           {t('market.showRoute')}

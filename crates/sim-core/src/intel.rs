@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::calendar::GameDate;
-use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand};
+use crate::demand::{SegmentDemand, current_conditions, monthly_demand};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AirlineId, AirportId, CityId, RouteId};
@@ -57,6 +57,14 @@ pub struct CityStats {
     pub business_index: f64,
     /// Tourism index (1.0 = world reference).
     pub tourism_index: f64,
+    /// Key of the season curve its leisure demand follows, e.g. `north_warm`.
+    pub season_curve: String,
+    /// That curve's demand multiplier for each month, January first.
+    pub leisure_season: Vec<f64>,
+    /// The business season curve, the same for every city.
+    pub business_season: Vec<f64>,
+    /// Business-cycle index of the city's economic region (1.0 = neutral).
+    pub region_economy_index: f64,
     /// IATA codes of every airport serving the city.
     pub airport_codes: Vec<String>,
 }
@@ -261,6 +269,10 @@ pub fn airport_detail(
                 income_index: c.income_index,
                 business_index: c.business_index,
                 tourism_index: c.tourism_index,
+                season_curve: data.season_curves[c.season_curve].name.clone(),
+                leisure_season: data.season_curves[c.season_curve].factors.to_vec(),
+                business_season: data.season_curves[data.business_curve].factors.to_vec(),
+                region_economy_index: world.economy.region_index(data.city_region[c.id.index()]),
                 airport_codes: c.airports.iter().map(|&x| data.airport(x).iata_code.clone()).collect(),
             }
         }),
@@ -280,13 +292,7 @@ pub fn airport_detail(
 
 /// Total expected demand of a city this month and its biggest markets.
 fn city_markets(world: &World, data: &GameData, city: CityId) -> (u32, Vec<CityMarket>) {
-    let conditions = DemandConditions {
-        month_index: world.date.month_index(),
-        business_index: world.economy.business_index,
-        growth: growth_factor(world.date.year, world.settings.demand_growth_per_year),
-        curves: &data.season_curves,
-        business_curve: data.business_curve,
-    };
+    let conditions = current_conditions(world, data);
     let reference = SegmentDemand {
         business: 1.0,
         leisure: 1.0,

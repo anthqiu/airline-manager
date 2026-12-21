@@ -438,6 +438,28 @@ pub struct EconomyRules {
     pub volatility_none: f64,
     pub volatility_mild: f64,
     pub volatility_severe: f64,
+    pub recession_chance: f64,
+    pub recession_depth: f64,
+    pub boom_chance: f64,
+    pub boom_depth: f64,
+    pub shock_build_months: u32,
+    pub shock_recovery: f64,
+    pub region_reversion: f64,
+    pub region_sigma: f64,
+    pub forecast_months: u32,
+    pub forecast_band_z: f64,
+    pub phase_neutral_band: f64,
+    pub regions: Vec<RegionRules>,
+}
+
+/// One economic region (`[[economy.regions]]`); cities name it in `cities.csv`.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RegionRules {
+    pub key: String,
+    pub world_beta: f64,
+    pub growth_offset_per_year: f64,
 }
 
 /// Map display settings (`[map]`).
@@ -835,6 +857,42 @@ impl Rules {
             (-1.0..=1.0).contains(&e.fuel_business_correlation),
             "economy.fuel_business_correlation",
             "must be within -1..=1",
+        )?;
+        check(
+            [e.recession_chance, e.boom_chance]
+                .iter()
+                .all(|c| (0.0..=0.2).contains(c))
+                && e.recession_chance + e.boom_chance <= 0.2
+                && [e.recession_depth, e.boom_depth]
+                    .iter()
+                    .all(|d| (0.0..=0.5).contains(d))
+                && (1..=36).contains(&e.shock_build_months)
+                && (0.0..=1.0).contains(&e.shock_recovery),
+            "economy",
+            "shock chances within 0..=0.2 (sum <= 0.2), depths within 0..=0.5, \
+             shock_build_months within 1..=36, shock_recovery within 0..=1",
+        )?;
+        check(
+            (0.0..=1.0).contains(&e.region_reversion)
+                && (0.0..=0.2).contains(&e.region_sigma)
+                && (1..=60).contains(&e.forecast_months)
+                && (0.0..=3.0).contains(&e.forecast_band_z)
+                && (0.0..=0.2).contains(&e.phase_neutral_band),
+            "economy",
+            "region_reversion within 0..=1, region_sigma within 0..=0.2, \
+             forecast_months within 1..=60, forecast_band_z within 0..=3",
+        )?;
+        check(
+            !e.regions.is_empty()
+                && e.regions.len() <= 64
+                && e.regions.iter().enumerate().all(|(i, r)| {
+                    (0.0..=2.0).contains(&r.world_beta)
+                        && (-0.05..=0.05).contains(&r.growth_offset_per_year)
+                        && !e.regions[..i].iter().any(|o| o.key == r.key)
+                }),
+            "economy.regions",
+            "1..=64 regions with unique keys, world_beta within 0..=2, \
+             growth_offset_per_year within -0.05..=0.05",
         )?;
         Ok(())
     }

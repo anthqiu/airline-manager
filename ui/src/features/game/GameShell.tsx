@@ -5,6 +5,7 @@ import { errorMessage } from '../../services/errorMessage';
 import { type GameScreen, useUiStore } from '../../stores/uiStore';
 import { CompetitorsScreen } from '../competitors/CompetitorsScreen';
 import { FinanceScreen } from '../finance/FinanceScreen';
+import { EconomyScreen } from '../economy/EconomyScreen';
 import { FleetScreen } from '../fleet/FleetScreen';
 import { ReportScreen } from '../report/ReportScreen';
 import { MapScreen } from '../route-map/MapScreen';
@@ -29,6 +30,7 @@ const SCREENS: GameScreen[] = [
   'vps',
   'competitors',
   'report',
+  'economy',
   'finance',
 ];
 
@@ -77,6 +79,7 @@ export function GameShell() {
         {screen === 'slots' && <SlotsScreen />}
         {screen === 'competitors' && <CompetitorsScreen />}
         {screen === 'report' && <ReportScreen />}
+        {screen === 'economy' && <EconomyScreen />}
         {screen === 'finance' && <FinanceScreen overview={overview.data} />}
       </main>
       {turnProgress && <TurnProgressOverlay progress={turnProgress} />}

@@ -18,11 +18,15 @@
 
 use serde::Serialize;
 
+use crate::calendar::GameDate;
 use crate::city::City;
+use crate::economy::regional_growth_factor;
+use crate::game_data::GameData;
 use crate::geo::great_circle_km;
-use crate::ids::{CityId, MarketId};
+use crate::ids::{CityId, MarketId, RegionId};
 use crate::rules::Rules;
 use crate::seasonality::SeasonCurve;
+use crate::world::World;
 
 /// A directional city pair with air travel demand.
 #[derive(Debug, Clone, PartialEq)]
@@ -154,18 +158,55 @@ pub fn air_share(distance_km: f64, midpoint_km: f64, width_km: f64) -> f64 {
 }
 
 /// The month-specific conditions [`monthly_demand`] needs.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct DemandConditions<'a> {
     /// Zero-based month of the year.
     pub month_index: usize,
-    /// Business-cycle index of the internal economy (1.0 = neutral).
+    /// World business-cycle index (1.0 = neutral); used for cities whose
+    /// region has no entry in `regions`.
     pub business_index: f64,
-    /// Growth multiplier since the start of the game (1.0 in year 1).
+    /// World growth multiplier since the start of the game (1.0 in year 1).
     pub growth: f64,
     /// All season curves, indexed like [`City::season_curve`].
     pub curves: &'a [SeasonCurve],
     /// Index of the curve business demand follows.
     pub business_curve: usize,
+    /// Region of each city, indexed by [`CityId`]; may be empty.
+    pub city_region: &'a [RegionId],
+    /// Economy and growth of each region, indexed by [`RegionId`]; may be empty.
+    pub regions: Vec<RegionalTerms>,
+}
+
+/// The economy and growth terms of one region in one month.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RegionalTerms {
+    /// Business-cycle index of the region (1.0 = neutral).
+    pub economy_index: f64,
+    /// Long-run growth of the region relative to the world rate (1.0 in year 1).
+    pub growth: f64,
+}
+
+impl DemandConditions<'_> {
+    /// Economy index and growth multiplier that apply to a city.
+    fn city_terms(&self, city: &City) -> (f64, f64) {
+        self.city_region
+            .get(city.id.index())
+            .and_then(|r| self.regions.get(r.index()))
+            .map_or((self.business_index, self.growth), |t| {
+                (t.economy_index, self.growth * t.growth)
+            })
+    }
+
+    /// Economy index and growth multiplier of a market: the geometric mean of
+    /// its two cities' terms.
+    ///
+    /// # Determinism
+    /// Uses `libm::sqrt`.
+    pub fn market_terms(&self, origin: &City, destination: &City) -> (f64, f64) {
+        let (economy_a, growth_a) = self.city_terms(origin);
+        let (economy_b, growth_b) = self.city_terms(destination);
+        (libm::sqrt(economy_a * economy_b), libm::sqrt(growth_a * growth_b))
+    }
 }
 
 /// Computes one market's demand for one month.
@@ -203,7 +244,8 @@ pub fn monthly_demand(
     } else {
         1.0
     };
-    let economy = |sensitivity: f64| (1.0 + sensitivity * (conditions.business_index - 1.0)).max(0.0);
+    let (economy_index, growth) = conditions.market_terms(origin, destination);
+    let economy = |sensitivity: f64| (1.0 + sensitivity * (economy_index - 1.0)).max(0.0);
     let price = |ratio: f64, elasticity: f64| {
         if ratio > 0.0 {
             libm::pow(ratio, elasticity * short_haul)
@@ -215,12 +257,12 @@ pub fn monthly_demand(
         business: market.base_business
             * business_season
             * economy(d.business.economy_sensitivity)
-            * conditions.growth
+            * growth
             * price(fare_ratio.business, d.business.elasticity),
         leisure: market.base_leisure
             * leisure_season
             * economy(d.leisure.economy_sensitivity)
-            * conditions.growth
+            * growth
             * price(fare_ratio.leisure, d.leisure.elasticity),
     }
 }
@@ -233,6 +275,56 @@ pub fn ramp_up_factor(months_operated: u32, rules: &Rules) -> f64 {
         .get(months_operated as usize)
         .copied()
         .unwrap_or(1.0)
+}
+
+/// Builds the demand conditions of a month.
+///
+/// # Arguments
+/// * `data` - Base game data (season curves, regions, city regions).
+/// * `date` - The month; gives the season and the growth year.
+/// * `growth_per_year` - The world's demand growth setting.
+/// * `world_index` - World business-cycle index.
+/// * `region_index` - Business-cycle index of each region.
+///
+/// # Determinism
+/// Uses `libm::pow`; no RNG.
+pub fn month_conditions(
+    data: &GameData,
+    date: GameDate,
+    growth_per_year: f64,
+    world_index: f64,
+    region_index: impl Fn(RegionId) -> f64,
+) -> DemandConditions<'_> {
+    DemandConditions {
+        month_index: date.month_index(),
+        business_index: world_index,
+        growth: growth_factor(date.year, growth_per_year),
+        curves: &data.season_curves,
+        business_curve: data.business_curve,
+        city_region: &data.city_region,
+        regions: data
+            .rules
+            .economy
+            .regions
+            .iter()
+            .enumerate()
+            .map(|(i, rule)| RegionalTerms {
+                economy_index: region_index(RegionId(i as u32)),
+                growth: regional_growth_factor(date.year, rule),
+            })
+            .collect(),
+    }
+}
+
+/// The demand conditions of the world's current month with its current economy.
+pub fn current_conditions<'a>(world: &World, data: &'a GameData) -> DemandConditions<'a> {
+    month_conditions(
+        data,
+        world.date,
+        world.settings.demand_growth_per_year,
+        world.economy.business_index,
+        |r| world.economy.region_index(r),
+    )
 }
 
 /// Demand growth multiplier for an in-game year (1.0 in year 1).
@@ -282,6 +374,8 @@ mod tests {
             growth: 1.0,
             curves,
             business_curve: 0,
+            city_region: &[],
+            regions: Vec::new(),
         }
     }
 

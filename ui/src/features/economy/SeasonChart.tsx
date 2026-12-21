@@ -1,0 +1,40 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { EChart } from '../../components/EChart';
+import { timeSeriesOption } from '../../components/chartOptions';
+
+/** One curve of a {@link SeasonChart}. */
+export type SeasonChartCurve = {
+  /** Legend name, already translated. */
+  name: string;
+  /** Demand multiplier of each month, January first. */
+  factors: number[];
+};
+
+/** Props of {@link SeasonChart}. */
+export type SeasonChartProps = {
+  /** The curves to draw. */
+  curves: SeasonChartCurve[];
+  /** Accessible description of the chart. */
+  label: string;
+  /** Height in CSS pixels. */
+  height?: number;
+};
+
+/**
+ * Draws season curves: the demand multiplier of each calendar month
+ * (1.00 = an average month).
+ */
+export function SeasonChart({ curves, label, height = 200 }: SeasonChartProps) {
+  const { t } = useTranslation('economy');
+  const option = useMemo(() => {
+    const base = timeSeriesOption(
+      Array.from({ length: 12 }, (_, i) => t('monthShort', { month: i + 1 })),
+      curves.map((c) => ({ name: c.name, values: c.factors })),
+      (value) => value.toFixed(2),
+    );
+    // Factors sit around 1.0; an axis from zero would flatten the curves.
+    return { ...base, yAxis: { ...(base.yAxis as object), scale: true } };
+  }, [curves, t]);
+  return <EChart option={option} label={label} height={height} />;
+}

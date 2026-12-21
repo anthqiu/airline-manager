@@ -21,6 +21,7 @@ export type GameScreen =
   | 'vps'
   | 'competitors'
   | 'report'
+  | 'economy'
   | 'finance';
 
 /**

@@ -49,7 +49,7 @@ use crate::cabin::{AircraftConfig, CabinClass, config_quality, fuel_burn_factor,
 use crate::calendar::{GameDate, departures_in_month};
 use crate::command::{Applied, Charge, Command, acting_airline, apply, market_base_fare_cents, premium_fares_cents};
 use crate::connections::{Link, WeeklyLeg, find_links};
-use crate::demand::{DemandConditions, SegmentDemand, growth_factor, monthly_demand, ramp_up_factor};
+use crate::demand::{SegmentDemand, current_conditions, monthly_demand, ramp_up_factor};
 use crate::finance::{
     Ledger, LegActivity, leg_ledger, monthly_depreciation_cents, monthly_interest_cents, residual_value_cents,
     sales_ledger,
@@ -666,13 +666,7 @@ pub(crate) fn run_month(
                 .push(index);
         }
     }
-    let conditions = DemandConditions {
-        month_index: date.month_index(),
-        business_index: world.economy.business_index,
-        growth: growth_factor(date.year, world.settings.demand_growth_per_year),
-        curves: &data.season_curves,
-        business_curve: data.business_curve,
-    };
+    let conditions = current_conditions(world, data);
     let mut demand_rng = stage_rng(world.seed, date.year, date.month, Stage::Demand);
     let sigma = rules.demand.noise_sigma;
     let mut market_demand: BTreeMap<MarketId, SegmentDemand> = BTreeMap::new();
@@ -1261,6 +1255,7 @@ pub(crate) fn run_month(
         date,
         business_index: world.economy.business_index,
         fuel_index,
+        region_indices: world.economy.regions.iter().map(|r| r.index).collect(),
         airlines,
         routes,
         commands: outcomes,

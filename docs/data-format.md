@@ -42,7 +42,7 @@ assumptions to be tuned there, not by editing this file.
 | `name` | string | | Display name |
 | `manufacturer` | string | | Manufacturer shown in the aircraft market, which can be filtered by it |
 | `iso_country` | string | ISO 3166-1 alpha-2 | Country |
-| `region` | string | | World Bank region key, e.g. `europe_central_asia`; `other` if unknown |
+| `region` | string | | World Bank region key, e.g. `europe_central_asia`; must be a `key` of `[[economy.regions]]` in `rules.toml` (economic region of the city) |
 | `latitude_deg` | float | -90..=90 | City centre latitude |
 | `longitude_deg` | float | -180..=180 | City centre longitude |
 | `population_thousands` | integer | > 0 | Metropolitan population in thousands |

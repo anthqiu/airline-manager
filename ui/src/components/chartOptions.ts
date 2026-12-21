@@ -1,7 +1,16 @@
 import type { EChartsCoreOption } from 'echarts/core';
 
 /** Colours of chart series, in order; readable on the dark background. */
-export const SERIES_COLORS = ['#58a6ff', '#f0883e', '#3fb950', '#d2a8ff', '#f2cc60'] as const;
+export const SERIES_COLORS = [
+  '#58a6ff',
+  '#f0883e',
+  '#3fb950',
+  '#d2a8ff',
+  '#f2cc60',
+  '#39c5cf',
+  '#f778ba',
+  '#b1bac4',
+] as const;
 
 const TEXT_COLOR = '#8ba2b8';
 const POSITIVE_COLOR = '#3fb950';
@@ -65,5 +74,133 @@ export function timeSeriesOption(
         },
       }),
     })),
+  };
+}
+
+/** One index of a {@link forecastOption} chart. */
+export type ForecastSeries = {
+  /** Legend name. */
+  name: string;
+  /** Past values, oldest first. */
+  history: number[];
+  /** Expected values of the months ahead. */
+  expected: number[];
+  /** Lower edge of the uncertainty band, one per month ahead. */
+  low: number[];
+  /** Upper edge of the uncertainty band, one per month ahead. */
+  high: number[];
+};
+
+/**
+ * Builds a chart option for indices with a past and a forecast: a solid line
+ * for the history, a dashed line for the expected path and a shaded band
+ * between the low and high edges.
+ *
+ * @param historyMonths - Labels of the past months.
+ * @param forecastMonths - Labels of the months ahead.
+ * @param series - The indices to draw.
+ * @param formatValue - Formats axis labels and tooltip values.
+ * @param options - `showBands` draws the uncertainty bands (default true);
+ * `baseline` draws a dotted reference line at that value.
+ * @returns An ECharts option with the dark-screen styling.
+ */
+export function forecastOption(
+  historyMonths: string[],
+  forecastMonths: string[],
+  series: ForecastSeries[],
+  formatValue: (value: number) => string,
+  options: { showBands?: boolean; baseline?: number } = {},
+): EChartsCoreOption {
+  const { showBands = true, baseline } = options;
+  const past = historyMonths.length;
+  const ahead = forecastMonths.length;
+  const gap = (n: number) => Array<null>(Math.max(0, n)).fill(null);
+  const color = (i: number) => SERIES_COLORS[i % SERIES_COLORS.length];
+  const drawn = series.flatMap((s, i) => {
+    const last = s.history.length > 0 ? [s.history[s.history.length - 1]] : [];
+    const lines = [
+      {
+        name: s.name,
+        type: 'line',
+        data: [...s.history, ...gap(ahead)],
+        showSymbol: false,
+        lineStyle: { color: color(i) },
+        itemStyle: { color: color(i) },
+        ...(i === 0 &&
+          baseline !== undefined && {
+            markLine: {
+              symbol: 'none',
+              silent: true,
+              label: { show: false },
+              lineStyle: { color: TEXT_COLOR, type: 'dotted' },
+              data: [{ yAxis: baseline }],
+            },
+          }),
+      },
+      {
+        name: s.name,
+        type: 'line',
+        data: [...gap(past - last.length), ...last, ...s.expected],
+        showSymbol: false,
+        lineStyle: { color: color(i), type: 'dashed' },
+        itemStyle: { color: color(i) },
+        tooltip: { show: true },
+      },
+    ];
+    if (!showBands) {
+      return lines;
+    }
+    const stack = `band-${i}`;
+    return [
+      ...lines,
+      {
+        name: s.name,
+        type: 'line',
+        stack,
+        data: [...gap(past), ...s.low],
+        showSymbol: false,
+        lineStyle: { opacity: 0 },
+        tooltip: { show: false },
+        silent: true,
+      },
+      {
+        name: s.name,
+        type: 'line',
+        stack,
+        data: [...gap(past), ...s.high.map((h, k) => h - s.low[k])],
+        showSymbol: false,
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: color(i), opacity: 0.15 },
+        tooltip: { show: false },
+        silent: true,
+      },
+    ];
+  });
+  return {
+    backgroundColor: 'transparent',
+    textStyle: { color: TEXT_COLOR },
+    grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
+    legend: {
+      top: 0,
+      data: series.map((s, i) => ({ name: s.name, itemStyle: { color: color(i) } })),
+      textStyle: { color: TEXT_COLOR },
+    },
+    tooltip: {
+      trigger: 'axis',
+      valueFormatter: (value: unknown) => (typeof value === 'number' ? formatValue(value) : ''),
+    },
+    xAxis: {
+      type: 'category',
+      data: [...historyMonths, ...forecastMonths],
+      axisLine: { lineStyle: { color: GRID_COLOR } },
+      axisLabel: { color: TEXT_COLOR },
+    },
+    yAxis: {
+      type: 'value',
+      scale: true,
+      splitLine: { lineStyle: { color: GRID_COLOR } },
+      axisLabel: { color: TEXT_COLOR, formatter: formatValue },
+    },
+    series: drawn,
   };
 }

@@ -24,6 +24,12 @@ business_index: number,
  */
 fuel_index: number, 
 /**
+ * Business-cycle index of each economic region this month, indexed by
+ * [`RegionId`](crate::ids::RegionId). Absent (empty) in reports
+ * written before regions existed.
+ */
+region_indices: Array<number>, 
+/**
  * One entry per airline, in ID order.
  */
 airlines: Array<AirlineReport>, 

@@ -39,5 +39,11 @@
     "c": "C check",
     "d": "D check"
   },
-  "language": "Language"
+  "language": "Language",
+  "demandOutlook": {
+    "title": "Demand outlook",
+    "total": "Market demand",
+    "business": "Business travellers",
+    "hint": "Passengers per month, both directions, all airlines, at the suggested fare. Shaded: the likely range from the economy forecast."
+  }
 }

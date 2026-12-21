@@ -2,6 +2,7 @@
 import type { AirportId } from "./AirportId";
 import type { CommandError } from "./CommandError";
 import type { ConfigOption } from "./ConfigOption";
+import type { DemandOutlookMonth } from "./DemandOutlookMonth";
 import type { PlanMarket } from "./PlanMarket";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
@@ -67,4 +68,9 @@ defaultServicePreset: ServicePresetId,
  * Configurations the airline can fly the route with now: aircraft
  * available this month and range for every leg. Others are left out.
  */
-configs: Array<ConfigOption>, };
+configs: Array<ConfigOption>, 
+/**
+ * Expected demand of all markets over the coming months (season,
+ * growth and economy forecast).
+ */
+demandOutlook: Array<DemandOutlookMonth>, };

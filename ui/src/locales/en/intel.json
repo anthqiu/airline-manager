@@ -47,7 +47,10 @@
     "sizes": {
       "large": "Large",
       "medium": "Medium"
-    }
+    },
+    "season": "Leisure season",
+    "regionEconomy": "Regional economy",
+    "seasonChart": "Season curves"
   },
   "route": {
     "title": "{{route}} · {{airline}}",
