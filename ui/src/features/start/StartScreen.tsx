@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LanguageSelect } from '../../components/LanguageSelect';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { NewGameForm } from './NewGameForm';
 import { SaveList } from './SaveList';
 
 /**
- * The first screen: start a new game or load a save, plus build diagnostics.
+ * The first screen: start a new game or load a save, plus build diagnostics
+ * and the interface language in the top-right corner.
  */
 export function StartScreen() {
   const { t } = useTranslation('start');
@@ -13,6 +15,7 @@ export function StartScreen() {
 
   return (
     <main className="start-screen">
+      <LanguageSelect className="start-language" />
       <div className="start-card">
         <h1>{t('common:appTitle')}</h1>
         <p className="subtitle">{t('tagline')}</p>

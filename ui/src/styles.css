@@ -402,6 +402,7 @@ button.danger {
 /* ---------- Start screen ---------- */
 
 .start-screen {
+  position: relative;
   height: 100%;
   overflow: auto;
   display: flex;
@@ -660,13 +661,6 @@ button.danger {
   inset: 0;
 }
 
-.map-projection {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  margin: 0;
-}
-
 .airport-labels {
   position: absolute;
   inset: 0;
@@ -691,9 +685,6 @@ button.danger {
 }
 
 .map-legend {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -1304,9 +1295,6 @@ html.has-overlay-title-bar .top-bar {
 }
 
 .map-rivals-toggle {
-  position: absolute;
-  left: 12px;
-  bottom: 52px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1476,4 +1464,104 @@ html.has-overlay-title-bar .top-bar {
   margin: 4px 0;
   padding-left: 18px;
   font-size: 12px;
+}
+
+/* Interface language picker: top bar and the start screen's top-right corner. */
+.language-select {
+  width: auto;
+}
+
+.start-language {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+}
+
+/* Bottom-right corner of the map: the competitor toggle above the legend. */
+.map-corner {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.map-mode {
+  margin: 0 0 10px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.airport-panel h3 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.airport-panel h4,
+.route-info h4 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.indent {
+  padding-left: 12px;
+}
+
+.intel-locked {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.intel-locked .hint {
+  margin: 0;
+}
+
+.route-info {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
+  gap: 12px 24px;
+}
+
+.route-info h3 {
+  margin: 0 0 6px;
+}
+
+.route-info-wide {
+  grid-column: 1 / -1;
+}
+
+.market-block {
+  margin-bottom: 10px;
+}
+
+.competitor-detail {
+  margin-top: 16px;
 }

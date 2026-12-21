@@ -48,7 +48,13 @@ export function VpScreen() {
       <p>{t('costLastMonth', { amount: formatMoney(data.costLastMonthCents, locale) })}</p>
       <div className="vp-list">
         {data.roles.map((row) => (
-          <VpCard key={row.role} row={row} maxSkill={data.maxSkill} player={player} />
+          <VpCard
+            key={row.role}
+            row={row}
+            maxSkill={data.maxSkill}
+            player={player}
+            isIntel={row.role === data.intelRole}
+          />
         ))}
       </div>
     </section>
@@ -63,10 +69,12 @@ type VpCardProps = {
   maxSkill: number;
   /** The player's airline, once known. */
   player: number | undefined;
+  /** Whether this role's VP also unlocks competitor details. */
+  isIntel: boolean;
 };
 
 /** One role: its VP, the hiring controls and last month's actions. */
-function VpCard({ row, maxSkill, player }: VpCardProps) {
+function VpCard({ row, maxSkill, player, isIntel }: VpCardProps) {
   const { t } = useTranslation('vps');
   const locale = useLocale();
   const submit = useSubmitCommand();
@@ -101,6 +109,7 @@ function VpCard({ row, maxSkill, player }: VpCardProps) {
         )}
       </header>
       <p className="hint">{t(`roles.${row.role}.does`)}</p>
+      {isIntel && <p className="hint">{t('intel')}</p>}
       <div className="vp-controls">
         <label>
           {t('skill')}{' '}

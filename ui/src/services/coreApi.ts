@@ -1,5 +1,9 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import type { AirlineId } from '../bindings/AirlineId';
+import type { AirportDetail } from '../bindings/AirportDetail';
+import type { CompetitorDetail } from '../bindings/CompetitorDetail';
+import type { RouteInfo } from '../bindings/RouteInfo';
 import type { AircraftCatalog } from '../bindings/AircraftCatalog';
 import type { AircraftId } from '../bindings/AircraftId';
 import type { AircraftTypeId } from '../bindings/AircraftTypeId';
@@ -100,6 +104,30 @@ export const coreApi = {
   /** @returns The player's VPs, their costs by skill and plan, and last month's actions. */
   getVpOverview(): Promise<VpOverview> {
     return invoke('get_vp_overview');
+  },
+
+  /**
+   * @param airport - The airport.
+   * @returns Everything the map's info mode shows about it.
+   */
+  getAirportDetail(airport: AirportId): Promise<AirportDetail> {
+    return invoke('get_airport_detail', { airport });
+  },
+
+  /**
+   * @param route - Any open route, the player's or another airline's.
+   * @returns The map's route popup.
+   */
+  getRouteInfo(route: RouteId): Promise<RouteInfo> {
+    return invoke('get_route_info', { route });
+  },
+
+  /**
+   * @param airline - The airline to open.
+   * @returns Its routes and fleet, if the player may see them.
+   */
+  getCompetitorDetail(airline: AirlineId): Promise<CompetitorDetail> {
+    return invoke('get_competitor_detail', { airline });
   },
 
   /** @returns The service items on offer and the player's service presets. */

@@ -664,6 +664,10 @@ revenue_share_salary_share = 0.4
 # Revenue share on the revenue-share plan, by skill. Unit: basis points of
 # the month's revenue. Range: 0..=10000.
 revenue_share_bp = [1, 2, 3, 4, 5]
+# The VP whose hiring unlocks market intelligence: competitors' routes,
+# fleets, fares and results on the map and the Competitors screen. One of
+# "pricing", "network", "fleet", "finance".
+intel_role = "network"
 
 # ---------------------------------------------------------------------------
 # Internal economy model (no real-world data). Both indices are 1.0 at the start.
