@@ -335,4 +335,24 @@ pub enum TurnEvent {
         /// The airline.
         airline: AirlineId,
     },
+    /// At a season end, slots used less than the threshold went back to the pool.
+    SlotsLost {
+        /// The airline.
+        airline: AirlineId,
+        /// The coordinated airport.
+        airport: AirportId,
+        /// Slots lost. Unit: weekly movements.
+        weekly_movements: u32,
+    },
+    /// At a season start, a slot request was answered from the pool.
+    SlotsAllocated {
+        /// The airline.
+        airline: AirlineId,
+        /// The coordinated airport.
+        airport: AirportId,
+        /// Slots asked for. Unit: weekly movements.
+        requested: u32,
+        /// Slots granted. Unit: weekly movements.
+        granted: u32,
+    },
 }

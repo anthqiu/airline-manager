@@ -34,6 +34,7 @@ pub struct Rules {
     pub cabin: CabinRules,
     pub retrofit: RetrofitRuleSet,
     pub finance: FinanceRules,
+    pub slots: SlotRules,
     pub economy: EconomyRules,
     pub map: MapRules,
 }
@@ -410,6 +411,20 @@ pub struct FinanceRules {
     pub sale_min_price_cents: i64,
 }
 
+/// Airport slot rules (`[slots]`); see [`crate::slots`].
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SlotRules {
+    pub coordinated_max_rank: u32,
+    pub capacity_weekly_movements: u32,
+    pub start_headroom: f64,
+    pub season_start_months: [u8; 2],
+    pub use_threshold: f64,
+    pub new_entrant_max_movements: u32,
+    pub new_entrant_pool_share: f64,
+}
+
 /// Internal economy model (`[economy]`).
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -739,6 +754,21 @@ impl Rules {
                 && f.sale_min_price_cents >= 0,
             "finance.sale_*",
             "sale_listing_turns must be within 1..=24, the price share within 0..=1 and the minimum price >= 0",
+        )?;
+        let sl = &self.slots;
+        check(
+            sl.capacity_weekly_movements >= 1
+                && sl.start_headroom >= 0.0
+                && (0.0..=1.0).contains(&sl.use_threshold)
+                && (0.0..=1.0).contains(&sl.new_entrant_pool_share),
+            "slots",
+            "capacity_weekly_movements must be >= 1, start_headroom >= 0, use_threshold and new_entrant_pool_share within 0..=1",
+        )?;
+        let [first, second] = sl.season_start_months;
+        check(
+            (1..=12).contains(&first) && (1..=12).contains(&second) && first < second,
+            "slots.season_start_months",
+            "must be two months within 1..=12, in increasing order",
         )?;
         let e = &self.economy;
         check(

@@ -12,6 +12,7 @@ import type { ChangeEstimate } from '../bindings/ChangeEstimate';
 import type { Command } from '../bindings/Command';
 import type { CompanyOverview } from '../bindings/CompanyOverview';
 import type { CompetitorRow } from '../bindings/CompetitorRow';
+import type { SlotOverview } from '../bindings/SlotOverview';
 import type { ConfigSummary } from '../bindings/ConfigSummary';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
 import type { FleetRow } from '../bindings/FleetRow';
@@ -81,6 +82,11 @@ export const coreApi = {
   /** @returns Every airline in the game, the player's first, with listings of failed ones. */
   getCompetitors(): Promise<CompetitorRow[]> {
     return invoke('get_competitors');
+  },
+
+  /** @returns The player's slots at every coordinated airport and the current slot season. */
+  getSlotOverview(): Promise<SlotOverview> {
+    return invoke('get_slot_overview');
   },
 
   /** @returns Every airport, in ID order. */

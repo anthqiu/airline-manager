@@ -225,7 +225,31 @@ airline: AirlineId,
 /**
  * The airline for sale.
  */
-target: AirlineId, } | { "type": "repay", 
+target: AirlineId, } | { "type": "request_slots", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * A coordinated airport.
+ */
+airport: AirportId, 
+/**
+ * Extra slots wanted. Unit: weekly movements.
+ */
+weekly_movements: number, } | { "type": "return_slots", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * A coordinated airport.
+ */
+airport: AirportId, 
+/**
+ * Slots handed back. Unit: weekly movements.
+ */
+weekly_movements: number, } | { "type": "repay", 
 /**
  * The airline.
  */

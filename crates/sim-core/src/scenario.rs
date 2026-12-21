@@ -22,6 +22,7 @@ use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
 use crate::maintenance::initial_check_turns;
 use crate::rules::Rules;
 use crate::schedule::RotationMode;
+use crate::slots::{self, SlotState};
 use crate::world::{
     Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, RouteClass, ServiceDefaults, ServicePreset, World,
     WorldSettings,
@@ -408,6 +409,7 @@ impl Scenario {
             }],
             aircraft: Vec::new(),
             routes: Vec::new(),
+            slots: SlotState::default(),
         };
         for entry in &self.fleet {
             let type_id = aircraft_type(data, &entry.aircraft_type)?;
@@ -471,6 +473,8 @@ impl Scenario {
                 world.routes[id.index()].established = true;
             }
         }
+        // The starting network holds the slots it flies.
+        slots::grandfather(&mut world, data);
         Ok(world)
     }
 

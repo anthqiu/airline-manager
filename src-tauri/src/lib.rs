@@ -53,6 +53,7 @@ pub fn run() {
             commands::get_route_network,
             commands::get_rival_network,
             commands::get_competitors,
+            commands::get_slot_overview,
             commands::list_airports,
             commands::get_aircraft_catalog,
             commands::get_overview,

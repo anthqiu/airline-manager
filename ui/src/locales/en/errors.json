@@ -53,6 +53,9 @@
     "no_aircraft_to_modify": "No aircraft of this configuration can be modified now.",
     "not_checkable": "This aircraft cannot start a check now: it must be in service and not already in the hangar.",
     "buffer_too_long": "The turnaround buffer can be at most {{max_minutes}} minutes.",
-    "not_for_sale": "This airline is not for sale."
+    "not_for_sale": "This airline is not for sale.",
+    "no_slots": "Not enough slots at {{airport_code}}: the schedule needs {{needed}} weekly movements, you hold {{held}} and {{free}} are free. Request more for next season on the Slots screen.",
+    "not_coordinated": "This airport is not coordinated: it needs no slots.",
+    "slots_in_use": "The schedule still uses these slots: it needs {{needed}} weekly movements at {{airport_code}}."
   }
 }

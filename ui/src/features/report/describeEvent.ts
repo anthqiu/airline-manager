@@ -74,5 +74,16 @@ export function describeEvent(
           });
     case 'airline_dissolved':
       return t('report:events.airline_dissolved', { airline: labels.airline(event.airline) });
+    case 'slots_lost':
+      return t('report:events.slots_lost', {
+        airport: labels.airport(event.airport),
+        count: event.weekly_movements,
+      });
+    case 'slots_allocated':
+      return t('report:events.slots_allocated', {
+        airport: labels.airport(event.airport),
+        count: event.granted,
+        requested: event.requested,
+      });
   }
 }

@@ -61,6 +61,11 @@ export function useCompetitors() {
   return useQuery({ queryKey: [GAME_KEY, 'competitors'], queryFn: coreApi.getCompetitors });
 }
 
+/** The player's slots at coordinated airports (slot screen). */
+export function useSlotOverview() {
+  return useQuery({ queryKey: [GAME_KEY, 'slots'], queryFn: coreApi.getSlotOverview });
+}
+
 /** The route list. */
 export function useRoutes() {
   return useQuery({ queryKey: [GAME_KEY, 'routes'], queryFn: coreApi.getRoutes });

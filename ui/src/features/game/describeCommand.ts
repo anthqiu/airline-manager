@@ -117,6 +117,18 @@ export function describeCommand(
       });
     case 'set_turnaround_buffer':
       return t('game:commands.set_turnaround_buffer', { minutes: command.minutes });
+    case 'request_slots':
+      return command.weekly_movements === 0
+        ? t('game:commands.cancel_slot_request', { airport: labels.airport(command.airport) })
+        : t('game:commands.request_slots', {
+            airport: labels.airport(command.airport),
+            count: command.weekly_movements,
+          });
+    case 'return_slots':
+      return t('game:commands.return_slots', {
+        airport: labels.airport(command.airport),
+        count: command.weekly_movements,
+      });
     case 'buy_airline':
       return t('game:commands.buy_airline', { airline: labels.airline(command.target) });
     case 'borrow':

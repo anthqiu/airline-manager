@@ -62,6 +62,7 @@ use crate::operations::{LegStats, simulate_month};
 use crate::report::{AirlineReport, CommandOutcome, MarketReport, RouteReport, SegmentReport, TurnEvent, TurnReport};
 use crate::rng::{Stage, stage_rng};
 use crate::schedule::{Direction, RotationMode, plan_airline, rotation_counts, segment_block_minutes};
+use crate::slots;
 use crate::world::{AircraftStatus, AirlineSale, Ownership, RouteClass, World};
 
 /// Decides the commands of AI-run airlines (stage 2 of the turn).
@@ -1034,6 +1035,7 @@ pub(crate) fn run_month(
     }
     list_failed_airlines(world, data, &newly_bankrupt, &mut events);
     dissolve_unsold_airlines(world, turn, &mut events);
+    slots::end_month(world, data, date, &mut events);
     for route in world.routes.iter_mut().filter(|r| r.is_open) {
         if world.airlines[route.airline.index()].bankrupt {
             route.is_open = false;
@@ -1257,6 +1259,10 @@ fn dissolve_unsold_airlines(world: &mut World, turn: u32, events: &mut Vec<TurnE
             airline.dissolved = true;
             events.push(TurnEvent::AirlineDissolved { airline: airline.id });
         }
+    }
+    let gone: Vec<AirlineId> = world.airlines.iter().filter(|a| a.dissolved).map(|a| a.id).collect();
+    for airline in gone {
+        slots::release(world, airline);
     }
     let dissolved: Vec<bool> = world.airlines.iter().map(|a| a.dissolved).collect();
     for aircraft in world.aircraft.iter_mut().filter(|a| dissolved[a.airline.index()]) {

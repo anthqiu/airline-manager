@@ -1,0 +1,31 @@
+{
+  "title": "Airport slots",
+  "intro": "The busiest airports are coordinated: every weekly departure or arrival there needs a slot. Changing a schedule takes free slots from the pool at once; when the pool is empty, request slots for the next season.",
+  "season": {
+    "summer": "Summer season",
+    "winter": "Winter season",
+    "ends": "Use is judged after {{date}}. Keep at least {{threshold}} of your slots in use over the season, or the unused ones go back to the pool."
+  },
+  "disabled": "Slots are off in this game.",
+  "showAll": "Show all coordinated airports",
+  "empty": "You fly to no coordinated airport.",
+  "newEntrant": "New entrant",
+  "atRisk": "At risk",
+  "columns": {
+    "airport": "Airport",
+    "rank": "Rank",
+    "held": "Held",
+    "needed": "Scheduled",
+    "use": "Use this season",
+    "pool": "Free",
+    "requested": "Requested",
+    "request": "Request for next season",
+    "return": "Return"
+  },
+  "request": "Request",
+  "return": "Return",
+  "cancel": "Cancel request",
+  "requestLabel": "Weekly slots to request at {{airport}}",
+  "returnLabel": "Weekly slots to return at {{airport}}",
+  "hint": "Slots are counted in weekly movements. New entrants (fewer than {{count}} weekly slots at an airport) get the first half of the pool at a season start."
+}

@@ -8,7 +8,8 @@
     "schedule": "排班",
     "report": "月报",
     "finance": "财务",
-    "competitors": "竞争对手"
+    "competitors": "竞争对手",
+    "slots": "时刻"
   },
   "turn": {
     "title": "正在结算本月…",
@@ -77,6 +78,9 @@
     "modify_configuration": "改装同一配置的全部 {{type}}",
     "start_check": "飞机 #{{aircraft}} 现在开始{{check}}",
     "set_turnaround_buffer": "过站缓冲改为 {{minutes}} 分钟",
-    "buy_airline": "收购{{airline}}"
+    "buy_airline": "收购{{airline}}",
+    "request_slots": "为下一季申请 {{airport}} 每周 {{count}} 个时刻",
+    "cancel_slot_request": "取消 {{airport}} 的时刻申请",
+    "return_slots": "交回 {{airport}} 每周 {{count}} 个时刻"
   }
 }

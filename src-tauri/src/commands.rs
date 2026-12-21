@@ -20,6 +20,7 @@ use sim_core::query::{
 };
 use sim_core::scenario::{PLAYER, StartChoices};
 use sim_core::session::{PendingCommand, Session};
+use sim_core::slots::{SlotOverview, slot_overview};
 use sim_core::turn::{AiTurn, TurnStage, advance_month_with_ai};
 use sim_core::view::{RouteNetwork, rival_network, route_network};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -254,6 +255,19 @@ pub fn get_competitors(state: State<'_, AppState>) -> Result<Vec<CompetitorRow>,
             s.player(),
             s.reports().last(),
         ))
+    })
+}
+
+/// Returns the player's slots at every coordinated airport and the current
+/// slot season, with queued route changes counted in what the schedule needs.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_slot_overview(state: State<'_, AppState>) -> Result<SlotOverview, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        Ok(slot_overview(s.preview(), &data.game, s.player()))
     })
 }
 

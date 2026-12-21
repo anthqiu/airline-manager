@@ -90,7 +90,8 @@ impl Session {
     /// Commands are queued again in order; one that no longer applies is
     /// dropped (the real turn would reject it anyway). Aircraft from saves
     /// written before C and D checks existed get their checks scheduled
-    /// ([`schedule_unknown_checks`]).
+    /// ([`schedule_unknown_checks`]), and worlds from before slots existed get
+    /// the slots their schedule flies ([`crate::slots::grandfather`]).
     ///
     /// # Returns
     /// The session and the number of commands that were dropped.
@@ -103,6 +104,10 @@ impl Session {
     ) -> (Session, usize) {
         let mut world = world;
         schedule_unknown_checks(&mut world, &data.rules.maintenance);
+        if !world.slots.enabled {
+            // A save from before slots existed: the network keeps what it flies.
+            crate::slots::grandfather(&mut world, data);
+        }
         let mut session = Session::new(world, player, reports);
         let dropped = pending
             .iter()

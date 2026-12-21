@@ -69,7 +69,9 @@
     "airline_listed": "{{airline}} is for sale for {{amount}} until {{date}}.",
     "airline_sold": "{{buyer}} bought {{airline}}.",
     "airline_bought": "You bought {{airline}}: its aircraft and routes are now yours.",
-    "airline_dissolved": "Nobody bought {{airline}}; it has closed down."
+    "airline_dissolved": "Nobody bought {{airline}}; it has closed down.",
+    "slots_lost": "{{airport}}: {{count}} weekly slots were used less than required this season and went back to the pool.",
+    "slots_allocated": "{{airport}}: {{count}} of the {{requested}} weekly slots requested were allocated for the new season."
   },
   "onTime": "On time",
   "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures"

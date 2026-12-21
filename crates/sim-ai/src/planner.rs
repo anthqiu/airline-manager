@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 
 use rand_chacha::ChaCha8Rng;
 use sim_core::cabin::{AircraftConfig, Retrofits, preset_layout, suggested_preset};
-use sim_core::command::{Command, credit_limit_cents, validate};
+use sim_core::command::{Command, CommandError, credit_limit_cents, validate};
 use sim_core::game_data::GameData;
 use sim_core::ids::{AircraftTypeId, AirlineId, RouteId};
 use sim_core::report::{RouteReport, TurnReport};
@@ -302,10 +302,47 @@ impl Plan<'_> {
                 fare_levels_bp: Some([self.p.fare_level_bp; 4]),
                 service_preset: None,
             };
-            if validate(self.world, self.data, &command).is_ok() {
-                self.commands.push(command);
-                return;
+            match validate(self.world, self.data, &command) {
+                Ok(_) => {
+                    self.commands.push(command);
+                    return;
+                }
+                Err(error) => self.ask_for_slots(&error),
             }
         }
+    }
+
+    /// Asks for the slots a rejected command lacked at the next season
+    /// start, unless the airline already asked for some there.
+    fn ask_for_slots(&mut self, error: &CommandError) {
+        let &CommandError::NoSlots {
+            airport,
+            needed,
+            held,
+            free,
+            ..
+        } = error
+        else {
+            return;
+        };
+        let id = self.airline.id;
+        let pending = self
+            .world
+            .slots
+            .airport(airport)
+            .and_then(|s| s.holding(id))
+            .is_some_and(|h| h.requested_movements > 0);
+        let asked_now = self
+            .commands
+            .iter()
+            .any(|c| matches!(c, Command::RequestSlots { airport: a, .. } if *a == airport));
+        if pending || asked_now {
+            return;
+        }
+        self.commands.push(Command::RequestSlots {
+            airline: id,
+            airport,
+            weekly_movements: needed.saturating_sub(held + free),
+        });
     }
 }
