@@ -8,7 +8,11 @@ import { ROUTE_OPACITY } from './mapStyle';
 import { ROUTE_HOVER_EXTRA_PX } from './routeStyle';
 
 /** Floats per vertex: this end (mercator x, y), other end (x, y), side, route ID, RGB, width. */
-const VERTEX_FLOATS = 10;
+const VERTEX_FLOATS = 11;
+
+/** Offset of the opacity float in a vertex, and of the route ID. */
+const ALPHA_OFFSET = 10;
+const ROUTE_OFFSET = 5;
 
 /** Colour (0..1 RGB) and width (CSS pixels) of one route. */
 export type PolarRouteStyle = { rgb: [number, number, number]; widthPx: number };
@@ -63,6 +67,7 @@ export class PolarRouteLayer implements CustomLayerInterface {
   private readonly vertexCount: number;
   private readonly routes: PolarRoute[] = [];
   private hoveredRouteId = -1;
+  private isDirty = false;
   private buffer: WebGLBuffer | null = null;
   private programs = new Map<string, ProgramInfo>();
 
@@ -99,6 +104,7 @@ export class PolarRouteLayer implements CustomLayerInterface {
               g,
               b,
               widthPx,
+              ROUTE_OPACITY.normal,
             );
           }
         }
@@ -148,6 +154,21 @@ export class PolarRouteLayer implements CustomLayerInterface {
     this.hoveredRouteId = routeId ?? -1;
   }
 
+  /**
+   * Dims every route not in `kept`; pass `null` to draw all routes normally.
+   * The caller repaints the map afterwards.
+   *
+   * @param kept - IDs of the routes that stay at normal opacity.
+   */
+  setKeptRoutes(kept: ReadonlySet<number> | null): void {
+    for (let v = 0; v < this.vertexCount; v += 1) {
+      const base = v * VERTEX_FLOATS;
+      const isKept = kept === null || kept.has(this.vertices[base + ROUTE_OFFSET]);
+      this.vertices[base + ALPHA_OFFSET] = isKept ? ROUTE_OPACITY.normal : ROUTE_OPACITY.dimmed;
+    }
+    this.isDirty = true;
+  }
+
   onAdd(_map: unknown, gl: WebGLRenderingContext | WebGL2RenderingContext): void {
     this.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -170,6 +191,11 @@ export class PolarRouteLayer implements CustomLayerInterface {
     if (!info) {
       return;
     }
+    if (this.isDirty) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
+      this.isDirty = false;
+    }
     const projection = args.defaultProjectionData;
     gl.useProgram(info.program);
     gl.uniformMatrix4fv(info.uniforms.matrix, false, projection.mainMatrix);
@@ -180,7 +206,6 @@ export class PolarRouteLayer implements CustomLayerInterface {
     gl.uniform2fv(info.uniforms.tileOriginPosition, projection.tileOriginPosition);
     gl.uniform1f(info.uniforms.transition, projection.projectionTransition);
     gl.uniform1f(info.uniforms.hoveredRoute, this.hoveredRouteId);
-    gl.uniform1f(info.uniforms.opacity, ROUTE_OPACITY.normal);
     gl.uniform1f(info.uniforms.hoveredOpacity, ROUTE_OPACITY.hovered);
     // Widths are in CSS pixels in the style; the shader works in device pixels.
     gl.uniform1f(info.uniforms.pixelRatio, window.devicePixelRatio || 1);
@@ -199,6 +224,7 @@ export class PolarRouteLayer implements CustomLayerInterface {
     attribute(info.attributes.route, 1, 5);
     attribute(info.attributes.color, 3, 6);
     attribute(info.attributes.width, 1, 9);
+    attribute(info.attributes.alpha, 1, ALPHA_OFFSET);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -223,8 +249,8 @@ in float a_side;
 in float a_route;
 in vec3 a_color;
 in float a_width;
+in float a_alpha;
 uniform float u_hovered_route;
-uniform float u_opacity;
 uniform float u_hovered_opacity;
 uniform float u_pixel_ratio;
 uniform float u_hovered_extra;
@@ -243,7 +269,7 @@ void main() {
   float halfWidth = 0.5 * (a_width + (hovered ? u_hovered_extra : 0.0)) * u_pixel_ratio;
   self.xy += normal * a_side * halfWidth * 2.0 / u_viewport * self.w;
   gl_Position = self;
-  float alpha = hovered ? u_hovered_opacity : u_opacity;
+  float alpha = hovered ? u_hovered_opacity : a_alpha;
   vec3 rgb = hovered ? vec3(1.0) : a_color;
   v_color = vec4(rgb * alpha, alpha);
 }`;
@@ -268,6 +294,7 @@ void main() {
         route: gl.getAttribLocation(program, 'a_route'),
         color: gl.getAttribLocation(program, 'a_color'),
         width: gl.getAttribLocation(program, 'a_width'),
+        alpha: gl.getAttribLocation(program, 'a_alpha'),
       },
       uniforms: {
         matrix: uniform('u_projection_matrix'),
@@ -278,7 +305,6 @@ void main() {
         tileOriginPosition: uniform('u_projection_tile_origin_position'),
         transition: uniform('u_projection_transition'),
         hoveredRoute: uniform('u_hovered_route'),
-        opacity: uniform('u_opacity'),
         hoveredOpacity: uniform('u_hovered_opacity'),
         pixelRatio: uniform('u_pixel_ratio'),
         hoveredExtra: uniform('u_hovered_extra'),
@@ -299,6 +325,7 @@ type ProgramInfo = {
     route: number;
     color: number;
     width: number;
+    alpha: number;
   };
   uniforms: Record<
     | 'matrix'
@@ -309,7 +336,6 @@ type ProgramInfo = {
     | 'tileOriginPosition'
     | 'transition'
     | 'hoveredRoute'
-    | 'opacity'
     | 'hoveredOpacity'
     | 'pixelRatio'
     | 'hoveredExtra'

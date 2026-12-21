@@ -92,6 +92,7 @@ export function MapScreen({ overview }: MapScreenProps) {
         routeStyles={routeStyles}
         airports={airports.data}
         pickedAirports={shownAirports}
+        focusAirport={shownAirports.length === 1 ? shownAirports[0] : null}
         homeBase={overview.homeBase}
         projection="globe"
         focus={focus}
