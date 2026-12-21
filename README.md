@@ -87,6 +87,14 @@ CI builds unsigned installers for Windows (x64, arm64), macOS (universal) and
 Linux (x64, arm64) in the **Package** workflow, and compares determinism
 hashes across all six OS/CPU combinations in the **Determinism** workflow.
 
+### Versions
+
+`main` keeps the placeholder version `0.0.0` in `Cargo.toml` and
+`ui/package.json`. Builds from it show `git-<short commit hash>` as their
+version, and the Package workflow names their installers the same way.
+A release branch (`release/x.y`) sets the real version in both files, and its
+builds show that version.
+
 ## Data sources
 
 | Data | Source | License |

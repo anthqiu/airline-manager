@@ -5,7 +5,8 @@
  */
 export type BuildInfo = { 
 /**
- * App version from `Cargo.toml`.
+ * Version shown to the player: the release version from `Cargo.toml`, or
+ * `git-<short commit hash>` for a development build from `main`.
  */
 version: string, 
 /**

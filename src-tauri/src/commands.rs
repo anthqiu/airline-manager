@@ -36,7 +36,8 @@ pub const TURN_PROGRESS_EVENT: &str = "turn-progress";
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
 pub struct BuildInfo {
-    /// App version from `Cargo.toml`.
+    /// Version shown to the player: the release version from `Cargo.toml`, or
+    /// `git-<short commit hash>` for a development build from `main`.
     pub version: String,
     /// Operating system the binary was built for, e.g. `windows`, `macos`, `linux`.
     pub target_os: String,
@@ -132,7 +133,7 @@ fn saves_dir(app: &AppHandle) -> Result<PathBuf, AppError> {
 #[tauri::command]
 pub fn get_build_info() -> BuildInfo {
     BuildInfo {
-        version: env!("CARGO_PKG_VERSION").to_string(),
+        version: env!("APP_DISPLAY_VERSION").to_string(),
         target_os: std::env::consts::OS.to_string(),
         target_arch: std::env::consts::ARCH.to_string(),
     }
