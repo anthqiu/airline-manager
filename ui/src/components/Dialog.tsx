@@ -13,6 +13,12 @@ export type DialogProps = {
   footer?: ReactNode;
   /** Use the wide layout for tables. */
   isWide?: boolean;
+  /**
+   * Fix the dialog to one height (the window's, up to a maximum) instead of
+   * sizing it to its content, so it does not jump when the content changes.
+   * The body then fills the space; its children scroll themselves.
+   */
+  isTall?: boolean;
   /** Controls shown in the header, left of the close button. */
   headerActions?: ReactNode;
 };
@@ -24,6 +30,7 @@ export function Dialog({
   children,
   footer,
   isWide = false,
+  isTall = false,
   headerActions,
 }: DialogProps) {
   const { t } = useTranslation();
@@ -47,7 +54,9 @@ export function Dialog({
       }}
     >
       <div
-        className={isWide ? 'dialog dialog-wide' : 'dialog'}
+        className={['dialog', isWide && 'dialog-wide', isTall && 'dialog-tall']
+          .filter(Boolean)
+          .join(' ')}
         role="dialog"
         aria-modal="true"
         aria-label={title}
