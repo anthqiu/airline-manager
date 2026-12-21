@@ -56,6 +56,10 @@
     "not_for_sale": "这家航司没有挂牌出售。",
     "no_slots": "{{airport_code}} 时刻不足：排班需要每周 {{needed}} 次起降，你持有 {{held}} 个，时刻池剩余 {{free}} 个。可在“时刻”页面为下一季申请。",
     "not_coordinated": "这个机场不是协调机场，不需要时刻。",
-    "slots_in_use": "排班仍在使用这些时刻：{{airport_code}} 需要每周 {{needed}} 次起降。"
+    "slots_in_use": "排班仍在使用这些时刻：{{airport_code}} 需要每周 {{needed}} 次起降。",
+    "too_many_hubs": "除主基地外最多只能设 {{max}} 个枢纽。",
+    "home_base_hub": "主基地始终是枢纽。",
+    "not_a_hub": "这个机场不是你的枢纽。",
+    "too_many_waves": "一个枢纽每天最多 {{max}} 个航班波。"
   }
 }

@@ -249,7 +249,31 @@ airport: AirportId,
 /**
  * Slots handed back. Unit: weekly movements.
  */
-weekly_movements: number, } | { "type": "repay", 
+weekly_movements: number, } | { "type": "set_hub", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The airport.
+ */
+airport: AirportId, 
+/**
+ * Whether it is a hub from now on.
+ */
+is_hub: boolean, } | { "type": "set_hub_waves", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * One of its hubs (the home base or a named hub).
+ */
+airport: AirportId, 
+/**
+ * Waves a day, `0..=hubs.max_waves`.
+ */
+waves: number, } | { "type": "repay", 
 /**
  * The airline.
  */

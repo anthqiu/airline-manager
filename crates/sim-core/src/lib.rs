@@ -27,6 +27,7 @@ pub mod cabin;
 pub mod calendar;
 pub mod city;
 pub mod command;
+pub mod connections;
 pub mod demand;
 pub mod economics;
 pub mod economy;

@@ -32,6 +32,43 @@ pub struct TurnReport {
     pub commands: Vec<CommandOutcome>,
     /// Notable events, in pipeline order.
     pub events: Vec<TurnEvent>,
+    /// Connecting itineraries flown at hubs this month, by airline, then
+    /// inbound and outbound segment. Absent (empty) in reports written
+    /// before hubs existed.
+    #[serde(default)]
+    pub connections: Vec<ConnectionReport>,
+}
+
+/// One connecting itinerary: passengers who changed aircraft at a hub
+/// between two route segments of one airline.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionReport {
+    /// The airline.
+    pub airline: AirlineId,
+    /// Where the passengers boarded.
+    pub origin: AirportId,
+    /// Where they changed aircraft.
+    pub hub: AirportId,
+    /// Where they got off.
+    pub destination: AirportId,
+    /// Route of the inbound leg.
+    pub first_route: RouteId,
+    /// Route of the outbound leg.
+    pub second_route: RouteId,
+    /// The market served.
+    pub market: MarketId,
+    /// Inbound flights a week with an onward flight in the connection window.
+    pub weekly_connections: u32,
+    /// Mean wait at the hub. Unit: minutes.
+    pub average_wait_minutes: u32,
+    /// Passengers who wanted this itinerary.
+    pub demand: u32,
+    /// Passengers flown, all cabins.
+    pub passengers: u32,
+    /// Ticket revenue, split between the two routes by distance. Unit: cents.
+    pub revenue_cents: i64,
 }
 
 /// Monthly results of one airline.
@@ -55,8 +92,11 @@ pub struct AirlineReport {
     pub cash_cents: i64,
     /// Debt at the end of the month. Unit: cents.
     pub debt_cents: i64,
-    /// Passengers flown.
+    /// Passengers flown (a connecting passenger counts once).
     pub passengers: u32,
+    /// Passengers among them who connected at a hub.
+    #[serde(default)]
+    pub connecting_passengers: u32,
     /// Departures flown.
     pub departures: u32,
     /// Block time flown. Unit: minutes.
@@ -122,6 +162,10 @@ pub struct RouteReport {
     /// Legs cancelled.
     #[serde(default)]
     pub flights_cancelled: u32,
+    /// Connecting passengers on board the route's segments (each counted
+    /// once per segment flown), not in `markets`.
+    #[serde(default)]
+    pub connecting_passengers: u32,
 }
 
 impl RouteReport {

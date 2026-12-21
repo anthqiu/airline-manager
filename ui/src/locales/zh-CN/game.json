@@ -9,7 +9,8 @@
     "report": "月报",
     "finance": "财务",
     "competitors": "竞争对手",
-    "slots": "时刻"
+    "slots": "时刻",
+    "hubs": "枢纽"
   },
   "turn": {
     "title": "正在结算本月…",
@@ -81,6 +82,9 @@
     "buy_airline": "收购{{airline}}",
     "request_slots": "为下一季申请 {{airport}} 每周 {{count}} 个时刻",
     "cancel_slot_request": "取消 {{airport}} 的时刻申请",
-    "return_slots": "交回 {{airport}} 每周 {{count}} 个时刻"
+    "return_slots": "交回 {{airport}} 每周 {{count}} 个时刻",
+    "add_hub": "将 {{airport}} 设为枢纽",
+    "remove_hub": "取消 {{airport}} 的枢纽",
+    "set_hub_waves": "{{airport}}：每天 {{count}} 个航班波"
   }
 }

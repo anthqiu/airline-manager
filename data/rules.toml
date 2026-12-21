@@ -558,6 +558,33 @@ new_entrant_max_movements = 28
 new_entrant_pool_share = 0.5
 
 # ---------------------------------------------------------------------------
+# Hubs and connections (gameplay design doc, "Route planning", "Scheduling").
+# An airline's home base and the hubs it names connect its own flights: a
+# passenger flies two of its segments with one change of aircraft at the hub,
+# if the onward flight leaves within the connection window after the arrival.
+# Design assumptions, to be tuned.
+# ---------------------------------------------------------------------------
+[hubs]
+# Shortest and longest connection at a hub. Unit: minutes. Range: min < max <= 1440.
+min_connection_minutes = 45
+max_connection_minutes = 360
+# Longest detour: flown km over the great-circle km of the market. Range: >= 1.0.
+max_circuity = 1.4
+# Hubs an airline can name besides its home base. Range: 0..=255.
+max_extra_hubs = 4
+# Fixed cost of each hub besides the home base (staff, lounge, transfer desk). Unit: cents per month. Range: >= 0.
+monthly_cost_cents = 50000000
+# Most daily departure waves a hub can use. With waves, the planner holds each
+# round trip from the hub until the next wave (if one is left that day), so
+# arrivals from earlier waves can connect: more connections, lower
+# utilization. Range: 0..=12.
+max_waves = 4
+# Local time of the first and the last wave; waves in between are evenly
+# spaced (one wave departs at the first). Unit: minutes after midnight. Range: 0..1440.
+first_wave_minute = 420
+last_wave_minute = 1140
+
+# ---------------------------------------------------------------------------
 # Internal economy model (no real-world data). Both indices are 1.0 at the start.
 # Business index = 1 + x + amplitude * sin(2 pi * month / period); x follows a
 # discrete Ornstein-Uhlenbeck process: x' = x - reversion * x + sigma * noise.

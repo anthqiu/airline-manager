@@ -12,6 +12,7 @@ import type { ChangeEstimate } from '../bindings/ChangeEstimate';
 import type { Command } from '../bindings/Command';
 import type { CompanyOverview } from '../bindings/CompanyOverview';
 import type { CompetitorRow } from '../bindings/CompetitorRow';
+import type { HubOverview } from '../bindings/HubOverview';
 import type { SlotOverview } from '../bindings/SlotOverview';
 import type { ConfigSummary } from '../bindings/ConfigSummary';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
@@ -87,6 +88,11 @@ export const coreApi = {
   /** @returns The player's slots at every coordinated airport and the current slot season. */
   getSlotOverview(): Promise<SlotOverview> {
     return invoke('get_slot_overview');
+  },
+
+  /** @returns The player's hubs, possible hubs and last month's busiest connecting itineraries. */
+  getHubOverview(): Promise<HubOverview> {
+    return invoke('get_hub_overview');
   },
 
   /** @returns Every airport, in ID order. */

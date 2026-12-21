@@ -124,6 +124,15 @@ export function describeCommand(
             airport: labels.airport(command.airport),
             count: command.weekly_movements,
           });
+    case 'set_hub':
+      return t(command.is_hub ? 'game:commands.add_hub' : 'game:commands.remove_hub', {
+        airport: labels.airport(command.airport),
+      });
+    case 'set_hub_waves':
+      return t('game:commands.set_hub_waves', {
+        airport: labels.airport(command.airport),
+        count: command.waves,
+      });
     case 'return_slots':
       return t('game:commands.return_slots', {
         airport: labels.airport(command.airport),

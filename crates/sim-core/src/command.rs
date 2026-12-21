@@ -21,7 +21,9 @@ use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, Route
 use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::slots;
-use crate::world::{Aircraft, AircraftStatus, Ownership, Route, RouteAssignment, RouteClass, ServicePreset, World};
+use crate::world::{
+    Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, ServicePreset, World,
+};
 
 /// A change requested by a player or an AI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -240,6 +242,29 @@ pub enum Command {
         /// Slots handed back. Unit: weekly movements.
         weekly_movements: u32,
     },
+    /// Names an airport a hub, where passengers connect between the
+    /// airline's flights (see [`crate::connections`]), or stops using it as
+    /// one. The home base is always a hub. Each named hub costs
+    /// `hubs.monthly_cost_cents` a month.
+    SetHub {
+        /// The airline.
+        airline: AirlineId,
+        /// The airport.
+        airport: AirportId,
+        /// Whether it is a hub from now on.
+        is_hub: bool,
+    },
+    /// Sets how many daily departure waves the planner times flights from a
+    /// hub into (0 = none). Waves make more connections at the hub but
+    /// leave aircraft waiting for the next wave.
+    SetHubWaves {
+        /// The airline.
+        airline: AirlineId,
+        /// One of its hubs (the home base or a named hub).
+        airport: AirportId,
+        /// Waves a day, `0..=hubs.max_waves`.
+        waves: u8,
+    },
     /// Repays debt from cash.
     Repay {
         /// The airline.
@@ -406,6 +431,24 @@ pub enum CommandError {
         /// Free slots in the pool. Unit: weekly movements.
         free: u32,
     },
+    /// The airline already names the most hubs the rules allow.
+    #[error("at most {max} hubs besides the home base")]
+    TooManyHubs {
+        /// Most hubs besides the home base.
+        max: u8,
+    },
+    /// The airport is not one of the airline's hubs.
+    #[error("airport {0:?} is not a hub of the airline")]
+    NotAHub(AirportId),
+    /// More waves than the rules allow.
+    #[error("at most {max} waves a day")]
+    TooManyWaves {
+        /// Most waves a day.
+        max: u8,
+    },
+    /// The home base is always a hub.
+    #[error("the home base is always a hub")]
+    HomeBaseHub,
     /// The airport is not coordinated: it needs no slots.
     #[error("airport {0:?} is not coordinated")]
     NotCoordinated(AirportId),
@@ -537,6 +580,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::Borrow { airline, .. }
         | Command::BuyAirline { airline, .. }
         | Command::RequestSlots { airline, .. }
+        | Command::SetHub { airline, .. }
+        | Command::SetHubWaves { airline, .. }
         | Command::ReturnSlots { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
@@ -1286,6 +1331,56 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             active_airline(world, *airline)?;
             check_airport(data, *airport)?;
             slots::give_back(world, data, *airline, *airport, *weekly_movements)?;
+        }
+        Command::SetHub {
+            airline,
+            airport,
+            is_hub,
+        } => {
+            active_airline(world, *airline)?;
+            check_airport(data, *airport)?;
+            let a = &mut world.airlines[airline.index()];
+            if a.home_base == *airport {
+                return Err(CommandError::HomeBaseHub);
+            }
+            let named = a.hubs.contains(airport);
+            if *is_hub && !named {
+                let max = rules.hubs.max_extra_hubs;
+                if a.hubs.len() >= usize::from(max) {
+                    return Err(CommandError::TooManyHubs { max });
+                }
+                a.hubs.push(*airport);
+            } else if !*is_hub {
+                a.hubs.retain(|h| h != airport);
+                a.hub_waves.retain(|w| w.airport != *airport);
+            }
+        }
+        Command::SetHubWaves {
+            airline,
+            airport,
+            waves,
+        } => {
+            active_airline(world, *airline)?;
+            check_airport(data, *airport)?;
+            let max = rules.hubs.max_waves;
+            if *waves > max {
+                return Err(CommandError::TooManyWaves { max });
+            }
+            let a = &mut world.airlines[airline.index()];
+            if !a.is_hub(*airport) {
+                return Err(CommandError::NotAHub(*airport));
+            }
+            a.hub_waves.retain(|w| w.airport != *airport);
+            if *waves > 0 {
+                let at = a.hub_waves.partition_point(|w| w.airport < *airport);
+                a.hub_waves.insert(
+                    at,
+                    HubWaves {
+                        airport: *airport,
+                        waves: *waves,
+                    },
+                );
+            }
         }
         Command::Borrow { airline, amount_cents } => {
             let (airline, amount_cents) = (*airline, *amount_cents);

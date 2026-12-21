@@ -10,7 +10,8 @@
     "report": "Report",
     "finance": "Finance",
     "competitors": "Competitors",
-    "slots": "Slots"
+    "slots": "Slots",
+    "hubs": "Hubs"
   },
   "turn": {
     "title": "Ending the month…",
@@ -82,6 +83,9 @@
     "buy_airline": "Buy {{airline}}",
     "request_slots": "Request {{count}} weekly slots at {{airport}} for next season",
     "cancel_slot_request": "Cancel the slot request at {{airport}}",
-    "return_slots": "Return {{count}} weekly slots at {{airport}}"
+    "return_slots": "Return {{count}} weekly slots at {{airport}}",
+    "add_hub": "Make {{airport}} a hub",
+    "remove_hub": "Stop using {{airport}} as a hub",
+    "set_hub_waves": "{{airport}}: {{count}} flight waves a day"
   }
 }

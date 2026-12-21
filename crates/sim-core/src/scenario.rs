@@ -406,6 +406,8 @@ impl Scenario {
                 ai_profile: None,
                 sale: None,
                 dissolved: false,
+                hubs: Vec::new(),
+                hub_waves: Vec::new(),
             }],
             aircraft: Vec::new(),
             routes: Vec::new(),

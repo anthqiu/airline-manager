@@ -166,6 +166,23 @@ pub struct Airline {
     /// no fleet or routes left and only keeps its ID.
     #[serde(default, skip_serializing_if = "is_false")]
     pub dissolved: bool,
+    /// Hubs besides the home base where passengers connect, in the order named.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hubs: Vec<AirportId>,
+    /// Flight waves of the hubs that use them, by airport; hubs not listed
+    /// schedule without waves.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hub_waves: Vec<HubWaves>,
+}
+
+/// How many daily departure waves the planner times flights from a hub into
+/// (gameplay design doc, "Scheduling": flight waves).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HubWaves {
+    /// The hub.
+    pub airport: AirportId,
+    /// Waves a day, 1..=`hubs.max_waves`.
+    pub waves: u8,
 }
 
 /// A bankrupt AI airline listed for sale (gameplay design doc, M3 decision:
@@ -203,6 +220,23 @@ impl Airline {
     /// Whether an AI profile runs the airline.
     pub fn is_ai(&self) -> bool {
         self.ai_profile.is_some()
+    }
+
+    /// Whether passengers can connect between this airline's flights at `airport`:
+    /// its home base or a hub it named.
+    pub fn is_hub(&self, airport: AirportId) -> bool {
+        self.home_base == airport || self.hubs.contains(&airport)
+    }
+
+    /// Daily departure waves at a hub; 0 when it has none or is no hub.
+    pub fn waves_at(&self, airport: AirportId) -> u8 {
+        if !self.is_hub(airport) {
+            return 0;
+        }
+        self.hub_waves
+            .iter()
+            .find(|w| w.airport == airport)
+            .map_or(0, |w| w.waves)
     }
 }
 

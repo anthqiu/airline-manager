@@ -12,6 +12,7 @@ use serde::Serialize;
 use sim_ai::{MAX_AI_AIRLINES, found_rivals};
 use sim_core::cabin::{CabinLayout, Retrofits};
 use sim_core::command::Command;
+use sim_core::connections::{HubOverview, hub_overview};
 use sim_core::estimate::ChangeEstimate;
 use sim_core::ids::{AircraftId, AircraftTypeId, AirportId, RouteId};
 use sim_core::query::{
@@ -268,6 +269,19 @@ pub fn get_slot_overview(state: State<'_, AppState>) -> Result<SlotOverview, App
     with_game(&state, |data, game| {
         let s = &game.session;
         Ok(slot_overview(s.preview(), &data.game, s.player()))
+    })
+}
+
+/// Returns the player's hubs, airports that could become hubs and last
+/// month's busiest connecting itineraries.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_hub_overview(state: State<'_, AppState>) -> Result<HubOverview, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        Ok(hub_overview(s.preview(), &data.game, s.player(), s.reports().last()))
     })
 }
 

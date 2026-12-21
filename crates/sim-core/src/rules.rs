@@ -35,6 +35,7 @@ pub struct Rules {
     pub retrofit: RetrofitRuleSet,
     pub finance: FinanceRules,
     pub slots: SlotRules,
+    pub hubs: HubRules,
     pub economy: EconomyRules,
     pub map: MapRules,
 }
@@ -425,6 +426,21 @@ pub struct SlotRules {
     pub new_entrant_pool_share: f64,
 }
 
+/// Hub and connection rules (`[hubs]`); see [`crate::connections`].
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HubRules {
+    pub min_connection_minutes: u16,
+    pub max_connection_minutes: u16,
+    pub max_circuity: f64,
+    pub max_extra_hubs: u8,
+    pub monthly_cost_cents: i64,
+    pub max_waves: u8,
+    pub first_wave_minute: u16,
+    pub last_wave_minute: u16,
+}
+
 /// Internal economy model (`[economy]`).
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -754,6 +770,18 @@ impl Rules {
                 && f.sale_min_price_cents >= 0,
             "finance.sale_*",
             "sale_listing_turns must be within 1..=24, the price share within 0..=1 and the minimum price >= 0",
+        )?;
+        let h = &self.hubs;
+        check(
+            h.min_connection_minutes < h.max_connection_minutes
+                && h.max_connection_minutes <= 1440
+                && h.max_circuity >= 1.0
+                && h.monthly_cost_cents >= 0
+                && h.first_wave_minute <= h.last_wave_minute
+                && h.last_wave_minute < 1440
+                && h.max_waves <= 12,
+            "hubs",
+            "connection minutes must satisfy min < max <= 1440, max_circuity >= 1, monthly_cost_cents >= 0 and first_wave_minute <= last_wave_minute < 1440, max_waves <= 12",
         )?;
         let sl = &self.slots;
         check(

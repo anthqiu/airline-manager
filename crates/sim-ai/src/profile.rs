@@ -78,6 +78,7 @@ pub struct AiProfile {
     pub cash_reserve_months: u32,
     pub grow_above_lf_bp: u32,
     pub lease_term_turns: u32,
+    pub hub_waves: u8,
 }
 
 fn out_of_range(field: impl Into<String>, reason: &str) -> DataError {
@@ -160,6 +161,9 @@ impl AiConfig {
                     field("weekly_round_trips"),
                     "must be [min, max] with min >= 1",
                 ));
+            }
+            if p.hub_waves > data.rules.hubs.max_waves {
+                return Err(out_of_range(field("hub_waves"), "must be at most hubs.max_waves"));
             }
             if p.expand_every_turns == 0 || p.target_load_factor_bp == 0 || p.lease_term_turns == 0 {
                 return Err(out_of_range(

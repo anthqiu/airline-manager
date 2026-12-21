@@ -1386,3 +1386,31 @@ html.has-overlay-title-bar .top-bar {
 .chip-warning {
   color: var(--warning);
 }
+
+.hub-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+.hub-add label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.waves-guide {
+  max-width: 720px;
+  margin: 4px 0 8px;
+}
+
+.waves-guide summary {
+  cursor: default;
+}
+
+.waves-guide ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}

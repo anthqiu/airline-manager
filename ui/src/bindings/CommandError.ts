@@ -91,7 +91,15 @@ held: number,
 /**
  * Free slots in the pool. Unit: weekly movements.
  */
-free: number, } } | { "kind": "not_coordinated", "detail": AirportId } | { "kind": "slots_in_use", "detail": { 
+free: number, } } | { "kind": "too_many_hubs", "detail": { 
+/**
+ * Most hubs besides the home base.
+ */
+max: number, } } | { "kind": "not_a_hub", "detail": AirportId } | { "kind": "too_many_waves", "detail": { 
+/**
+ * Most waves a day.
+ */
+max: number, } } | { "kind": "home_base_hub" } | { "kind": "not_coordinated", "detail": AirportId } | { "kind": "slots_in_use", "detail": { 
 /**
  * The airport.
  */
