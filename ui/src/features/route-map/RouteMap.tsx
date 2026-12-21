@@ -22,6 +22,7 @@ import {
   RIVAL_ROUTE_STYLE,
   buildBaseStyle,
 } from './mapStyle';
+import { useUiStore } from '../../stores/uiStore';
 import { PolarRouteLayer, hexToRgb } from './polarRouteLayer';
 import { registerOfflineBasemap } from './offlineBasemap';
 import {
@@ -155,11 +156,14 @@ export function RouteMap({
         if (isDisposed) {
           return;
         }
+        const saved = useUiStore.getState().mapView;
         map = new MapLibreMap({
           container,
           style: buildBaseStyle(),
-          center: [20, 25],
-          zoom: 1.4,
+          center: saved?.center ?? [20, 25],
+          zoom: saved?.zoom ?? 1.4,
+          bearing: saved?.bearing ?? 0,
+          pitch: saved?.pitch ?? 0,
           minZoom: 0.5,
           maxZoom: 9,
           attributionControl: false,
@@ -167,6 +171,19 @@ export function RouteMap({
         });
         mapRef.current = map;
         map.addControl(new NavigationControl({ showCompass: true }), 'top-right');
+        // Remember the camera so the map comes back as it was left.
+        const saveView = () => {
+          if (map) {
+            const { lng, lat } = map.getCenter();
+            useUiStore.getState().setMapView({
+              center: [lng, lat],
+              zoom: map.getZoom(),
+              bearing: map.getBearing(),
+              pitch: map.getPitch(),
+            });
+          }
+        };
+        map.on('moveend', saveView);
         map.on('error', (event: ErrorEvent) => handlersRef.current.onError?.(event.error.message));
         map.on('style.load', () => {
           if (map) {
