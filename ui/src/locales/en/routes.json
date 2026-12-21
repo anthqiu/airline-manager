@@ -71,7 +71,13 @@
     },
     "add": "Add",
     "noOptions": "No aircraft in your fleet can fly this route: lease or buy one with the range for the longest leg.",
-    "noneFree": "No fleet with the range for this route has time left: lease or buy more aircraft, or take some off other routes."
+    "noneFree": "No fleet with the range for this route has time left: lease or buy more aircraft, or take some off other routes.",
+    "seasonal": "Different frequency in summer and winter",
+    "seasonalHint": "The frequency switches at each slot season start. Slots are held for the busier season, so a quieter winter loses none.",
+    "seasonTrips": {
+      "summer": "Round trips per week, summer season",
+      "winter": "Round trips per week, winter season"
+    }
   },
   "onTime": "On time",
   "onTimeValue_other": "{{rate}}, {{count}} cancelled",

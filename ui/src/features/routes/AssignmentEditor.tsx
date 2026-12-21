@@ -42,13 +42,21 @@ export function AssignmentEditor({ options, value, onChange }: AssignmentEditorP
   const [picked, setPicked] = useState('');
   const toAdd = selectable.find((o) => keyOf(o.config.config) === picked);
 
+  const clampTrips = (trips: number) => Math.min(MAX_WEEKLY_ROUND_TRIPS, Math.max(1, trips || 1));
+  const update = (index: number, change: (a: RouteAssignment) => RouteAssignment) =>
+    onChange(value.map((a, i) => (i === index ? change(a) : a)));
   const setTrips = (index: number, trips: number) =>
-    onChange(
-      value.map((a, i) =>
-        i === index
-          ? { ...a, weeklyRoundTrips: Math.min(MAX_WEEKLY_ROUND_TRIPS, Math.max(1, trips || 1)) }
-          : a,
-      ),
+    update(index, (a) => ({ ...a, weeklyRoundTrips: clampTrips(trips) }));
+  const setSeasonal = (index: number, isSeasonal: boolean) =>
+    update(index, (a) => {
+      const yearRound: RouteAssignment = { config: a.config, weeklyRoundTrips: a.weeklyRoundTrips };
+      return isSeasonal
+        ? { ...yearRound, seasonal: { summer: a.weeklyRoundTrips, winter: a.weeklyRoundTrips } }
+        : yearRound;
+    });
+  const setSeasonTrips = (index: number, season: 'summer' | 'winter', trips: number) =>
+    update(index, (a) =>
+      a.seasonal ? { ...a, seasonal: { ...a.seasonal, [season]: clampTrips(trips) } } : a,
     );
 
   const optionLabel = (option: ConfigOption) => {
@@ -95,15 +103,38 @@ export function AssignmentEditor({ options, value, onChange }: AssignmentEditorP
                 <li>{t('assignments.spare', { trips: option.spareRoundTrips })}</li>
               </ul>
             )}
-            <label className="stacked-field">
-              <span>{t('assignments.trips')}</span>
+            {assignment.seasonal ? (
+              (['summer', 'winter'] as const).map((season) => (
+                <label className="stacked-field" key={season}>
+                  <span>{t(`assignments.seasonTrips.${season}`)}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={MAX_WEEKLY_ROUND_TRIPS}
+                    value={assignment.seasonal?.[season] ?? 1}
+                    onChange={(event) => setSeasonTrips(index, season, Number(event.target.value))}
+                  />
+                </label>
+              ))
+            ) : (
+              <label className="stacked-field">
+                <span>{t('assignments.trips')}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={MAX_WEEKLY_ROUND_TRIPS}
+                  value={assignment.weeklyRoundTrips}
+                  onChange={(event) => setTrips(index, Number(event.target.value))}
+                />
+              </label>
+            )}
+            <label className="checkbox-field" title={t('assignments.seasonalHint')}>
               <input
-                type="number"
-                min={1}
-                max={MAX_WEEKLY_ROUND_TRIPS}
-                value={assignment.weeklyRoundTrips}
-                onChange={(event) => setTrips(index, Number(event.target.value))}
+                type="checkbox"
+                checked={assignment.seasonal !== undefined}
+                onChange={(event) => setSeasonal(index, event.target.checked)}
               />
+              <span>{t('assignments.seasonal')}</span>
             </label>
           </div>
         );

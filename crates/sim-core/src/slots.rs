@@ -158,14 +158,15 @@ pub fn is_coordinated(data: &GameData, airport: AirportId) -> bool {
     rank >= 1 && rank <= data.rules.slots.coordinated_max_rank
 }
 
-/// Weekly movements an airline's open routes schedule at each airport.
+/// Weekly movements an airline's open routes schedule at each airport, at
+/// the busier season's frequency for seasonal schedules.
 ///
 /// # Returns
 /// Movements per airport, every airport the airline serves; coordinated or not.
 pub fn airline_movements(world: &World, airline: AirlineId) -> BTreeMap<AirportId, u32> {
     let mut movements = BTreeMap::new();
     for route in world.open_routes(airline) {
-        let trips = route.weekly_round_trips();
+        let trips = route.peak_weekly_round_trips();
         let last = route.stops.len() - 1;
         for (i, &stop) in route.stops.iter().enumerate() {
             let per_trip = if i == 0 || i == last { 2 } else { 4 };
@@ -476,7 +477,7 @@ fn pro_rata(budget: u32, wants: &[u32]) -> Vec<u32> {
 }
 
 /// Which half of the year a slot season covers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum SeasonKind {

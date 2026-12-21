@@ -109,6 +109,10 @@ export function describeCommand(
       });
     case 'sell_aircraft':
       return t('game:commands.sell_aircraft', { aircraft: command.aircraft });
+    case 'store_aircraft':
+      return t('game:commands.store_aircraft', { aircraft: command.aircraft });
+    case 'reactivate_aircraft':
+      return t('game:commands.reactivate_aircraft', { aircraft: command.aircraft });
     case 'set_service_default':
       return t('game:commands.set_service_default', {
         class: t(`common:routeClass.${command.route_class}`),
@@ -182,6 +186,9 @@ export function describeCommand(
 /** "A20N 7×, B789 3×": the types and weekly round trips of route assignments. */
 function describeAssignments(assignments: RouteAssignment[], labels: CommandLabels): string {
   return assignments
-    .map((a) => `${labels.aircraftType(a.config.aircraftType)} ${a.weeklyRoundTrips}×`)
+    .map(
+      (a) =>
+        `${labels.aircraftType(a.config.aircraftType)} ${a.seasonal ? `${a.seasonal.summer}/${a.seasonal.winter}` : a.weeklyRoundTrips}×`,
+    )
     .join(', ');
 }

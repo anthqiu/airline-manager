@@ -41,6 +41,7 @@ const COST_LINES = [
   'checks_cents',
   'disruption_cents',
   'management_cents',
+  'storage_cents',
 ] as const satisfies readonly (keyof Ledger)[];
 
 /** The monthly report: headline numbers, profit and loss, best and worst routes and events. */

@@ -152,6 +152,14 @@ retrofits: Retrofits, } | { "type": "sell_aircraft",
 /**
  * The aircraft.
  */
+aircraft: AircraftId, } | { "type": "store_aircraft", 
+/**
+ * The aircraft; delivered and not in the hangar.
+ */
+aircraft: AircraftId, } | { "type": "reactivate_aircraft", 
+/**
+ * The aircraft; stored and not already being reactivated.
+ */
 aircraft: AircraftId, } | { "type": "modify_aircraft", 
 /**
  * The aircraft; delivered and not already in the hangar.

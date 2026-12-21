@@ -24,7 +24,7 @@ use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::revenue::DiscountMode;
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::service::{LevelsError, ServicePresetDef};
-use crate::slots;
+use crate::slots::{self, SeasonKind, season_of};
 use crate::vp::{self, Vp, VpPlan, VpRole};
 use crate::world::{Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, World};
 
@@ -152,6 +152,20 @@ pub enum Command {
     /// Sells a delivered owned aircraft at its book value less the resale discount.
     SellAircraft {
         /// The aircraft.
+        aircraft: AircraftId,
+    },
+    /// Parks an active aircraft in storage (a quiet season, a recession). It
+    /// stops flying and pays storage instead of overhead; rent or
+    /// depreciation go on and its check clocks stop. Pays
+    /// `fleet.storage_entry_cents` now.
+    StoreAircraft {
+        /// The aircraft; delivered and not in the hangar.
+        aircraft: AircraftId,
+    },
+    /// Brings a stored aircraft back: it flies again after
+    /// `fleet.reactivation_turns` and pays `fleet.reactivation_cents` now.
+    ReactivateAircraft {
+        /// The aircraft; stored and not already being reactivated.
         aircraft: AircraftId,
     },
     /// Refits an aircraft's cabin and adds retrofits. The aircraft is out of
@@ -465,6 +479,12 @@ pub enum CommandError {
     /// Only delivered owned aircraft can be sold.
     #[error("aircraft {0:?} is not a delivered owned aircraft")]
     NotSellable(AircraftId),
+    /// Only active aircraft can be stored.
+    #[error("aircraft {0:?} is not an active aircraft")]
+    NotStorable(AircraftId),
+    /// Only stored aircraft not already coming back can be reactivated.
+    #[error("aircraft {0:?} is not in storage")]
+    NotStored(AircraftId),
     /// A money amount that is zero, negative or too large.
     #[error("invalid amount: {0:?}")]
     InvalidAmount(AmountProblem),
@@ -636,6 +656,13 @@ pub enum Charge {
         /// Amount. Unit: cents.
         cents: i64,
     },
+    /// Putting an aircraft into storage or bringing it back.
+    AircraftStorage {
+        /// Paying airline.
+        airline: AirlineId,
+        /// Amount. Unit: cents.
+        cents: i64,
+    },
 }
 
 /// What applying a command changed beyond the world itself.
@@ -684,6 +711,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetRouteService { route, .. } => world.route(*route).map(|r| r.airline),
         Command::ReturnAircraft { aircraft }
         | Command::SellAircraft { aircraft }
+        | Command::StoreAircraft { aircraft }
+        | Command::ReactivateAircraft { aircraft }
         | Command::ModifyAircraft { aircraft, .. }
         | Command::SetRotation { aircraft, .. }
         | Command::StartCheck { aircraft, .. }
@@ -889,7 +918,7 @@ fn check_assignments(data: &GameData, assignments: &[RouteAssignment], leg_km: &
         if assignments[..i].iter().any(|a| a.config == assignment.config) {
             return Err(CommandError::DuplicateConfiguration);
         }
-        if assignment.weekly_round_trips == 0 {
+        if assignment.weekly_round_trips == 0 || assignment.seasonal.is_some_and(|s| s.summer == 0 || s.winter == 0) {
             return Err(CommandError::ZeroFrequency);
         }
         let config = &assignment.config;
@@ -972,24 +1001,65 @@ fn check_schedule(before: &World, world: &World, data: &GameData, command: &Comm
         Command::SetRouteFleet { route, .. } => world.routes[route.index()].airline,
         Command::ReturnAircraft { aircraft }
         | Command::SellAircraft { aircraft }
+        | Command::StoreAircraft { aircraft }
         | Command::SetRotation { aircraft, .. }
         | Command::SetAutoRotation { aircraft } => world.aircraft[aircraft.index()].airline,
         _ => return Ok(()),
     };
-    let after = plan_airline(world, data, airline).unscheduled;
-    if after.is_empty() {
-        return Ok(());
-    }
     // Trips already left out before the command (aircraft in the hangar for
     // a check, say) do not block it; only trips it leaves out do.
-    let earlier = plan_airline(before, data, airline).unscheduled;
-    match after
-        .into_iter()
-        .find(|(route, trips)| *trips > earlier.get(route).copied().unwrap_or(0))
-    {
-        Some((route, round_trips)) => Err(CommandError::NotEnoughAircraft { route, round_trips }),
-        None => Ok(()),
+    let mut earlier = None;
+    let mut check = |world: &World| {
+        let after = plan_airline(world, data, airline).unscheduled;
+        if after.is_empty() {
+            return Ok(());
+        }
+        let earlier = earlier.get_or_insert_with(|| plan_airline(before, data, airline).unscheduled);
+        match after
+            .into_iter()
+            .find(|(route, trips)| *trips > earlier.get(route).copied().unwrap_or(0))
+        {
+            Some((route, round_trips)) => Err(CommandError::NotEnoughAircraft { route, round_trips }),
+            None => Ok(()),
+        }
+    };
+    check(world)?;
+    // A seasonal schedule must also fit the fleet in the other season.
+    let seasonal_route = match command {
+        Command::SetRouteFleet { route, .. } => Some(*route),
+        // A new route is the last one.
+        Command::OpenRoute { .. } => world.routes.last().map(|r| r.id),
+        _ => None,
+    };
+    if let Some(route) = seasonal_route {
+        let r = &world.routes[route.index()];
+        if r.assignments.iter().any(|a| a.seasonal.is_some()) {
+            let now = season_of(world.date, data).kind;
+            let other = match now {
+                SeasonKind::Summer => SeasonKind::Winter,
+                SeasonKind::Winter => SeasonKind::Summer,
+            };
+            let mut flipped = world.clone();
+            for a in &mut flipped.routes[route.index()].assignments {
+                if let Some(s) = a.seasonal {
+                    a.weekly_round_trips = s.in_season(other);
+                }
+            }
+            check(&flipped)?;
+        }
     }
+    Ok(())
+}
+
+/// The assignments with each seasonal schedule at its frequency in `season`.
+fn in_season(assignments: &[RouteAssignment], season: SeasonKind) -> Vec<RouteAssignment> {
+    let mut assignments = assignments.to_vec();
+    for a in &mut assignments {
+        if let Some(s) = a.seasonal {
+            a.weekly_round_trips = s.in_season(season);
+        }
+    }
+    assignments
 }
 
 /// Puts aircraft whose manual rotation uses a route their configuration
@@ -1055,7 +1125,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 stops: stops.clone(),
                 stop_cities,
                 leg_km,
-                assignments: assignments.clone(),
+                assignments: in_season(assignments, season_of(world.date, data).kind),
                 fare_levels_bp,
                 protection_bp: rules.booking.default_protection_bp,
                 discount_mode: DiscountMode::Auto,
@@ -1079,7 +1149,8 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
         Command::SetRouteFleet { route, assignments } => {
             let r = open_route_mut(world, *route)?;
             check_assignments(data, assignments, &r.leg_km)?;
-            r.assignments = assignments.clone();
+            let assignments = in_season(assignments, season_of(world.date, data).kind);
+            open_route_mut(world, *route)?.assignments = assignments;
             reset_stale_rotations(world);
         }
         Command::SetFareLevels { route, fare_levels_bp } => {
@@ -1195,7 +1266,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                         rent_cents_per_month,
                         lease_end_turn,
                     },
-                    AircraftStatus::Active,
+                    AircraftStatus::Active | AircraftStatus::Stored { return_turn: None, .. },
                 ) => (rent_cents_per_month, lease_end_turn),
                 _ => return Err(CommandError::NotReturnable(aircraft)),
             };
@@ -1268,11 +1339,59 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 });
             }
         }
+        Command::StoreAircraft { aircraft } => {
+            let aircraft = *aircraft;
+            let turn = world.date.turn_index();
+            let a = fleet_aircraft(world, aircraft)?;
+            if a.status != AircraftStatus::Active {
+                return Err(CommandError::NotStorable(aircraft));
+            }
+            let airline = a.airline;
+            let stored = &mut world.aircraft[aircraft.index()];
+            stored.status = AircraftStatus::Stored {
+                since_turn: turn,
+                return_turn: None,
+            };
+            stored.rotation_mode = RotationMode::Auto;
+            stored.rotation.clear();
+            if rules.fleet.storage_entry_cents > 0 {
+                applied.charges.push(Charge::AircraftStorage {
+                    airline,
+                    cents: rules.fleet.storage_entry_cents,
+                });
+            }
+        }
+        Command::ReactivateAircraft { aircraft } => {
+            let aircraft = *aircraft;
+            let turn = world.date.turn_index();
+            let a = fleet_aircraft(world, aircraft)?;
+            let AircraftStatus::Stored {
+                since_turn,
+                return_turn: None,
+            } = a.status
+            else {
+                return Err(CommandError::NotStored(aircraft));
+            };
+            let airline = a.airline;
+            world.aircraft[aircraft.index()].status = AircraftStatus::Stored {
+                since_turn,
+                return_turn: Some(turn + rules.fleet.reactivation_turns),
+            };
+            if rules.fleet.reactivation_cents > 0 {
+                applied.charges.push(Charge::AircraftStorage {
+                    airline,
+                    cents: rules.fleet.reactivation_cents,
+                });
+            }
+        }
         Command::SellAircraft { aircraft } => {
             let aircraft = *aircraft;
             let a = fleet_aircraft(world, aircraft)?;
             let book_value = match (a.ownership, a.status) {
-                (Ownership::Owned { book_value_cents }, AircraftStatus::Active) => book_value_cents,
+                (
+                    Ownership::Owned { book_value_cents },
+                    AircraftStatus::Active | AircraftStatus::Stored { return_turn: None, .. },
+                ) => book_value_cents,
                 _ => return Err(CommandError::NotSellable(aircraft)),
             };
             let airline = a.airline;

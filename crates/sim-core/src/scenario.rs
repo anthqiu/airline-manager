@@ -463,6 +463,7 @@ impl Scenario {
                 assignments: vec![RouteAssignment {
                     config,
                     weekly_round_trips: route.weekly_round_trips,
+                    seasonal: None,
                 }],
                 fare_levels_bp: route.fare_level_bp.map(|bp| [bp; 4]),
                 service_preset: route.service_preset,
@@ -511,6 +512,7 @@ impl Scenario {
                     assignments: vec![RouteAssignment {
                         config: self.type_config(world, data, t)?,
                         weekly_round_trips: *weekly_round_trips,
+                        seasonal: None,
                     }],
                     fare_levels_bp: fare_level_bp.map(|bp| [bp; 4]),
                     service_preset: *service_preset,
@@ -543,6 +545,7 @@ impl Scenario {
                         assignments: vec![RouteAssignment {
                             config,
                             weekly_round_trips: *weekly_round_trips,
+                            seasonal: None,
                         }],
                     }
                 }

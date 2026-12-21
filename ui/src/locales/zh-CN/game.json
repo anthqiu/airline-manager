@@ -99,6 +99,8 @@
       "auto": "{{route}}：折扣舱位改为自动",
       "manual": "{{route}}：折扣舱位固定",
       "seasonal": "{{route}}：折扣舱位 淡季 {{low}} / 平季 {{mid}} / 旺季 {{peak}}"
-    }
+    },
+    "store_aircraft": "封存飞机 #{{aircraft}}",
+    "reactivate_aircraft": "启用封存飞机 #{{aircraft}}"
   }
 }

@@ -456,6 +456,17 @@ used_rent_decline_per_year = 0.035
 used_rent_floor_share = 0.3
 # Turns from buying a used aircraft to delivery. Range: 0..=12.
 used_delivery_turns = 2
+# Storage: an airline can park an aircraft it does not need (low season, a
+# recession). A stored aircraft does not fly, pays storage_monthly_cents
+# instead of overhead_cents_per_aircraft, and its C and D check clocks stop;
+# rent, depreciation and the lease term go on (design assumptions).
+# Storing costs storage_entry_cents once; reactivating costs
+# reactivation_cents and takes reactivation_turns before it flies again.
+# Unit: cents; turns. Range: cents >= 0; reactivation_turns 1..=6.
+storage_monthly_cents = 800000
+storage_entry_cents = 2000000
+reactivation_cents = 5000000
+reactivation_turns = 1
 
 # ---------------------------------------------------------------------------
 # Routes with stops: a route is a list of airports flown out and back

@@ -83,6 +83,10 @@ aircraftOnOrder: number,
  */
 aircraftInHangar: number, 
 /**
+ * Aircraft parked in storage (reactivating ones included).
+ */
+aircraftStored: number, 
+/**
  * Minutes the planner adds to every minimum turnaround.
  */
 turnaroundBufferMinutes: number, 

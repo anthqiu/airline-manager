@@ -52,6 +52,7 @@ fn a_loaded_game_plays_on_identically() {
     let assignments = vec![RouteAssignment {
         config: route.assignments[0].config,
         weekly_round_trips: 3,
+        seasonal: None,
     }];
     let route = route.id;
     session

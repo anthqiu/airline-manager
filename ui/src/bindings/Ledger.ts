@@ -93,4 +93,9 @@ disruption_cents: number,
 /**
  * Pay of the airline's VPs. Absent in reports written before VPs.
  */
-management_cents: number, };
+management_cents: number, 
+/**
+ * Aircraft storage: monthly parking and the cost of storing and
+ * reactivating. Absent in reports written before storage existed.
+ */
+storage_cents: number, };
