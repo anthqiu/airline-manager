@@ -16,6 +16,7 @@ use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, Route
 use crate::maintenance::CheckKind;
 use crate::rules::{RouteClassRules, ServicePresetRules, ServicePresets};
 use crate::schedule::{Direction, RotationLeg, RotationMode};
+use crate::slots::SlotState;
 
 /// Sandbox settings of one game. They can change during play through commands
 /// (not yet exposed in M1).
@@ -472,6 +473,9 @@ pub struct World {
     pub aircraft: Vec<Aircraft>,
     /// All routes ever opened, indexed by [`RouteId`].
     pub routes: Vec<Route>,
+    /// Slots at coordinated airports; see [`crate::slots`].
+    #[serde(default, skip_serializing_if = "SlotState::is_off")]
+    pub slots: SlotState,
 }
 
 impl World {

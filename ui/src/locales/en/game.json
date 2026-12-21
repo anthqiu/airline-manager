@@ -9,7 +9,8 @@
     "schedule": "Schedule",
     "report": "Report",
     "finance": "Finance",
-    "competitors": "Competitors"
+    "competitors": "Competitors",
+    "slots": "Slots"
   },
   "turn": {
     "title": "Ending the month…",
@@ -78,6 +79,9 @@
     "modify_configuration": "Modify every {{type}} of one configuration",
     "start_check": "Start the {{check}} of aircraft #{{aircraft}} now",
     "set_turnaround_buffer": "Turnaround buffer: {{minutes}} min",
-    "buy_airline": "Buy {{airline}}"
+    "buy_airline": "Buy {{airline}}",
+    "request_slots": "Request {{count}} weekly slots at {{airport}} for next season",
+    "cancel_slot_request": "Cancel the slot request at {{airport}}",
+    "return_slots": "Return {{count}} weekly slots at {{airport}}"
   }
 }

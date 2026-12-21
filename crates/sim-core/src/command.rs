@@ -20,6 +20,7 @@ use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId};
 use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
+use crate::slots;
 use crate::world::{Aircraft, AircraftStatus, Ownership, Route, RouteAssignment, RouteClass, ServicePreset, World};
 
 /// A change requested by a player or an AI.
@@ -220,6 +221,25 @@ pub enum Command {
         /// The airline for sale.
         target: AirlineId,
     },
+    /// Asks for extra slots at a coordinated airport, allocated at the next
+    /// season start (see [`crate::slots`]). Replaces an earlier request; 0 cancels it.
+    RequestSlots {
+        /// The airline.
+        airline: AirlineId,
+        /// A coordinated airport.
+        airport: AirportId,
+        /// Extra slots wanted. Unit: weekly movements.
+        weekly_movements: u32,
+    },
+    /// Hands held slots the schedule does not need back to the airport's pool.
+    ReturnSlots {
+        /// The airline.
+        airline: AirlineId,
+        /// A coordinated airport.
+        airport: AirportId,
+        /// Slots handed back. Unit: weekly movements.
+        weekly_movements: u32,
+    },
     /// Repays debt from cash.
     Repay {
         /// The airline.
@@ -372,6 +392,33 @@ pub enum CommandError {
     /// The airline is not listed for sale.
     #[error("airline {0:?} is not for sale")]
     NotForSale(AirlineId),
+    /// A coordinated airport's pool has too few free slots for the schedule.
+    #[error("{airport_code} needs {needed} weekly movements; {held} held, {free} free")]
+    NoSlots {
+        /// The airport.
+        airport: AirportId,
+        /// Its IATA code, for messages.
+        airport_code: String,
+        /// Weekly movements the schedule needs there.
+        needed: u32,
+        /// Slots the airline holds there. Unit: weekly movements.
+        held: u32,
+        /// Free slots in the pool. Unit: weekly movements.
+        free: u32,
+    },
+    /// The airport is not coordinated: it needs no slots.
+    #[error("airport {0:?} is not coordinated")]
+    NotCoordinated(AirportId),
+    /// The schedule still needs the slots being handed back.
+    #[error("the schedule needs {needed} weekly movements at {airport_code}")]
+    SlotsInUse {
+        /// The airport.
+        airport: AirportId,
+        /// Its IATA code, for messages.
+        airport_code: String,
+        /// Weekly movements the schedule needs there.
+        needed: u32,
+    },
     /// The airline does not have the cash a payment needs.
     #[error("needs {needed_cents} cents but only {cash_cents} cents are available")]
     NotEnoughCash {
@@ -489,6 +536,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::ModifyConfiguration { airline, .. }
         | Command::Borrow { airline, .. }
         | Command::BuyAirline { airline, .. }
+        | Command::RequestSlots { airline, .. }
+        | Command::ReturnSlots { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
         | Command::SetRouteFleet { route, .. }
@@ -524,6 +573,12 @@ pub fn apply(world: &mut World, data: &GameData, command: &Command) -> Result<Ap
     let mut next = world.clone();
     let applied = apply_unchecked(&mut next, data, command)?;
     check_schedule(world, &next, data, command)?;
+    if let Some(airline) = acting_airline(&next, command) {
+        // A bought airline's routes come with its slots; any it lost while
+        // listed are taken from the pools where free, never refused.
+        let is_strict = !matches!(command, Command::BuyAirline { .. });
+        slots::take_needed(world, &mut next, data, airline, is_strict)?;
+    }
     *world = next;
     Ok(applied)
 }
@@ -544,6 +599,14 @@ fn open_route_mut(world: &mut World, id: RouteId) -> Result<&mut Route, CommandE
         .ok_or(CommandError::UnknownRoute(id))?;
     active_airline(world, route.airline)?;
     world.routes.get_mut(id.index()).ok_or(CommandError::UnknownRoute(id))
+}
+
+fn check_airport(data: &GameData, id: AirportId) -> Result<(), CommandError> {
+    if id.index() < data.airports.len() {
+        Ok(())
+    } else {
+        Err(CommandError::UnknownAirport(id))
+    }
 }
 
 fn check_type(data: &GameData, id: AircraftTypeId) -> Result<(), CommandError> {
@@ -1181,6 +1244,7 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let b = &mut world.airlines[buyer.index()];
             b.cash_cents -= sale.price_cents;
             b.debt_cents += assumed_cents;
+            slots::transfer(world, target, buyer);
             for a in world
                 .aircraft
                 .iter_mut()
@@ -1204,6 +1268,24 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 airline: buyer,
                 cents: sale.price_cents,
             });
+        }
+        Command::RequestSlots {
+            airline,
+            airport,
+            weekly_movements,
+        } => {
+            active_airline(world, *airline)?;
+            check_airport(data, *airport)?;
+            slots::request(world, data, *airline, *airport, *weekly_movements)?;
+        }
+        Command::ReturnSlots {
+            airline,
+            airport,
+            weekly_movements,
+        } => {
+            active_airline(world, *airline)?;
+            check_airport(data, *airport)?;
+            slots::give_back(world, data, *airline, *airport, *weekly_movements)?;
         }
         Command::Borrow { airline, amount_cents } => {
             let (airline, amount_cents) = (*airline, *amount_cents);

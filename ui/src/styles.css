@@ -1360,3 +1360,29 @@ html.has-overlay-title-bar .top-bar {
 .sale-card button {
   margin-top: 10px;
 }
+
+.slot-season {
+  margin: 0 0 8px;
+}
+
+.slot-show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.slot-actions input {
+  width: 4.5em;
+}
+
+.chip-warning {
+  color: var(--warning);
+}

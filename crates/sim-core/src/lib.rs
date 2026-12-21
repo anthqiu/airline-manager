@@ -49,6 +49,7 @@ pub mod scenario;
 pub mod schedule;
 pub mod seasonality;
 pub mod session;
+pub mod slots;
 pub mod turn;
 pub mod view;
 pub mod world;

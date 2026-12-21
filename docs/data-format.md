@@ -102,6 +102,9 @@ airports on a route, fare level band), `[cabin]` (seat pitches, legroom,
 per-class demand, fares and costs, refit price), `[cabin.presets.*]` (the six
 layout presets: business or leisure, by route class) and `[retrofit]` (price,
 monthly fee and effect of each retrofit, downtime of a modification).
+`[slots]` sets which airports are coordinated (by traffic rank), their
+capacity in weekly movements, the season start months, the use-it-or-lose-it
+threshold and the new-entrant rules (see `crates/sim-core/src/slots.rs`).
 
 ## `scenarios/*.toml`
 
@@ -148,9 +151,10 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The current format version is 5 (version 4 added C and D checks and the
-turnaround buffer, version 5 AI airlines and airline sale listings; both only
-add fields with defaults, so versions 3 and 4 load unchanged); version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
+hash. The current format version is 6 (version 4 added C and D checks and the
+turnaround buffer, version 5 AI airlines and airline sale listings, version 6
+airport slots; all only add fields with defaults, so versions 3 to 5 load
+unchanged, and an older world gets the slots its schedule flies on load); version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
 by giving every class the route's old fare level, and version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.
 

@@ -71,7 +71,39 @@ max_years: number, } } | { "kind": "invalid_cabin", "detail": CabinError } | { "
 /**
  * Largest buffer. Unit: minutes.
  */
-max_minutes: number, } } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_for_sale", "detail": AirlineId } | { "kind": "not_enough_cash", "detail": { 
+max_minutes: number, } } | { "kind": "not_returnable", "detail": AircraftId } | { "kind": "not_sellable", "detail": AircraftId } | { "kind": "invalid_amount", "detail": AmountProblem } | { "kind": "not_for_sale", "detail": AirlineId } | { "kind": "no_slots", "detail": { 
+/**
+ * The airport.
+ */
+airport: AirportId, 
+/**
+ * Its IATA code, for messages.
+ */
+airport_code: string, 
+/**
+ * Weekly movements the schedule needs there.
+ */
+needed: number, 
+/**
+ * Slots the airline holds there. Unit: weekly movements.
+ */
+held: number, 
+/**
+ * Free slots in the pool. Unit: weekly movements.
+ */
+free: number, } } | { "kind": "not_coordinated", "detail": AirportId } | { "kind": "slots_in_use", "detail": { 
+/**
+ * The airport.
+ */
+airport: AirportId, 
+/**
+ * Its IATA code, for messages.
+ */
+airport_code: string, 
+/**
+ * Weekly movements the schedule needs there.
+ */
+needed: number, } } | { "kind": "not_enough_cash", "detail": { 
 /**
  * Payment due now. Unit: cents.
  */

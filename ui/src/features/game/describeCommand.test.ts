@@ -42,6 +42,18 @@ describe('describeCommand', () => {
     ).toBe('Open AMS–LHR with A19N 14×');
   });
 
+  it('names the airport of slot requests', () => {
+    const describe = (weekly_movements: number) =>
+      describeCommand(
+        { type: 'request_slots', airline: 0, airport: 1, weekly_movements },
+        i18n.t,
+        LABELS,
+        'en',
+      );
+    expect(describe(14)).toBe('Request 14 weekly slots at LHR for next season');
+    expect(describe(0)).toBe('Cancel the slot request at LHR');
+  });
+
   it('formats fares and rates', () => {
     expect(
       describeCommand(

@@ -66,7 +66,9 @@
     "airline_listed": "{{airline}}挂牌出售，售价 {{amount}}，截止 {{date}}。",
     "airline_sold": "{{buyer}}收购了{{airline}}。",
     "airline_bought": "你收购了{{airline}}：它的飞机和航线现在归你。",
-    "airline_dissolved": "{{airline}}无人收购，已经解散。"
+    "airline_dissolved": "{{airline}}无人收购，已经解散。",
+    "slots_lost": "{{airport}}：本季有 {{count}} 个每周时刻使用率不达标，已收回时刻池。",
+    "slots_allocated": "{{airport}}：新一季申请 {{requested}} 个每周时刻，获批 {{count}} 个。"
   },
   "onTime": "准点率",
   "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次"

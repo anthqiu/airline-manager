@@ -531,6 +531,33 @@ sale_price_share_of_owned_book = 0.5
 sale_min_price_cents = 100000000
 
 # ---------------------------------------------------------------------------
+# Airport slots (gameplay design doc, "Airport management"). The busiest
+# airports are coordinated: an airline needs a slot for every weekly movement
+# (a departure or an arrival) its routes schedule there. Slots are held per
+# season; a holding used less than `use_threshold` of the time over a season
+# shrinks to what was used. Free slots are taken as soon as a schedule needs
+# them; requests queued for the next season are allocated from the pool at
+# the season start, new entrants first. Design assumptions, to be tuned.
+# ---------------------------------------------------------------------------
+[slots]
+# Airports ranked this high by traffic or better are coordinated. Range: >= 0 (0 = none).
+coordinated_max_rank = 100
+# Weekly movements the game's airlines can share at a coordinated airport.
+# The rest of the real airport's traffic is background. Unit: movements per week. Range: >= 1.
+capacity_weekly_movements = 1200
+# At the start, capacity is at least the slots held then times (1 + this). Range: >= 0.
+start_headroom = 0.25
+# First month of the summer and the winter season; each lasts until the
+# other starts. Range: 1..=12, increasing.
+season_start_months = [4, 10]
+# Share of held slots that must be used over a season to keep them. Range: 0.0..=1.0.
+use_threshold = 0.8
+# An airline holding fewer weekly movements than this at an airport is a new entrant there. Range: >= 0.
+new_entrant_max_movements = 28
+# Share of the pool offered to new entrants first at a season start. Range: 0.0..=1.0.
+new_entrant_pool_share = 0.5
+
+# ---------------------------------------------------------------------------
 # Internal economy model (no real-world data). Both indices are 1.0 at the start.
 # Business index = 1 + x + amplitude * sin(2 pi * month / period); x follows a
 # discrete Ornstein-Uhlenbeck process: x' = x - reversion * x + sigma * noise.

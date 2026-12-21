@@ -1731,7 +1731,9 @@ pub fn monthly_report(
             | TurnEvent::CheckDone { aircraft, .. }
             | TurnEvent::RotationReset { aircraft } => owns_aircraft(*aircraft),
             TurnEvent::TripsNotScheduled { route, .. } => owns_route(*route),
-            TurnEvent::NegativeCash { airline: x, .. } => *x == airline,
+            TurnEvent::NegativeCash { airline: x, .. }
+            | TurnEvent::SlotsLost { airline: x, .. }
+            | TurnEvent::SlotsAllocated { airline: x, .. } => *x == airline,
             // News about other airlines failing and being sold is public.
             TurnEvent::Bankrupt { .. }
             | TurnEvent::AirlineListed { .. }
