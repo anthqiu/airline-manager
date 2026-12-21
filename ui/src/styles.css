@@ -1282,7 +1282,7 @@ html.has-overlay-title-bar .top-bar {
 
 .fare-level-row {
   display: grid;
-  grid-template-columns: minmax(90px, auto) 1fr 44px;
+  grid-template-columns: 96px 1fr 44px;
   align-items: center;
   gap: 8px;
 }
@@ -1294,9 +1294,4 @@ html.has-overlay-title-bar .top-bar {
 
 .fare-level-row.is-disabled {
   opacity: 0.45;
-}
-
-.fare-level-note {
-  grid-column: 2 / -1;
-  margin-top: -4px;
 }

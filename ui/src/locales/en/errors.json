@@ -49,6 +49,7 @@
     },
     "retrofit_removed": "Retrofits cannot be removed.",
     "nothing_to_modify": "The new cabin and retrofits are the same as now.",
-    "not_modifiable": "Only aircraft in service can be modified."
+    "not_modifiable": "Only aircraft in service can be modified.",
+    "no_aircraft_to_modify": "No aircraft of this configuration can be modified now."
   }
 }

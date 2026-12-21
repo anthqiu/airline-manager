@@ -37,7 +37,7 @@ export type FareLevelsEditorProps = {
 /**
  * One fare level slider per cabin class, limited to the allowed band, with
  * a reset to the suggested fares (100 %). A class the route has no seats in
- * is disabled and keeps its level.
+ * is greyed out and keeps its level.
  */
 export function FareLevelsEditor({ value, offered, min, max, onChange }: FareLevelsEditorProps) {
   const { t } = useTranslation();
@@ -75,7 +75,6 @@ export function FareLevelsEditor({ value, offered, min, max, onChange }: FareLev
             onChange={(event) => setLevel(c, Number(event.target.value))}
           />
           <strong>{formatPercentBp(value[c], locale, 0)}</strong>
-          {!offered[c] && <span className="hint fare-level-note">{t('fare.noSeats')}</span>}
         </div>
       ))}
       <span className="hint">

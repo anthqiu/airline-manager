@@ -124,15 +124,24 @@
       "new": "订购",
       "used": "购买",
       "lease": "租赁"
-    }
+    },
+    "startFrom": "起始配置",
+    "startSuggested": "推荐布局",
+    "startConfig": "机队现有：{{config}}",
+    "startPick": "选择配置…"
   },
   "modify": {
     "open": "改装",
     "title": "改装 #{{aircraft}}（{{type}}）",
     "current": "当前：{{config}}",
-    "hint_other": "飞机在机库停留 {{count}} 个月，期间不执飞任何航线。改装项目加装后不能拆除。",
     "submit": "改装",
-    "queued": "已加入本月调整：改装 #{{aircraft}}。"
+    "queued": "已加入本月调整：改装 #{{aircraft}}。",
+    "hint": "改装下个月生效，飞机不停场。改装项目不能拆除。",
+    "hintDowntime_other": "飞机将进机库 {{count}} 个月，期间不执飞任何航线。改装项目不能拆除。",
+    "all": "全部改装",
+    "allTitle": "改装全部 {{count}} 架：{{config}}",
+    "allHint": "这个配置所有已交付的飞机都会换成新的客舱和改装，执飞它的航线也会改用新配置。{{count}} 架总价：{{price}}。",
+    "allQueued": "已排队改装 {{count}} 架飞机，本月结算。"
   },
   "manufacturer": {
     "label": "制造商",

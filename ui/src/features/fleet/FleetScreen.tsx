@@ -10,7 +10,7 @@ import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatDuration, formatMoney } from '../../utils/format';
 import { AcquireAircraftDialog } from './AcquireAircraftDialog';
 import { configKey, configLabel } from './configLabel';
-import { ModifyAircraftDialog } from './ModifyAircraftDialog';
+import { ModifyAircraftDialog, type ModifyTarget } from './ModifyAircraftDialog';
 
 const column = createColumnHelper<FleetRow>();
 
@@ -31,7 +31,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
   const fleet = useFleet();
   const configs = useFleetConfigs();
   const catalog = useCatalog();
-  const [modifying, setModifying] = useState<FleetRow | null>(null);
+  const [modifying, setModifying] = useState<ModifyTarget | null>(null);
   const submit = useSubmitCommand();
   const [isAcquireOpen, setIsAcquireOpen] = useState(false);
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -99,7 +99,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
                 ? { type: 'return_aircraft' as const, aircraft: row.id }
                 : null;
           const modify = row.canModify && (
-            <button type="button" onClick={() => setModifying(row)}>
+            <button type="button" onClick={() => setModifying({ kind: 'aircraft', aircraft: row })}>
               {t('modify.open')}
             </button>
           );
@@ -164,6 +164,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
                 <th className="numeric">{t('configs.available')}</th>
                 <th className="numeric">{t('configs.coming')}</th>
                 <th className="numeric">{t('configs.assigned')}</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -174,6 +175,18 @@ export function FleetScreen({ overview }: FleetScreenProps) {
                   <td className="numeric">{c.available}</td>
                   <td className="numeric">{c.coming}</td>
                   <td className="numeric">{c.assignedRoundTrips}</td>
+                  <td>
+                    {c.modifiable > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setModifying({ kind: 'config', summary: c, airline: overview.airline })
+                        }
+                      >
+                        {t('modify.all')}
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -191,10 +204,15 @@ export function FleetScreen({ overview }: FleetScreenProps) {
       <p className="hint">{t('hint')}</p>
       {modifying && catalog.data && (
         <ModifyAircraftDialog
-          aircraft={modifying}
+          target={modifying}
           type={
-            catalog.data.aircraftTypes.find((type) => type.id === modifying.aircraftType) ??
-            catalog.data.aircraftTypes[0]
+            catalog.data.aircraftTypes.find(
+              (type) =>
+                type.id ===
+                (modifying.kind === 'aircraft'
+                  ? modifying.aircraft.aircraftType
+                  : modifying.summary.config.config.aircraftType),
+            ) ?? catalog.data.aircraftTypes[0]
           }
           terms={catalog.data.terms}
           onClose={() => setModifying(null)}

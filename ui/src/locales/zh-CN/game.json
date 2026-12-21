@@ -72,6 +72,7 @@
     "buy_aircraft_used": "购买一架 {{age}} 年机龄的 {{type}}",
     "set_route_fleet": "{{route}}：机型 {{types}}",
     "modify_aircraft": "改装飞机 #{{aircraft}}",
-    "set_fare_levels": "{{route}}：票价为建议票价的 {{levels}}"
+    "set_fare_levels": "{{route}}：票价为建议票价的 {{levels}}",
+    "modify_configuration": "改装同一配置的全部 {{type}}"
   }
 }

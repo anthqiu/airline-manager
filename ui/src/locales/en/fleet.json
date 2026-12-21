@@ -72,7 +72,7 @@
   "cabinClass": {
     "F": "First",
     "J": "Business",
-    "W": "Premium economy",
+    "W": "Prem. eco.",
     "Y": "Economy"
   },
   "legroom": {
@@ -128,16 +128,25 @@
       "new": "Order",
       "used": "Buy",
       "lease": "Lease"
-    }
+    },
+    "startFrom": "Start from",
+    "startSuggested": "Suggested layout",
+    "startConfig": "Fleet: {{config}}",
+    "startPick": "Pick a configuration…"
   },
   "modify": {
     "open": "Modify",
     "title": "Modify #{{aircraft}} ({{type}})",
     "current": "Now: {{config}}",
-    "hint_one": "The aircraft is in the hangar for {{count}} month and flies none of its routes then. Retrofits cannot be removed.",
-    "hint_other": "The aircraft is in the hangar for {{count}} months and flies none of its routes then. Retrofits cannot be removed.",
     "submit": "Modify",
-    "queued": "Modification of #{{aircraft}} queued for this month."
+    "queued": "Modification of #{{aircraft}} queued for this month.",
+    "hint": "The change takes effect next month; the aircraft keeps flying. Retrofits cannot be removed.",
+    "hintDowntime_one": "The aircraft is in the hangar for {{count}} month and flies none of its routes then. Retrofits cannot be removed.",
+    "hintDowntime_other": "The aircraft is in the hangar for {{count}} months and flies none of its routes then. Retrofits cannot be removed.",
+    "all": "Modify all",
+    "allTitle": "Modify all {{count}} aircraft: {{config}}",
+    "allHint": "Every delivered aircraft of this configuration gets the new cabin and retrofits. Routes flying it switch to the new configuration. Price for {{count}} aircraft: {{price}}.",
+    "allQueued": "Modification of {{count}} aircraft queued for this month."
   },
   "manufacturer": {
     "label": "Manufacturer",

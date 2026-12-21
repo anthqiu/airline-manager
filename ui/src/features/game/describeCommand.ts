@@ -85,6 +85,10 @@ export function describeCommand(
       );
     case 'modify_aircraft':
       return t('game:commands.modify_aircraft', { aircraft: command.aircraft });
+    case 'modify_configuration':
+      return t('game:commands.modify_configuration', {
+        type: labels.aircraftType(command.config.aircraftType),
+      });
     case 'sell_aircraft':
       return t('game:commands.sell_aircraft', { aircraft: command.aircraft });
     case 'set_service_default':

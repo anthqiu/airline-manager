@@ -4,13 +4,14 @@ import type { AircraftTypeInfo } from '../../bindings/AircraftTypeInfo';
 import type { AirlineId } from '../../bindings/AirlineId';
 import type { Command } from '../../bindings/Command';
 import type { FleetTerms } from '../../bindings/FleetTerms';
-import { useSubmitCommand } from '../../hooks/gameQueries';
+import { useFleetConfigs, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { type AcquireMode, offeredAges } from './acquireMode';
 import { CabinEditor } from './CabinEditor';
+import { configKey, configLabel } from './configLabel';
 import { suggestedDraft, useCabinDraft } from './useCabinDraft';
 
 /** Props of {@link OrderPanel}. */
@@ -37,6 +38,10 @@ export function OrderPanel({ mode, type, terms, airline }: OrderPanelProps) {
   const [ageYears, setAgeYears] = useState(ages[0] ?? 0);
   const [termTurns, setTermTurns] = useState(terms.dryLeaseMinTermTurns);
   const { draft, setDraft, preview, layout } = useCabinDraft(type, suggestedDraft(type));
+  // Configurations of this type already in the fleet, to order more of the same.
+  const fleetConfigs = (useFleetConfigs().data ?? []).filter(
+    (c) => c.config.config.aircraftType === type.id,
+  );
   const used = type.usedOffers.find((offer) => offer.ageYears === ageYears);
   const price = ageYears > 0 && used ? used.priceCents : type.listPriceCents;
   const rent = ageYears > 0 && used ? used.dryLeaseCentsPerMonth : type.dryLeaseCentsPerMonth;
@@ -118,6 +123,32 @@ export function OrderPanel({ mode, type, terms, airline }: OrderPanelProps) {
       )}
 
       <h4>{t('cabin.title')}</h4>
+      {fleetConfigs.length > 0 && (
+        <label className="field">
+          <span>{t('order.startFrom')}</span>
+          <select
+            value=""
+            onChange={(event) => {
+              const picked = fleetConfigs.find((c) => configKey(c.config) === event.target.value);
+              setDraft(
+                picked
+                  ? { cabin: picked.config.config.cabin, retrofits: picked.config.config.retrofits }
+                  : suggestedDraft(type),
+              );
+            }}
+          >
+            <option value="" disabled>
+              {t('order.startPick')}
+            </option>
+            <option value="suggested">{t('order.startSuggested')}</option>
+            {fleetConfigs.map((c) => (
+              <option key={configKey(c.config)} value={configKey(c.config)}>
+                {t('order.startConfig', { config: configLabel(c.config, t) })}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <CabinEditor
         type={type}
         terms={terms.retrofits}
