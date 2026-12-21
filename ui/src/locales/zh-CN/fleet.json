@@ -133,5 +133,9 @@
     "hint_other": "飞机在机库停留 {{count}} 个月，期间不执飞任何航线。改装项目加装后不能拆除。",
     "submit": "改装",
     "queued": "已加入本月调整：改装 #{{aircraft}}。"
+  },
+  "manufacturer": {
+    "label": "制造商",
+    "all": "全部制造商"
   }
 }

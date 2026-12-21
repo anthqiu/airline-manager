@@ -54,12 +54,23 @@
   },
   "assignments": {
     "empty": "No aircraft fly this route yet.",
-    "fit": "{{available}} in service · block {{block}} · one aircraft flies about {{trips}} round trips a week",
+    "inService_one": "{{count}} in service",
+    "inService_other": "{{count}} in service",
+    "block": "Block {{block}}",
+    "perAircraft": "One aircraft flies about {{trips}} round trips a week",
+    "spare": "Time for about {{trips}} more round trips a week",
     "trips": "Round trips a week",
     "remove": "Remove",
     "pick": "Aircraft configuration",
-    "option": "{{config}} ({{available}} in service)",
+    "placeholder": "Pick a fleet…",
+    "option": "{{config}} ({{available}} in service · {{spare}} more a week)",
+    "optionDisabled": {
+      "outOfRange": "{{config}} (out of range)",
+      "noAircraft": "{{config}} (none available this month)",
+      "busy": "{{config}} ({{available}} in service · fully used)"
+    },
     "add": "Add",
-    "noOptions": "No aircraft in your fleet can fly this route: lease or buy one with the range for the longest leg."
+    "noOptions": "No aircraft in your fleet can fly this route: lease or buy one with the range for the longest leg.",
+    "noneFree": "No fleet with the range for this route has time left: lease or buy more aircraft, or take some off other routes."
   }
 }

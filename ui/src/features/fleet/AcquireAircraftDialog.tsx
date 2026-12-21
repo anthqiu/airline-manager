@@ -30,6 +30,8 @@ export function AcquireAircraftDialog({ overview, onClose }: AcquireAircraftDial
   const catalog = useCatalog();
   const [mode, setMode] = useState<AcquireMode>('new');
   const [selected, setSelected] = useState<AircraftTypeInfo | null>(null);
+  // Empty means every manufacturer.
+  const [manufacturer, setManufacturer] = useState('');
 
   return (
     <Dialog title={t('acquire')} onClose={onClose} isWide>
@@ -54,9 +56,27 @@ export function AcquireAircraftDialog({ overview, onClose }: AcquireAircraftDial
             ))}
           </div>
           <p className="hint">{modeTerms(mode, catalog.data, t)}</p>
+          <label className="inline-field">
+            {t('manufacturer.label')}
+            <select
+              value={manufacturer}
+              onChange={(event) => {
+                setManufacturer(event.target.value);
+                setSelected(null);
+              }}
+            >
+              <option value="">{t('manufacturer.all')}</option>
+              {manufacturersOf(catalog.data).map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="acquire-layout">
             <TypeList
               mode={mode}
+              manufacturer={manufacturer}
               catalog={catalog.data}
               selected={selected?.id ?? null}
               onSelect={setSelected}
@@ -99,24 +119,34 @@ function modeTerms(
   }
 }
 
+/** Every manufacturer in the catalog, alphabetically. */
+function manufacturersOf(catalog: AircraftCatalog): string[] {
+  return [...new Set(catalog.aircraftTypes.map((type) => type.manufacturer))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+}
+
 /** Props of {@link TypeList}. */
 type TypeListProps = {
   mode: AcquireMode;
+  /** Only types of this manufacturer are listed; empty lists all. */
+  manufacturer: string;
   catalog: AircraftCatalog;
   selected: number | null;
   onSelect: (type: AircraftTypeInfo) => void;
 };
 
 /** The types offered on a subpage, smallest first, with the figures that matter there. */
-function TypeList({ mode, catalog, selected, onSelect }: TypeListProps) {
+function TypeList({ mode, manufacturer, catalog, selected, onSelect }: TypeListProps) {
   const { t } = useTranslation('fleet');
   const locale = useLocale();
   const types = useMemo(
     () =>
       catalog.aircraftTypes
         .filter((type) => isOffered(type, mode))
+        .filter((type) => manufacturer === '' || type.manufacturer === manufacturer)
         .sort((a, b) => a.seatsMax - b.seatsMax || a.id - b.id),
-    [catalog, mode],
+    [catalog, mode, manufacturer],
   );
   return (
     <table className="data-table type-list">

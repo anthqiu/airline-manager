@@ -54,12 +54,22 @@
   },
   "assignments": {
     "empty": "这条航线还没有安排飞机。",
-    "fit": "在役 {{available}} 架 · 轮挡 {{block}} · 一架飞机每周约飞 {{trips}} 班往返",
+    "inService_other": "在役 {{count}} 架",
+    "block": "轮挡 {{block}}",
+    "perAircraft": "一架飞机每周约飞 {{trips}} 班往返",
+    "spare": "还能再排约 {{trips}} 班往返/周",
     "trips": "每周往返",
     "remove": "移除",
     "pick": "飞机构型",
-    "option": "{{config}}（在役 {{available}} 架）",
+    "placeholder": "选择机队…",
+    "option": "{{config}}（在役 {{available}} 架 · 每周还能排 {{spare}} 班）",
+    "optionDisabled": {
+      "outOfRange": "{{config}}（航程不足）",
+      "noAircraft": "{{config}}（本月无可用飞机）",
+      "busy": "{{config}}（在役 {{available}} 架 · 已排满）"
+    },
     "add": "添加",
-    "noOptions": "机队中没有能飞这条航线的飞机：请租赁或购买航程覆盖最长航段的飞机。"
+    "noOptions": "机队中没有能飞这条航线的飞机：请租赁或购买航程覆盖最长航段的飞机。",
+    "noneFree": "航程足够的机队都已排满：请租赁或购买更多飞机，或从其他航线调出一些。"
   }
 }

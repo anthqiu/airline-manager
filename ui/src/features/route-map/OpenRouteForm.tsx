@@ -12,7 +12,6 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { AssignmentEditor } from '../routes/AssignmentEditor';
-import { defaultAssignment } from '../routes/assignments';
 
 /** Service presets in the order the form lists them. */
 const SERVICE_PRESETS: ServicePreset[] = ['low_cost', 'standard', 'premium'];
@@ -38,11 +37,8 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
   const { t } = useTranslation('map');
   const submit = useSubmitCommand();
   const showNotice = useUiStore((s) => s.showNotice);
-  // Start with the configuration that has the most aircraft available.
-  const [assignments, setAssignments] = useState<RouteAssignment[]>(() => {
-    const best = [...market.configs].sort((a, b) => b.available - a.available)[0];
-    return best ? [defaultAssignment(best)] : [];
-  });
+  // No aircraft are preselected: the player picks them from the fleets with spare time.
+  const [assignments, setAssignments] = useState<RouteAssignment[]>([]);
   const [fareLevel, setFareLevel] = useState(SUGGESTED_LEVEL_BP);
   const [servicePreset, setServicePreset] = useState<ServicePreset>(market.defaultServicePreset);
 

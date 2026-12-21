@@ -138,5 +138,9 @@
     "hint_other": "The aircraft is in the hangar for {{count}} months and flies none of its routes then. Retrofits cannot be removed.",
     "submit": "Modify",
     "queued": "Modification of #{{aircraft}} queued for this month."
+  },
+  "manufacturer": {
+    "label": "Manufacturer",
+    "all": "All manufacturers"
   }
 }

@@ -1213,16 +1213,43 @@ html.has-overlay-title-bar .top-bar {
   gap: 6px;
 }
 
-.assignment-row {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-  align-items: center;
+.assignment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 6px 8px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
 }
 
-.assignment-row input {
-  width: 56px;
+.assignment-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.assignment-head strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.assignment-stats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stacked-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stacked-field input {
+  width: 80px;
+}
+
+.assignment-editor .button-row select {
+  flex: 1;
+  min-width: 0;
 }
