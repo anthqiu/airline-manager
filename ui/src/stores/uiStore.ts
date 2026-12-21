@@ -29,6 +29,12 @@ export type GameScreen =
  */
 export type MapMode = 'info' | 'plan';
 
+/**
+ * How fares are shown where both work: `level` as a percentage of the
+ * suggested fare, `fare` as money.
+ */
+export type FareView = 'level' | 'fare';
+
 /** UI-only state: navigation and selections. No game data lives here. */
 export type UiState = {
   /** Whether a game is in progress (the shell is shown instead of the start screen). */
@@ -49,6 +55,10 @@ export type UiState = {
   isShowingRivals: boolean;
   /** What a click on the map does. */
   mapMode: MapMode;
+  /** How fares are shown in the route popup. */
+  fareView: FareView;
+  /** Switches how fares are shown. */
+  setFareView: (view: FareView) => void;
   /** Switches the map mode; leaving plan mode clears the pick. */
   setMapMode: (mode: MapMode) => void;
   /** Shows or hides other airlines' routes on the map. */
@@ -91,6 +101,8 @@ export const useUiStore = create<UiState>()((set) => ({
   notice: null,
   isShowingRivals: false,
   mapMode: 'info',
+  fareView: 'level',
+  setFareView: (fareView) => set({ fareView }),
   setMapMode: (mapMode) =>
     set((state) => ({
       mapMode,

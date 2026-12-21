@@ -18,10 +18,12 @@ toCode: string,
  */
 distanceKm: number, 
 /**
- * Economy base fare on this route; `None` for another airline's route
- * without market intelligence. Unit: cents.
+ * Fare per cabin class (first, business, premium economy, economy
+ * base) on this route, `None` for a class it does not sell; the whole
+ * array is `None` for another airline's route without market
+ * intelligence. Unit: cents.
  */
-economyFareCents: number | null, 
+faresCents: [number | null, number | null, number | null, number | null] | null, 
 /**
  * Last month's demand, both directions, all carriers, if any airline flew it.
  */

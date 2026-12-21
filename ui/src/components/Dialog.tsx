@@ -13,10 +13,19 @@ export type DialogProps = {
   footer?: ReactNode;
   /** Use the wide layout for tables. */
   isWide?: boolean;
+  /** Controls shown in the header, left of the close button. */
+  headerActions?: ReactNode;
 };
 
 /** A modal dialog over a dimmed backdrop. */
-export function Dialog({ title, onClose, children, footer, isWide = false }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  children,
+  footer,
+  isWide = false,
+  headerActions,
+}: DialogProps) {
   const { t } = useTranslation();
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -45,6 +54,7 @@ export function Dialog({ title, onClose, children, footer, isWide = false }: Dia
       >
         <header className="dialog-header">
           <h2>{title}</h2>
+          {headerActions && <div className="dialog-header-actions">{headerActions}</div>}
           <button type="button" className="icon-button" aria-label={t('close')} onClick={onClose}>
             ×
           </button>

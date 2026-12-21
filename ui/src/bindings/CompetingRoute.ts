@@ -45,9 +45,11 @@ aircraftTypes: Array<string>,
  */
 fareLevelsBp: [number, number, number, number], 
 /**
- * Economy base fare in the first shared market. Unit: cents.
+ * Fare per cabin class (first, business, premium economy, economy
+ * base) in the first shared market, `None` for a class it does not
+ * sell. Unit: cents.
  */
-economyFareCents: number, 
+faresCents: [number | null, number | null, number | null, number | null], 
 /**
  * Class of the route by its longest market.
  */

@@ -65,7 +65,6 @@
     "onTime": "准点率",
     "notFlown": "尚未执飞。",
     "markets": "市场",
-    "economyFare": "经济舱基准票价",
     "demand": "上月需求（所有航司）",
     "carriers": "旅客份额",
     "competing": "竞争航线",
@@ -77,13 +76,20 @@
       "shared": "重叠市场",
       "weekly": "每周班次",
       "aircraft": "机型",
-      "fare": "经济舱票价",
-      "fareLevel": "经济舱档位",
       "passengers": "旅客",
       "loadFactor": "客座率",
       "revenue": "收入",
-      "profit": "利润"
-    }
+      "profit": "利润",
+      "fares": "票价（头等 / 商务 / 超经 / 经济）",
+      "fareLevels": "票价档位（头等 / 商务 / 超经 / 经济）"
+    },
+    "fareView": {
+      "label": "票价显示方式",
+      "level": "票价档位 %",
+      "fare": "票价 $"
+    },
+    "fares": "{{market}} 票价（头等 / 商务 / 超经 / 经济）",
+    "classFares": "票价（头等 / 商务 / 超经 / 经济）"
   },
   "competitor": {
     "routes": "航线",
