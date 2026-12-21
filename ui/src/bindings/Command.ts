@@ -5,6 +5,7 @@ import type { AircraftTypeId } from "./AircraftTypeId";
 import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { CabinLayout } from "./CabinLayout";
+import type { CheckKind } from "./CheckKind";
 import type { Retrofits } from "./Retrofits";
 import type { RotationLeg } from "./RotationLeg";
 import type { RouteAssignment } from "./RouteAssignment";
@@ -192,7 +193,23 @@ legs: Array<RotationLeg>, } | { "type": "set_auto_rotation",
 /**
  * The aircraft.
  */
-aircraft: AircraftId, } | { "type": "borrow", 
+aircraft: AircraftId, } | { "type": "start_check", 
+/**
+ * The aircraft; delivered and not in the hangar.
+ */
+aircraft: AircraftId, 
+/**
+ * The check to do now.
+ */
+check: CheckKind, } | { "type": "set_turnaround_buffer", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * Buffer. Unit: minutes, at most the rules' maximum.
+ */
+minutes: number, } | { "type": "borrow", 
 /**
  * The airline.
  */

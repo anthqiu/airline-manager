@@ -36,4 +36,20 @@ earlyReturnPenaltyBp: number,
 /**
  * Retrofit effects.
  */
-retrofits: RetrofitTerms, };
+retrofits: RetrofitTerms, 
+/**
+ * Turns between C checks.
+ */
+cCheckIntervalTurns: number, 
+/**
+ * Turns an aircraft spends in a C check.
+ */
+cCheckDowntimeTurns: number, 
+/**
+ * Turns between D checks.
+ */
+dCheckIntervalTurns: number, 
+/**
+ * Turns an aircraft spends in a D check.
+ */
+dCheckDowntimeTurns: number, };

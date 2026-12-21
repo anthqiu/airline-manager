@@ -8,5 +8,11 @@
   "empty": "No aircraft in service yet.",
   "hint": "Times are UTC. Schedules are planned automatically each month from your routes and fleet.",
   "utilization": "{{hours}} h/day",
-  "backToAuto": "Back to automatic"
+  "backToAuto": "Back to automatic",
+  "buffer": {
+    "label": "Turnaround buffer",
+    "value_other": "{{count}} min",
+    "hint": "Minutes added to every minimum turnaround when the planner builds rotations. More buffer absorbs delays before they spread to later flights, but fewer trips fit on each aircraft."
+  },
+  "onTime": "Last month: {{rate}} on time, {{count}} cancelled"
 }

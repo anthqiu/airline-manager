@@ -10,7 +10,8 @@
     "config": "Configuration",
     "ownership": "Contract",
     "age": "Age",
-    "use": "Use"
+    "use": "Use",
+    "maintenance": "Next check"
   },
   "configs": {
     "title": "Configurations",
@@ -151,5 +152,13 @@
   "manufacturer": {
     "label": "Manufacturer",
     "all": "All manufacturers"
-  }
+  },
+  "check": {
+    "inCheck": "{{check}} until {{date}}",
+    "next": "{{check}} {{date}}",
+    "start": "Start {{check}} now",
+    "hint": "C checks come every {{c}} months and take {{cDown}}; D checks every {{d}} months and take {{dDown}}. An aircraft in a check costs its rent but cannot fly: keep spares or lease replacements in time. Starting a check early restarts its interval."
+  },
+  "months_one": "{{count}} month",
+  "months_other": "{{count}} months"
 }

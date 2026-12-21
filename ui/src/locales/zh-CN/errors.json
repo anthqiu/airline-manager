@@ -50,6 +50,8 @@
     "retrofit_removed": "改装项目加装后不能拆除。",
     "nothing_to_modify": "新的客舱和改装与当前相同。",
     "not_modifiable": "只有在役的飞机可以改装。",
-    "no_aircraft_to_modify": "这个配置目前没有可以改装的飞机。"
+    "no_aircraft_to_modify": "这个配置目前没有可以改装的飞机。",
+    "not_checkable": "这架飞机现在不能开始定检：只有在役且不在机库的飞机可以。",
+    "buffer_too_long": "过站缓冲最多 {{max_minutes}} 分钟。"
   }
 }

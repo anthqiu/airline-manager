@@ -36,6 +36,9 @@ const COST_LINES = [
   'lease_penalty_cents',
   'interest_cents',
   'aircraft_sale_loss_cents',
+  'modification_cents',
+  'checks_cents',
+  'disruption_cents',
 ] as const satisfies readonly (keyof Ledger)[];
 
 /** The monthly report: headline numbers, profit and loss, best and worst routes and events. */
@@ -140,6 +143,15 @@ function ReportBody({ report }: { report: MonthlyReport }) {
           label={t('departures')}
           value={formatCount(report.departures, locale)}
           detail={t('utilization', { hours: formatDuration(report.utilizationMinutesPerDay) })}
+        />
+        <StatCard
+          label={t('onTime')}
+          value={formatPercentBp(report.onTimeBp, locale)}
+          detail={t('onTimeDetail', {
+            count: report.flightsCancelled,
+            failures: report.technicalFailures,
+          })}
+          tone={report.onTimeBp < 7000 ? 'negative' : undefined}
         />
         <StatCard
           label={t('scores')}

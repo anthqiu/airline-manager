@@ -78,4 +78,25 @@ service_score: number,
 /**
  * Brand score after this month, 0..=1000.
  */
-brand_score: number, };
+brand_score: number, 
+/**
+ * Legs scheduled this month (flown or cancelled), as simulated in
+ * stage 8. Absent (0) in reports written before M3.
+ */
+flights_scheduled: number, 
+/**
+ * Legs that departed at most `on_time_minutes` late.
+ */
+flights_on_time: number, 
+/**
+ * Legs cancelled.
+ */
+flights_cancelled: number, 
+/**
+ * Technical failures, covered by a spare aircraft or not.
+ */
+technical_failures: number, 
+/**
+ * Technical failures a spare aircraft covered.
+ */
+spare_swaps: number, };

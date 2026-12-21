@@ -7,5 +7,11 @@
   "empty": "还没有投入运营的飞机。",
   "hint": "时间为 UTC。每月会根据航线和机队自动编排。",
   "utilization": "每天 {{hours}} 小时",
-  "backToAuto": "恢复自动排班"
+  "backToAuto": "恢复自动排班",
+  "buffer": {
+    "label": "过站缓冲",
+    "value_other": "{{count}} 分钟",
+    "hint": "自动排班时在每个最短过站时间上额外留出的分钟数。缓冲越多，延误越不容易传到后面的航班，但每架飞机能排的班次越少。"
+  },
+  "onTime": "上月准点率 {{rate}}，取消 {{count}} 班"
 }

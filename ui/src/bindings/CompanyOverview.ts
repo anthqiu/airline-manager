@@ -78,6 +78,19 @@ activeAircraft: number,
  */
 aircraftOnOrder: number, 
 /**
+ * Delivered aircraft that cannot fly this month: in the hangar for a
+ * check, a cabin refit or a retrofit.
+ */
+aircraftInHangar: number, 
+/**
+ * Minutes the planner adds to every minimum turnaround.
+ */
+turnaroundBufferMinutes: number, 
+/**
+ * Largest turnaround buffer allowed. Unit: minutes.
+ */
+maxTurnaroundBufferMinutes: number, 
+/**
  * Consecutive months that ended with negative cash.
  */
 negativeCashTurns: number, 

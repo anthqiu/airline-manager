@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { FleetRow } from '../../bindings/FleetRow';
+import type { GameDate } from '../../bindings/GameDate';
 import { DataTable } from '../../components/DataTable';
 import { useCatalog, useFleet, useFleetConfigs, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -13,6 +14,16 @@ import { configKey, configLabel } from './configLabel';
 import { ModifyAircraftDialog, type ModifyTarget } from './ModifyAircraftDialog';
 
 const column = createColumnHelper<FleetRow>();
+
+/** A check this many months away or closer is highlighted. */
+const CHECK_WARNING_MONTHS = 3;
+/** A check can be started early from the fleet list this many months ahead. */
+const CHECK_EARLY_MONTHS = 6;
+
+/** Months from `from` to `to` (negative if `to` is earlier). */
+function monthsBetween(from: GameDate, to: GameDate): number {
+  return to.year * 12 + to.month - (from.year * 12 + from.month);
+}
 
 /** Props of {@link FleetScreen}. */
 export type FleetScreenProps = {
@@ -66,6 +77,16 @@ export function FleetScreen({ overview }: FleetScreenProps) {
         header: t('columns.use'),
         cell: (info) => {
           const row = info.row.original;
+          if (row.inCheck && row.checkUntil) {
+            return (
+              <span className="chip">
+                {t('check.inCheck', {
+                  check: t(`common:check.${row.inCheck}`),
+                  date: t('common:shortDate', row.checkUntil),
+                })}
+              </span>
+            );
+          }
           if (row.modificationUntil) {
             return (
               <span className="chip">
@@ -87,6 +108,23 @@ export function FleetScreen({ overview }: FleetScreenProps) {
           });
         },
       }),
+      column.accessor((r) => r.nextCheckDate.year * 12 + r.nextCheckDate.month, {
+        id: 'maintenance',
+        header: t('columns.maintenance'),
+        cell: (info) => {
+          const row = info.row.original;
+          const isSoon = monthsBetween(overview.date, row.nextCheckDate) <= CHECK_WARNING_MONTHS;
+          const label = t('check.next', {
+            check: t(`common:check.${row.nextCheck}`),
+            date: t('common:shortDate', row.nextCheckDate),
+          });
+          return isSoon && !row.inCheck ? (
+            <span className="chip tone-warning">{label}</span>
+          ) : (
+            label
+          );
+        },
+      }),
       column.display({
         id: 'actions',
         header: '',
@@ -98,13 +136,29 @@ export function FleetScreen({ overview }: FleetScreenProps) {
               : row.returnPenaltyCents !== null
                 ? { type: 'return_aircraft' as const, aircraft: row.id }
                 : null;
+          const startCheck = row.canStartCheck &&
+            monthsBetween(overview.date, row.nextCheckDate) <= CHECK_EARLY_MONTHS && (
+              <button
+                type="button"
+                onClick={() =>
+                  submit.mutate({ type: 'start_check', aircraft: row.id, check: row.nextCheck })
+                }
+              >
+                {t('check.start', { check: t(`common:check.${row.nextCheck}`) })}
+              </button>
+            );
           const modify = row.canModify && (
             <button type="button" onClick={() => setModifying({ kind: 'aircraft', aircraft: row })}>
               {t('modify.open')}
             </button>
           );
           if (!command) {
-            return modify || null;
+            return modify || startCheck ? (
+              <span className="button-row">
+                {modify}
+                {startCheck}
+              </span>
+            ) : null;
           }
           const label =
             command.type === 'sell_aircraft'
@@ -117,6 +171,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
           return (
             <span className="button-row">
               {modify}
+              {startCheck}
               {confirming === row.id ? (
                 <button
                   type="button"
@@ -135,7 +190,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
         },
       }),
     ],
-    [t, locale, confirming, submit],
+    [t, locale, confirming, submit, overview.date],
   );
 
   if (fleet.isError) {
@@ -202,6 +257,14 @@ export function FleetScreen({ overview }: FleetScreenProps) {
         emptyText={t('empty')}
       />
       <p className="hint">{t('hint')}</p>
+      <p className="hint">
+        {t('check.hint', {
+          c: catalog.data?.terms.cCheckIntervalTurns ?? 0,
+          cDown: t('months', { count: catalog.data?.terms.cCheckDowntimeTurns ?? 0 }),
+          d: catalog.data?.terms.dCheckIntervalTurns ?? 0,
+          dDown: t('months', { count: catalog.data?.terms.dCheckDowntimeTurns ?? 0 }),
+        })}
+      </p>
       {modifying && catalog.data && (
         <ModifyAircraftDialog
           target={modifying}

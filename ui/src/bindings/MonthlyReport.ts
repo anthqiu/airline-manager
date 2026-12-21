@@ -66,6 +66,26 @@ activeAircraft: number,
  */
 utilizationMinutesPerDay: number, 
 /**
+ * Flights scheduled (flown or cancelled).
+ */
+flightsScheduled: number, 
+/**
+ * Share of scheduled flights that departed on time. Unit: basis points.
+ */
+onTimeBp: number, 
+/**
+ * Flights cancelled.
+ */
+flightsCancelled: number, 
+/**
+ * Technical failures.
+ */
+technicalFailures: number, 
+/**
+ * Technical failures a spare aircraft covered.
+ */
+spareSwaps: number, 
+/**
  * Service score after the month, 0..=1000.
  */
 serviceScore: number, 

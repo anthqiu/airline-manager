@@ -73,6 +73,8 @@
     "set_route_fleet": "{{route}}：机型 {{types}}",
     "modify_aircraft": "改装飞机 #{{aircraft}}",
     "set_fare_levels": "{{route}}：票价为建议票价的 {{levels}}",
-    "modify_configuration": "改装同一配置的全部 {{type}}"
+    "modify_configuration": "改装同一配置的全部 {{type}}",
+    "start_check": "飞机 #{{aircraft}} 现在开始{{check}}",
+    "set_turnaround_buffer": "过站缓冲改为 {{minutes}} 分钟"
   }
 }
