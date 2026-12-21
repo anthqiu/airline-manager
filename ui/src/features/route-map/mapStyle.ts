@@ -14,7 +14,11 @@ export const MAP_COLORS = {
   airportMinor: '#5d7186',
   picked: '#f2cc60',
   homeBase: '#3fb950',
+  rivalRoute: '#a371f7',
 } as const;
+
+/** Width and opacity of other airlines' route lines. */
+export const RIVAL_ROUTE_STYLE = { widthPx: 1, opacity: 0.45 } as const;
 
 /** Opacity of route lines: normal and hovered. */
 export const ROUTE_OPACITY = { normal: 0.8, hovered: 1 } as const;

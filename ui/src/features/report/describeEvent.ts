@@ -56,6 +56,23 @@ export function describeEvent(
     case 'negative_cash':
       return t('report:events.negative_cash', { count: event.months });
     case 'bankrupt':
-      return t('report:events.bankrupt');
+      return labels.isPlayer(event.airline)
+        ? t('report:events.bankrupt')
+        : t('report:events.rival_bankrupt', { airline: labels.airline(event.airline) });
+    case 'airline_listed':
+      return t('report:events.airline_listed', {
+        airline: labels.airline(event.airline),
+        amount: formatMoney(event.price_cents, locale),
+        date: t('common:shortDate', event.until),
+      });
+    case 'airline_sold':
+      return labels.isPlayer(event.buyer)
+        ? t('report:events.airline_bought', { airline: labels.airline(event.airline) })
+        : t('report:events.airline_sold', {
+            airline: labels.airline(event.airline),
+            buyer: labels.airline(event.buyer),
+          });
+    case 'airline_dissolved':
+      return t('report:events.airline_dissolved', { airline: labels.airline(event.airline) });
   }
 }

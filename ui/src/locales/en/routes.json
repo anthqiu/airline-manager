@@ -44,7 +44,8 @@
     "premiumFares": "Premium fares",
     "passengers": "Passengers / demand",
     "buckets": "Economy fare buckets: {{fares}}",
-    "hint": "Every pair of stops is a market, both ways. Passengers and demand are from last month."
+    "hint": "Every pair of stops is a market, both ways. Passengers and demand are from last month.",
+    "carriers": "Airlines in this market (share of demand · passengers)"
   },
   "segments": {
     "title": "Legs last month",

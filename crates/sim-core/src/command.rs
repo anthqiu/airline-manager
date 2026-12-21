@@ -211,6 +211,15 @@ pub enum Command {
         /// Amount. Unit: cents, > 0.
         amount_cents: i64,
     },
+    /// Buys a bankrupt AI airline listed for sale: pays its asking price,
+    /// takes over its fleet (owned, leased and on order), reopens the routes
+    /// it flew when it failed, and assumes its debt and overdraft.
+    BuyAirline {
+        /// The buying airline.
+        airline: AirlineId,
+        /// The airline for sale.
+        target: AirlineId,
+    },
     /// Repays debt from cash.
     Repay {
         /// The airline.
@@ -360,6 +369,9 @@ pub enum CommandError {
     /// A money amount that is zero, negative or too large.
     #[error("invalid amount: {0:?}")]
     InvalidAmount(AmountProblem),
+    /// The airline is not listed for sale.
+    #[error("airline {0:?} is not for sale")]
+    NotForSale(AirlineId),
     /// The airline does not have the cash a payment needs.
     #[error("needs {needed_cents} cents but only {cash_cents} cents are available")]
     NotEnoughCash {
@@ -431,6 +443,14 @@ pub enum Charge {
         /// Book value written off minus the proceeds (a non-cash loss). Unit: cents.
         loss_cents: i64,
     },
+    /// Price of a bankrupt airline bought from its listing (a capital
+    /// payment, not a cost). [`apply`] already took it from the buyer's cash.
+    AirlineAcquisition {
+        /// Paying airline.
+        airline: AirlineId,
+        /// Amount. Unit: cents.
+        cents: i64,
+    },
     /// Cabin refit or retrofits of an aircraft (or retrofits fitted to a
     /// leased aircraft before delivery), booked as a cost this month.
     AircraftModification {
@@ -468,6 +488,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetTurnaroundBuffer { airline, .. }
         | Command::ModifyConfiguration { airline, .. }
         | Command::Borrow { airline, .. }
+        | Command::BuyAirline { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
         | Command::SetRouteFleet { route, .. }
@@ -1135,6 +1156,54 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             world.airlines[airline.index()]
                 .service_defaults
                 .set(*route_class, *preset);
+        }
+        Command::BuyAirline { airline, target } => {
+            let (buyer, target) = (*airline, *target);
+            active_airline(world, buyer)?;
+            let sale = world
+                .airline(target)
+                .filter(|t| t.bankrupt && t.id != buyer)
+                .and_then(|t| t.sale.clone())
+                .ok_or(CommandError::NotForSale(target))?;
+            let cash = world.airlines[buyer.index()].cash_cents;
+            if cash < sale.price_cents {
+                return Err(CommandError::NotEnoughCash {
+                    needed_cents: sale.price_cents,
+                    cash_cents: cash,
+                });
+            }
+            let seller = &mut world.airlines[target.index()];
+            let assumed_cents = seller.debt_cents + (-seller.cash_cents).max(0);
+            seller.cash_cents = 0;
+            seller.debt_cents = 0;
+            seller.sale = None;
+            seller.dissolved = true;
+            let b = &mut world.airlines[buyer.index()];
+            b.cash_cents -= sale.price_cents;
+            b.debt_cents += assumed_cents;
+            for a in world
+                .aircraft
+                .iter_mut()
+                .filter(|a| a.airline == target && a.status != AircraftStatus::Gone)
+            {
+                a.airline = buyer;
+                a.rotation_mode = RotationMode::Auto;
+                a.rotation.clear();
+            }
+            for id in sale.routes {
+                let stops = world.routes[id.index()].stops.clone();
+                // A route the buyer already flies stays closed: its own keeps the market.
+                if world.open_routes(buyer).any(|r| r.has_stops(&stops)) {
+                    continue;
+                }
+                let route = &mut world.routes[id.index()];
+                route.airline = buyer;
+                route.is_open = true;
+            }
+            applied.charges.push(Charge::AirlineAcquisition {
+                airline: buyer,
+                cents: sale.price_cents,
+            });
         }
         Command::Borrow { airline, amount_cents } => {
             let (airline, amount_cents) = (*airline, *amount_cents);

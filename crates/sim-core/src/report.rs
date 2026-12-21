@@ -313,4 +313,26 @@ pub enum TurnEvent {
         /// The airline.
         airline: AirlineId,
     },
+    /// A bankrupt AI airline was listed for sale.
+    AirlineListed {
+        /// The airline.
+        airline: AirlineId,
+        /// Asking price. Unit: cents.
+        price_cents: i64,
+        /// Last month in which it can be bought.
+        until: GameDate,
+    },
+    /// An airline bought a bankrupt AI airline.
+    AirlineSold {
+        /// The airline that was sold.
+        airline: AirlineId,
+        /// The buyer.
+        buyer: AirlineId,
+    },
+    /// A bankrupt AI airline's listing ran out unsold; its aircraft left
+    /// the market and it is gone.
+    AirlineDissolved {
+        /// The airline.
+        airline: AirlineId,
+    },
 }

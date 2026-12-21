@@ -52,6 +52,7 @@
     "not_modifiable": "Only aircraft in service can be modified.",
     "no_aircraft_to_modify": "No aircraft of this configuration can be modified now.",
     "not_checkable": "This aircraft cannot start a check now: it must be in service and not already in the hangar.",
-    "buffer_too_long": "The turnaround buffer can be at most {{max_minutes}} minutes."
+    "buffer_too_long": "The turnaround buffer can be at most {{max_minutes}} minutes.",
+    "not_for_sale": "This airline is not for sale."
   }
 }

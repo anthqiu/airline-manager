@@ -2,7 +2,13 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import { AirportSearch } from '../../components/AirportSearch';
-import { useAirports, useRouteNetwork, useRoutes } from '../../hooks/gameQueries';
+import {
+  useAirports,
+  useCompetitors,
+  useRivalNetwork,
+  useRouteNetwork,
+  useRoutes,
+} from '../../hooks/gameQueries';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { MarketPanel } from './MarketPanel';
@@ -34,6 +40,14 @@ export function MapScreen({ overview }: MapScreenProps) {
   const [mapError, setMapError] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const routeStyles = useMemo(() => routeStyleIndex(routes.data ?? []), [routes.data]);
+  const isShowingRivals = useUiStore((s) => s.isShowingRivals);
+  const setShowingRivals = useUiStore((s) => s.setShowingRivals);
+  const rivalNetwork = useRivalNetwork(isShowingRivals);
+  const competitors = useCompetitors();
+  const airlineName = useMemo(() => {
+    const names = new Map((competitors.data ?? []).map((c) => [c.airline, c.name]));
+    return (id: number) => names.get(id) ?? `#${id}`;
+  }, [competitors.data]);
 
   if (network.isError || airports.isError) {
     return <div className="status">{errorMessage(network.error ?? airports.error)}</div>;
@@ -46,6 +60,8 @@ export function MapScreen({ overview }: MapScreenProps) {
     <div className="map-screen">
       <RouteMap
         network={network.data}
+        rivalNetwork={isShowingRivals ? (rivalNetwork.data ?? null) : null}
+        airlineName={airlineName}
         routeStyles={routeStyles}
         airports={airports.data}
         pickedAirports={picked}
@@ -95,7 +111,15 @@ export function MapScreen({ overview }: MapScreenProps) {
           </button>
         ))}
       </div>
-      <MapLegend />
+      <label className="map-rivals-toggle">
+        <input
+          type="checkbox"
+          checked={isShowingRivals}
+          onChange={(event) => setShowingRivals(event.target.checked)}
+        />
+        {t('showRivals')}
+      </label>
+      <MapLegend isShowingRivals={isShowingRivals} />
       {mapError && <div className="status">{mapError}</div>}
     </div>
   );

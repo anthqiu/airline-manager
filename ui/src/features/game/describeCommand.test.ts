@@ -6,6 +6,8 @@ const LABELS: CommandLabels = {
   airport: (id) => ['AMS', 'LHR'][id] ?? '?',
   route: () => 'AMS–LHR',
   aircraftType: () => 'A19N',
+  airline: () => 'Halcyon Air',
+  isPlayer: (id) => id === 0,
 };
 
 describe('describeCommand', () => {

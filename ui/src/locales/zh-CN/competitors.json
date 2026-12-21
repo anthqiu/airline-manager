@@ -1,0 +1,36 @@
+{
+  "title": "竞争对手",
+  "you": "你",
+  "empty": "没有航司。",
+  "columns": {
+    "name": "航司",
+    "profile": "类型",
+    "hub": "基地",
+    "routes": "航线",
+    "aircraft": "飞机",
+    "passengers": "旅客",
+    "revenue": "收入",
+    "profit": "利润",
+    "loadFactor": "客座率",
+    "brand": "品牌"
+  },
+  "profile": {
+    "low_cost": "低成本",
+    "full_service": "全服务",
+    "regional": "支线"
+  },
+  "forSale": {
+    "title": "挂牌出售的航司",
+    "hint": "破产的 AI 航司会挂牌 6 个月。买方支付售价，接收它的飞机（自有、租赁和在订），恢复它原来飞的航线，并承担它的债务。无人收购的航司会解散。",
+    "empty": "目前没有航司出售。",
+    "hub": "基地",
+    "price": "售价",
+    "debt": "承担债务",
+    "fleet": "飞机",
+    "routes": "恢复航线",
+    "until": "挂牌截止",
+    "buy": "收购",
+    "queued": "本月已排队",
+    "tooExpensive": "现金不足以支付售价。"
+  }
+}

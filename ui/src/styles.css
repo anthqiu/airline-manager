@@ -1302,3 +1302,61 @@ html.has-overlay-title-bar .top-bar {
 .fare-level-row.is-disabled {
   opacity: 0.45;
 }
+
+.map-rivals-toggle {
+  position: absolute;
+  left: 12px;
+  bottom: 52px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(13, 17, 23, 0.85);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rivals-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.rivals-field legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.rivals-field input[type='range'] {
+  width: 220px;
+}
+
+.sale-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sale-card {
+  width: 300px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.sale-card h3 {
+  margin: 0 0 8px;
+}
+
+.sale-card button {
+  margin-top: 10px;
+}

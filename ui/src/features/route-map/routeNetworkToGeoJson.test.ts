@@ -10,6 +10,7 @@ const network: RouteNetwork = {
   routes: [
     {
       id: 7,
+      airline: 0,
       origin: 0,
       destination: 3,
       stops: [0, 3],

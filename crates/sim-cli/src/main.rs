@@ -1,11 +1,12 @@
 //! Headless runner for Airline Manager.
 //!
 //! ```text
-//! sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
+//! sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--ai <n>] [--csv <file>] [--routes-csv <file>] [--check]
 //! sim-cli economics [<type_code>]
 //! ```
 //!
-//! `run` plays a scenario from the embedded base data, prints one line per
+//! `run` plays a scenario from the embedded base data, with the scenario's
+//! AI airlines or `--ai <n>` of them (0-20), prints one line per
 //! turn (with the world state hash) and can write per-turn airline and route
 //! metrics as CSV. `--check` fails the run when the results fall outside the
 //! plausibility ranges in [`checks`]. CI compares the printed lines across
@@ -22,13 +23,14 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use sim_ai::{AiConfig, RivalAi, found_rivals};
 use sim_core::game_data::GameData;
 use sim_core::report::TurnReport;
 use sim_core::scenario::{PLAYER, Scenario};
-use sim_core::turn::advance_month;
+use sim_core::turn::{AiTurn, advance_month_with_ai};
 
 const USAGE: &str = "usage:
-  sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--csv <file>] [--routes-csv <file>] [--check]
+  sim-cli run [--scenario <name>] [--turns <n>] [--seed <n>] [--ai <n>] [--csv <file>] [--routes-csv <file>] [--check]
   sim-cli economics [<type_code>]";
 
 /// Options of the `run` subcommand.
@@ -36,6 +38,7 @@ struct RunArgs {
     scenario: String,
     turns: u32,
     seed: Option<u64>,
+    ai: Option<u8>,
     csv: Option<PathBuf>,
     routes_csv: Option<PathBuf>,
     check: bool,
@@ -49,6 +52,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<RunArgs, String>
         scenario: "us_east_hubs".into(),
         turns: 60,
         seed: None,
+        ai: None,
         csv: None,
         routes_csv: None,
         check: false,
@@ -65,6 +69,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<RunArgs, String>
             "--scenario" => run.scenario = value,
             "--turns" => run.turns = value.parse().map_err(|e| format!("--turns: {e}"))?,
             "--seed" => run.seed = Some(value.parse().map_err(|e| format!("--seed: {e}"))?),
+            "--ai" => run.ai = Some(value.parse().map_err(|e| format!("--ai: {e}"))?),
             "--csv" => run.csv = Some(PathBuf::from(value)),
             "--routes-csv" => run.routes_csv = Some(PathBuf::from(value)),
             _ => return Err(format!("unknown option {flag}\n{USAGE}")),
@@ -101,6 +106,8 @@ fn run(args: RunArgs) -> Result<(), String> {
     let mut world = scenario
         .build_world(&data, args.seed.unwrap_or(scenario.seed))
         .map_err(|e| e.to_string())?;
+    let ai = RivalAi::new(AiConfig::from_toml(embedded::AI_PROFILES, &data).map_err(|e| e.to_string())?);
+    found_rivals(&mut world, &data, ai.config(), args.ai.unwrap_or(scenario.ai_airlines));
 
     // The line format is compared byte for byte across platforms: keep it stable.
     println!("# {} (seed {})", scenario.name, world.seed);
@@ -108,7 +115,11 @@ fn run(args: RunArgs) -> Result<(), String> {
     let mut reports = Vec::with_capacity(args.turns as usize);
     for turn in 1..=args.turns {
         let commands = scenario.commands_for_turn(&world, &data).map_err(|e| e.to_string())?;
-        let report = advance_month(&mut world, &data, &commands);
+        let turn_ai = AiTurn {
+            ai: &ai,
+            last_report: reports.last(),
+        };
+        let report = advance_month_with_ai(&mut world, &data, &commands, turn_ai, &mut |_| {});
         let a = report
             .airlines
             .get(PLAYER.index())
@@ -136,6 +147,7 @@ fn run(args: RunArgs) -> Result<(), String> {
         write_file(path, &route_csv(&reports, &data))?;
     }
 
+    print_ai_summary(&world, &data, &reports);
     let (metrics, failures) = checks::check_run(&reports);
     eprintln!("# run metrics:");
     for (name, value) in &metrics {
@@ -149,6 +161,50 @@ fn run(args: RunArgs) -> Result<(), String> {
         return Err(message);
     }
     Ok(())
+}
+
+/// Prints each AI airline's network, fleet and last-year margin to stderr.
+fn print_ai_summary(world: &sim_core::world::World, data: &GameData, reports: &[TurnReport]) {
+    let ais: Vec<_> = world.airlines.iter().filter(|a| a.is_ai()).collect();
+    if ais.is_empty() {
+        return;
+    }
+    let last_year = &reports[reports.len().saturating_sub(12)..];
+    eprintln!("# AI airlines: name profile hub routes aircraft last-year margin, load factor, state");
+    for a in ais {
+        let mut ledger = sim_core::finance::Ledger::default();
+        let (mut seat_km, mut passenger_km) = (0u64, 0u64);
+        for r in last_year.iter().filter_map(|r| r.airlines.get(a.id.index())) {
+            ledger.add(&r.ledger);
+            seat_km += r.seat_km;
+            passenger_km += r.passenger_km;
+        }
+        let margin_bp = (ledger.profit() * 10000).checked_div(ledger.revenue()).unwrap_or(0);
+        let lf_bp = (passenger_km * 10000).checked_div(seat_km).unwrap_or(0);
+        let state = if a.dissolved {
+            "dissolved"
+        } else if a.sale.is_some() {
+            "for sale"
+        } else if a.bankrupt {
+            "bankrupt"
+        } else {
+            "flying"
+        };
+        eprintln!(
+            "#   {:<22} {:<12} {} {:>3} {:>3} {:>7} {:>6} {state}",
+            a.name,
+            a.ai_profile.as_deref().unwrap_or(""),
+            data.airport(a.home_base).iata_code,
+            world.open_routes(a.id).count(),
+            world
+                .aircraft
+                .iter()
+                .filter(|x| x.airline == a.id && x.is_in_fleet())
+                .count(),
+            percent(margin_bp),
+            percent(lf_bp as i64),
+        );
+    }
 }
 
 fn write_file(path: &PathBuf, contents: &str) -> Result<(), String> {

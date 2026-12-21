@@ -100,7 +100,7 @@ impl LegStats {
 pub struct MonthOperations {
     /// By route and segment.
     pub segments: BTreeMap<(RouteId, u8), LegStats>,
-    /// By airline, indexed by [`AirlineId`].
+    /// By airline, indexed by [`AirlineId`](crate::ids::AirlineId).
     pub airlines: Vec<LegStats>,
 }
 

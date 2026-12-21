@@ -37,6 +37,8 @@ pub struct AirportMarker {
 pub struct RouteArc {
     /// Route ID.
     pub id: RouteId,
+    /// Operating airline.
+    pub airline: AirlineId,
     /// First airport.
     pub origin: AirportId,
     /// Last airport.
@@ -78,7 +80,29 @@ pub struct RouteNetwork {
 /// The served airports and one great-circle arc per open route, both sorted
 /// by ID. Arc points are spaced by `[map] arc_step_km` in `rules.toml`.
 pub fn route_network(world: &World, data: &GameData, airline: AirlineId) -> RouteNetwork {
-    let routes: Vec<&Route> = world.open_routes(airline).collect();
+    network_of(world.open_routes(airline).collect(), data)
+}
+
+/// Builds the map geometry of every other airline's open routes, for the
+/// map's competitor layer.
+///
+/// # Arguments
+/// * `world` - The current world state.
+/// * `data` - The game data the world was built from.
+/// * `player` - The airline whose routes are left out.
+///
+/// # Returns
+/// As [`route_network`]; each arc names its airline.
+pub fn rival_network(world: &World, data: &GameData, player: AirlineId) -> RouteNetwork {
+    let routes = world
+        .routes
+        .iter()
+        .filter(|r| r.is_open && r.airline != player)
+        .collect();
+    network_of(routes, data)
+}
+
+fn network_of(routes: Vec<&Route>, data: &GameData) -> RouteNetwork {
     let served: BTreeSet<AirportId> = routes.iter().flat_map(|r| r.stops.iter().copied()).collect();
     let airports = served
         .iter()
@@ -111,6 +135,7 @@ pub fn route_network(world: &World, data: &GameData, airline: AirlineId) -> Rout
             }
             RouteArc {
                 id: r.id,
+                airline: r.airline,
                 origin: r.origin(),
                 destination: r.destination(),
                 stops: r.stops.clone(),

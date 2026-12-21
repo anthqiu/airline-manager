@@ -21,6 +21,8 @@ use sha2::{Digest, Sha256};
 pub enum Stage {
     /// World generation (no year/month; uses year 0, month 0).
     WorldSetup = 0,
+    /// AI airline decisions (stage 2).
+    AiDecisions = 2,
     /// Events and external environment: the internal economy model (stage 3).
     Environment = 3,
     /// Demand calculation (stage 6 of the turn pipeline).

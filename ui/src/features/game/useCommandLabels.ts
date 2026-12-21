@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useAirports, useCatalog, useRoutes } from '../../hooks/gameQueries';
+import { useAirports, useCatalog, useCompetitors, useRoutes } from '../../hooks/gameQueries';
 import type { CommandLabels } from './describeCommand';
 
 /**
@@ -11,14 +11,19 @@ export function useCommandLabels(): CommandLabels {
   const airports = useAirports();
   const catalog = useCatalog();
   const routes = useRoutes();
+  const airlines = useCompetitors();
   return useMemo(() => {
     const airportCodes = new Map((airports.data ?? []).map((a) => [a.id, a.iataCode]));
     const typeCodes = new Map((catalog.data?.aircraftTypes ?? []).map((a) => [a.id, a.typeCode]));
     const routeLabels = new Map((routes.data ?? []).map((r) => [r.id, r.stopCodes.join('–')]));
+    const airlineNames = new Map((airlines.data ?? []).map((a) => [a.airline, a.name]));
+    const player = (airlines.data ?? []).find((a) => a.isSelf)?.airline;
     return {
       airport: (id) => airportCodes.get(id) ?? `#${id}`,
       aircraftType: (id) => typeCodes.get(id) ?? `#${id}`,
       route: (id) => routeLabels.get(id) ?? `#${id}`,
+      airline: (id) => airlineNames.get(id) ?? `#${id}`,
+      isPlayer: (id) => id === player,
     };
-  }, [airports.data, catalog.data, routes.data]);
+  }, [airports.data, catalog.data, routes.data, airlines.data]);
 }

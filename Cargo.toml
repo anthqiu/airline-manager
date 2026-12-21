@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/sim-core", "crates/sim-save", "crates/sim-cli", "src-tauri", "tools/data-gen"]
+members = ["crates/sim-core", "crates/sim-ai", "crates/sim-save", "crates/sim-cli", "src-tauri", "tools/data-gen"]
 
 [workspace.package]
 # 0.0.0 marks a development build: the app shows "git-<commit hash>" instead.
@@ -12,6 +12,7 @@ repository = "https://github.com/anthqiu/airline-manager"
 rust-version = "1.88"
 
 [workspace.dependencies]
+sim-ai = { path = "crates/sim-ai" }
 sim-core = { path = "crates/sim-core" }
 sim-save = { path = "crates/sim-save" }
 csv = "1.4"

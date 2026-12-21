@@ -107,7 +107,20 @@ monthly fee and effect of each retrofit, downtime of a modification).
 
 A starting position: the player airline, its fleet and routes (by airport and
 type codes), sandbox settings and an optional script of player actions by turn.
-`[[routes]]` and `[[script]]` may be omitted.
+`[[routes]]` and `[[script]]` may be omitted. `ai_airlines` (0-20, default 0)
+is how many AI airlines are founded at the start; a new game may pick another
+number.
+
+## `ai_profiles.toml`
+
+Read by `crates/sim-ai`. `[names]` holds the word lists fictional AI airline
+names are built from (one word and one suffix). Each `[profiles.<key>]` table
+describes one kind of AI airline (`low_cost`, `full_service`, `regional`): how
+it is drawn (weight), where its hub is (world traffic rank range), which
+destinations, distances and aircraft types it flies, its starting money, and
+how it reacts each month to load factor and margin (fare and frequency steps,
+closing routes, leasing, expanding, cash reserve). Every key is documented in
+the file. All values are design assumptions to tune in play testing.
 
 A route lists `origin`, optional `via` stops (airport codes, in order) and
 `destination`; it is flown out through the stops and back the same way. Its
@@ -135,8 +148,9 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The current format version is 3 (one fare level per cabin class);
-version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
+hash. The current format version is 5 (version 4 added C and D checks and the
+turnaround buffer, version 5 AI airlines and airline sale listings; both only
+add fields with defaults, so versions 3 and 4 load unchanged); version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
 by giving every class the route's old fare level, and version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.
 

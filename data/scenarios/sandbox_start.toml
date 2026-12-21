@@ -13,6 +13,9 @@ volatility = "mild"
 bankruptcy_enabled = true
 # The player chooses the home base and the airline name.
 custom_start = true
+# AI airlines founded at the start (data/ai_profiles.toml); a new game may
+# pick another number. Range: 0..=20.
+ai_airlines = 6
 
 [airline]
 name = "Horizon Air Lines"

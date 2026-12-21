@@ -278,6 +278,20 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
                   ? '–'
                   : `${formatCount(m.lastMonthPassengers, locale)} / ${formatCount(m.lastMonthDemand ?? 0, locale)}`}
               </dd>
+              {m.carriers.length > 0 && (
+                <>
+                  <dt className="market-group">{t('markets.carriers')}</dt>
+                  <dd />
+                  {m.carriers.map((c) => (
+                    <Fragment key={c.airline}>
+                      <dt className="market-sub">{c.name}</dt>
+                      <dd>
+                        {formatPercentBp(c.shareBp, locale)} · {formatCount(c.passengers, locale)}
+                      </dd>
+                    </Fragment>
+                  ))}
+                </>
+              )}
               <dt>{t('markets.baseFare')}</dt>
               <dd
                 title={t('markets.buckets', {

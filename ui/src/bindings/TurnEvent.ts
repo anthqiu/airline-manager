@@ -92,4 +92,28 @@ months: number, } | { "kind": "bankrupt",
 /**
  * The airline.
  */
+airline: AirlineId, } | { "kind": "airline_listed", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * Asking price. Unit: cents.
+ */
+price_cents: number, 
+/**
+ * Last month in which it can be bought.
+ */
+until: GameDate, } | { "kind": "airline_sold", 
+/**
+ * The airline that was sold.
+ */
+airline: AirlineId, 
+/**
+ * The buyer.
+ */
+buyer: AirlineId, } | { "kind": "airline_dissolved", 
+/**
+ * The airline.
+ */
 airline: AirlineId, };

@@ -405,6 +405,9 @@ pub struct FinanceRules {
     pub base_credit_cents: i64,
     pub loan_to_value: f64,
     pub bankruptcy_after_negative_turns: u8,
+    pub sale_listing_turns: u32,
+    pub sale_price_share_of_owned_book: f64,
+    pub sale_min_price_cents: i64,
 }
 
 /// Internal economy model (`[economy]`).
@@ -728,6 +731,14 @@ impl Rules {
             self.finance.bankruptcy_after_negative_turns >= 1,
             "finance.bankruptcy_after_negative_turns",
             "must be >= 1",
+        )?;
+        let f = &self.finance;
+        check(
+            (1..=24).contains(&f.sale_listing_turns)
+                && (0.0..=1.0).contains(&f.sale_price_share_of_owned_book)
+                && f.sale_min_price_cents >= 0,
+            "finance.sale_*",
+            "sale_listing_turns must be within 1..=24, the price share within 0..=1 and the minimum price >= 0",
         )?;
         let e = &self.economy;
         check(

@@ -10,7 +10,8 @@ import type { TurnProgress } from '../bindings/TurnProgress';
 export const MAX_PICKED_AIRPORTS = 6;
 
 /** Screens of the game shell. */
-export type GameScreen = 'map' | 'routes' | 'fleet' | 'schedule' | 'report' | 'finance';
+export type GameScreen =
+  'map' | 'routes' | 'fleet' | 'schedule' | 'competitors' | 'report' | 'finance';
 
 /** UI-only state: navigation and selections. No game data lives here. */
 export type UiState = {
@@ -28,6 +29,10 @@ export type UiState = {
   reportIndex: number | null;
   /** A short message shown as a toast, or `null`. */
   notice: string | null;
+  /** Whether the map draws other airlines' routes. */
+  isShowingRivals: boolean;
+  /** Shows or hides other airlines' routes on the map. */
+  setShowingRivals: (isShowing: boolean) => void;
   /** Shows a toast. */
   showNotice: (notice: string) => void;
   /** Hides the toast. */
@@ -64,6 +69,8 @@ export const useUiStore = create<UiState>()((set) => ({
   turnProgress: null,
   reportIndex: null,
   notice: null,
+  isShowingRivals: false,
+  setShowingRivals: (isShowingRivals) => set({ isShowingRivals }),
   showNotice: (notice) => set({ notice }),
   dismissNotice: () => set({ notice: null }),
   enterGame: (screen = 'map') =>

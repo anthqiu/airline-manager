@@ -23,5 +23,13 @@
     "running": "Running…",
     "finalHash": "State hash after year {{year}}, month {{month}} ({{ms}} ms):",
     "hint": "The hash must be identical on every computer and operating system. Include it when you report a bug."
+  },
+  "rivals": {
+    "label": "AI airlines",
+    "count_one": "{{count}} airline",
+    "count_other": "{{count}} airlines",
+    "none": "None",
+    "sandbox": "No AI airlines (sandbox)",
+    "hint": "AI airlines start with their own hubs, fleets and routes, follow the same rules as you and react to last month's results."
   }
 }

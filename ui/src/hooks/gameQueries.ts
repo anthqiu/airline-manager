@@ -43,6 +43,24 @@ export function useRouteNetwork() {
   return useQuery({ queryKey: [GAME_KEY, 'network'], queryFn: coreApi.getRouteNetwork });
 }
 
+/**
+ * The other airlines' routes for the map's competitor layer.
+ *
+ * @param isEnabled - Whether the layer is shown; the query waits until it is.
+ */
+export function useRivalNetwork(isEnabled: boolean) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'rivalNetwork'],
+    queryFn: coreApi.getRivalNetwork,
+    enabled: isEnabled,
+  });
+}
+
+/** Every airline in the game (competitor screen, names in reports). */
+export function useCompetitors() {
+  return useQuery({ queryKey: [GAME_KEY, 'competitors'], queryFn: coreApi.getCompetitors });
+}
+
 /** The route list. */
 export function useRoutes() {
   return useQuery({ queryKey: [GAME_KEY, 'routes'], queryFn: coreApi.getRoutes });

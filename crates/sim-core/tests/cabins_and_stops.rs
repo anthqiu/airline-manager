@@ -46,6 +46,7 @@ fn singapore() -> World {
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("SIN")),
+        ai_airlines: None,
     };
     scenario.build_world_with(data(), 11, &choices).unwrap()
 }

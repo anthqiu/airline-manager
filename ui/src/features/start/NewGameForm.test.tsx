@@ -18,6 +18,8 @@ vi.mock('../../services/coreApi', () => ({
         customStart: true,
         defaultHomeBase: 1,
         defaultAirlineName: 'Horizon Air Lines',
+        defaultAiAirlines: 6,
+        maxAiAirlines: 20,
       },
       {
         key: 'us_east_hubs',
@@ -26,6 +28,8 @@ vi.mock('../../services/coreApi', () => ({
         customStart: false,
         defaultHomeBase: 0,
         defaultAirlineName: 'Aurora',
+        defaultAiAirlines: 0,
+        maxAiAirlines: 20,
       },
     ]),
     listAirports: vi.fn(async () => [
@@ -77,6 +81,7 @@ describe('NewGameForm', () => {
     expect(coreApi.newGame).toHaveBeenCalledWith('sandbox_start', {
       airlineName: 'Test Air',
       homeBase: 0,
+      aiAirlines: 6,
     });
   });
 
@@ -89,6 +94,7 @@ describe('NewGameForm', () => {
       expect(coreApi.newGame).toHaveBeenLastCalledWith('us_east_hubs', {
         airlineName: null,
         homeBase: null,
+        aiAirlines: 0,
       }),
     );
   });

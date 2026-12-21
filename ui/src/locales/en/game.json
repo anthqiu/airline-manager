@@ -8,7 +8,8 @@
     "fleet": "Fleet",
     "schedule": "Schedule",
     "report": "Report",
-    "finance": "Finance"
+    "finance": "Finance",
+    "competitors": "Competitors"
   },
   "turn": {
     "title": "Ending the month…",
@@ -76,6 +77,7 @@
     "set_fare_levels": "{{route}}: fares at {{levels}} of suggested",
     "modify_configuration": "Modify every {{type}} of one configuration",
     "start_check": "Start the {{check}} of aircraft #{{aircraft}} now",
-    "set_turnaround_buffer": "Turnaround buffer: {{minutes}} min"
+    "set_turnaround_buffer": "Turnaround buffer: {{minutes}} min",
+    "buy_airline": "Buy {{airline}}"
   }
 }

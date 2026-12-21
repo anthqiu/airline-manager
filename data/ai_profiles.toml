@@ -1,0 +1,137 @@
+# AI airline profiles (M3).
+#
+# At the start of a game the player picks how many AI airlines to compete
+# with (1-20, or none in a sandbox game). Each AI airline draws a profile by
+# weight, a hub, a fictional name, a starting fleet and a starting network.
+# Every month it adjusts fares and frequencies, opens and closes routes,
+# leases aircraft and borrows or repays, using only last month's report.
+# AI airlines follow the same rules and pay the same costs as the player.
+#
+# Every number here is a design assumption to tune in play testing.
+# Money is in cents, rates in basis points (10000 = 100%).
+
+# Fictional airline names: one word and one suffix. Names must not be the
+# name of a real airline; add words here rather than in code.
+[names]
+words = [
+  "Aster", "Boreal", "Cirrus", "Corvid", "Drift", "Ember", "Falcata", "Gale", "Halcyon", "Ibis",
+  "Jetstream", "Kestrel", "Lumen", "Meridia", "Nimbus", "Orbis", "Pelican", "Quill", "Rook", "Solenne",
+  "Tern", "Umbra", "Vireo", "Wayfarer", "Xyst", "Yarrow", "Zenith", "Alder", "Brisa", "Cobalt",
+  "Dunlin", "Estuary", "Fjord", "Gannet", "Heron", "Isthmus", "Juniper", "Kittiwake", "Larch", "Mistral",
+]
+suffixes = ["Air", "Airways", "Air Lines", "Aviation", "Express", "Wings", "Skyways", "Airlink"]
+
+# One table per profile. Keys:
+#   weight              Relative chance of being drawn. Range: >= 0.
+#   hub_rank            World traffic rank range of the hub airport (1 = busiest).
+#   destination_rank_max  Worst traffic rank of airports the airline flies to.
+#   route_km            Shortest and longest nonstop route. Unit: km.
+#   fleet_size          Smallest and largest starting fleet. Unit: aircraft.
+#   fleet               Aircraft type codes and their share of the fleet (shares sum to 1).
+#   leased_share        Share of the starting fleet that is leased. Range: 0..=1.
+#   age_months          Youngest and oldest starting aircraft. Unit: months.
+#   cash_per_aircraft_cents / debt_per_aircraft_cents  Starting cash and debt.
+#   service_defaults    Service preset by route class.
+#   fare_level_bp       Starting fare level of new routes.
+#   fare_band_bp        Fare levels the airline moves between (inside the rules' band).
+#   fare_step_bp        Change of fare level in one month.
+#   capture_share       Share of a market the airline expects to win when it
+#                       sizes a new route. Range: 0..=1.
+#   target_load_factor_bp  Load factor new routes are sized for.
+#   weekly_round_trips  Fewest and most weekly round trips on one route.
+#   raise_fare_above_lf_bp / cut_fare_below_lf_bp  Fare moves by load factor.
+#   add_trip_above_lf_bp / drop_trip_below_lf_bp   Frequency moves by load factor.
+#   close_below_margin_bp  Close a route whose operating margin is lower than this ...
+#   close_after_months  ... once it has flown at least this many months.
+#   expand_every_turns  Months between attempts to open a route.
+#   cash_reserve_months Months of cash costs kept as a reserve; the airline
+#                       borrows below it and repays debt above twice it.
+#   grow_above_lf_bp    Airline-wide load factor above which it leases another aircraft.
+#   lease_term_turns    Term of new leases. Unit: turns.
+
+[profiles.low_cost]
+weight = 4
+hub_rank = [20, 300]
+destination_rank_max = 400
+route_km = [300, 3500]
+fleet_size = [14, 30]
+fleet = [{ type = "A20N", share = 0.6 }, { type = "B38M", share = 0.4 }]
+leased_share = 0.7
+age_months = [12, 96]
+cash_per_aircraft_cents = 300000000
+debt_per_aircraft_cents = 0
+service_defaults = { regional = "low_cost", continental = "low_cost", long_haul = "low_cost" }
+fare_level_bp = 8500
+fare_band_bp = [7500, 10000]
+fare_step_bp = 250
+capture_share = 0.35
+target_load_factor_bp = 8800
+weekly_round_trips = [4, 21]
+raise_fare_above_lf_bp = 9300
+cut_fare_below_lf_bp = 7500
+add_trip_above_lf_bp = 9000
+drop_trip_below_lf_bp = 6000
+close_below_margin_bp = -1500
+close_after_months = 6
+expand_every_turns = 2
+cash_reserve_months = 2
+grow_above_lf_bp = 8500
+lease_term_turns = 72
+
+[profiles.full_service]
+weight = 3
+hub_rank = [1, 120]
+destination_rank_max = 200
+route_km = [500, 14000]
+fleet_size = [20, 45]
+fleet = [{ type = "A20N", share = 0.5 }, { type = "B789", share = 0.3 }, { type = "A359", share = 0.2 }]
+leased_share = 0.5
+age_months = [12, 144]
+cash_per_aircraft_cents = 600000000
+debt_per_aircraft_cents = 400000000
+service_defaults = { regional = "standard", continental = "standard", long_haul = "premium" }
+fare_level_bp = 10000
+fare_band_bp = [8500, 12000]
+fare_step_bp = 250
+capture_share = 0.3
+target_load_factor_bp = 8000
+weekly_round_trips = [3, 14]
+raise_fare_above_lf_bp = 9000
+cut_fare_below_lf_bp = 7000
+add_trip_above_lf_bp = 8800
+drop_trip_below_lf_bp = 5500
+close_below_margin_bp = -1500
+close_after_months = 8
+expand_every_turns = 3
+cash_reserve_months = 3
+grow_above_lf_bp = 8300
+lease_term_turns = 96
+
+[profiles.regional]
+weight = 3
+hub_rank = [40, 400]
+destination_rank_max = 600
+route_km = [150, 1400]
+fleet_size = [8, 18]
+fleet = [{ type = "AT76", share = 0.5 }, { type = "E175", share = 0.5 }]
+leased_share = 0.6
+age_months = [24, 144]
+cash_per_aircraft_cents = 150000000
+debt_per_aircraft_cents = 0
+service_defaults = { regional = "standard", continental = "standard", long_haul = "standard" }
+fare_level_bp = 10000
+fare_band_bp = [8500, 11500]
+fare_step_bp = 250
+capture_share = 0.4
+target_load_factor_bp = 8000
+weekly_round_trips = [5, 21]
+raise_fare_above_lf_bp = 9000
+cut_fare_below_lf_bp = 7000
+add_trip_above_lf_bp = 8800
+drop_trip_below_lf_bp = 5500
+close_below_margin_bp = -1500
+close_after_months = 6
+expand_every_turns = 3
+cash_reserve_months = 2
+grow_above_lf_bp = 8300
+lease_term_turns = 60

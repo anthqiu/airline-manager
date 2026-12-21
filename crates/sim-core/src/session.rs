@@ -11,7 +11,7 @@
 //! * the reports of every month played so far.
 //!
 //! Ending the turn passes the queue to
-//! [`advance_month_with_progress`]. Because each command was validated
+//! [`advance_month_with_ai`]. Because each command was validated
 //! against the preview in queue order, and stage 1 applies them in the same
 //! order to the same world, none of them is rejected.
 //!
@@ -26,7 +26,7 @@ use crate::game_data::GameData;
 use crate::ids::{AirlineId, RouteId};
 use crate::maintenance::schedule_unknown_checks;
 use crate::report::TurnReport;
-use crate::turn::{TurnStage, advance_month_with_progress};
+use crate::turn::{AiTurn, AirlineAi, TurnStage, advance_month_with_ai};
 use crate::world::World;
 
 /// Why the session refused a request.
@@ -157,7 +157,7 @@ impl Session {
                 Charge::RouteLaunch { cents, .. }
                 | Charge::LeaseReturnPenalty { cents, .. }
                 | Charge::AircraftModification { cents, .. } => cents,
-                Charge::AircraftDeposit { .. } | Charge::AircraftSale { .. } => 0,
+                Charge::AircraftDeposit { .. } | Charge::AircraftSale { .. } | Charge::AirlineAcquisition { .. } => 0,
             })
             .sum()
     }
@@ -262,13 +262,23 @@ impl Session {
     /// starts the next turn with an empty queue.
     ///
     /// # Arguments
+    /// * `ai` - Decides the AI airlines' commands; they see last month's report.
     /// * `progress` - Told each pipeline stage before it runs.
     ///
     /// # Returns
     /// The month's report, also kept in [`Session::reports`].
-    pub fn end_turn(&mut self, data: &GameData, progress: &mut dyn FnMut(TurnStage)) -> &TurnReport {
+    pub fn end_turn(
+        &mut self,
+        data: &GameData,
+        ai: &dyn AirlineAi,
+        progress: &mut dyn FnMut(TurnStage),
+    ) -> &TurnReport {
         let commands = self.pending_commands();
-        let report = advance_month_with_progress(&mut self.world, data, &commands, progress);
+        let turn = AiTurn {
+            ai,
+            last_report: self.reports.last(),
+        };
+        let report = advance_month_with_ai(&mut self.world, data, &commands, turn, progress);
         self.pending.clear();
         self.redo.clear();
         self.preview = self.world.clone();

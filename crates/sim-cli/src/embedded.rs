@@ -15,6 +15,9 @@ pub const BASE_DATA: DataSources<'static> = DataSources {
     rules_toml: include_str!("../../../data/rules.toml"),
 };
 
+/// The embedded AI profiles (`data/ai_profiles.toml`).
+pub const AI_PROFILES: &str = include_str!("../../../data/ai_profiles.toml");
+
 /// Embedded scenarios: file name and contents.
 pub const SCENARIOS: &[(&str, &str)] = &[
     (

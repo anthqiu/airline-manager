@@ -37,7 +37,7 @@ use thiserror::Error;
 /// Version of the save format this build writes. Increase it whenever the
 /// tables or the encoding of a stored type change, and add a step to
 /// [`migrate`].
-pub const FORMAT_VERSION: u32 = 4;
+pub const FORMAT_VERSION: u32 = 5;
 
 /// Oldest save format version this build reads. Version 2 changed the
 /// stored world (cabin configurations, multi-stop routes, fare levels) in
@@ -47,7 +47,10 @@ pub const FORMAT_VERSION: u32 = 4;
 /// C and D check turns to aircraft and a turnaround buffer to airlines; both
 /// have serde defaults (checks unscheduled until
 /// `sim_core::session::Session::restore` schedules them, buffer 0), so
-/// version 3 needs no change.
+/// version 3 needs no change. Version 5 added AI airlines (profile, sale
+/// listing, dissolved flag); the
+/// airline fields default to a player-style airline, so version 4 needs no
+/// change either.
 pub const OLDEST_READABLE_VERSION: u32 = 2;
 
 /// zstd compression level: a fast level, saves are small.
@@ -279,8 +282,8 @@ fn migrate(
     while version < FORMAT_VERSION {
         match version {
             2 => upgrade_v2(world, pending),
-            // Version 4's new fields have serde defaults; see OLDEST_READABLE_VERSION.
-            3 => {}
+            // Versions 4 and 5 only added fields with serde defaults; see OLDEST_READABLE_VERSION.
+            3 | 4 => {}
             other => return Err(SaveError::Corrupt(format!("unknown format version {other}"))),
         }
         version += 1;
