@@ -217,7 +217,15 @@ airline: AirlineId,
 /**
  * Amount. Unit: cents, > 0.
  */
-amount_cents: number, } | { "type": "repay", 
+amount_cents: number, } | { "type": "buy_airline", 
+/**
+ * The buying airline.
+ */
+airline: AirlineId, 
+/**
+ * The airline for sale.
+ */
+target: AirlineId, } | { "type": "repay", 
 /**
  * The airline.
  */

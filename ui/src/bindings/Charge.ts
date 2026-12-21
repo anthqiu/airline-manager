@@ -40,7 +40,15 @@ proceeds_cents: number,
 /**
  * Book value written off minus the proceeds (a non-cash loss). Unit: cents.
  */
-loss_cents: number, } | { "kind": "aircraft_modification", 
+loss_cents: number, } | { "kind": "airline_acquisition", 
+/**
+ * Paying airline.
+ */
+airline: AirlineId, 
+/**
+ * Amount. Unit: cents.
+ */
+cents: number, } | { "kind": "aircraft_modification", 
 /**
  * Paying airline.
  */

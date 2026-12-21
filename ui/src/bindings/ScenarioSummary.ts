@@ -28,4 +28,12 @@ defaultHomeBase: AirportId,
 /**
  * The default airline name.
  */
-defaultAirlineName: string, };
+defaultAirlineName: string, 
+/**
+ * AI airlines the scenario starts with unless the player picks another number.
+ */
+defaultAiAirlines: number, 
+/**
+ * Most AI airlines a game can have.
+ */
+maxAiAirlines: number, };

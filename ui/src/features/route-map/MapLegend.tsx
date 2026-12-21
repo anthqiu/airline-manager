@@ -1,9 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { MAP_COLORS } from './mapStyle';
+import { MAP_COLORS, RIVAL_ROUTE_STYLE } from './mapStyle';
 import { ROUTE_PROFIT_COLORS } from './routeStyle';
 
+/** Props of {@link MapLegend}. */
+export type MapLegendProps = {
+  /** Whether other airlines' routes are drawn, so the legend lists them. */
+  isShowingRivals?: boolean;
+};
+
 /** Explains the map's dot sizes, route colours and line widths. */
-export function MapLegend() {
+export function MapLegend({ isShowingRivals = false }: MapLegendProps) {
   const { t } = useTranslation('map');
   const dot = (color: string, size: number) => (
     <span className="legend-dot" style={{ background: color, width: size, height: size }} />
@@ -49,6 +55,14 @@ export function MapLegend() {
         </span>
         {t('legend.width')}
       </div>
+      {isShowingRivals && (
+        <div>
+          <span style={{ opacity: RIVAL_ROUTE_STYLE.opacity * 2 }}>
+            {line(MAP_COLORS.rivalRoute, 2)}
+          </span>
+          {t('legend.rivals')}
+        </div>
+      )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   MAP_COLORS,
   NETWORK_AIRPORT_EXTRA_PX,
   ROUTE_OPACITY,
+  RIVAL_ROUTE_STYLE,
   buildBaseStyle,
 } from './mapStyle';
 import { PolarRouteLayer, hexToRgb } from './polarRouteLayer';
@@ -33,7 +34,11 @@ import {
   routeWidthExpression,
   routeWidthPx,
 } from './routeStyle';
-import { airportsToGeoJson, routeNetworkToGeoJson } from './routeNetworkToGeoJson';
+import {
+  airportsToGeoJson,
+  rivalNetworkToGeoJson,
+  routeNetworkToGeoJson,
+} from './routeNetworkToGeoJson';
 
 /** Map projection offered by the map screen. */
 export type MapProjection = 'mercator' | 'globe';
@@ -52,6 +57,10 @@ export type MapFocus = {
 export type RouteMapProps = {
   /** The player's network to draw. */
   network: RouteNetwork;
+  /** Other airlines' routes, drawn thin underneath; `null` hides them. */
+  rivalNetwork?: RouteNetwork | null;
+  /** Airline names by ID, for the competitor layer's tooltips. */
+  airlineName?: (id: number) => string;
   /** Frequency and last month's profit by route ID, for line width and colour. */
   routeStyles: Map<number, RouteStyleInput>;
   /** Every airport; those serving a city can be clicked. */
@@ -93,6 +102,8 @@ const FOCUS_ZOOM = 5;
  */
 export function RouteMap({
   network,
+  rivalNetwork = null,
+  airlineName = String,
   routeStyles,
   airports,
   pickedAirports,
@@ -206,6 +217,17 @@ export function RouteMap({
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!isReady || !map) {
+      return;
+    }
+    const rivals = rivalNetwork ?? { airports: [], routes: [] };
+    (map.getSource('rival-routes') as GeoJSONSource).setData(
+      rivalNetworkToGeoJson(rivals, airlineName),
+    );
+  }, [isReady, rivalNetwork, airlineName]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (isReady && map) {
       (map.getSource('all-airports') as GeoJSONSource).setData(airportsToGeoJson(airports));
     }
@@ -266,10 +288,21 @@ function addLayers(
     current: Pick<RouteMapProps, 'onAirportClick' | 'onRouteClick'>;
   },
 ): void {
-  for (const id of ['routes', 'all-airports']) {
+  for (const id of ['rival-routes', 'routes', 'all-airports']) {
     map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   }
   const isHovered: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
+  map.addLayer({
+    id: 'rival-routes',
+    type: 'line',
+    source: 'rival-routes',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': MAP_COLORS.rivalRoute,
+      'line-width': RIVAL_ROUTE_STYLE.widthPx,
+      'line-opacity': RIVAL_ROUTE_STYLE.opacity,
+    },
+  });
   map.addLayer({
     id: 'routes',
     type: 'line',
@@ -400,11 +433,12 @@ function addLayers(
       routeFeature?.id !== undefined
         ? Number(routeFeature.id)
         : polarRef.current?.pick(map, event.point);
-    return {
-      airport: undefined,
-      route,
-      label: route !== undefined ? routeLabels.get(route) : undefined,
-    };
+    if (route === undefined) {
+      const rival = map.queryRenderedFeatures(event.point, { layers: ['rival-routes'] })[0];
+      const airline = (rival?.properties as { airline?: string } | undefined)?.airline;
+      return { airport: undefined, route: undefined, label: airline };
+    }
+    return { airport: undefined, route, label: routeLabels.get(route) };
   };
 
   // One handler for all hover targets: MapLibre's per-layer events cannot see

@@ -36,11 +36,13 @@
     "width": "Thicker lines fly more often",
     "worldTop": "World top 100 airport",
     "worldMajor": "World top 300 airport",
-    "other": "Other airport"
+    "other": "Other airport",
+    "rivals": "Another airline's route"
   },
   "plan": {
     "addStop": "Click another airport to add a stop (up to {{max}} airports). The route is flown out through the stops and back the same way; every pair of stops is a market.",
     "fullStops": "The route has the most stops allowed ({{max}} airports).",
     "removeStop": "Remove {{code}}"
-  }
+  },
+  "showRivals": "Show other airlines' routes"
 }

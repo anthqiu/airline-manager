@@ -12,4 +12,9 @@ airlineName: string | null,
 /**
  * Home base; `None` keeps the scenario's.
  */
-homeBase: AirportId | null, };
+homeBase: AirportId | null, 
+/**
+ * Number of AI airlines, 0..=20; `None` keeps the scenario's. Allowed
+ * in every scenario.
+ */
+aiAirlines: number | null, };

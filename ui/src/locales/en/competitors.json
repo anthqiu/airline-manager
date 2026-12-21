@@ -1,0 +1,36 @@
+{
+  "title": "Competitors",
+  "you": "You",
+  "empty": "No airlines.",
+  "columns": {
+    "name": "Airline",
+    "profile": "Type",
+    "hub": "Home base",
+    "routes": "Routes",
+    "aircraft": "Aircraft",
+    "passengers": "Passengers",
+    "revenue": "Revenue",
+    "profit": "Profit",
+    "loadFactor": "Load factor",
+    "brand": "Brand"
+  },
+  "profile": {
+    "low_cost": "Low cost",
+    "full_service": "Full service",
+    "regional": "Regional"
+  },
+  "forSale": {
+    "title": "Airlines for sale",
+    "hint": "A failed AI airline is listed for 6 months. The buyer pays the price, takes over its aircraft (owned, leased and on order), reopens the routes it flew and takes on its debt. Unsold airlines close down.",
+    "empty": "No airline is for sale.",
+    "hub": "Home base",
+    "price": "Price",
+    "debt": "Debt taken on",
+    "fleet": "Aircraft",
+    "routes": "Routes reopened",
+    "until": "For sale until",
+    "buy": "Buy",
+    "queued": "Queued this month",
+    "tooExpensive": "Not enough cash for the price."
+  }
+}

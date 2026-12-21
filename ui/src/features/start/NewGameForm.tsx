@@ -54,15 +54,20 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
   const startGame = useStartGame();
   const [name, setName] = useState(scenario.defaultAirlineName);
   const [homeBase, setHomeBase] = useState<AirportId>(scenario.defaultHomeBase);
+  const [rivals, setRivals] = useState(Math.max(1, scenario.defaultAiAirlines));
+  const [hasRivals, setHasRivals] = useState(scenario.defaultAiAirlines > 0);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     startGame.mutate({
       kind: 'new',
       scenario: scenario.key,
-      choices: scenario.customStart
-        ? { airlineName: name.trim() || null, homeBase }
-        : { airlineName: null, homeBase: null },
+      choices: {
+        ...(scenario.customStart
+          ? { airlineName: name.trim() || null, homeBase }
+          : { airlineName: null, homeBase: null }),
+        aiAirlines: hasRivals ? rivals : 0,
+      },
     });
   };
 
@@ -83,6 +88,29 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
       ) : (
         <p className="hint">{t('fixedStart')}</p>
       )}
+      <fieldset className="rivals-field">
+        <legend>{t('rivals.label')}</legend>
+        <label className="inline-field">
+          <input
+            type="range"
+            min={1}
+            max={scenario.maxAiAirlines}
+            value={rivals}
+            disabled={!hasRivals}
+            onChange={(event) => setRivals(Number(event.target.value))}
+          />
+          <output>{hasRivals ? t('rivals.count', { count: rivals }) : t('rivals.none')}</output>
+        </label>
+        <label className="inline-field">
+          <input
+            type="checkbox"
+            checked={!hasRivals}
+            onChange={(event) => setHasRivals(!event.target.checked)}
+          />
+          {t('rivals.sandbox')}
+        </label>
+        <p className="hint">{t('rivals.hint')}</p>
+      </fieldset>
       {startGame.isError && <p className="error">{errorMessage(startGame.error)}</p>}
       <button type="submit" className="primary" disabled={startGame.isPending}>
         {startGame.isPending ? t('starting') : t('start')}

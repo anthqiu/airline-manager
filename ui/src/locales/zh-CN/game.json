@@ -7,7 +7,8 @@
     "fleet": "机队",
     "schedule": "排班",
     "report": "月报",
-    "finance": "财务"
+    "finance": "财务",
+    "competitors": "竞争对手"
   },
   "turn": {
     "title": "正在结算本月…",
@@ -75,6 +76,7 @@
     "set_fare_levels": "{{route}}：票价为建议票价的 {{levels}}",
     "modify_configuration": "改装同一配置的全部 {{type}}",
     "start_check": "飞机 #{{aircraft}} 现在开始{{check}}",
-    "set_turnaround_buffer": "过站缓冲改为 {{minutes}} 分钟"
+    "set_turnaround_buffer": "过站缓冲改为 {{minutes}} 分钟",
+    "buy_airline": "收购{{airline}}"
   }
 }

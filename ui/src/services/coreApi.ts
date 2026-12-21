@@ -11,6 +11,7 @@ import type { CabinPreview } from '../bindings/CabinPreview';
 import type { ChangeEstimate } from '../bindings/ChangeEstimate';
 import type { Command } from '../bindings/Command';
 import type { CompanyOverview } from '../bindings/CompanyOverview';
+import type { CompetitorRow } from '../bindings/CompetitorRow';
 import type { ConfigSummary } from '../bindings/ConfigSummary';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
 import type { FleetRow } from '../bindings/FleetRow';
@@ -70,6 +71,16 @@ export const coreApi = {
   /** @returns The player's route network (or the reference network before a game starts). */
   getRouteNetwork(): Promise<RouteNetwork> {
     return invoke<RouteNetwork>('get_route_network');
+  },
+
+  /** @returns The other airlines' open routes for the map (empty before a game starts). */
+  getRivalNetwork(): Promise<RouteNetwork> {
+    return invoke<RouteNetwork>('get_rival_network');
+  },
+
+  /** @returns Every airline in the game, the player's first, with listings of failed ones. */
+  getCompetitors(): Promise<CompetitorRow[]> {
+    return invoke('get_competitors');
   },
 
   /** @returns Every airport, in ID order. */

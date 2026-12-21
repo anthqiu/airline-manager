@@ -76,6 +76,38 @@ export function routeNetworkToGeoJson(
   };
 }
 
+/** Properties of another airline's route on the map. */
+export type RivalRouteProperties = {
+  /** Operating airline's name. */
+  airline: string;
+};
+
+/**
+ * Converts other airlines' routes into GeoJSON lines for the competitor layer.
+ *
+ * @remarks
+ * Arcs over the poles (`polarParts`) are left out: the competitor layer is
+ * context, and only the player's routes get the custom polar layer.
+ *
+ * @param network - The other airlines' network from the core.
+ * @param airlineName - Name lookup by airline ID.
+ * @returns One line feature per route.
+ */
+export function rivalNetworkToGeoJson(
+  network: RouteNetwork,
+  airlineName: (id: number) => string,
+): FeatureCollection<MultiLineString, RivalRouteProperties> {
+  return {
+    type: 'FeatureCollection',
+    features: network.routes.map((route) => ({
+      type: 'Feature',
+      id: route.id,
+      geometry: { type: 'MultiLineString', coordinates: route.pathParts },
+      properties: { airline: airlineName(route.airline) },
+    })),
+  };
+}
+
 /**
  * Converts the full airport list into GeoJSON for the airport layers.
  *

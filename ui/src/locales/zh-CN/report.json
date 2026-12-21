@@ -61,7 +61,12 @@
     "modification_done": "飞机 #{{aircraft}} 已完成改装，离开机库。",
     "check_announced": "#{{aircraft}} 将于 {{date}} 进行 {{check}}。",
     "check_started": "#{{aircraft}} 进行 {{check}}，{{date}} 恢复运营（{{amount}}）。",
-    "check_done": "#{{aircraft}} 已完成 {{check}}，恢复运营。"
+    "check_done": "#{{aircraft}} 已完成 {{check}}，恢复运营。",
+    "rival_bankrupt": "{{airline}}已破产。",
+    "airline_listed": "{{airline}}挂牌出售，售价 {{amount}}，截止 {{date}}。",
+    "airline_sold": "{{buyer}}收购了{{airline}}。",
+    "airline_bought": "你收购了{{airline}}：它的飞机和航线现在归你。",
+    "airline_dissolved": "{{airline}}无人收购，已经解散。"
   },
   "onTime": "准点率",
   "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次"

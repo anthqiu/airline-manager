@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { AircraftTypeId } from '../../bindings/AircraftTypeId';
+import type { AirlineId } from '../../bindings/AirlineId';
 import type { AirportId } from '../../bindings/AirportId';
 import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
@@ -15,6 +16,10 @@ export type CommandLabels = {
   route: (id: RouteId) => string;
   /** Type code of an aircraft type. */
   aircraftType: (id: AircraftTypeId) => string;
+  /** Name of an airline. */
+  airline: (id: AirlineId) => string;
+  /** Whether an airline is the player's. */
+  isPlayer: (id: AirlineId) => boolean;
 };
 
 /**
@@ -112,6 +117,8 @@ export function describeCommand(
       });
     case 'set_turnaround_buffer':
       return t('game:commands.set_turnaround_buffer', { minutes: command.minutes });
+    case 'buy_airline':
+      return t('game:commands.buy_airline', { airline: labels.airline(command.target) });
     case 'borrow':
       return t('game:commands.borrow', { amount: money(command.amount_cents) });
     case 'repay':

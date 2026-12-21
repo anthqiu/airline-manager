@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useOverview } from '../../hooks/gameQueries';
 import { errorMessage } from '../../services/errorMessage';
 import { type GameScreen, useUiStore } from '../../stores/uiStore';
+import { CompetitorsScreen } from '../competitors/CompetitorsScreen';
 import { FinanceScreen } from '../finance/FinanceScreen';
 import { FleetScreen } from '../fleet/FleetScreen';
 import { ReportScreen } from '../report/ReportScreen';
@@ -13,7 +14,15 @@ import { TopBar } from './TopBar';
 import { TurnProgressOverlay } from './TurnProgressOverlay';
 
 /** Screens in navigation order. */
-const SCREENS: GameScreen[] = ['map', 'routes', 'fleet', 'schedule', 'report', 'finance'];
+const SCREENS: GameScreen[] = [
+  'map',
+  'routes',
+  'fleet',
+  'schedule',
+  'competitors',
+  'report',
+  'finance',
+];
 
 /** How long a notice stays on screen. Unit: milliseconds. */
 const NOTICE_MS = 6000;
@@ -54,6 +63,7 @@ export function GameShell() {
         {screen === 'routes' && <RoutesScreen />}
         {screen === 'fleet' && <FleetScreen overview={overview.data} />}
         {screen === 'schedule' && <ScheduleScreen />}
+        {screen === 'competitors' && <CompetitorsScreen />}
         {screen === 'report' && <ReportScreen />}
         {screen === 'finance' && <FinanceScreen overview={overview.data} />}
       </main>
