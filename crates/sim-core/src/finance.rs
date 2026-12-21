@@ -67,6 +67,10 @@ pub struct Ledger {
     /// Pay of the airline's VPs. Absent in reports written before VPs.
     #[serde(default)]
     pub management_cents: i64,
+    /// Aircraft storage: monthly parking and the cost of storing and
+    /// reactivating. Absent in reports written before storage existed.
+    #[serde(default)]
+    pub storage_cents: i64,
 }
 
 impl Ledger {
@@ -100,6 +104,7 @@ impl Ledger {
             + self.checks_cents
             + self.disruption_cents
             + self.management_cents
+            + self.storage_cents
     }
 
     /// Revenue minus all costs.
@@ -136,6 +141,7 @@ impl Ledger {
         self.checks_cents += other.checks_cents;
         self.disruption_cents += other.disruption_cents;
         self.management_cents += other.management_cents;
+        self.storage_cents += other.storage_cents;
     }
 }
 

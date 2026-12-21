@@ -13,6 +13,7 @@ use crate::finance::Ledger;
 use crate::ids::{AircraftId, AirlineId, AirportId, MarketId, RouteId};
 use crate::maintenance::CheckKind;
 use crate::schedule::Direction;
+use crate::slots::SeasonKind;
 
 /// Everything that happened in one simulated month.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -321,6 +322,20 @@ pub enum TurnEvent {
     ModificationDone {
         /// The aircraft.
         aircraft: AircraftId,
+    },
+    /// A stored aircraft is back in service.
+    AircraftReactivated {
+        /// The aircraft.
+        aircraft: AircraftId,
+    },
+    /// A slot season began and an airline's seasonal schedules switched to it.
+    SeasonalSchedulesApplied {
+        /// The airline.
+        airline: AirlineId,
+        /// The season that began.
+        season: SeasonKind,
+        /// Routes whose frequency changed.
+        routes: u32,
     },
     /// An aircraft's next C or D check is `warning_turns` away.
     CheckAnnounced {

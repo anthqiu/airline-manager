@@ -348,6 +348,7 @@ fn open_network(
             assignments: vec![RouteAssignment {
                 config: route.plan.config,
                 weekly_round_trips: route.plan.weekly_round_trips,
+                seasonal: None,
             }],
             fare_levels_bp: Some([p.fare_level_bp; 4]),
             service_preset: None,

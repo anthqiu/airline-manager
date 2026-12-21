@@ -542,6 +542,8 @@ pub struct CompanyOverview {
     /// Delivered aircraft that cannot fly this month: in the hangar for a
     /// check, a cabin refit or a retrofit.
     pub aircraft_in_hangar: u32,
+    /// Aircraft parked in storage (reactivating ones included).
+    pub aircraft_stored: u32,
     /// Minutes the planner adds to every minimum turnaround.
     pub turnaround_buffer_minutes: u16,
     /// Largest turnaround buffer allowed. Unit: minutes.
@@ -572,12 +574,13 @@ pub fn company_overview(
     let a = world.airline(airline)?;
     let turn = world.date.turn_index();
     let fleet = world.aircraft.iter().filter(|x| x.airline == airline);
-    let (mut active, mut on_order, mut in_hangar) = (0, 0, 0);
+    let (mut active, mut on_order, mut in_hangar, mut stored) = (0, 0, 0, 0);
     for aircraft in fleet {
         match aircraft.status {
             AircraftStatus::Gone => {}
             _ if aircraft.is_available_at(turn) => active += 1,
             AircraftStatus::OnOrder { delivery_turn, .. } if delivery_turn > turn => on_order += 1,
+            AircraftStatus::Stored { .. } => stored += 1,
             _ => in_hangar += 1,
         }
     }
@@ -600,6 +603,7 @@ pub fn company_overview(
         active_aircraft: active,
         aircraft_on_order: on_order,
         aircraft_in_hangar: in_hangar,
+        aircraft_stored: stored,
         turnaround_buffer_minutes: a.turnaround_buffer_minutes,
         max_turnaround_buffer_minutes: data.rules.operations.max_turnaround_buffer_minutes,
         negative_cash_turns: a.negative_cash_turns,
@@ -1198,6 +1202,15 @@ pub struct FleetRow {
     pub next_check_date: GameDate,
     /// Whether a check can be started this month (delivered, not in the hangar).
     pub can_start_check: bool,
+    /// Month it was put into storage; `None` when not stored.
+    pub stored_since: Option<GameDate>,
+    /// First month it flies again once reactivation was ordered.
+    pub reactivation_until: Option<GameDate>,
+    /// One-off cost of storing it now, if it can be stored (active). Unit: cents.
+    pub store_cost_cents: Option<i64>,
+    /// One-off cost of reactivating it now, if it can be (stored, not
+    /// already coming back). Unit: cents.
+    pub reactivation_cost_cents: Option<i64>,
 }
 
 fn weekly_block(legs: &[RotationLeg], world: &World, data: &GameData, t: &AircraftType) -> u32 {
@@ -1239,6 +1252,17 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
                 _ => None,
             };
             let delivered = a.status == AircraftStatus::Active;
+            let parked = matches!(a.status, AircraftStatus::Stored { return_turn: None, .. });
+            let (stored_since, reactivation_until) = match a.status {
+                AircraftStatus::Stored {
+                    since_turn,
+                    return_turn,
+                } => (
+                    Some(GameDate::from_turn_index(since_turn)),
+                    return_turn.map(GameDate::from_turn_index),
+                ),
+                _ => (None, None),
+            };
             let maintenance = &data.rules.maintenance;
             let (in_check, check_until) = match a.status {
                 AircraftStatus::Maintenance { check, return_turn } if return_turn > turn => {
@@ -1266,7 +1290,7 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
                 Ownership::Owned { book_value_cents } => (
                     OwnershipView::Owned { book_value_cents },
                     None,
-                    delivered.then(|| sale_proceeds_cents(book_value_cents, data)),
+                    (delivered || parked).then(|| sale_proceeds_cents(book_value_cents, data)),
                 ),
                 Ownership::DryLease {
                     rent_cents_per_month,
@@ -1282,7 +1306,7 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
                             rent_cents_per_month,
                             lease_end: GameDate::from_turn_index(lease_end_turn),
                         },
-                        delivered.then_some(penalty),
+                        (delivered || parked).then_some(penalty),
                         None,
                     )
                 }
@@ -1308,6 +1332,10 @@ pub fn fleet(world: &World, data: &GameData, airline: AirlineId) -> Vec<FleetRow
                 next_check,
                 next_check_date: GameDate::from_turn_index(next_check_turn),
                 can_start_check: delivered && a.is_available_at(turn),
+                stored_since,
+                reactivation_until,
+                store_cost_cents: delivered.then_some(data.rules.fleet.storage_entry_cents),
+                reactivation_cost_cents: parked.then_some(data.rules.fleet.reactivation_cents),
             }
         })
         .collect()
@@ -1767,6 +1795,7 @@ pub fn monthly_report(
             TurnEvent::AircraftDelivered { aircraft }
             | TurnEvent::PurchaseBalancePaid { aircraft, .. }
             | TurnEvent::ModificationDone { aircraft }
+            | TurnEvent::AircraftReactivated { aircraft }
             | TurnEvent::LeaseExtended { aircraft, .. }
             | TurnEvent::CheckAnnounced { aircraft, .. }
             | TurnEvent::CheckStarted { aircraft, .. }
@@ -1775,7 +1804,8 @@ pub fn monthly_report(
             TurnEvent::TripsNotScheduled { route, .. } => owns_route(*route),
             TurnEvent::NegativeCash { airline: x, .. }
             | TurnEvent::SlotsLost { airline: x, .. }
-            | TurnEvent::SlotsAllocated { airline: x, .. } => *x == airline,
+            | TurnEvent::SlotsAllocated { airline: x, .. }
+            | TurnEvent::SeasonalSchedulesApplied { airline: x, .. } => *x == airline,
             // News about other airlines failing and being sold is public.
             TurnEvent::Bankrupt { .. }
             | TurnEvent::AirlineListed { .. }

@@ -161,7 +161,8 @@ impl Session {
             .map(|c| match *c {
                 Charge::RouteLaunch { cents, .. }
                 | Charge::LeaseReturnPenalty { cents, .. }
-                | Charge::AircraftModification { cents, .. } => cents,
+                | Charge::AircraftModification { cents, .. }
+                | Charge::AircraftStorage { cents, .. } => cents,
                 Charge::AircraftDeposit { .. } | Charge::AircraftSale { .. } | Charge::AirlineAcquisition { .. } => 0,
             })
             .sum()

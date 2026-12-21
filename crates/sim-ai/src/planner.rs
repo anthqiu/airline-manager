@@ -331,6 +331,10 @@ impl<'a> Plan<'a> {
             if !network {
                 continue;
             }
+            // Seasonal schedules are the player's plan; the VP leaves them alone.
+            if route.assignments.iter().any(|a| a.seasonal.is_some()) {
+                continue;
+            }
             let [fewest, most] = p.weekly_round_trips;
             let mut assignments = route.assignments.clone();
             let Some(first) = assignments.first_mut() else {
@@ -474,6 +478,7 @@ impl<'a> Plan<'a> {
                 assignments: vec![RouteAssignment {
                     config: plan.config,
                     weekly_round_trips: plan.weekly_round_trips,
+                    seasonal: None,
                 }],
                 fare_levels_bp: Some([self.p.fare_level_bp; 4]),
                 service_preset: None,

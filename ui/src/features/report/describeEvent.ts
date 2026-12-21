@@ -28,6 +28,13 @@ export function describeEvent(
       });
     case 'modification_done':
       return t('report:events.modification_done', { aircraft: event.aircraft });
+    case 'aircraft_reactivated':
+      return t('report:events.aircraft_reactivated', { aircraft: event.aircraft });
+    case 'seasonal_schedules_applied':
+      return t('report:events.seasonal_schedules_applied', {
+        season: t(`slots:season.${event.season}`),
+        count: event.routes,
+      });
     case 'lease_extended':
       return t('report:events.lease_extended', { aircraft: event.aircraft });
     case 'trips_not_scheduled':

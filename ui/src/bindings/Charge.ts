@@ -56,4 +56,12 @@ airline: AirlineId,
 /**
  * Amount. Unit: cents.
  */
+cents: number, } | { "kind": "aircraft_storage", 
+/**
+ * Paying airline.
+ */
+airline: AirlineId, 
+/**
+ * Amount. Unit: cents.
+ */
 cents: number, };

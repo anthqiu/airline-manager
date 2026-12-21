@@ -87,6 +87,17 @@ export function FleetScreen({ overview }: FleetScreenProps) {
               </span>
             );
           }
+          if (row.storedSince) {
+            return (
+              <span className="chip">
+                {row.reactivationUntil
+                  ? t('storage.reactivating', {
+                      date: t('common:shortDate', row.reactivationUntil),
+                    })
+                  : t('storage.stored', { date: t('common:shortDate', row.storedSince) })}
+              </span>
+            );
+          }
           if (row.modificationUntil) {
             return (
               <span className="chip">
@@ -152,11 +163,31 @@ export function FleetScreen({ overview }: FleetScreenProps) {
               {t('modify.open')}
             </button>
           );
+          const storage =
+            row.storeCostCents !== null ? (
+              <button
+                type="button"
+                title={t('storage.storeHint')}
+                onClick={() => submit.mutate({ type: 'store_aircraft', aircraft: row.id })}
+              >
+                {t('storage.store', { cost: formatMoney(row.storeCostCents, locale, true) })}
+              </button>
+            ) : row.reactivationCostCents !== null ? (
+              <button
+                type="button"
+                onClick={() => submit.mutate({ type: 'reactivate_aircraft', aircraft: row.id })}
+              >
+                {t('storage.reactivate', {
+                  cost: formatMoney(row.reactivationCostCents, locale, true),
+                })}
+              </button>
+            ) : null;
           if (!command) {
-            return modify || startCheck ? (
+            return modify || startCheck || storage ? (
               <span className="button-row">
                 {modify}
                 {startCheck}
+                {storage}
               </span>
             ) : null;
           }
@@ -172,6 +203,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
             <span className="button-row">
               {modify}
               {startCheck}
+              {storage}
               {confirming === row.id ? (
                 <button
                   type="button"

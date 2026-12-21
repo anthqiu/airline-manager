@@ -18,7 +18,7 @@ use crate::revenue::DiscountMode;
 use crate::rules::RouteClassRules;
 use crate::schedule::{Direction, RotationLeg, RotationMode};
 use crate::service::ServicePresetDef;
-use crate::slots::SlotState;
+use crate::slots::{SeasonKind, SlotState};
 
 /// Sandbox settings of one game. They can change during play through commands
 /// (not yet exposed in M1).
@@ -270,6 +270,15 @@ pub enum AircraftStatus {
         /// Turn index in which the aircraft flies again.
         return_turn: u32,
     },
+    /// In the fleet but parked: does not fly, pays storage instead of
+    /// overhead, and its check clocks stop.
+    Stored {
+        /// Turn index in which it was stored.
+        since_turn: u32,
+        /// Turn index in which it flies again, once reactivation was ordered.
+        #[serde(default)]
+        return_turn: Option<u32>,
+    },
     /// Returned to the lessor or sold; kept only so IDs stay dense.
     Gone,
 }
@@ -326,6 +335,7 @@ impl Aircraft {
             AircraftStatus::Modification { return_turn } | AircraftStatus::Maintenance { return_turn, .. } => {
                 return_turn <= turn
             }
+            AircraftStatus::Stored { return_turn, .. } => return_turn.is_some_and(|t| t <= turn),
             AircraftStatus::Gone => false,
         };
         ready && self.next_c_check_turn.min(self.next_d_check_turn) > turn
@@ -336,7 +346,10 @@ impl Aircraft {
     pub fn is_in_fleet(&self) -> bool {
         matches!(
             self.status,
-            AircraftStatus::Active | AircraftStatus::Modification { .. } | AircraftStatus::Maintenance { .. }
+            AircraftStatus::Active
+                | AircraftStatus::Modification { .. }
+                | AircraftStatus::Maintenance { .. }
+                | AircraftStatus::Stored { .. }
         )
     }
 
@@ -350,6 +363,26 @@ impl Aircraft {
     }
 }
 
+/// Round trips per week in each slot season, for a seasonal schedule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct SeasonalTrips {
+    /// Round trips per week in the summer season (at least 1).
+    pub summer: u16,
+    /// Round trips per week in the winter season (at least 1).
+    pub winter: u16,
+}
+
+impl SeasonalTrips {
+    /// The round trips flown in a season.
+    pub fn in_season(&self, kind: SeasonKind) -> u16 {
+        match kind {
+            SeasonKind::Summer => self.summer,
+            SeasonKind::Winter => self.winter,
+        }
+    }
+}
+
 /// A configuration and how many round trips per week it flies on a route.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
@@ -357,8 +390,33 @@ impl Aircraft {
 pub struct RouteAssignment {
     /// The aircraft configuration.
     pub config: AircraftConfig,
-    /// Round trips per week (at least 1).
+    /// Round trips per week (at least 1). With a seasonal schedule, the
+    /// current season's figure, set at every season start.
     pub weekly_round_trips: u16,
+    /// A different frequency for summer and winter, if any. Absent (and
+    /// omitted from the encoding) for a year-round schedule.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub seasonal: Option<SeasonalTrips>,
+}
+
+impl RouteAssignment {
+    /// A year-round assignment.
+    pub fn new(config: AircraftConfig, weekly_round_trips: u16) -> Self {
+        Self {
+            config,
+            weekly_round_trips,
+            seasonal: None,
+        }
+    }
+
+    /// The most round trips per week it flies in any season: what its slots
+    /// are held and judged against, so a quieter winter loses no summer slots.
+    pub fn peak_weekly_round_trips(&self) -> u16 {
+        self.seasonal.map_or(self.weekly_round_trips, |s| {
+            s.summer.max(s.winter).max(self.weekly_round_trips)
+        })
+    }
 }
 
 /// A commercial route: an airline flying a list of airports out and back.
@@ -460,6 +518,14 @@ impl Route {
     /// Distance flown by one round trip's outbound half. Unit: km.
     pub fn flown_km(&self) -> u32 {
         self.leg_km.iter().sum()
+    }
+
+    /// The most round trips per week over all configurations in any season.
+    pub fn peak_weekly_round_trips(&self) -> u32 {
+        self.assignments
+            .iter()
+            .map(|a| u32::from(a.peak_weekly_round_trips()))
+            .sum()
     }
 
     /// Round trips per week over all configurations.

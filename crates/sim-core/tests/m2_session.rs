@@ -86,6 +86,7 @@ fn undo_and_redo_rebuild_the_preview() {
                 assignments: vec![RouteAssignment {
                     config,
                     weekly_round_trips: 1,
+                    seasonal: None,
                 }],
             },
         )
@@ -562,6 +563,7 @@ fn queries_describe_a_new_network() {
                 assignments: vec![RouteAssignment {
                     config,
                     weekly_round_trips: 14,
+                    seasonal: None,
                 }],
                 fare_levels_bp: None,
                 service_preset: None,
@@ -581,6 +583,7 @@ fn queries_describe_a_new_network() {
                 assignments: vec![RouteAssignment {
                     config,
                     weekly_round_trips: 14,
+                    seasonal: None,
                 }],
                 fare_levels_bp: None,
                 service_preset: None,

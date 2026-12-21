@@ -100,6 +100,8 @@
       "auto": "{{route}}: discount seats automatic",
       "manual": "{{route}}: discount seats fixed",
       "seasonal": "{{route}}: discount seats low {{low}} / mid {{mid}} / peak {{peak}}"
-    }
+    },
+    "store_aircraft": "Store aircraft #{{aircraft}}",
+    "reactivate_aircraft": "Reactivate aircraft #{{aircraft}}"
   }
 }

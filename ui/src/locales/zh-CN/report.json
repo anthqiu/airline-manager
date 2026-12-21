@@ -39,7 +39,8 @@
     "modification_cents": "改装",
     "checks_cents": "C 检和 D 检",
     "disruption_cents": "延误与取消",
-    "management_cents": "VP 薪酬"
+    "management_cents": "VP 薪酬",
+    "storage_cents": "飞机封存"
   },
   "cashMovements": "其他现金变动",
   "netBorrowing": "净借款",
@@ -69,7 +70,10 @@
     "airline_bought": "你收购了{{airline}}：它的飞机和航线现在归你。",
     "airline_dissolved": "{{airline}}无人收购，已经解散。",
     "slots_lost": "{{airport}}：本季有 {{count}} 个每周时刻使用率不达标，已收回时刻池。",
-    "slots_allocated": "{{airport}}：新一季申请 {{requested}} 个每周时刻，获批 {{count}} 个。"
+    "slots_allocated": "{{airport}}：新一季申请 {{requested}} 个每周时刻，获批 {{count}} 个。",
+    "aircraft_reactivated": "飞机 #{{aircraft}} 已结束封存，恢复运营。",
+    "seasonal_schedules_applied_one": "{{season}}开始：{{count}} 条航线切换到季节班次。",
+    "seasonal_schedules_applied_other": "{{season}}开始：{{count}} 条航线切换到季节班次。"
   },
   "onTime": "准点率",
   "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次",

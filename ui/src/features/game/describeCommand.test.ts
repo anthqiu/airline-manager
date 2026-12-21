@@ -92,6 +92,9 @@ describe('describeCommand', () => {
         'en',
       ),
     ).toBe('AMS–LHR: discount seats low 90% / mid 70% / peak 40%');
+    expect(describeCommand({ type: 'store_aircraft', aircraft: 7 }, i18n.t, LABELS, 'en')).toBe(
+      'Store aircraft #7',
+    );
   });
 
   it('has a message for every command in Chinese too', async () => {

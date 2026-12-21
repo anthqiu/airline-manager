@@ -382,6 +382,10 @@ pub struct FleetRules {
     pub used_rent_decline_per_year: f64,
     pub used_rent_floor_share: f64,
     pub used_delivery_turns: u32,
+    pub storage_monthly_cents: i64,
+    pub storage_entry_cents: i64,
+    pub reactivation_cents: i64,
+    pub reactivation_turns: u32,
 }
 
 /// Finance rules (`[finance]`).
@@ -662,6 +666,15 @@ impl Rules {
             b.default_overbooking_bp <= b.max_overbooking_bp && b.default_protection_bp <= 10000,
             "booking.default_*_bp",
             "defaults must be within their maxima",
+        )?;
+        let f = &self.fleet;
+        check(
+            f.storage_monthly_cents >= 0
+                && f.storage_entry_cents >= 0
+                && f.reactivation_cents >= 0
+                && (1..=6).contains(&f.reactivation_turns),
+            "fleet.storage",
+            "storage costs must be >= 0 and reactivation_turns within 1..=6",
         )?;
         let [low, high] = b.auto_discount_range;
         check(

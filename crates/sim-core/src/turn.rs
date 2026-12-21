@@ -66,7 +66,7 @@ use crate::report::{
 use crate::revenue::{discount_share, route_demand_factor};
 use crate::rng::{Stage, stage_rng};
 use crate::schedule::{Direction, RotationMode, plan_airline, rotation_counts, segment_block_minutes};
-use crate::slots;
+use crate::slots::{self, season_of};
 use crate::vp::{self, VpAction, VpRole};
 use crate::world::{AircraftStatus, AirlineSale, Ownership, RouteClass, World};
 
@@ -482,6 +482,18 @@ pub(crate) fn run_month(
                     aircraft: aircraft.id,
                     check,
                 });
+            }
+            AircraftStatus::Stored {
+                return_turn: Some(return_turn),
+                ..
+            } if return_turn <= turn => {
+                aircraft.status = AircraftStatus::Active;
+                events.push(TurnEvent::AircraftReactivated { aircraft: aircraft.id });
+            }
+            // Check clocks stop while parked: the next checks move a month later.
+            AircraftStatus::Stored { .. } => {
+                aircraft.next_c_check_turn += 1;
+                aircraft.next_d_check_turn += 1;
             }
             _ => {}
         }
@@ -1037,8 +1049,12 @@ pub(crate) fn run_month(
         let a = aircraft.airline.index();
         let aircraft_type = data.aircraft_type(aircraft.aircraft_type);
         stats[a].active_aircraft += 1;
-        fixed[a].overhead_cents += rules.costs.overhead_cents_per_aircraft;
-        fixed[a].service_cents += retrofit_monthly_cents(aircraft.retrofits, rules);
+        if matches!(aircraft.status, AircraftStatus::Stored { .. }) {
+            fixed[a].storage_cents += rules.fleet.storage_monthly_cents;
+        } else {
+            fixed[a].overhead_cents += rules.costs.overhead_cents_per_aircraft;
+            fixed[a].service_cents += retrofit_monthly_cents(aircraft.retrofits, rules);
+        }
         if !families[a].contains(&aircraft_type.family.as_str()) {
             families[a].push(aircraft_type.family.as_str());
         }
@@ -1162,6 +1178,7 @@ pub(crate) fn run_month(
     list_failed_airlines(world, data, &newly_bankrupt, &mut events);
     dissolve_unsold_airlines(world, turn, &mut events);
     slots::end_month(world, data, date, &mut events);
+    apply_seasonal_schedules(world, data, &mut events);
     for route in world.routes.iter_mut().filter(|r| r.is_open) {
         if world.airlines[route.airline.index()].bankrupt {
             route.is_open = false;
@@ -1619,6 +1636,7 @@ fn book_charges(applied: &Applied, ledgers: &mut [Ledger], purchases: &mut [i64]
                 ledgers[airline.index()].aircraft_sale_loss_cents += loss_cents;
             }
             Charge::AircraftModification { airline, cents } => ledgers[airline.index()].modification_cents += cents,
+            Charge::AircraftStorage { airline, cents } => ledgers[airline.index()].storage_cents += cents,
         }
     }
 }
@@ -1745,6 +1763,35 @@ struct AirlineStats {
     seat_km: u64,
     passenger_km: u64,
     active_aircraft: u32,
+}
+
+/// Sets every seasonal schedule to the current slot season's frequency, and
+/// reports each airline whose routes changed when a season begins.
+fn apply_seasonal_schedules(world: &mut World, data: &GameData, events: &mut Vec<TurnEvent>) {
+    let season = season_of(world.date, data).kind;
+    let mut changed = vec![0u32; world.airlines.len()];
+    for route in world.routes.iter_mut().filter(|r| r.is_open) {
+        let mut route_changed = false;
+        for a in &mut route.assignments {
+            if let Some(s) = a.seasonal {
+                let trips = s.in_season(season);
+                route_changed |= a.weekly_round_trips != trips;
+                a.weekly_round_trips = trips;
+            }
+        }
+        if route_changed {
+            changed[route.airline.index()] += 1;
+        }
+    }
+    for (a, &routes) in changed.iter().enumerate() {
+        if routes > 0 {
+            events.push(TurnEvent::SeasonalSchedulesApplied {
+                airline: AirlineId(a as u32),
+                season,
+                routes,
+            });
+        }
+    }
 }
 
 /// Average age of each airline's active fleet, in years (0 for an empty fleet).

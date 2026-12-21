@@ -91,4 +91,21 @@ nextCheckDate: GameDate,
 /**
  * Whether a check can be started this month (delivered, not in the hangar).
  */
-canStartCheck: boolean, };
+canStartCheck: boolean, 
+/**
+ * Month it was put into storage; `None` when not stored.
+ */
+storedSince: GameDate | null, 
+/**
+ * First month it flies again once reactivation was ordered.
+ */
+reactivationUntil: GameDate | null, 
+/**
+ * One-off cost of storing it now, if it can be stored (active). Unit: cents.
+ */
+storeCostCents: number | null, 
+/**
+ * One-off cost of reactivating it now, if it can be (stored, not
+ * already coming back). Unit: cents.
+ */
+reactivationCostCents: number | null, };

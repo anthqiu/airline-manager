@@ -40,7 +40,8 @@
     "modification_cents": "Refits and retrofits",
     "checks_cents": "C and D checks",
     "disruption_cents": "Delays and cancellations",
-    "management_cents": "VPs"
+    "management_cents": "VPs",
+    "storage_cents": "Aircraft storage"
   },
   "cashMovements": "Other cash movements",
   "netBorrowing": "Net borrowing",
@@ -72,7 +73,10 @@
     "airline_bought": "You bought {{airline}}: its aircraft and routes are now yours.",
     "airline_dissolved": "Nobody bought {{airline}}; it has closed down.",
     "slots_lost": "{{airport}}: {{count}} weekly slots were used less than required this season and went back to the pool.",
-    "slots_allocated": "{{airport}}: {{count}} of the {{requested}} weekly slots requested were allocated for the new season."
+    "slots_allocated": "{{airport}}: {{count}} of the {{requested}} weekly slots requested were allocated for the new season.",
+    "aircraft_reactivated": "Aircraft #{{aircraft}} is back from storage and flying again.",
+    "seasonal_schedules_applied_one": "{{season}} began: {{count}} route switched to its seasonal frequency.",
+    "seasonal_schedules_applied_other": "{{season}} began: {{count}} routes switched to their seasonal frequencies."
   },
   "onTime": "On time",
   "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures",

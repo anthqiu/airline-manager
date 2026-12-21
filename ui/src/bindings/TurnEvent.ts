@@ -5,6 +5,7 @@ import type { AirportId } from "./AirportId";
 import type { CheckKind } from "./CheckKind";
 import type { GameDate } from "./GameDate";
 import type { RouteId } from "./RouteId";
+import type { SeasonKind } from "./SeasonKind";
 
 /**
  * A notable event in the month.
@@ -25,7 +26,23 @@ cents: number, } | { "kind": "modification_done",
 /**
  * The aircraft.
  */
-aircraft: AircraftId, } | { "kind": "check_announced", 
+aircraft: AircraftId, } | { "kind": "aircraft_reactivated", 
+/**
+ * The aircraft.
+ */
+aircraft: AircraftId, } | { "kind": "seasonal_schedules_applied", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The season that began.
+ */
+season: SeasonKind, 
+/**
+ * Routes whose frequency changed.
+ */
+routes: number, } | { "kind": "check_announced", 
 /**
  * The aircraft.
  */
