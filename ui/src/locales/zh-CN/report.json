@@ -73,9 +73,11 @@
     "slots_allocated": "{{airport}}：新一季申请 {{requested}} 个每周时刻，获批 {{count}} 个。",
     "aircraft_reactivated": "飞机 #{{aircraft}} 已结束封存，恢复运营。",
     "seasonal_schedules_applied_one": "{{season}}开始：{{count}} 条航线切换到季节班次。",
-    "seasonal_schedules_applied_other": "{{season}}开始：{{count}} 条航线切换到季节班次。"
+    "seasonal_schedules_applied_other": "{{season}}开始：{{count}} 条航线切换到季节班次。",
+    "event_started": "{{text}}"
   },
   "onTime": "准点率",
   "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次",
-  "ticketSales": "各票价档售票"
+  "ticketSales": "各票价档售票",
+  "onTimeDetailEvents": "取消 {{count}} 班（其中 {{events}} 班因突发事件） · 技术故障 {{failures}} 次"
 }

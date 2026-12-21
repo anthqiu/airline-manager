@@ -1758,6 +1758,8 @@ pub struct MonthlyReport {
     pub on_time_bp: u32,
     /// Flights cancelled.
     pub flights_cancelled: u32,
+    /// Legs random events cancelled (part of `flights_cancelled`).
+    pub flights_cancelled_by_events: u32,
     /// Technical failures.
     pub technical_failures: u32,
     /// Technical failures a spare aircraft covered.
@@ -1821,6 +1823,7 @@ pub fn monthly_report(
             | TurnEvent::CheckDone { aircraft, .. }
             | TurnEvent::RotationReset { aircraft } => owns_aircraft(*aircraft),
             TurnEvent::TripsNotScheduled { route, .. } => owns_route(*route),
+            TurnEvent::EventStarted { event } => crate::events::concerns(event, world, data, airline),
             TurnEvent::NegativeCash { airline: x, .. }
             | TurnEvent::SlotsLost { airline: x, .. }
             | TurnEvent::SlotsAllocated { airline: x, .. }
@@ -1858,6 +1861,7 @@ pub fn monthly_report(
         flights_scheduled: a.flights_scheduled,
         on_time_bp: on_time_bp(a.flights_on_time, a.flights_scheduled),
         flights_cancelled: a.flights_cancelled,
+        flights_cancelled_by_events: a.flights_cancelled_by_events,
         technical_failures: a.technical_failures,
         spare_swaps: a.spare_swaps,
         service_score: a.service_score,

@@ -82,6 +82,7 @@ describe('NewGameForm', () => {
       airlineName: 'Test Air',
       homeBase: 0,
       aiAirlines: 6,
+      randomEvents: 'normal',
     });
   });
 
@@ -95,6 +96,7 @@ describe('NewGameForm', () => {
         airlineName: null,
         homeBase: null,
         aiAirlines: 0,
+        randomEvents: 'normal',
       }),
     );
   });

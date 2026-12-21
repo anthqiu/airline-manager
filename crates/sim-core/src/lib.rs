@@ -33,6 +33,7 @@ pub mod economics;
 pub mod economy;
 pub mod error;
 pub mod estimate;
+pub mod events;
 pub mod finance;
 pub mod game_data;
 pub mod geo;

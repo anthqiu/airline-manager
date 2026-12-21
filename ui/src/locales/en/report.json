@@ -76,9 +76,11 @@
     "slots_allocated": "{{airport}}: {{count}} of the {{requested}} weekly slots requested were allocated for the new season.",
     "aircraft_reactivated": "Aircraft #{{aircraft}} is back from storage and flying again.",
     "seasonal_schedules_applied_one": "{{season}} began: {{count}} route switched to its seasonal frequency.",
-    "seasonal_schedules_applied_other": "{{season}} began: {{count}} routes switched to their seasonal frequencies."
+    "seasonal_schedules_applied_other": "{{season}} began: {{count}} routes switched to their seasonal frequencies.",
+    "event_started": "{{text}}"
   },
   "onTime": "On time",
   "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures",
-  "ticketSales": "Tickets sold by fare"
+  "ticketSales": "Tickets sold by fare",
+  "onTimeDetailEvents": "{{count}} cancelled ({{events}} by events) · {{failures}} technical failures"
 }

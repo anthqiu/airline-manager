@@ -227,6 +227,8 @@ fn without_delays_or_failures_every_flight_is_on_time_and_free_of_disruption_cos
     data.rules.operations.technical_failure_probability = 0.0;
     data.rules.operations.technical_failure_per_year = 0.0;
     let mut world = world(&data);
+    // A storm or a strike would cancel flights.
+    world.settings.random_events = sim_core::events::EventFrequency::Off;
     for report in play(&mut world, &data, 3) {
         let a = &report.airlines[PLAYER.index()];
         assert!(a.flights_scheduled > 0);

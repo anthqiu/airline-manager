@@ -30,6 +30,9 @@ pub struct WorldSettings {
     pub bankruptcy_enabled: bool,
     /// Demand growth per in-game year. Unit: fraction per year.
     pub demand_growth_per_year: f64,
+    /// How often random events happen.
+    #[serde(default)]
+    pub random_events: crate::events::EventFrequency,
 }
 
 /// Kind of route by distance, for the default service preset of new routes.
@@ -568,6 +571,9 @@ pub struct World {
     pub settings: WorldSettings,
     /// Internal economy.
     pub economy: EconomyState,
+    /// Random events in progress this month; see [`crate::events`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<crate::events::WorldEvent>,
     /// All airlines, indexed by [`AirlineId`].
     pub airlines: Vec<Airline>,
     /// All aircraft ever in a fleet, indexed by [`AircraftId`].

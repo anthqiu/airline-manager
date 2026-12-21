@@ -31,5 +31,9 @@
     "none": "None",
     "sandbox": "No AI airlines (sandbox)",
     "hint": "AI airlines start with their own hubs, fleets and routes, follow the same rules as you and react to last month's results."
+  },
+  "events": {
+    "label": "Random events",
+    "hint": "Storms, strikes, volcanic ash, epidemics and fuel price shocks. You can change this later on the Economy screen."
   }
 }

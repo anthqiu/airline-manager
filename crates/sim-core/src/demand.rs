@@ -175,6 +175,11 @@ pub struct DemandConditions<'a> {
     pub city_region: &'a [RegionId],
     /// Economy and growth of each region, indexed by [`RegionId`]; may be empty.
     pub regions: Vec<RegionalTerms>,
+    /// Travel demand multiplier of each region from epidemics, indexed by
+    /// [`RegionId`] (1.0 = none); may be empty. See [`crate::events`].
+    pub travel: Vec<f64>,
+    /// The same for cities in no region.
+    pub world_travel: f64,
 }
 
 /// The economy and growth terms of one region in one month.
@@ -195,6 +200,22 @@ impl DemandConditions<'_> {
             .map_or((self.business_index, self.growth), |t| {
                 (t.economy_index, self.growth * t.growth)
             })
+    }
+
+    /// Travel demand multiplier of a market from epidemics: the geometric
+    /// mean of its two cities' factors.
+    ///
+    /// # Determinism
+    /// Uses `libm::sqrt`.
+    pub fn travel_factor(&self, origin: &City, destination: &City) -> f64 {
+        let of = |city: &City| {
+            self.city_region
+                .get(city.id.index())
+                .and_then(|r| self.travel.get(r.index()))
+                .copied()
+                .unwrap_or(self.world_travel)
+        };
+        libm::sqrt(of(origin) * of(destination))
     }
 
     /// Economy index and growth multiplier of a market: the geometric mean of
@@ -245,7 +266,8 @@ pub fn monthly_demand(
         1.0
     };
     let (economy_index, growth) = conditions.market_terms(origin, destination);
-    let economy = |sensitivity: f64| (1.0 + sensitivity * (economy_index - 1.0)).max(0.0);
+    let travel = conditions.travel_factor(origin, destination);
+    let economy = |sensitivity: f64| (1.0 + sensitivity * (economy_index - 1.0)).max(0.0) * travel;
     let price = |ratio: f64, elasticity: f64| {
         if ratio > 0.0 {
             libm::pow(ratio, elasticity * short_haul)
@@ -313,18 +335,22 @@ pub fn month_conditions(
                 growth: regional_growth_factor(date.year, rule),
             })
             .collect(),
+        travel: Vec::new(),
+        world_travel: 1.0,
     }
 }
 
 /// The demand conditions of the world's current month with its current economy.
 pub fn current_conditions<'a>(world: &World, data: &'a GameData) -> DemandConditions<'a> {
-    month_conditions(
+    let mut conditions = month_conditions(
         data,
         world.date,
         world.settings.demand_growth_per_year,
         world.economy.business_index,
         |r| world.economy.region_index(r),
-    )
+    );
+    (conditions.travel, conditions.world_travel) = crate::events::travel_factors(world, data);
+    conditions
 }
 
 /// Demand growth multiplier for an in-game year (1.0 in year 1).
@@ -376,6 +402,8 @@ mod tests {
             business_curve: 0,
             city_region: &[],
             regions: Vec::new(),
+            travel: Vec::new(),
+            world_travel: 1.0,
         }
     }
 

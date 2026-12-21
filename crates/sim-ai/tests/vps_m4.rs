@@ -48,6 +48,7 @@ fn heathrow() -> World {
         airline_name: None,
         home_base: Some(airport("LHR")),
         ai_airlines: Some(0),
+        random_events: Some(sim_core::events::EventFrequency::Off),
     };
     scenario.build_world_with(data(), 11, &choices).unwrap()
 }

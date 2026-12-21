@@ -1,9 +1,11 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AirportId } from '../../bindings/AirportId';
+import type { EventFrequency } from '../../bindings/EventFrequency';
 import type { ScenarioSummary } from '../../bindings/ScenarioSummary';
 import { useScenarios, useStartGame } from '../../hooks/gameQueries';
 import { errorMessage } from '../../services/errorMessage';
+import { EVENT_FREQUENCIES } from '../economy/eventFrequencies';
 import { HomeBasePicker } from './HomeBasePicker';
 
 /** Longest airline name the form accepts. */
@@ -56,6 +58,7 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
   const [homeBase, setHomeBase] = useState<AirportId>(scenario.defaultHomeBase);
   const [rivals, setRivals] = useState(Math.max(1, scenario.defaultAiAirlines));
   const [hasRivals, setHasRivals] = useState(scenario.defaultAiAirlines > 0);
+  const [events, setEvents] = useState<EventFrequency>('normal');
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -67,6 +70,7 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
           ? { airlineName: name.trim() || null, homeBase }
           : { airlineName: null, homeBase: null }),
         aiAirlines: hasRivals ? rivals : 0,
+        randomEvents: events,
       },
     });
   };
@@ -111,6 +115,20 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
         </label>
         <p className="hint">{t('rivals.hint')}</p>
       </fieldset>
+      <label className="field">
+        <span>{t('events.label')}</span>
+        <select
+          value={events}
+          onChange={(event) => setEvents(event.target.value as EventFrequency)}
+        >
+          {EVENT_FREQUENCIES.map((f) => (
+            <option key={f} value={f}>
+              {t(`economy:events.frequencyOption.${f}`)}
+            </option>
+          ))}
+        </select>
+        <span className="hint">{t('events.hint')}</span>
+      </label>
       {startGame.isError && <p className="error">{errorMessage(startGame.error)}</p>}
       <button type="submit" className="primary" disabled={startGame.isPending}>
         {startGame.isPending ? t('starting') : t('start')}

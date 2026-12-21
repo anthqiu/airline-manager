@@ -47,6 +47,7 @@ fn singapore() -> World {
         airline_name: None,
         home_base: Some(airport("SIN")),
         ai_airlines: None,
+        random_events: Some(sim_core::events::EventFrequency::Off),
     };
     scenario.build_world_with(data(), 11, &choices).unwrap()
 }

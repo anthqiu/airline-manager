@@ -11,8 +11,9 @@ use serde::Serialize;
 use crate::calendar::GameDate;
 use crate::demand::{SegmentDemand, month_conditions, monthly_demand};
 use crate::economy::{EconomyForecast, EconomyPhase, ForecastPoint};
+use crate::events::{EventFrequency, EventScope, WorldEvent, affected_airports};
 use crate::game_data::GameData;
-use crate::ids::{AirportId, RegionId};
+use crate::ids::{AirlineId, AirportId, RegionId};
 use crate::report::TurnReport;
 use crate::revenue::stop_markets;
 use crate::world::World;
@@ -106,6 +107,26 @@ pub struct EconomyOutlook {
     pub season_curves: Vec<SeasonCurveView>,
     /// Key of the curve business demand follows.
     pub business_curve: String,
+    /// The player's airline, which may change the setting.
+    pub player: AirlineId,
+    /// How often random events happen (sandbox setting).
+    pub random_events: EventFrequency,
+    /// Events of the last month, and epidemics still in progress.
+    pub events: Vec<EventView>,
+}
+
+/// A random event, with what the UI needs to name it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct EventView {
+    /// The event.
+    pub event: WorldEvent,
+    /// Where it is, for display: the airport's IATA code, the country's ISO
+    /// code, the volcano's name or the region's key; empty for the world.
+    pub place: String,
+    /// Airports of the player's open routes it closed.
+    pub player_airports: u32,
 }
 
 /// Expected demand of a list of stops in one month ahead.
@@ -158,13 +179,14 @@ fn index_outlook(
     }
 }
 
-/// Builds the economy screen: indices with history and forecast, regions and
-/// season curves.
+/// Builds the economy screen: indices with history and forecast, regions,
+/// season curves and random events.
 ///
 /// # Arguments
 /// * `world` - The current world.
 /// * `reports` - Reports of the months played, oldest first.
-pub fn economy_outlook(world: &World, data: &GameData, reports: &[TurnReport]) -> EconomyOutlook {
+/// * `player` - The player's airline, to tell which events reach its network.
+pub fn economy_outlook(world: &World, data: &GameData, reports: &[TurnReport], player: AirlineId) -> EconomyOutlook {
     let forecast = forecast_of(world, data);
     let next = world.date;
     let band = data.rules.economy.phase_neutral_band;
@@ -228,7 +250,43 @@ pub fn economy_outlook(world: &World, data: &GameData, reports: &[TurnReport]) -
         demand_growth_per_year: world.settings.demand_growth_per_year,
         season_curves,
         business_curve: data.season_curves[data.business_curve].name.clone(),
+        player,
+        random_events: world.settings.random_events,
+        events: event_views(world, data, player),
     }
+}
+
+/// The world's events as the economy screen lists them, ongoing epidemics
+/// first, then by kind.
+fn event_views(world: &World, data: &GameData, player: AirlineId) -> Vec<EventView> {
+    let served: std::collections::BTreeSet<AirportId> = world
+        .open_routes(player)
+        .flat_map(|r| r.stops.iter().copied())
+        .collect();
+    let mut views: Vec<EventView> = world
+        .events
+        .iter()
+        .map(|event| {
+            let place = match &event.scope {
+                EventScope::Airport { airport } => data.airport(*airport).iata_code.clone(),
+                EventScope::Country { iso_country } => iso_country.clone(),
+                EventScope::Volcano { name, .. } => name.clone(),
+                EventScope::Region { key, .. } => key.clone(),
+                EventScope::World => String::new(),
+            };
+            let player_airports = affected_airports(&event.scope, data)
+                .iter()
+                .filter(|a| served.contains(a))
+                .count() as u32;
+            EventView {
+                event: event.clone(),
+                place,
+                player_airports,
+            }
+        })
+        .collect();
+    views.sort_by_key(|v| (v.event.disruption.is_some(), v.player_airports == 0));
+    views
 }
 
 /// Expected demand between a list of stops over the forecast months: the

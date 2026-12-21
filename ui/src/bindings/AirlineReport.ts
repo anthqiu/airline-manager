@@ -97,6 +97,10 @@ flights_on_time: number,
  */
 flights_cancelled: number, 
 /**
+ * Legs random events cancelled (part of `flights_cancelled`).
+ */
+flights_cancelled_by_events: number, 
+/**
  * Technical failures, covered by a spare aircraft or not.
  */
 technical_failures: number, 

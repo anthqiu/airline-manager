@@ -513,6 +513,7 @@ fn sandbox_start_takes_the_players_choices() {
         airline_name: Some("  Test Air ".into()),
         home_base: Some(airport("SIN")),
         ai_airlines: None,
+        random_events: Some(sim_core::events::EventFrequency::Off),
     };
     let world = scenario.build_world_with(data, 99, &choices).unwrap();
     assert_eq!(world.airlines[0].name, "Test Air");
@@ -535,6 +536,7 @@ fn queries_describe_a_new_network() {
         airline_name: None,
         home_base: Some(airport("SIN")),
         ai_airlines: None,
+        random_events: Some(sim_core::events::EventFrequency::Off),
     };
     let world = sandbox().build_world_with(data, 5, &choices).unwrap();
     let mut session = Session::new(world, PLAYER, Vec::new());

@@ -38,6 +38,7 @@ pub struct Rules {
     pub hubs: HubRules,
     pub vp: crate::vp::VpRules,
     pub economy: EconomyRules,
+    pub events: EventRules,
     pub map: MapRules,
 }
 
@@ -473,6 +474,58 @@ pub struct RegionRules {
     pub growth_offset_per_year: f64,
 }
 
+/// Random events (`[events]`); see [`crate::events`].
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EventRules {
+    pub frequency_scale: [f64; 3],
+    pub cancellation_cents_per_passenger: i64,
+    pub weather: DisruptionRules,
+    pub weather_season_multiplier: f64,
+    pub weather_winter_min_lat_deg: f64,
+    pub weather_tropics_max_lat_deg: f64,
+    pub strike: DisruptionRules,
+    pub ash: DisruptionRules,
+    pub ash_radius_km: [u32; 2],
+    pub volcanoes: Vec<VolcanoRules>,
+    pub epidemic: EpidemicRules,
+    pub pandemic: EpidemicRules,
+    pub epidemic_end_below_bp: u16,
+    pub fuel_shock_chance: f64,
+    pub fuel_shock_rise: [f64; 2],
+}
+
+/// Chance and size of one kind of airport closure.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DisruptionRules {
+    pub chance: f64,
+    pub days: [u8; 2],
+    pub cancel_share: [f64; 2],
+}
+
+/// A volcano that can erupt.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VolcanoRules {
+    pub name: String,
+    pub lat_deg: f64,
+    pub lon_deg: f64,
+}
+
+/// Chance, depth and recovery of an epidemic or a pandemic.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EpidemicRules {
+    pub chance: f64,
+    pub depth: [f64; 2],
+    pub recovery: f64,
+}
+
 /// Map display settings (`[map]`).
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -552,6 +605,37 @@ impl Rules {
             imp.world_top_rank >= 1 && imp.world_major_rank >= imp.world_top_rank,
             "map.importance.world_major_rank",
             "must satisfy 1 <= world_top_rank <= world_major_rank",
+        )?;
+        let e = &self.events;
+        let share = |r: [f64; 2]| 0.0 <= r[0] && r[0] <= r[1] && r[1] <= 1.0;
+        let closure = |d: &DisruptionRules| {
+            (0.0..=0.1).contains(&d.chance)
+                && 1 <= d.days[0]
+                && d.days[0] <= d.days[1]
+                && d.days[1] <= 28
+                && share(d.cancel_share)
+        };
+        check(
+            e.frequency_scale.iter().all(|s| (0.0..=5.0).contains(s))
+                && e.cancellation_cents_per_passenger >= 0
+                && closure(&e.weather)
+                && closure(&e.strike)
+                && closure(&e.ash)
+                && (1.0..=10.0).contains(&e.weather_season_multiplier)
+                && (0.0..=90.0).contains(&e.weather_winter_min_lat_deg)
+                && (0.0..=e.weather_winter_min_lat_deg).contains(&e.weather_tropics_max_lat_deg)
+                && e.ash_radius_km[0] <= e.ash_radius_km[1]
+                && e.ash_radius_km[1] <= 3000
+                && [&e.epidemic, &e.pandemic]
+                    .iter()
+                    .all(|p| (0.0..=0.05).contains(&p.chance) && share(p.depth) && (0.01..=1.0).contains(&p.recovery))
+                && e.epidemic_end_below_bp <= 10_000
+                && (0.0..=0.05).contains(&e.fuel_shock_chance)
+                && 0.0 <= e.fuel_shock_rise[0]
+                && e.fuel_shock_rise[0] <= e.fuel_shock_rise[1]
+                && e.fuel_shock_rise[1] <= 2.0,
+            "events",
+            "a chance, share, day range or radius is outside its documented range",
         )?;
         let o = &self.operations;
         check(
