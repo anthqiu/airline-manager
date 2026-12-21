@@ -152,7 +152,19 @@ retrofits: Retrofits, } | { "type": "sell_aircraft",
 /**
  * The aircraft.
  */
-aircraft: AircraftId, } | { "type": "store_aircraft", 
+aircraft: AircraftId, } | { "type": "set_fare_factor", 
+/**
+ * The route.
+ */
+route: RouteId, 
+/**
+ * A configuration flying it.
+ */
+config: AircraftConfig, 
+/**
+ * The factor; `None` sells at the route's fares. Unit: basis points.
+ */
+fare_factor_bp: number | null, } | { "type": "store_aircraft", 
 /**
  * The aircraft; delivered and not in the hangar.
  */

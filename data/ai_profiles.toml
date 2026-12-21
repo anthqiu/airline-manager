@@ -155,6 +155,18 @@ hub_waves = 0
 #                          from the cut/drop thresholds: a less skilled VP reacts later.
 #   expand_every_turns     Months between a network VP's attempts to open a route.
 #   expansion_candidates   Destinations a network VP weighs when it opens a route.
+#   seasonal_split_min     A network VP gives a route summer and winter frequencies when
+#                          the two seasons' expected demand differ by at least this share
+#                          of their mean. Range: 0.0..=1.0.
+#   store_below_outlook    A fleet VP stores an idle aircraft (keeping one idle spare per
+#                          configuration) when the next three months' expected demand of
+#                          the network is below this share of the coming year's average.
+#                          Range: 0.0..=1.0.
+#   fast_min_saving        A pricing VP prices a configuration on its own when its block
+#                          time is at least this share shorter than the slowest on the route.
+#                          Range: 0.0..=1.0.
+#   fast_fare_per_hour     Fare factor a pricing VP starts such a configuration at, above
+#                          1.0, per hour saved one way. Range: 0.0..=1.0.
 [vp]
 base_profile = "full_service"
 fare_band_bp = [8000, 12500]
@@ -165,3 +177,7 @@ review_share_bp = [4000, 5500, 7000, 8500, 10000]
 slack_bp = [800, 600, 400, 200, 0]
 expand_every_turns = [6, 5, 4, 3, 2]
 expansion_candidates = [3, 5, 8, 12, 16]
+seasonal_split_min = 0.15
+store_below_outlook = 0.92
+fast_min_saving = 0.25
+fast_fare_per_hour = 0.15

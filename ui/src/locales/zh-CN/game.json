@@ -101,6 +101,8 @@
       "seasonal": "{{route}}：折扣舱位 淡季 {{low}} / 平季 {{mid}} / 旺季 {{peak}}"
     },
     "store_aircraft": "封存飞机 #{{aircraft}}",
-    "reactivate_aircraft": "启用封存飞机 #{{aircraft}}"
+    "reactivate_aircraft": "启用封存飞机 #{{aircraft}}",
+    "set_fare_factor": "{{route}}：{{type}} 票价为航线票价的 {{factor}}",
+    "clear_fare_factor": "{{route}}：{{type}} 按航线票价销售"
   }
 }

@@ -40,6 +40,10 @@ pub struct VpConfig {
     pub slack_bp: [u32; 5],
     pub expand_every_turns: [u32; 5],
     pub expansion_candidates: [usize; 5],
+    pub seasonal_split_min: f64,
+    pub store_below_outlook: f64,
+    pub fast_min_saving: f64,
+    pub fast_fare_per_hour: f64,
 }
 
 /// Word lists airline names are built from: one word and one suffix.
@@ -225,6 +229,20 @@ impl AiConfig {
             return Err(out_of_range(
                 "vp",
                 "review_share_bp must be within 1..=10000, expand_every_turns and expansion_candidates > 0",
+            ));
+        }
+        if [
+            v.seasonal_split_min,
+            v.store_below_outlook,
+            v.fast_min_saving,
+            v.fast_fare_per_hour,
+        ]
+        .iter()
+        .any(|x| !(0.0..=1.0).contains(x))
+        {
+            return Err(out_of_range(
+                "vp",
+                "seasonal_split_min, store_below_outlook, fast_min_saving and fast_fare_per_hour must be within 0..=1",
             ));
         }
         Ok(())
