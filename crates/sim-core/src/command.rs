@@ -24,6 +24,7 @@ use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::service::{LevelsError, ServicePresetDef};
 use crate::slots;
+use crate::vp::{self, Vp, VpPlan, VpRole};
 use crate::world::{Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, World};
 
 /// A change requested by a player or an AI.
@@ -289,6 +290,25 @@ pub enum Command {
         /// The preset.
         preset: ServicePresetId,
     },
+    /// Hires a VP to run one system from next month, or changes the skill
+    /// or pay plan of the one running it (see [`crate::vp`]).
+    HireVp {
+        /// The airline.
+        airline: AirlineId,
+        /// The system the VP runs.
+        role: VpRole,
+        /// Skill level, `1..=vp::MAX_SKILL`.
+        skill: u8,
+        /// How the VP is paid.
+        plan: VpPlan,
+    },
+    /// Lets the VP of one system go; the player runs it again.
+    FireVp {
+        /// The airline.
+        airline: AirlineId,
+        /// The system.
+        role: VpRole,
+    },
     /// Repays debt from cash.
     Repay {
         /// The airline.
@@ -491,6 +511,15 @@ pub enum CommandError {
         /// Longest name. Unit: characters.
         max: u16,
     },
+    /// A VP skill level outside `1..=max`.
+    #[error("VP skill must be 1 to {max}")]
+    BadVpSkill {
+        /// The highest skill level.
+        max: u8,
+    },
+    /// No VP runs this system.
+    #[error("no VP runs {0:?}")]
+    NoVp(VpRole),
     /// Routes or route class defaults still use the preset.
     #[error("{routes} routes use the preset")]
     ServicePresetInUse {
@@ -632,6 +661,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetHubWaves { airline, .. }
         | Command::SaveServicePreset { airline, .. }
         | Command::DeleteServicePreset { airline, .. }
+        | Command::HireVp { airline, .. }
+        | Command::FireVp { airline, .. }
         | Command::ReturnSlots { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
@@ -1377,6 +1408,38 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 Ok(at) => a.service_presets[at] = def,
                 Err(at) => a.service_presets.insert(at, def),
             }
+        }
+        Command::HireVp {
+            airline,
+            role,
+            skill,
+            plan,
+        } => {
+            active_airline(world, *airline)?;
+            if !(1..=vp::MAX_SKILL).contains(skill) {
+                return Err(CommandError::BadVpSkill { max: vp::MAX_SKILL });
+            }
+            let turn = world.date.turn_index();
+            let a = &mut world.airlines[airline.index()];
+            let hired_turn = a.vp(*role).map_or(turn, |v| v.hired_turn);
+            let new = Vp {
+                role: *role,
+                skill: *skill,
+                plan: *plan,
+                hired_turn,
+            };
+            match a.vps.binary_search_by_key(role, |v| v.role) {
+                Ok(at) => a.vps[at] = new,
+                Err(at) => a.vps.insert(at, new),
+            }
+        }
+        Command::FireVp { airline, role } => {
+            active_airline(world, *airline)?;
+            let a = &mut world.airlines[airline.index()];
+            if a.vp(*role).is_none() {
+                return Err(CommandError::NoVp(*role));
+            }
+            a.vps.retain(|v| v.role != *role);
         }
         Command::DeleteServicePreset { airline, preset } => {
             active_airline(world, *airline)?;

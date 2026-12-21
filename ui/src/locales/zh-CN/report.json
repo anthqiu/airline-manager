@@ -38,7 +38,8 @@
     "aircraft_sale_loss_cents": "飞机出售损失",
     "modification_cents": "改装",
     "checks_cents": "C 检和 D 检",
-    "disruption_cents": "延误与取消"
+    "disruption_cents": "延误与取消",
+    "management_cents": "VP 薪酬"
   },
   "cashMovements": "其他现金变动",
   "netBorrowing": "净借款",

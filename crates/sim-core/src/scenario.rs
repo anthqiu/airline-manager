@@ -408,6 +408,7 @@ impl Scenario {
                 hubs: Vec::new(),
                 hub_waves: Vec::new(),
                 service_presets: Vec::new(),
+                vps: Vec::new(),
             }],
             aircraft: Vec::new(),
             routes: Vec::new(),

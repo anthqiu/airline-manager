@@ -18,6 +18,7 @@ export type GameScreen =
   | 'hubs'
   | 'slots'
   | 'service'
+  | 'vps'
   | 'competitors'
   | 'report'
   | 'finance';

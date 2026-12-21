@@ -113,6 +113,14 @@ export function describeCommand(
       return command.preset === null
         ? t('game:commands.new_service_preset', { name: command.name.trim() })
         : t('game:commands.edit_service_preset', { preset: labels.servicePreset(command.preset) });
+    case 'hire_vp':
+      return t('game:commands.hire_vp', {
+        role: t(`vps:roles.${command.role}.name`),
+        skill: command.skill,
+        plan: t(`vps:plans.${command.plan}`),
+      });
+    case 'fire_vp':
+      return t('game:commands.fire_vp', { role: t(`vps:roles.${command.role}.name`) });
     case 'delete_service_preset':
       return t(
         command.preset < 3

@@ -152,6 +152,9 @@ pub struct Airline {
     /// presets it did not edit come from the rules (see [`crate::service`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub service_presets: Vec<ServicePresetDef>,
+    /// VPs the airline has hired, in role order (see [`crate::vp`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vps: Vec<crate::vp::Vp>,
 }
 
 /// How many daily departure waves the planner times flights from a hub into

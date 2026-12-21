@@ -89,4 +89,8 @@ checks_cents: number,
  * Delay costs and compensation for cancelled flights. Absent in reports
  * written before M3.
  */
-disruption_cents: number, };
+disruption_cents: number, 
+/**
+ * Pay of the airline's VPs. Absent in reports written before VPs.
+ */
+management_cents: number, };

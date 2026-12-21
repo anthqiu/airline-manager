@@ -140,3 +140,28 @@ cash_reserve_months = 2
 grow_above_lf_bp = 8300
 lease_term_turns = 60
 hub_waves = 0
+
+# VPs the player hires (see crates/sim-core/src/vp.rs; their pay is in
+# rules.toml [vp]). A VP runs the same monthly planner as an AI airline,
+# with the thresholds of base_profile and the overrides below, and only for
+# its own system. Arrays by skill: index 0 is skill 1, index 4 skill 5.
+#   base_profile           Profile whose thresholds the VPs start from.
+#   fare_band_bp           Fare levels a pricing VP moves each cabin between.
+#   weekly_round_trips     Fewest and most weekly round trips a network VP sets on a route.
+#   destination_rank_max   Worst traffic rank of airports a network VP opens routes to.
+#   route_km               Shortest and longest route a network VP opens. Unit: km.
+#   review_share_bp        Share of routes a VP looks at each month. Range: 1..=10000.
+#   slack_bp               Load factor added to the raise/add/grow thresholds and taken
+#                          from the cut/drop thresholds: a less skilled VP reacts later.
+#   expand_every_turns     Months between a network VP's attempts to open a route.
+#   expansion_candidates   Destinations a network VP weighs when it opens a route.
+[vp]
+base_profile = "full_service"
+fare_band_bp = [8000, 12500]
+weekly_round_trips = [1, 28]
+destination_rank_max = 300
+route_km = [300, 15000]
+review_share_bp = [4000, 5500, 7000, 8500, 10000]
+slack_bp = [800, 600, 400, 200, 0]
+expand_every_turns = [6, 5, 4, 3, 2]
+expansion_candidates = [3, 5, 8, 12, 16]

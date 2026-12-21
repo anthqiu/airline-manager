@@ -13,6 +13,7 @@ import { HubsScreen } from '../hubs/HubsScreen';
 import { ScheduleScreen } from '../schedule/ScheduleScreen';
 import { ServiceScreen } from '../service/ServiceScreen';
 import { SlotsScreen } from '../slots/SlotsScreen';
+import { VpScreen } from '../vps/VpScreen';
 import { TopBar } from './TopBar';
 import { TurnProgressOverlay } from './TurnProgressOverlay';
 
@@ -25,6 +26,7 @@ const SCREENS: GameScreen[] = [
   'hubs',
   'slots',
   'service',
+  'vps',
   'competitors',
   'report',
   'finance',
@@ -71,6 +73,7 @@ export function GameShell() {
         {screen === 'schedule' && <ScheduleScreen />}
         {screen === 'hubs' && <HubsScreen />}
         {screen === 'service' && <ServiceScreen />}
+        {screen === 'vps' && <VpScreen />}
         {screen === 'slots' && <SlotsScreen />}
         {screen === 'competitors' && <CompetitorsScreen />}
         {screen === 'report' && <ReportScreen />}

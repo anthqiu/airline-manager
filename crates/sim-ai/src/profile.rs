@@ -22,6 +22,24 @@ pub struct AiConfig {
     pub names: NameLists,
     /// Profiles by key, in key order.
     pub profiles: BTreeMap<String, AiProfile>,
+    /// How the player's VPs behave.
+    pub vp: VpConfig,
+}
+
+/// How the player's VPs behave by skill (`[vp]` in `ai_profiles.toml`).
+#[allow(missing_docs)] // Documented key by key in ai_profiles.toml.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VpConfig {
+    pub base_profile: String,
+    pub fare_band_bp: [u16; 2],
+    pub weekly_round_trips: [u16; 2],
+    pub destination_rank_max: u32,
+    pub route_km: [u32; 2],
+    pub review_share_bp: [u32; 5],
+    pub slack_bp: [u32; 5],
+    pub expand_every_turns: [u32; 5],
+    pub expansion_candidates: [usize; 5],
 }
 
 /// Word lists airline names are built from: one word and one suffix.
@@ -175,7 +193,63 @@ impl AiConfig {
                 return Err(out_of_range(field("cash/debt"), "must be >= 0"));
             }
         }
+        self.validate_vp(data)
+    }
+
+    fn validate_vp(&self, data: &GameData) -> Result<(), DataError> {
+        let v = &self.vp;
+        if self.profile(&v.base_profile).is_none() {
+            return Err(out_of_range("vp.base_profile", "must name a profile"));
+        }
+        let (band_min, band_max) = sim_core::command::fare_level_band(data);
+        let [low, high] = v.fare_band_bp;
+        if low > high || low < band_min || high > band_max {
+            return Err(out_of_range(
+                "vp.fare_band_bp",
+                "must be [min, max] inside the rules' fare band",
+            ));
+        }
+        if v.weekly_round_trips[0] == 0 || v.weekly_round_trips[0] > v.weekly_round_trips[1] {
+            return Err(out_of_range(
+                "vp.weekly_round_trips",
+                "must be [min, max] with min >= 1",
+            ));
+        }
+        if v.route_km[0] > v.route_km[1] {
+            return Err(out_of_range("vp.route_km", "must be [min, max]"));
+        }
+        if v.review_share_bp.iter().any(|&bp| !(1..=10_000).contains(&bp))
+            || v.expand_every_turns.contains(&0)
+            || v.expansion_candidates.contains(&0)
+        {
+            return Err(out_of_range(
+                "vp",
+                "review_share_bp must be within 1..=10000, expand_every_turns and expansion_candidates > 0",
+            ));
+        }
         Ok(())
+    }
+
+    /// The profile a VP of this skill plans with: the base profile's
+    /// thresholds, the `[vp]` overrides and the skill's slack. `None` when
+    /// the base profile is missing (validation prevents it).
+    pub fn vp_profile(&self, skill: u8) -> Option<AiProfile> {
+        let v = &self.vp;
+        let level = usize::from(skill.clamp(1, 5) - 1);
+        let slack = v.slack_bp[level];
+        let mut p = self.profile(&v.base_profile)?.clone();
+        p.fare_band_bp = v.fare_band_bp;
+        p.fare_level_bp = p.fare_level_bp.clamp(v.fare_band_bp[0], v.fare_band_bp[1]);
+        p.weekly_round_trips = v.weekly_round_trips;
+        p.destination_rank_max = v.destination_rank_max;
+        p.route_km = v.route_km;
+        p.raise_fare_above_lf_bp += slack;
+        p.add_trip_above_lf_bp += slack;
+        p.grow_above_lf_bp += slack;
+        p.cut_fare_below_lf_bp = p.cut_fare_below_lf_bp.saturating_sub(slack);
+        p.drop_trip_below_lf_bp = p.drop_trip_below_lf_bp.saturating_sub(slack);
+        p.expand_every_turns = v.expand_every_turns[level];
+        Some(p)
     }
 
     /// The profile with this key.

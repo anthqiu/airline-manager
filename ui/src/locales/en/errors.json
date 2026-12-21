@@ -65,6 +65,8 @@
     "unknown_service_level": "Unknown service item or level: {{value}}.",
     "too_many_service_presets": "You can have at most {{max}} service presets.",
     "bad_preset_name": "A preset name needs 1 to {{max}} characters.",
-    "service_preset_in_use": "This preset is still in use: {{routes}} routes or new-route defaults use it."
+    "service_preset_in_use": "This preset is still in use: {{routes}} routes or new-route defaults use it.",
+    "bad_vp_skill": "VP skill must be 1 to {{max}}.",
+    "no_vp": "No VP runs this area."
   }
 }

@@ -71,6 +71,11 @@ export function useHubOverview() {
   return useQuery({ queryKey: [GAME_KEY, 'hubs'], queryFn: coreApi.getHubOverview });
 }
 
+/** The player's VPs (VP screen). */
+export function useVpOverview() {
+  return useQuery({ queryKey: [GAME_KEY, 'vps'], queryFn: coreApi.getVpOverview });
+}
+
 /** The service items and the player's service presets. */
 export function useServiceOverview() {
   return useQuery({ queryKey: [GAME_KEY, 'service'], queryFn: coreApi.getServiceOverview });

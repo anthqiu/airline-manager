@@ -14,6 +14,7 @@ import type { CompanyOverview } from '../bindings/CompanyOverview';
 import type { CompetitorRow } from '../bindings/CompetitorRow';
 import type { HubOverview } from '../bindings/HubOverview';
 import type { ServiceOverview } from '../bindings/ServiceOverview';
+import type { VpOverview } from '../bindings/VpOverview';
 import type { SlotOverview } from '../bindings/SlotOverview';
 import type { ConfigSummary } from '../bindings/ConfigSummary';
 import type { DeterminismReport } from '../bindings/DeterminismReport';
@@ -94,6 +95,11 @@ export const coreApi = {
   /** @returns The player's hubs, possible hubs and last month's busiest connecting itineraries. */
   getHubOverview(): Promise<HubOverview> {
     return invoke('get_hub_overview');
+  },
+
+  /** @returns The player's VPs, their costs by skill and plan, and last month's actions. */
+  getVpOverview(): Promise<VpOverview> {
+    return invoke('get_vp_overview');
   },
 
   /** @returns The service items on offer and the player's service presets. */

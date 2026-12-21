@@ -64,6 +64,9 @@ pub struct Ledger {
     /// written before M3.
     #[serde(default)]
     pub disruption_cents: i64,
+    /// Pay of the airline's VPs. Absent in reports written before VPs.
+    #[serde(default)]
+    pub management_cents: i64,
 }
 
 impl Ledger {
@@ -96,6 +99,7 @@ impl Ledger {
             + self.modification_cents
             + self.checks_cents
             + self.disruption_cents
+            + self.management_cents
     }
 
     /// Revenue minus all costs.
@@ -131,6 +135,7 @@ impl Ledger {
         self.modification_cents += other.modification_cents;
         self.checks_cents += other.checks_cents;
         self.disruption_cents += other.disruption_cents;
+        self.management_cents += other.management_cents;
     }
 }
 

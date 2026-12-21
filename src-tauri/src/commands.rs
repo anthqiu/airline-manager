@@ -25,6 +25,7 @@ use sim_core::session::{PendingCommand, Session};
 use sim_core::slots::{SlotOverview, slot_overview};
 use sim_core::turn::{AiTurn, TurnStage, advance_month_with_ai};
 use sim_core::view::{RouteNetwork, rival_network, route_network};
+use sim_core::vp::{VpOverview, vp_overview};
 use tauri::{AppHandle, Emitter, Manager, State};
 use ts_rs::TS;
 
@@ -296,6 +297,20 @@ pub fn get_service_overview(state: State<'_, AppState>) -> Result<ServiceOvervie
     with_game(&state, |data, game| {
         let s = &game.session;
         service_overview(s.preview(), &data.game.rules.service, s.player()).ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns the player's VPs, what each would cost by skill and plan, and
+/// what they did last month.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the player's airline is missing.
+#[tauri::command]
+pub fn get_vp_overview(state: State<'_, AppState>) -> Result<VpOverview, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        vp_overview(s.preview(), &data.game.rules.vp, s.player(), s.reports().last()).ok_or(AppError::NotFound)
     })
 }
 
