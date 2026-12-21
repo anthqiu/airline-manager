@@ -1,6 +1,6 @@
 {
   "title": "VPs",
-  "intro": "Hire a VP to run a part of the airline for you. Each month a VP looks at last month's results and makes changes in its own area, using the same planner as the AI airlines. Anything you change yourself in a month wins: the VP leaves that route or that loan alone.",
+  "intro": "Hire a VP to run a part of the airline for you. Each month a VP looks at last month's results and makes changes in its own area. Anything you change yourself in a month wins: the VP leaves that route or that loan alone.",
   "payHint": "Salary plan: a monthly salary per aircraft in your fleet. Revenue-share plan: {{salaryShare}} of that salary plus {{lowShare}} (skill 1) to {{highShare}} (skill 5) of monthly revenue.",
   "costLastMonth": "Your VPs cost {{amount}} last month.",
   "hired": "Skill {{skill}} · {{plan}}",
