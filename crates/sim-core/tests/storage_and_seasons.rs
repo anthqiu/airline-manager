@@ -1,5 +1,5 @@
 //! Integration tests of aircraft storage and seasonal schedules, on the real
-//! base data and the sandbox start with Singapore as home base.
+//! base data and the leased start with Singapore as home base.
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
 #![allow(clippy::unwrap_used)]
@@ -23,7 +23,7 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+const LEASED_START_TOML: &str = include_str!("fixtures/leased_start_test.toml");
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -38,9 +38,9 @@ fn type_id(code: &str) -> AircraftTypeId {
     data().aircraft_type_id(code).unwrap()
 }
 
-/// The sandbox start based in Singapore (two leased A19Ns and one AT76, no routes).
+/// The leased start based in Singapore (two leased A19Ns and one AT76, no routes).
 fn singapore() -> World {
-    let scenario = Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("SIN")),

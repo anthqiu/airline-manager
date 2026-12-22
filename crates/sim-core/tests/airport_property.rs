@@ -1,5 +1,5 @@
 //! Integration tests of airport property, stadium naming rights and brand
-//! awareness, on the real base data and the sandbox start with Singapore as
+//! awareness, on the real base data and the leased start with Singapore as
 //! home base flying to Kuala Lumpur.
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
@@ -23,7 +23,7 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+const LEASED_START_TOML: &str = include_str!("fixtures/leased_start_test.toml");
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -38,9 +38,9 @@ fn city_of(code: &str) -> CityId {
     data().airport_city[airport(code).index()].unwrap()
 }
 
-/// The sandbox start in Singapore with a daily A19N route to Kuala Lumpur.
+/// The leased start in Singapore with a daily A19N route to Kuala Lumpur.
 fn singapore() -> World {
-    let scenario = Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("SIN")),
@@ -229,7 +229,7 @@ fn naming_rights_raise_awareness_and_passengers_in_that_city_only() {
 fn naming_rights_end_with_their_term() {
     let data = data();
     let mut world = singapore();
-    // The fees outlast the sandbox airline's cash; keep it flying.
+    // The fees outlast the small airline's cash; keep it flying.
     world.settings.bankruptcy_enabled = false;
     let buy = Command::BuyNamingRights {
         airline: PLAYER,

@@ -124,7 +124,7 @@ and the flight waves the scheduler can time hub departures into.
 
 A starting position: the player airline, its fleet and routes (by airport and
 type codes), sandbox settings and an optional script of player actions by turn.
-`[[routes]]` and `[[script]]` may be omitted. `ai_airlines` (0-20, default 0)
+`[[fleet]]`, `[[routes]]` and `[[script]]` may be omitted. `ai_airlines` (0-20, default 0)
 is how many AI airlines are founded at the start; a new game may pick another
 number.
 
@@ -159,7 +159,7 @@ to their airports.
 
 | File | Use |
 | --- | --- |
-| `sandbox_start.toml` | Default new game: three leased aircraft, no routes, any home base. |
+| `sandbox_start.toml` | Default new game: starting cash, no aircraft, no routes, any home base. |
 | `us_east_hubs.toml` | Reference scenario: a large airline with hubs at JFK, IAD and BOS flying 130 routes over 1000 km to world top-100 airports. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
 
 ## Save files (`.airsave`)

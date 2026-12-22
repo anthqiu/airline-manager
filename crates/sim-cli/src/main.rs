@@ -419,6 +419,10 @@ fn economics(detail: Option<&str>) -> Result<(), String> {
     }
     for (file, text) in embedded::SCENARIOS {
         let scenario = Scenario::from_toml(file, text).map_err(|e| e.to_string())?;
+        if scenario.fleet.is_empty() {
+            // The player picks the first aircraft: there is no fleet to rate.
+            continue;
+        }
         for (label, holding) in [
             ("as given", None),
             ("all leased", Some(Holding::Leased)),

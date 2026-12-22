@@ -1,6 +1,6 @@
 //! Integration tests of cabin configurations, retrofits, multi-stop routes
 //! and routes flown by several configurations, on the real base data and
-//! the sandbox start with Singapore as home base.
+//! the leased start with Singapore as home base.
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
 #![allow(clippy::unwrap_used)]
@@ -25,7 +25,7 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+const LEASED_START_TOML: &str = include_str!("fixtures/leased_start_test.toml");
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -40,9 +40,9 @@ fn type_id(code: &str) -> AircraftTypeId {
     data().aircraft_type_id(code).unwrap()
 }
 
-/// The sandbox start based in Singapore: two leased A19Ns and one AT76.
+/// The leased start based in Singapore: two leased A19Ns and one AT76.
 fn singapore() -> World {
-    let scenario = Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("SIN")),
@@ -431,7 +431,7 @@ fn modifying_a_configuration_changes_every_aircraft_and_its_routes() {
     let data = data();
     let mut world = singapore();
     let a19n = config_of(&world, "A19N");
-    // The sandbox start has two of them.
+    // The leased start has two of them.
     let count = world.aircraft.iter().filter(|a| a.config() == a19n).count();
     assert_eq!(count, 2);
     let route = open(

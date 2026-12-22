@@ -1,6 +1,6 @@
 //! The airport-business VP: builds a lounge and sponsors the stadium in its
 //! home city when the traffic is there, and sells property at an airport
-//! the airline stopped flying to. Sandbox start at London Heathrow.
+//! the airline stopped flying to. Leased start at London Heathrow.
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
 #![allow(clippy::unwrap_used)]
@@ -26,7 +26,7 @@ const SOURCES: DataSources<'static> = DataSources {
     rules_toml: include_str!("../../../data/rules.toml"),
 };
 const AI_TOML: &str = include_str!("../../../data/ai_profiles.toml");
-const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+const LEASED_START_TOML: &str = include_str!("../../sim-core/tests/fixtures/leased_start_test.toml");
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -37,10 +37,10 @@ fn airport(code: &str) -> AirportId {
     data().airport_id(code).unwrap()
 }
 
-/// The sandbox start at Heathrow flying daily to Paris, no AI airlines,
+/// The leased start at Heathrow flying daily to Paris, no AI airlines,
 /// with an airport-business VP.
 fn heathrow() -> World {
-    let scenario = Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("LHR")),
