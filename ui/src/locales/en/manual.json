@@ -441,7 +441,7 @@
       "body": [
         "- Use letters, digits, spaces, dashes or underscores in the name.",
         "- Check that the disk has free space and that no other program is using the save folder.",
-        "- A save made by a newer version, or by a very old one, may not open in this version."
+        "- Saves from version 0.3 or earlier do not open in this version. A save made by a newer version may not open either."
       ]
     }
   }
