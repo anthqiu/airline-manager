@@ -41,6 +41,11 @@ classes on `<html>`.
   `macos-private-api` feature, and Apple rejects apps that use private APIs
   from the Mac App Store, which is one of our stores. The overlay title bar
   needs no private API.
+- **No redirection bitmap on Windows.** A transparent window normally keeps a
+  GDI bitmap underneath the web view. It held white pixels at an earlier window
+  size, which showed through the start screen as a pale rectangle after a
+  resize. WebView2 does not draw through that bitmap, so the window is created
+  without it (`no_redirection_bitmap`).
 - **No Acrylic on Windows 10.** Acrylic makes resizing and dragging the
   window lag on Windows 10; the window stays opaque there.
 - **Dark tint over Mica.** With a light Windows theme, Windows draws the
