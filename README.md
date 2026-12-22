@@ -94,7 +94,7 @@ Get the installer for your computer from the [Releases page](https://github.com/
 | Linux, Arm | `aarch64.AppImage`, `arm64.deb` or `aarch64.rpm` |
 
 The installers are not signed yet, so your system will warn you the first time. The release notes explain how to
-open the game. Steam and Mac App Store versions are planned.
+open the game.
 
 ## Planned
 

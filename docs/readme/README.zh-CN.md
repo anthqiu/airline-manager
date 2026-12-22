@@ -81,7 +81,7 @@
 | Linux，x64 | `amd64.AppImage`、`amd64.deb` 或 `x86_64.rpm` |
 | Linux，Arm | `aarch64.AppImage`、`arm64.deb` 或 `aarch64.rpm` |
 
-安装包尚未签名，所以首次打开时系统会发出警告。发布说明里写了打开游戏的方法。计划推出 Steam 和 Mac App Store 版本。
+安装包尚未签名，所以首次打开时系统会发出警告。发布说明里写了打开游戏的方法。
 
 ## 计划中
 

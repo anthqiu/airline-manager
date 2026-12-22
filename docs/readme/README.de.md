@@ -81,7 +81,7 @@ Das Installationsprogramm für deinen Computer findest du auf der [Release-Seite
 | Linux, x64 | `amd64.AppImage`, `amd64.deb` oder `x86_64.rpm` |
 | Linux, Arm | `aarch64.AppImage`, `arm64.deb` oder `aarch64.rpm` |
 
-Die Installationsprogramme sind noch nicht signiert, daher warnt dein System beim ersten Mal. In den Versionshinweisen steht, wie du das Spiel öffnest. Versionen für Steam und den Mac App Store sind geplant.
+Die Installationsprogramme sind noch nicht signiert, daher warnt dein System beim ersten Mal. In den Versionshinweisen steht, wie du das Spiel öffnest.
 
 ## Geplant
 

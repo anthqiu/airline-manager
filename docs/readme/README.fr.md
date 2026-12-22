@@ -81,7 +81,7 @@ Téléchargez le programme d’installation adapté à votre ordinateur sur la [
 | Linux, x64 | `amd64.AppImage`, `amd64.deb` ou `x86_64.rpm` |
 | Linux, Arm | `aarch64.AppImage`, `arm64.deb` ou `aarch64.rpm` |
 
-Les programmes d’installation ne sont pas encore signés : votre système affichera un avertissement la première fois. Les notes de version expliquent comment ouvrir le jeu. Des versions Steam et Mac App Store sont prévues.
+Les programmes d’installation ne sont pas encore signés : votre système affichera un avertissement la première fois. Les notes de version expliquent comment ouvrir le jeu.
 
 ## Prévu
 

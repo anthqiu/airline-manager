@@ -38,9 +38,8 @@ classes on `<html>`.
 ## Decisions
 
 - **No vibrancy on macOS.** A transparent window on macOS needs Tauri's
-  `macos-private-api` feature, and Apple rejects apps that use private APIs
-  from the Mac App Store, which is one of our stores. The overlay title bar
-  needs no private API.
+  `macos-private-api` feature, and we avoid private APIs. The overlay title bar
+  needs none.
 - **No redirection bitmap on Windows.** A transparent window normally keeps a
   GDI bitmap underneath the web view. It held white pixels at an earlier window
   size, which showed through the start screen as a pale rectangle after a

@@ -81,7 +81,7 @@ Descarga el instalador para tu ordenador en la [página de versiones](https://gi
 | Linux, x64 | `amd64.AppImage`, `amd64.deb` o `x86_64.rpm` |
 | Linux, Arm | `aarch64.AppImage`, `arm64.deb` o `aarch64.rpm` |
 
-Los instaladores aún no están firmados, así que tu sistema mostrará un aviso la primera vez. Las notas de la versión explican cómo abrir el juego. Hay versiones previstas para Steam y la Mac App Store.
+Los instaladores aún no están firmados, así que tu sistema mostrará un aviso la primera vez. Las notas de la versión explican cómo abrir el juego.
 
 ## Previsto
 

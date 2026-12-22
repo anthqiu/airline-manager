@@ -50,8 +50,8 @@ placeholders: put them in data files (`data/rules.toml` etc.), never hard-code t
   and ICAO type designators (maintainer decision, 2026-12-20); keep their
   figures approximate and do not use manufacturer logos or artwork.
 - Desktop only: Windows 10/11 (x64, arm64), macOS 12+ (Apple Silicon, Intel),
-  Linux (x64, arm64). Alpha builds are unsigned installers on GitHub Releases;
-  Steam and the Mac App Store are planned. Open source on GitHub.
+  Linux (x64, arm64). Alpha builds are unsigned installers on GitHub Releases.
+  Open source on GitHub.
 
 ## 4. Architecture rules
 
@@ -89,9 +89,8 @@ Stack: **Rust simulation core + Tauri 2 shell + TypeScript/React (Vite) UI.**
    `config.toml`, not the CSV files.
 6. **Strongly-typed IDs.** Entities are referenced by newtype integer IDs such
    as `AircraftId(u32)`, never by raw integers or by index into an unrelated collection.
-7. **Store builds (planned).** Keep Steam-specific code behind an optional Cargo feature.
-   The Mac App Store build is sandboxed: file access goes through Tauri's
-   platform data directory or a user-picked folder. No self-updater.
+7. **File access.** Files go through Tauri's platform data directory or a
+   user-picked folder. No self-updater.
 
 ## 5. Repository layout
 
