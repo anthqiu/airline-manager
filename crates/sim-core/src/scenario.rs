@@ -58,7 +58,8 @@ pub struct Scenario {
     pub ai_airlines: u8,
     /// The player airline.
     pub airline: ScenarioAirline,
-    /// Starting fleet.
+    /// Starting fleet. May be omitted: the player then acquires the first aircraft.
+    #[serde(default)]
     pub fleet: Vec<ScenarioFleetEntry>,
     /// Hubs of the starting network, the home base included if it has
     /// waves. May be omitted.

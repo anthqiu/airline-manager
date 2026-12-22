@@ -1,6 +1,6 @@
 //! The player's VPs using the M4 tools: a network VP giving a seasonal
 //! route summer and winter frequencies, a pricing VP pricing Concorde on
-//! its own, and a fleet VP storing idle aircraft in a trough. Sandbox start
+//! its own, and a fleet VP storing idle aircraft in a trough. Leased start
 //! with London Heathrow as home base.
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
@@ -26,7 +26,7 @@ const SOURCES: DataSources<'static> = DataSources {
     rules_toml: include_str!("../../../data/rules.toml"),
 };
 const AI_TOML: &str = include_str!("../../../data/ai_profiles.toml");
-const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+const LEASED_START_TOML: &str = include_str!("../../sim-core/tests/fixtures/leased_start_test.toml");
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -41,9 +41,9 @@ fn type_id(code: &str) -> AircraftTypeId {
     data().aircraft_type_id(code).unwrap()
 }
 
-/// The sandbox start at Heathrow (two A19Ns and an AT76, no routes) and no AI airlines.
+/// The leased start at Heathrow (two A19Ns and an AT76, no routes) and no AI airlines.
 fn heathrow() -> World {
-    let scenario = Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
     let choices = StartChoices {
         airline_name: None,
         home_base: Some(airport("LHR")),

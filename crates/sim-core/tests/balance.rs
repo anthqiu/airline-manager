@@ -1,7 +1,7 @@
 //! Balance targets of the base data, checked with [`sim_core::economics`].
 //!
-//! The maintainer's target for the sandbox start (leased fleet, aircraft
-//! flying as much as the curfew allows, typical fares): about a 10% margin
+//! The maintainer's target for a leased start fleet (aircraft flying as much
+//! as the curfew allows, typical fares): about a 10% margin
 //! at a 70% load factor and about 20% when full. Buying the same fleet must
 //! not be clearly more profitable than leasing it.
 
@@ -21,7 +21,7 @@ const SOURCES: DataSources<'static> = DataSources {
     seasonality_csv: include_str!("../../../data/seasonality.csv"),
     rules_toml: include_str!("../../../data/rules.toml"),
 };
-const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
+const LEASED_START_TOML: &str = include_str!("fixtures/leased_start_test.toml");
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();
@@ -30,7 +30,7 @@ fn data() -> &'static GameData {
 
 fn start_margin(holding: Holding, load_factor: f64) -> f64 {
     let data = data();
-    let scenario = Scenario::from_toml("sandbox_start.toml", SANDBOX_TOML).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
     let fleet = scenario_fleet(&scenario, data, Some(holding)).unwrap();
     margin(&fleet_month(&fleet, load_factor, TYPICAL_YIELD_SHARE, &data.rules))
 }
