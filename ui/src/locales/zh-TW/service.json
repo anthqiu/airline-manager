@@ -1,0 +1,68 @@
+{
+  "title": "服務",
+  "intro": "每條航線使用一個服務方案。方案為每個服務單項選一個檔位：檔位越高服務評分越高，能吸引更多旅客，但成本更高，或者把原本能賣錢的附加項免費送出。可以修改內建方案，也可以新增自己的方案；使用某方案的航線從下個月起隨之變化。",
+  "preset": "方案",
+  "edited": "已修改",
+  "rename": "重新命名 {{name}}",
+  "levelOf": "{{preset}} 的{{item}}",
+  "optionWithScore": "{{name}}（評分 {{score}}）",
+  "score": "服務評分",
+  "cost": "每位旅客服務成本",
+  "ancillary": "每位旅客附加收入",
+  "routes": "航線",
+  "defaultFor": "該類新航線的預設方案",
+  "reset": "恢復預設",
+  "delete": "刪除",
+  "inUse": "仍有航線或新航線預設設定在使用此方案。",
+  "newLabel": "新方案",
+  "newPlaceholder": "名稱",
+  "create": "新增",
+  "limit": "已有 {{count}} / {{max}} 個方案。",
+  "costHint": "成本和附加收入按每位經濟艙旅客計。高艙等的服務成本是經濟艙的數倍；這裡的評分未扣除延誤、取消、拒載和機齡造成的扣分。",
+  "items": {
+    "catering": "餐飲",
+    "checked_bags": "托運行李",
+    "seat_selection": "選位",
+    "entertainment": "機上娛樂",
+    "wifi": "Wi-Fi",
+    "ground": "地面服務"
+  },
+  "itemHints": {
+    "catering": "機上餐食和飲料。",
+    "checked_bags": "票價包含的托運行李。",
+    "seat_selection": "訂票時選位。",
+    "entertainment": "機上娛樂。",
+    "wifi": "機上 Wi-Fi。",
+    "ground": "報到、登機和貴賓室。"
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "付費購買",
+      "snack": "免費點心",
+      "hot_meal": "熱食",
+      "fine_dining": "精緻餐飲"
+    },
+    "checked_bags": {
+      "paid": "付費",
+      "one_free": "免費一件",
+      "two_free": "免費兩件"
+    },
+    "seat_selection": {
+      "paid": "付費",
+      "free": "免費"
+    },
+    "entertainment": {
+      "none": "無",
+      "streaming": "串流影音（自備裝置）",
+      "seatback": "椅背螢幕"
+    },
+    "wifi": {
+      "paid": "付費",
+      "free": "免費"
+    },
+    "ground": {
+      "basic": "基礎",
+      "priority": "優先通道和貴賓室"
+    }
+  }
+}

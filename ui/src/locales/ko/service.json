@@ -1,0 +1,68 @@
+{
+  "title": "서비스",
+  "intro": "노선마다 서비스 프리셋 하나를 사용합니다. 프리셋은 서비스 항목마다 단계를 정합니다. 단계가 높으면 서비스 점수가 올라 승객이 늘지만, 비용이 더 들거나 팔 수 있는 부가 서비스를 무료로 주게 됩니다. 기본 프리셋을 고치거나 직접 만드세요. 프리셋을 쓰는 노선은 다음 달부터 함께 바뀝니다.",
+  "preset": "프리셋",
+  "edited": "수정됨",
+  "rename": "{{name}} 이름 바꾸기",
+  "levelOf": "{{preset}}의 {{item}}",
+  "optionWithScore": "{{name}}(점수 {{score}})",
+  "score": "서비스 점수",
+  "cost": "승객당 서비스 비용",
+  "ancillary": "승객당 부가 판매",
+  "routes": "노선",
+  "defaultFor": "이 구분의 새 노선 기본값",
+  "reset": "초기화",
+  "delete": "삭제",
+  "inUse": "노선이나 새 노선 기본값에서 사용 중인 프리셋입니다.",
+  "newLabel": "새 프리셋",
+  "newPlaceholder": "이름",
+  "create": "만들기",
+  "limit": "프리셋 {{max}}개 중 {{count}}개.",
+  "costHint": "비용과 부가 판매는 이코노미석 승객 한 명 기준입니다. 상위 등급은 몇 배 더 들며, 표시된 점수는 지연, 취소, 탑승 거부, 기령에 따른 감점 전의 값입니다.",
+  "items": {
+    "catering": "기내식",
+    "checked_bags": "위탁 수하물",
+    "seat_selection": "좌석 지정",
+    "entertainment": "엔터테인먼트",
+    "wifi": "Wi-Fi",
+    "ground": "지상 서비스"
+  },
+  "itemHints": {
+    "catering": "기내 음식과 음료.",
+    "checked_bags": "운임에 포함된 위탁 수하물.",
+    "seat_selection": "예약할 때 좌석 선택.",
+    "entertainment": "기내 엔터테인먼트.",
+    "wifi": "기내 Wi-Fi.",
+    "ground": "체크인, 탑승, 라운지."
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "기내 판매",
+      "snack": "무료 간식",
+      "hot_meal": "따뜻한 식사",
+      "fine_dining": "고급 정찬"
+    },
+    "checked_bags": {
+      "paid": "유료",
+      "one_free": "1개 무료",
+      "two_free": "2개 무료"
+    },
+    "seat_selection": {
+      "paid": "유료",
+      "free": "무료"
+    },
+    "entertainment": {
+      "none": "없음",
+      "streaming": "개인 기기로 스트리밍",
+      "seatback": "좌석 화면"
+    },
+    "wifi": {
+      "paid": "유료",
+      "free": "무료"
+    },
+    "ground": {
+      "basic": "기본",
+      "priority": "우선 서비스와 라운지"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "appTitle": "Airline Manager",
+  "loading": "Wird geladen …",
+  "notInTauri": "Diese Seite benötigt die Desktop-App. Starte sie mit „pnpm tauri dev“.",
+  "attribution": "Karte und Städte: Natural Earth. Flughäfen: OurAirports. Beide gemeinfrei. Einkommens- und Tourismusindizes: Weltbank (CC BY 4.0).",
+  "close": "Schließen",
+  "cancel": "Abbrechen",
+  "gameDate": "Jahr {{year}}, Monat {{month}}",
+  "shortDate": "J{{year}} M{{month}}",
+  "servicePreset": {
+    "low_cost": "Günstig",
+    "standard": "Standard",
+    "premium": "Premium"
+  },
+  "estimate": {
+    "caption": "Prognose für nächsten Monat",
+    "loading": "Wird berechnet …",
+    "now": "Jetzt",
+    "after": "Nach der Änderung",
+    "passengers": "Passagiere",
+    "loadFactor": "Auslastung",
+    "revenue": "Streckenumsatz",
+    "routeProfit": "Streckengewinn",
+    "airlineProfit": "Gewinn der Airline"
+  },
+  "fare": {
+    "label": "Tarifniveau je Reiseklasse",
+    "classLabel": "Tarifniveau {{class}}",
+    "reset": "Auf empfohlene Tarife zurücksetzen",
+    "range": "Jedes Niveau liegt bei {{min}}–{{max}} des empfohlenen Tarifs.",
+    "hint": "Das Niveau einer Klasse bestimmt ihren Tarif in allen Märkten der Strecke. Werden Premiumklassen teurer, weichen Passagiere in die Economy aus; werden sie günstiger, steigen Passagiere um."
+  },
+  "routeClass": {
+    "regional": "Regional",
+    "continental": "Kontinental",
+    "long_haul": "Langstrecke"
+  },
+  "check": {
+    "c": "C-Check",
+    "d": "D-Check"
+  },
+  "language": "Sprache",
+  "demandOutlook": {
+    "title": "Nachfrageausblick",
+    "total": "Marktnachfrage",
+    "business": "Geschäftsreisende",
+    "hint": "Passagiere pro Monat, beide Richtungen, alle Airlines, zum empfohlenen Tarif. Schattiert: der wahrscheinliche Bereich laut Konjunkturprognose."
+  },
+  "cabin": {
+    "first": "First",
+    "business": "Business",
+    "premium_economy": "Premium Economy",
+    "economy": "Economy"
+  },
+  "fareBucket": {
+    "saver": "Spartarif",
+    "discount": "Rabatt",
+    "standard": "Standard",
+    "flex": "Flex",
+    "cabin_discount": "Rabatt",
+    "cabin_full": "Volltarif"
+  },
+  "ticketSales": {
+    "cabin": "Reiseklasse",
+    "bucket": "Tarif",
+    "sold": "Tickets",
+    "share": "Anteil der Klasse",
+    "averageFare": "Durchschnittstarif",
+    "revenue": "Umsatz",
+    "none": "Noch keine Tickets verkauft."
+  }
+}

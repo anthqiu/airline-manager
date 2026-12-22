@@ -1,0 +1,17 @@
+{
+  "title": "每週排班",
+  "days": ["週一", "週二", "週三", "週四", "週五", "週六", "週日"],
+  "unscheduledTitle": "排不進的班次",
+  "unscheduled_other": "{{route}}：每週 {{count}} 班往返",
+  "unscheduledHint": "增加飛機，或降低這些航線的班次。",
+  "empty": "還沒有投入營運的飛機。",
+  "hint": "時間為 UTC。每月會根據航線和機隊自動編排。",
+  "utilization": "每天 {{hours}} 小時",
+  "backToAuto": "恢復自動排班",
+  "buffer": {
+    "label": "地停緩衝",
+    "value_other": "{{count}} 分鐘",
+    "hint": "自動排班時在每個最短地停時間上額外留出的分鐘數。緩衝越多，延誤越不容易傳到後面的航班，但每架飛機能排的班次越少。"
+  },
+  "onTime": "上月準點率 {{rate}}，取消 {{count}} 班"
+}

@@ -1,0 +1,68 @@
+{
+  "title": "サービス",
+  "intro": "各路線はサービスプリセットを1つ使います。プリセットでは項目ごとにレベルを選びます。レベルが高いほどサービス評価が上がって旅客が増えますが、費用がかさむか、販売できるはずの追加サービスを無料で提供することになります。標準プリセットの編集も新規作成も可能です。変更は来月から、そのプリセットを使う全路線に反映されます。",
+  "preset": "プリセット",
+  "edited": "変更あり",
+  "rename": "{{name}}の名前を変更",
+  "levelOf": "{{preset}}の{{item}}",
+  "optionWithScore": "{{name}}（評価{{score}}）",
+  "score": "サービス評価",
+  "cost": "旅客1人あたりのサービス費用",
+  "ancillary": "旅客1人あたりの追加販売",
+  "routes": "路線",
+  "defaultFor": "この区分の新規路線の初期設定",
+  "reset": "初期設定に戻す",
+  "delete": "削除",
+  "inUse": "路線または新規路線の初期設定で使用中です。",
+  "newLabel": "新しいプリセット",
+  "newPlaceholder": "名前",
+  "create": "作成",
+  "limit": "プリセット {{count}}/{{max}}個",
+  "costHint": "費用と追加販売はエコノミー客1人あたりです。上位クラスの費用はその数倍になります。評価は、遅延、欠航、搭乗拒否、機齢による減点前の値です。",
+  "items": {
+    "catering": "機内食",
+    "checked_bags": "預け荷物",
+    "seat_selection": "座席指定",
+    "entertainment": "エンターテインメント",
+    "wifi": "Wi-Fi",
+    "ground": "地上サービス"
+  },
+  "itemHints": {
+    "catering": "機内の食事と飲み物。",
+    "checked_bags": "運賃に含まれる預け荷物。",
+    "seat_selection": "予約時の座席指定。",
+    "entertainment": "機内エンターテインメント。",
+    "wifi": "機内Wi-Fi。",
+    "ground": "チェックイン、搭乗、ラウンジ。"
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "機内販売",
+      "snack": "無料の軽食",
+      "hot_meal": "温かい食事",
+      "fine_dining": "高級料理"
+    },
+    "checked_bags": {
+      "paid": "有料",
+      "one_free": "1個無料",
+      "two_free": "2個無料"
+    },
+    "seat_selection": {
+      "paid": "有料",
+      "free": "無料"
+    },
+    "entertainment": {
+      "none": "なし",
+      "streaming": "手持ち端末へ配信",
+      "seatback": "座席モニター"
+    },
+    "wifi": {
+      "paid": "有料",
+      "free": "無料"
+    },
+    "ground": {
+      "basic": "基本",
+      "priority": "優先対応とラウンジ"
+    }
+  }
+}

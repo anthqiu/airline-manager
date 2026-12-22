@@ -1,0 +1,448 @@
+{
+  "title": "Handbuch",
+  "months_one": "{{count}} Monat",
+  "months_other": "{{count}} Monate",
+  "open": "Handbuch",
+  "help": "Hilfe: {{title}}",
+  "helpTip": "{{summary}} Klicke, um mehr zu lesen.",
+  "search": "Handbuch durchsuchen",
+  "noMatches": "Kein Thema passt zu „{{query}}“.",
+  "related": "Siehe auch",
+  "goToScreen": "Seite „{{screen}}“ öffnen",
+  "startTour": "Kurze Tour starten",
+  "contents": "Inhalt",
+  "chapters": {
+    "basics": "Grundlagen",
+    "network": "Strecken und Flugplan",
+    "fleet": "Flotte und Betrieb",
+    "world": "Märkte und Konkurrenz",
+    "company": "Die Airline führen",
+    "troubleshooting": "Problemlösung"
+  },
+  "topics": {
+    "turns": {
+      "title": "So läuft ein Monat ab",
+      "summary": "Änderungen werden vorgemerkt und wirksam, wenn du den Monat beendest.",
+      "body": [
+        "Eine Runde ist ein Monat. Nichts passiert, bis du auf „Monat beenden“ klickst. Lass dir also Zeit.",
+        "- Jede Änderung wird vorgemerkt und steht hinter dem Knopf „Änderungen“ oben. „Rückgängig“ entfernt die letzte.",
+        "- Die meisten Seiten zeigen deine Airline bereits mit den vorgemerkten Änderungen.",
+        "- Wenn du den Monat beendest, setzt das Spiel deine Änderungen um, lässt die Konkurrenz entscheiden, liefert und wartet Flugzeuge, fliegt den Flugplan, verbucht das Geld und öffnet den Monatsbericht.",
+        "Der Pfeil neben „Geld“ zeigt, was nach den einmaligen Zahlungen dieses Monats übrig bleibt. Laufende Kosten wie Leasingraten und Treibstoff sind nicht enthalten."
+      ]
+    },
+    "first_steps": {
+      "title": "Die ersten Monate einer neuen Airline",
+      "summary": "Flugzeug leasen, Monat beenden, dann eine Strecke eröffnen.",
+      "body": [
+        "Im Sandbox-Spiel beginnt deine Airline mit Geld, aber ohne Flugzeuge und Strecken.",
+        "- Klicke auf der Karte auf deine Heimatbasis, um ihre größten Märkte zu sehen. Wähle einen, dessen Entfernung zu einem gängigen Flugzeug passt.",
+        "- Lease auf der Seite „Flotte“ ein Flugzeug mit genug Reichweite. Leasing kostet anfangs wenig, die Lieferzeit beträgt {{leaseDeliveryTurns}}.",
+        "- Beende den Monat. Bestellte Flugzeuge können noch keiner Strecke zugeteilt werden.",
+        "- Wechsle auf der Karte zu „Neue Strecke“, klicke erst auf deine Heimatbasis und dann auf das Ziel, füge das Flugzeug hinzu und prüfe die Prognose, bevor du die Strecke eröffnest.",
+        "- Füge Umläufe hinzu, bis das Flugzeug keine freie Zeit mehr hat: Ein stehendes Flugzeug kostet fast so viel wie ein fliegendes.",
+        "Neue Strecken brauchen etwa {{rampUpTurns}}, um sich zu füllen, und beginnen mit {{rampUpFirstBp}} ihrer Nachfrage. Beurteile sie erst danach.",
+        "Das US-Drehkreuz-Szenario beginnt dagegen mit einem laufenden Netz. Sieh dir dort zuerst die schwächsten Strecken im Monatsbericht an."
+      ]
+    },
+    "estimates": {
+      "title": "Die Prognose vor einer Änderung",
+      "summary": "So sähe der nächste Monat mit und ohne die Änderung aus.",
+      "body": [
+        "Wenn du eine Strecke planst oder eine Einstellung verschiebst, berechnet das Spiel den nächsten Monat zweimal, mit und ohne die Änderung, und vergleicht beides.",
+        "- Die Prognose rechnet mit durchschnittlicher Nachfrage und unveränderten Plänen der Konkurrenz. Der echte Monat weicht etwas ab.",
+        "- Der Streckengewinn betrifft eine Strecke. Der Gewinn der Airline zählt auch Passagiere mit, die die Änderung deinen anderen Strecken wegnimmt. Verlass dich eher auf ihn, wenn sich Strecken überschneiden.",
+        "- Eine neue Strecke ist nächsten Monat noch im Aufbau. Aus einem kleinen Verlust in der ersten Prognose kann ein Gewinn werden, sobald die Aufbauzeit vorbei ist ({{rampUpTurns}})."
+      ]
+    },
+    "report": {
+      "title": "Den Monatsbericht lesen",
+      "summary": "Beginne mit Gewinn, Auslastung und den schwächsten Strecken.",
+      "body": [
+        "- Der Gewinn ist der Umsatz abzüglich aller Kosten, auch der Abschreibung. Der Cashflow ist das, was tatsächlich auf deinem Konto ankam. Flugzeugkäufe und Kredite verändern ihn, nicht aber den Gewinn.",
+        "- Die Auslastung ist der Anteil besetzter Plätze. Ist sie sehr hoch, weist du Passagiere ab: Erhöhe die Tarife oder fliege öfter. Ist sie niedrig, gilt das Gegenteil.",
+        "- Die Stunden je Flugzeug und Tag zeigen, wie stark die Flotte genutzt wird.",
+        "- Klicke in den Listen der besten und schwächsten Strecken auf eine Strecke, um ihre Einstellungen zu öffnen.",
+        "- „Ereignisse“ nennt, was Aufmerksamkeit braucht, etwa anstehende Checks oder Umläufe ohne Platz."
+      ]
+    },
+    "routes": {
+      "title": "Strecken und Stopps",
+      "summary": "Eine Strecke ist eine Liste von Flughäfen, die hin und zurück geflogen wird.",
+      "body": [
+        "Wechsle auf der Karte zu „Neue Strecke“ und klicke die Flughäfen der Reihe nach an. Eine Strecke hat 2 bis {{maxRouteAirports}} Flughäfen und wird hin und auf demselben Weg zurück geflogen.",
+        "- Jedes Paar von Stopps ist ein eigener Markt. A–B–C verkauft A–B, B–C und A–C und füllt so ein Flugzeug, das A–C allein nicht füllen würde. Durchreisende belegen Plätze auf beiden Teilstrecken.",
+        "- Am ersten Flughafen sind die Flugzeuge der Strecke stationiert. Lass deine Strecken an der Heimatbasis oder einem Drehkreuz beginnen, damit sie sich Flugzeuge teilen können.",
+        "- Eine Strecke zu eröffnen kostet {{routeLaunchCents}} für Werbung. Die Nachfrage baut sich dann über {{rampUpTurns}} auf.",
+        "- Mehrere Flugzeugkonfigurationen können dieselbe Strecke fliegen, jede mit eigener Zahl von Umläufen."
+      ]
+    },
+    "demand": {
+      "title": "Nachfrage und Marktanteil",
+      "summary": "Stadtgröße, Einkommen und Entfernung schaffen Nachfrage, um die dann die Airlines kämpfen.",
+      "body": [
+        "Die Nachfrage zwischen zwei Städten hängt von Einwohnerzahl, Einkommen, Anziehungskraft für Geschäft und Tourismus und von der Entfernung ab. Zwischen Städten unter {{minMarketKm}} km gibt es keine, weil die Menschen dort Auto oder Zug fahren.",
+        "- Die angezeigten Zahlen umfassen alle Reisenden im Markt, nicht nur deine. Du teilst sie mit Konkurrenten und anderen Verkehrsmitteln.",
+        "- Geschäftsreisenden sind Frequenz, Reisezeit und Qualität wichtig, Urlaubern vor allem der Preis.",
+        "- Mehr Flüge bringen mehr Marktanteil, aber jeder weitere bringt weniger als der vorige.",
+        "- Die Qualität ergibt sich aus dem Service der Strecke, deinem Ruf, der Beinfreiheit und WLAN.",
+        "Die Nachfrage schwankt außerdem mit Saison, Wirtschaft und Ereignissen."
+      ]
+    },
+    "fares": {
+      "title": "Tarifniveaus",
+      "summary": "100 % ist der empfohlene Tarif. Erhöhe ihn, wenn Flüge voll sind.",
+      "body": [
+        "Jede Reiseklasse hat pro Strecke ein Tarifniveau: einen Prozentsatz des empfohlenen Tarifs, höchstens {{fareAdjustmentBp}} darüber oder darunter. Es gilt für alle Märkte der Strecke.",
+        "- Volle Flüge? Heb das Niveau an. Viele leere Plätze? Senke es.",
+        "- Teurere Premiumklassen drängen einige Passagiere in die Economy, günstigere ziehen sie nach oben.",
+        "- Die Economy verkauft vier Tarife rund um dieses Niveau: Spartarif ({{saverFareBp}}), Rabatt ({{discountFareBp}}), Standard und Flex ({{flexFareBp}}).",
+        "- Fliegt mehr als eine Konfiguration auf einer Strecke, kann jede einen eigenen Prozentsatz der Streckentarife verlangen. Das eignet sich für viel schnellere Flugzeuge wie die Concorde: Geschäftsreisende zahlen für die gesparte Zeit, Urlauber nehmen meist den günstigeren Flug."
+      ]
+    },
+    "discounts": {
+      "title": "Rabattplätze",
+      "summary": "Wie viele Plätze günstig verkauft werden dürfen, bevor die Spätbucher kommen.",
+      "body": [
+        "Urlauber buchen früh und günstig, Geschäftsreisende spät und zum vollen Preis. Der Anteil der Rabattplätze begrenzt, wie viele Plätze günstige Tarife belegen dürfen, damit für die späten, teuren Buchungen welche übrig bleiben.",
+        "- „Automatisch“ verkauft bei schwacher Nachfrage mehr Rabattplätze und in der Hochsaison weniger. Eine gute Standardwahl.",
+        "- „Fester Anteil“ behält das ganze Jahr einen Wert.",
+        "- „Nach Saison“ hat je einen Wert für Neben-, Zwischen- und Hochsaison.",
+        "Leere Plätze? Erhöhe den Anteil. Voll, aber mit niedrigem Durchschnittstarif? Senke ihn. Die Tickettabelle der Strecke zeigt, was jeder Tarif verkauft hat."
+      ]
+    },
+    "overbooking": {
+      "title": "Überbuchung",
+      "summary": "Ein paar Tickets mehr verkaufen als Plätze, um Nichterscheinen auszugleichen.",
+      "body": [
+        "Manche Passagiere erscheinen nie. Überbuchung verkauft ihre Plätze noch einmal, bis zu {{maxOverbookingBp}} mehr Tickets als Plätze.",
+        "- Sie wirkt nur bei ausverkauften Flügen.",
+        "- Erscheinen zu viele, kostet jeder zurückgelassene Passagier {{deniedBoardingCents}} und senkt deine Servicewertung.",
+        "Zeigt die Strecke mehr als ein paar nicht beförderte Passagiere, senke den Wert."
+      ]
+    },
+    "service": {
+      "title": "Servicepakete",
+      "summary": "Ein Paket bündelt Mahlzeiten, Gepäck, Sitze und WLAN. Jede Strecke nutzt eines.",
+      "body": [
+        "Ein Paket legt für jede Serviceleistung eine Stufe fest. Höhere Stufen steigern die Servicewertung und bringen Passagiere, kosten aber mehr pro Passagier oder verschenken Extras, die du verkaufen könntest.",
+        "- Ändere auf der Seite „Service“ die mitgelieferten Pakete oder erstelle eigene. Eine Änderung wirkt auf jede Strecke mit diesem Paket.",
+        "- Neue Strecken erhalten ihr Paket nach Länge: Regional bis {{regionalMaxKm}} km, Kontinental bis {{continentalMaxKm}} km, darüber Langstrecke. Die Vorgaben legst du auf der Seite „Finanzen“ fest.",
+        "- Guter Service lohnt sich auf langen Strecken mit vielen Geschäftsreisenden. Kurze Urlaubsstrecken verdienen mit einem günstigen Paket meist mehr."
+      ]
+    },
+    "seasonal_schedules": {
+      "title": "Sommer- und Winterfrequenzen",
+      "summary": "Fliege in jeder Slot-Saison eine andere Zahl von Umläufen.",
+      "body": [
+        "Setze bei den Flugzeugen einer Strecke das Häkchen bei „Unterschiedliche Frequenz in Sommer und Winter“, um jeder Saison eigene Umläufe zu geben. Das Spiel wechselt in Monat {{summerStartMonth}} und Monat {{winterStartMonth}}.",
+        "- Slots werden für die stärkere Saison gehalten. Du verlierst also keine, wenn du in der anderen weniger fliegst.",
+        "- Beide Saisons müssen zu deiner Flotte passen, sonst wird die Änderung abgelehnt.",
+        "Kombiniere eine Sommerstrecke mit einer Winterstrecke, damit dieselben Flugzeuge das ganze Jahr zu tun haben."
+      ]
+    },
+    "schedule": {
+      "title": "So entsteht der Flugplan",
+      "summary": "Das Spiel plant die Woche jedes Flugzeugs aus den Umläufen deiner Strecken.",
+      "body": [
+        "Du bestimmst, wie oft jede Konfiguration eine Strecke fliegt. Daraus macht das Spiel jeden Monat einen Wochenplan für jedes Flugzeug. Diese Regeln begrenzen, was hineinpasst:",
+        "- Flughäfen sind nachts geschlossen. Starts und Landungen müssen zwischen {{airportOpenClockMinute}} und {{airportCloseClockMinute}} Uhr Ortszeit liegen.",
+        "- Zwischen zwei Flügen braucht ein Flugzeug die Mindestbodenzeit seines Typs plus deinen Bodenzeitpuffer.",
+        "- Ein Flugzeug arbeitet von einem Flughafen aus und fliegt von dort vollständige Umläufe. Zwei Strecken, die an verschiedenen Flughäfen beginnen, kann es nicht bedienen.",
+        "- Nur Flugzeuge mit genau der zugeteilten Konfiguration können die Umläufe fliegen.",
+        "- Die Umläufe einer Strecke werden gleichmäßig über die Woche verteilt. Ist an einem Tag kein Flugzeug frei, rückt der Umlauf auf einen späteren Tag derselben Woche.",
+        "Der Bodenzeitpuffer, bis zu {{maxBufferMinutes}} Minuten, fängt Verspätungen ab, lässt aber Zeit für weniger Flüge."
+      ]
+    },
+    "hubs": {
+      "title": "Drehkreuze und Anschlüsse",
+      "summary": "An einem Drehkreuz können Passagiere zwischen deinen eigenen Flügen umsteigen.",
+      "body": [
+        "Deine Heimatbasis ist immer ein Drehkreuz. Du kannst bis zu {{maxExtraHubs}} weitere benennen, für je {{hubMonthlyCents}} pro Monat.",
+        "- Passagiere steigen um, wenn der nächste Flug {{minConnectionMinutes}} bis {{maxConnectionMinutes}} Minuten nach ihrer Landung startet.",
+        "- Sie nehmen nur Plätze, die Direktpassagiere frei lassen. Anschlüsse füllen also ein Netz, ersetzen aber keine örtliche Nachfrage.",
+        "- Große Umwege verkaufen sich nicht. Ein Drehkreuz sollte ungefähr zwischen den Orten liegen, die es verbindet.",
+        "Ein Drehkreuz lohnt sich, sobald dort genug Strecken zusammenkommen. Die Seite „Drehkreuze“ zeigt Umsteiger und Umsatz des letzten Monats."
+      ]
+    },
+    "waves": {
+      "title": "Flugwellen",
+      "summary": "Wellen bündeln Abflüge, damit mehr Passagiere umsteigen können.",
+      "body": [
+        "Ohne Wellen starten Flugzeuge, sobald sie bereit sind. Mit Wellen sammeln sich die Abflüge des Drehkreuzes zu wenigen Zeiten am Tag, sodass Ankünfte einer Welle die nächste erreichen. Ein Drehkreuz kann bis zu {{maxWaves}} Wellen am Tag haben.",
+        "- Mehr Wellen passen zu Drehkreuzen mit vielen kurzen Strecken. Bei überwiegend langen Strecken reichen wenige oder keine.",
+        "- Flugzeuge warten eventuell auf ihre Welle, daher fliegt jedes weniger.",
+        "Ändere die Zahl, beende einen Monat und vergleiche dann die Umsteiger mit den Stunden je Flugzeug. Passen Umläufe nicht mehr hinein, nimm weniger Wellen oder ein weiteres Flugzeug."
+      ]
+    },
+    "slots": {
+      "title": "Flughafen-Slots",
+      "summary": "Belebte Flughäfen verlangen für jeden Start und jede Landung einen Slot. Ungenutzte verfallen.",
+      "body": [
+        "Die {{coordinatedMaxRank}} belebtesten Flughäfen sind koordiniert: Jeder wöchentliche Start und jede Landung dort braucht einen Slot. Slots sind kostenlos, aber begrenzt.",
+        "- Wenn du Flüge hinzufügst, werden freie Slots sofort für dich genommen. Sind zu wenige frei, wird die Änderung abgelehnt.",
+        "- Ein wöchentlicher Umlauf braucht zwei Slots an jedem Ende der Strecke und vier an einem Zwischenstopp.",
+        "- Saisons beginnen in Monat {{summerStartMonth}} und Monat {{winterStartMonth}}. Hast du über die Saison weniger als {{slotUseBp}} deiner Slots genutzt, verlierst du die ungenutzten.",
+        "- Du kannst für die nächste Saison weitere Slots beantragen. Airlines, die neu am Flughafen sind, kommen zuerst dran."
+      ]
+    },
+    "acquiring": {
+      "title": "Leasen, gebraucht oder neu kaufen",
+      "summary": "Leasing geht schnell und braucht wenig Geld. Kaufen bindet Geld, erhöht aber den Kreditrahmen.",
+      "body": [
+        "- Leasen: Lieferzeit {{leaseDeliveryTurns}}, monatliche Rate für mindestens {{leaseMinTurns}}. Eine vorzeitige Rückgabe kostet {{earlyReturnBp}} der noch fälligen Raten. Ein auslaufender Vertrag verlängert sich um die kürzeste Laufzeit.",
+        "- Gebraucht kaufen: Lieferzeit {{usedDeliveryTurns}}. Günstig, aber alte Flugzeuge fallen öfter aus, und eine Flotte mit einem Durchschnittsalter über {{agePenaltyFromYears}} Jahren schadet deiner Servicewertung.",
+        "- Neu kaufen: Lieferzeit {{newDeliveryTurns}}.",
+        "- Beim Kauf zahlst du {{depositBp}} bei der Bestellung und den Rest bei Lieferung. Halte das Geld bereit.",
+        "- Eigene Flugzeuge erhöhen deinen Kreditrahmen und lassen sich für {{resaleDiscountBp}} unter Buchwert verkaufen.",
+        "Jedes Flugzeug bringt {{aircraftOverheadCents}} Fixkosten im Monat mit sich, jede Flugzeugfamilie {{familyOverheadCents}}. Wenige Familien halten die Kosten niedrig."
+      ]
+    },
+    "cabins": {
+      "title": "Kabinen, Nachrüstungen und Konfigurationen",
+      "summary": "Typ, Kabine und Nachrüstungen ergeben zusammen eine Konfiguration.",
+      "body": [
+        "Teile die Kabine mit dem Schieberegler auf. Premiumsitze brauchen mehr Platz, bringen aber ein Mehrfaches des Economy-Tarifs. Beginne mit der empfohlenen Bestuhlung und nimm für Geschäftsstrecken Geschäftsbestuhlungen. Nur Großraumflugzeuge können eine First Class haben.",
+        "- Sparsame Triebwerke senken den Verbrauch, ein größerer Tank erhöht die Reichweite und WLAN lockt Passagiere. Nachrüstungen können nicht entfernt werden.",
+        "- Eine Konfiguration besteht aus Typ, Kabine und Nachrüstungen. Strecken werden Konfigurationen zugeteilt, nicht einzelnen Flugzeugen.",
+        "Zwei Flugzeuge desselben Typs mit verschiedenen Kabinen sind zwei Konfigurationen und können sich im Flugplan nicht vertreten. Halte die Zahl der Konfigurationen klein. Um eine vorhandene nachzubestellen, wähle sie als Ausgangspunkt. Mit „Alle umbauen“ änderst du eine ganze Gruppe auf einmal."
+      ]
+    },
+    "maintenance": {
+      "title": "C- und D-Checks",
+      "summary": "Regelmäßige große Checks halten jedes Flugzeug ganze Monate am Boden.",
+      "body": [
+        "- C-Check: alle {{cCheckIntervalTurns}}, Dauer {{cCheckDowntimeTurns}}.",
+        "- D-Check: alle {{dCheckIntervalTurns}}, Dauer {{dCheckDowntimeTurns}}. Er schließt einen C-Check ein.",
+        "Der Monatsbericht warnt dich {{checkWarningTurns}} vorher. Ein Flugzeug am Boden kostet weiter seine Leasingrate, und seine Flüge entfallen, sofern kein anderes Flugzeug derselben Konfiguration Zeit dafür hat.",
+        "Auf der Seite „Flotte“ kannst du einen Check vorziehen. Tu das in einem ruhigen Monat und verteile die Checks, damit nicht alle zusammenfallen."
+      ]
+    },
+    "storage": {
+      "title": "Flugzeuge einlagern",
+      "summary": "Stelle Flugzeuge ab, die du eine Weile nicht brauchst.",
+      "body": [
+        "Einlagern kostet einmalig {{storageEntryCents}} und dann {{storageMonthlyCents}} pro Monat statt der üblichen Fixkosten je Flugzeug. Die Zeit bis zum nächsten Check steht still.",
+        "- Leasingrate und Abschreibung laufen weiter.",
+        "- Ein Flugzeug zurückzuholen kostet {{reactivationCents}} und dauert {{reactivationTurns}}. Plane das rechtzeitig vor der Hochsaison.",
+        "Einlagern passt zu einer schwachen Saison oder einer Rezession. Brauchst du das Flugzeug nicht mehr, gib es zurück oder verkaufe es."
+      ]
+    },
+    "delays": {
+      "title": "Verspätungen und Ausfälle",
+      "summary": "Ein verspätetes Flugzeug ist auch bei seinen nächsten Flügen zu spät.",
+      "body": [
+        "Wetter, Flugverkehr und technische Störungen verzögern Flüge, vor allem an den belebtesten Flughäfen und bei älteren Flugzeugen. Eine Verspätung überträgt sich auf die nächsten Flüge des Flugzeugs, bis eine Lücke im Plan sie auffängt.",
+        "- Bis zu {{onTimeMinutes}} Minuten Verspätung gelten als pünktlich.",
+        "- Ab {{cancelAfterMinutes}} Minuten, oder wenn er in die Nachtschließung fiele, wird ein Flug gestrichen. Jeder Passagier kostet dann {{cancellationCents}}.",
+        "- Ein Bodenzeitpuffer auf der Seite „Flugplan“ verhindert, dass sich Verspätungen ausbreiten.",
+        "- Ein freies Flugzeug desselben Typs dient als Reserve und springt nach einer technischen Störung ein.",
+        "Verspätete und gestrichene Flüge senken deine Servicewertung."
+      ]
+    },
+    "economy": {
+      "title": "Die Wirtschaft",
+      "summary": "Aufschwünge und Rezessionen bewegen die Nachfrage; 1,00 ist neutral.",
+      "body": [
+        "Ein Index über 1,00 bedeutet mehr Nachfrage als üblich, unter 1,00 weniger. Geschäftsreisen reagieren stärker als Urlaubsreisen. Jede Weltregion hat zusätzlich ihren eigenen Index.",
+        "- Die gestrichelte Linie zeigt den erwarteten Verlauf für die nächsten {{forecastTurns}}, die schattierte Fläche den wahrscheinlichen Bereich. Rezessionen können trotzdem ohne Vorwarnung beginnen.",
+        "- Der Treibstoffindex bestimmt deine Treibstoffkosten, einen deiner größten Posten.",
+        "Lege vor einem Abschwung Geld zurück und denk daran, dass im Aufschwung bestellte Flugzeuge erst später kommen (Lieferzeit: {{newDeliveryTurns}})."
+      ]
+    },
+    "seasons": {
+      "title": "Saisons",
+      "summary": "Die Nachfrage ändert sich im Lauf des Jahres, und jede Stadt hat ihr eigenes Muster.",
+      "body": [
+        "Geschäftsreisen folgen überall derselben Jahreskurve. Urlaubsreisen folgen den Saisons beider Städte. Eine Strandstrecke und eine Skistrecke haben also zu verschiedenen Zeiten Hochsaison.",
+        "- Der Nachfrageausblick jeder Strecke zeigt die kommenden Monate.",
+        "- Erhöhe in der Hochsaison die Tarife und füge Flüge hinzu. Senke in ruhigen Monaten die Tarife, fliege weniger und erledige deine Checks.",
+        "- Automatische Rabattplätze folgen der Saison bereits."
+      ]
+    },
+    "events": {
+      "title": "Zufallsereignisse",
+      "summary": "Stürme, Streiks, Asche, Epidemien und Ölpreisschocks.",
+      "body": [
+        "- Stürme, Streiks und Vulkanasche schließen Flughäfen für einige Tage. So gestrichene Flüge kosten weniger als deine eigenen Ausfälle und schaden deinem Ruf nicht.",
+        "- Epidemien senken die Reisenachfrage, die sich dann über mehrere Monate erholt.",
+        "- Ölpreisschocks verteuern den Treibstoff eine Zeit lang.",
+        "Auf der Seite „Wirtschaft“ wählst du, wie oft Ereignisse eintreten, oder schaltest sie aus."
+      ]
+    },
+    "competitors": {
+      "title": "Konkurrierende Airlines",
+      "summary": "KI-Airlines folgen denselben Regeln wie du.",
+      "body": [
+        "Konkurrenten haben eigene Basen, Flotten und eigenes Geld und passen ihr Geschäft jeden Monat an. Sie kämpfen um dieselben Passagiere und Slots.",
+        "- Stelle einen VP für das Streckennetz ein, um ihre Strecken, Tarife und Ergebnisse zu sehen. Bis dahin siehst du nur das Wichtigste.",
+        "- Auf der Karte kannst du ihre Strecken einblenden.",
+        "- Ein bankrotter Konkurrent steht {{saleListingTurns}} lang zum Verkauf. Der Käufer erhält seine Flugzeuge und Strecken, aber auch seine Schulden."
+      ]
+    },
+    "finance": {
+      "title": "Geld, Kredite und Bankrott",
+      "summary": "Bleib nie {{bankruptcyTurns}} in Folge im Minus.",
+      "body": [
+        "Du kannst {{baseCreditCents}} plus {{loanToValueBp}} des Werts deiner eigenen Flugzeuge leihen. Die Zinsen betragen {{interestBp}} pro Jahr und werden monatlich gezahlt.",
+        "- Ist dein Geld {{bankruptcyTurns}} in Folge im Minus, ist die Airline bankrott und das Spiel vorbei.",
+        "- Ein Kredit wird am Monatsende ausgezahlt. Nimm ihn also auf, bevor dir das Geld ausgeht.",
+        "- Halte die Kosten einiger Monate als Reserve für Checks, Lieferungen und schlechte Zeiten."
+      ]
+    },
+    "reputation": {
+      "title": "Service- und Markenwertung",
+      "summary": "Service ist der letzte Monat, Marke der Durchschnitt der letzten {{brandWindowTurns}}.",
+      "body": [
+        "Beide Wertungen reichen von 0 bis 1000 und helfen dir auf jeder Strecke, Passagiere zu gewinnen.",
+        "- Die Servicewertung geht von den Paketen aus, mit denen deine Passagiere geflogen sind.",
+        "- Sie sinkt, wenn weniger als {{onTimeTargetBp}} der Flüge pünktlich sind, bei Ausfällen und nicht beförderten Passagieren und wenn die Flotte im Schnitt älter als {{agePenaltyFromYears}} Jahre ist.",
+        "- Die Markenwertung ist der Durchschnitt der letzten {{brandWindowTurns}}. Sie baut sich langsam auf und geht langsam verloren."
+      ]
+    },
+    "property": {
+      "title": "Flughafenimmobilien und Stadien",
+      "summary": "Lounges, Hotels, Läden und Stadionnamen: langfristige Investitionen.",
+      "body": [
+        "Du kannst an Flughäfen bauen, die du anfliegst. Du zahlst bei Auftrag und verdienst erst ab der Eröffnung.",
+        "- Lounge ({{loungeBuildTurns}}): lockt First- und Business-Passagiere. Sie selbst bringt kein Geld ein.",
+        "- Parken und Läden ({{retailBuildTurns}}): verdient ein wenig an jedem deiner Passagiere dort und braucht daher viel Verkehr.",
+        "- Hotel ({{hotelBuildTurns}}): verdient an den Besuchern der Stadt, egal mit wem sie geflogen sind.",
+        "- Stadionname: ein Vertrag über {{namingTermTurns}} in einer Stadt mit mindestens {{stadiumMinPopulationThousands}} Einwohnern. Er macht deine Airline dort bekannter und gewinnt Passagiere, die ihre Reise in dieser Stadt beginnen.",
+        "Vergleiche geschätzten Umsatz und Kosten mit dem Preis, bevor du baust."
+      ]
+    },
+    "vps": {
+      "title": "VPs: Arbeit abgeben",
+      "summary": "Stelle einen VP ein, der einen Teil der Airline für dich führt.",
+      "body": [
+        "Jeder VP kümmert sich um einen Bereich: Preise, Streckennetz, Flotte, Finanzen oder Flughafengeschäft. Jeden Monat prüfen VPs die letzten Ergebnisse und nehmen eigene Änderungen vor.",
+        "- Deine Änderungen haben Vorrang: Eine Strecke, die du diesen Monat geändert hast, lässt ein VP in Ruhe.",
+        "- Höhere Fähigkeit deckt mehr Strecken ab und reagiert schneller, kostet aber mehr.",
+        "- Das Gehalt wächst mit deiner Flotte. Die Umsatzbeteiligung tauscht einen Teil davon gegen einen kleinen Anteil am Umsatz.",
+        "- Der VP für das Streckennetz zeigt dir auch, was die Konkurrenz macht.",
+        "Auf der Karte jedes VP steht, was im letzten Monat geändert wurde. Stelle VPs für die Bereiche ein, die dir keinen Spaß machen."
+      ]
+    },
+    "saves": {
+      "title": "Speichern und laden",
+      "summary": "Das Spiel speichert auch von selbst nach jedem Monat.",
+      "body": [
+        "„Speichern“ legt das Spiel unter einem Namen ab; derselbe Name ersetzt die alte Datei. Auch vorgemerkte Änderungen werden gespeichert. Außerdem speichert das Spiel nach jedem Monat automatisch und behält die letzten dieser Spielstände.",
+        "Um ein Spiel zu laden, geh zurück ins Hauptmenü und öffne „Spiel laden“. Alles seit dem letzten Speichern geht beim Verlassen verloren."
+      ]
+    },
+    "fix_schedule": {
+      "title": "Umläufe passen nicht auf die Flugzeuge",
+      "summary": "Die zugeteilten Flugzeuge haben nicht genug Zeit für alle Umläufe der Strecke.",
+      "body": [
+        "Prüfe der Reihe nach:",
+        "- Flugzeug fehlt: Ist eines bestellt, im Check, im Umbau oder eingelagert? Die Seite „Flotte“ zeigt es. Nach einem Check kehren die Umläufe von selbst zurück.",
+        "- Falsche Konfiguration: Nur die genau zugeteilte Konfiguration zählt. Eine andere Kabine oder Nachrüstung ist eine andere Konfiguration.",
+        "- Andere Basis: Ein Flugzeug arbeitet nur von einem Flughafen aus, dem ersten seiner Strecken. Eine Strecke, die woanders beginnt, braucht eigene Flugzeuge.",
+        "- Nachtschließung: Auf langen Strecken muss ein Flugzeug eventuell warten, bis der Flughafen um {{airportOpenClockMinute}} Uhr öffnet, und schafft daher weniger Umläufe, als die Flugzeit vermuten lässt.",
+        "- Bodenzeitpuffer oder Wellen: Beide lassen weniger Zeit zum Fliegen. Senke den Puffer auf der Seite „Flugplan“ oder die Wellen auf der Seite „Drehkreuze“.",
+        "Fliege dann weniger Umläufe, zieh ein Flugzeug von einer schwächeren Strecke ab oder lease ein weiteres (Lieferzeit: {{leaseDeliveryTurns}}). Die Zeile „Zeit für etwa … weitere Umläufe pro Woche“ unter einer Konfiguration zeigt, was jetzt noch passt."
+      ]
+    },
+    "fix_range": {
+      "title": "Die Strecke ist zu weit für das Flugzeug",
+      "summary": "Die längste Teilstrecke übersteigt die Reichweite des Flugzeugs.",
+      "body": [
+        "Nur die längste einzelne Teilstrecke zählt, nicht die ganze Strecke.",
+        "- Wähle eine Konfiguration mit mehr Reichweite. Die Seite „Flotte“ nennt die Reichweite jeder Konfiguration.",
+        "- Rüste einen größeren Tank oder sparsame Triebwerke nach. Beides erhöht die Reichweite.",
+        "- Füge unterwegs einen Stopp ein. Er teilt die Strecke in kürzere Abschnitte und bringt weitere Märkte."
+      ]
+    },
+    "fix_slots": {
+      "title": "Nicht genug Slots",
+      "summary": "Der Flughafen hat zu wenige freie Slots für die gewünschten Flüge.",
+      "body": [
+        "- Fliege dort weniger Umläufe. Jeder braucht zwei Slots am Ende einer Strecke und vier an einem Zwischenstopp.",
+        "- Kürze eine schwächere Strecke am selben Flughafen und nutze deren Slots.",
+        "- Beantrage Slots auf der Seite „Slots“. Sie werden zu Beginn der nächsten Saison verteilt, in Monat {{summerStartMonth}} oder Monat {{winterStartMonth}}.",
+        "- Nutze einen anderen Flughafen derselben Stadt, der keine Slots braucht.",
+        "- Setze größere Flugzeuge statt mehr Flüge ein.",
+        "Um Slots zurückzugeben, verringere zuerst die Flüge, die sie nutzen. Um keine zu verlieren, nutze über die Saison mindestens {{slotUseBp}} davon."
+      ]
+    },
+    "fix_open_route": {
+      "title": "Die Strecke lässt sich nicht eröffnen",
+      "summary": "Etwas an den gewählten Flughäfen passt nicht.",
+      "body": [
+        "- Keine Stadt: Dieser Flughafen bedient keine Stadt im Spiel. Wähle einen größeren in der Nähe.",
+        "- Gleiche Stadt: Zwei der Flughäfen bedienen dieselbe Stadt.",
+        "- Kein Markt: Die Städte liegen zu nah beieinander (unter {{minMarketKm}} km), zu weit auseinander oder sind zu klein.",
+        "- Strecke vorhanden: Du fliegst diese Stopps bereits. Ändere stattdessen diese Strecke.",
+        "- Kein Flugzeug: Füge der Strecke mindestens eine Konfiguration hinzu. Lässt sich keine wählen, lies „Umläufe passen nicht auf die Flugzeuge“ und „Die Strecke ist zu weit für das Flugzeug“."
+      ]
+    },
+    "fix_cash": {
+      "title": "Zu wenig Geld",
+      "summary": "Wege aus den roten Zahlen, bevor es zu spät ist.",
+      "body": [
+        "Ist dein Geld {{bankruptcyTurns}} in Folge im Minus, endet das Spiel.",
+        "- Nimm auf der Seite „Finanzen“ einen Kredit auf, bis zu deinem Kreditrahmen.",
+        "- Nimm vorgemerkte Käufe mit „Rückgängig“ zurück.",
+        "- Schließe oder verkleinere die schwächsten Strecken aus dem Monatsbericht. Lagere die frei werdenden Flugzeuge dann ein, gib sie zurück oder verkaufe sie.",
+        "- Verkaufe ein eigenes Flugzeug oder eine Immobilie.",
+        "- Achte auf große einmalige Kosten, die bevorstehen: Flugzeuglieferungen sowie C- und D-Checks.",
+        "Wird eine Zahlung abgelehnt, brauchst du das Geld sofort. Ein davor vorgemerkter Kredit zählt mit."
+      ]
+    },
+    "fix_aircraft": {
+      "title": "Ein Flugzeug lässt sich nicht ändern",
+      "summary": "Die meisten Aktionen brauchen ein Flugzeug im Dienst.",
+      "body": [
+        "- Ein bestelltes, im Check oder Umbau befindliches oder eingelagertes Flugzeug muss erst zurückkommen.",
+        "- Nur eigene Flugzeuge lassen sich verkaufen. Geleaste gibst du zurück.",
+        "- Hätten seine Flüge dann keinen Platz mehr, wird Verkauf, Rückgabe oder Einlagerung abgelehnt. Verringere zuerst die Umläufe.",
+        "- Nachrüstungen können nicht entfernt werden.",
+        "- Einen Typ, der nicht mehr gebaut wird, kannst du nur gebraucht kaufen oder leasen."
+      ]
+    },
+    "fix_losses": {
+      "title": "Eine Strecke macht Verlust",
+      "summary": "Sieh dir zuerst die Auslastung an, dann das Flugzeug.",
+      "body": [
+        "- Neue Strecke? Gib ihr {{rampUpTurns}}, um sich zu füllen.",
+        "- Wenige Passagiere: Fliege weniger Umläufe oder ein kleineres Flugzeug, senke die Tarife oder füge einen Stopp mit eigenem Markt hinzu.",
+        "- Voll und trotzdem Verlust: Erhöhe die Tarife, senke den Anteil der Rabattplätze oder nimm ein günstigeres Servicepaket.",
+        "- Flugzeug mit freier Zeit: Seine Leasingrate zahlst du ohnehin. Mehr Flüge, hier oder auf einer anderen Strecke ab derselben Basis, verteilen die Kosten.",
+        "- Falsche Saison: Sieh dir den Nachfrageausblick an, bevor du schließt.",
+        "Zeigt die Prognose mit weniger Flügen einen höheren Gewinn der Airline, kürze sie. Hilft jede Kürzung, denk über die Schließung der Strecke nach."
+      ]
+    },
+    "fix_empty_seats": {
+      "title": "Zu viele leere Plätze",
+      "summary": "Zu viele Sitze, ein zu hoher Tarif oder zu starke Konkurrenz.",
+      "body": [
+        "- Vergleiche auf der Streckenseite deine Passagiere mit der Nachfrage des Markts. Beförderst du schon die meisten, ist der Markt zu klein: Fliege weniger oder mit kleineren Flugzeugen.",
+        "- Befördert die Konkurrenz die meisten, senke den Tarif, fliege öfter oder verbessere den Service.",
+        "- Erhöhe den Anteil der Rabattplätze, damit mehr Frühbucher ein günstiges Ticket finden.",
+        "- Eine Klasse leer und eine andere voll? Ändere die Bestuhlung.",
+        "- Mach den Flughafen zum Drehkreuz, damit Umsteiger die Lücken füllen."
+      ]
+    },
+    "fix_punctuality": {
+      "title": "Viele verspätete oder gestrichene Flüge",
+      "summary": "Gib dem Flugplan mehr Luft.",
+      "body": [
+        "- Erhöhe auf der Seite „Flugplan“ den Bodenzeitpuffer um 10 bis 15 Minuten und beobachte einen Monat lang die Pünktlichkeit.",
+        "- Halte ein freies Flugzeug deines wichtigsten Typs als Reserve.",
+        "- Ersetze die ältesten Flugzeuge, sie fallen öfter aus.",
+        "- Sieh in den Bericht: Ausfälle durch Ereignisse sind nicht deine Schuld und gehen von selbst vorbei."
+      ]
+    },
+    "fix_saves": {
+      "title": "Speichern oder Laden schlägt fehl",
+      "summary": "Meist liegt es am Namen, am Datenträger oder an einer verschobenen Datei.",
+      "body": [
+        "- Verwende im Namen Buchstaben, Ziffern, Leerzeichen, Binde- oder Unterstriche.",
+        "- Prüfe, ob der Datenträger freien Platz hat und kein anderes Programm den Speicherordner benutzt.",
+        "- Spielstände aus Version 0.3 oder älter lassen sich in dieser Version nicht öffnen. Auch Spielstände aus einer neueren Version öffnen sich eventuell nicht."
+      ]
+    }
+  }
+}

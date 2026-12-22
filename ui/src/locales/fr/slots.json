@@ -1,0 +1,31 @@
+{
+  "title": "Créneaux aéroportuaires",
+  "intro": "Les aéroports les plus fréquentés sont coordonnés : chaque départ ou arrivée hebdomadaire y demande un créneau. Modifier un programme prend aussitôt les créneaux libres de la réserve ; quand elle est vide, demandez des créneaux pour la prochaine saison.",
+  "season": {
+    "summer": "Saison d'été",
+    "winter": "Saison d'hiver",
+    "ends": "L'utilisation est évaluée à la fin de ce mois : {{date}}. Utilisez au moins {{threshold}} de vos créneaux sur la saison, sinon les inutilisés retournent dans la réserve."
+  },
+  "disabled": "Les créneaux sont désactivés dans cette partie.",
+  "showAll": "Afficher tous les aéroports coordonnés",
+  "empty": "Vous ne desservez aucun aéroport coordonné.",
+  "newEntrant": "Nouvel entrant",
+  "atRisk": "Menacé",
+  "columns": {
+    "airport": "Aéroport",
+    "rank": "Rang",
+    "held": "Détenus",
+    "needed": "Programmés",
+    "use": "Utilisation cette saison",
+    "pool": "Libres",
+    "requested": "Demandés",
+    "request": "Demande pour la prochaine saison",
+    "return": "Rendre"
+  },
+  "request": "Demander",
+  "return": "Rendre",
+  "cancel": "Annuler la demande",
+  "requestLabel": "Créneaux hebdomadaires à demander à {{airport}}",
+  "returnLabel": "Créneaux hebdomadaires à rendre à {{airport}}",
+  "hint": "Les créneaux se comptent en mouvements hebdomadaires. Les nouveaux entrants (moins de {{count}} créneaux hebdomadaires dans un aéroport) reçoivent la première moitié de la réserve en début de saison."
+}

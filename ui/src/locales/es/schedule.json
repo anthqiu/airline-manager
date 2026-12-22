@@ -1,0 +1,19 @@
+{
+  "title": "Programa semanal",
+  "days": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
+  "unscheduledTitle": "Idas y vueltas que no caben",
+  "unscheduled_one": "{{route}}: {{count}} ida y vuelta por semana",
+  "unscheduled_other": "{{route}}: {{count}} idas y vueltas por semana",
+  "unscheduledHint": "Añade aviones o reduce la frecuencia de estas rutas.",
+  "empty": "Aún no hay aviones en servicio.",
+  "hint": "Las horas son UTC. El programa se planifica automáticamente cada mes a partir de tus rutas y tu flota.",
+  "utilization": "{{hours}} h/día",
+  "backToAuto": "Volver a automático",
+  "buffer": {
+    "label": "Margen de escala",
+    "value_one": "{{count}} min",
+    "value_other": "{{count}} min",
+    "hint": "Minutos que se añaden a cada escala mínima en tierra al planificar las rotaciones. Más margen absorbe los retrasos antes de que pasen a otros vuelos, pero cada avión hace menos viajes."
+  },
+  "onTime": "Mes pasado: {{rate}} puntuales, {{count}} cancelados"
+}

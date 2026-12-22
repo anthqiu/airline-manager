@@ -1,0 +1,43 @@
+{
+  "title": "Drehkreuze",
+  "intro": "An deinen Drehkreuzen steigen Passagiere zwischen deinen Flügen um, wenn der Anschluss {{min}} bis {{max}} nach der Landung startet. Umsteiger nehmen nur Plätze ein, die Direktpassagiere frei lassen. Deine Heimatbasis ist immer ein Drehkreuz.",
+  "empty": "Keine Drehkreuze.",
+  "homeBase": "Heimatbasis",
+  "remove": "Entfernen",
+  "columns": {
+    "airport": "Drehkreuz",
+    "routes": "Strecken",
+    "connecting": "Umsteiger",
+    "itineraries": "Verbindungen",
+    "revenue": "Umsatz",
+    "itinerary": "Verbindung",
+    "weekly": "Anschlüsse pro Woche",
+    "wait": "Mittlere Wartezeit",
+    "demand": "Nachfrage",
+    "passengers": "Passagiere",
+    "waves": "Wellen"
+  },
+  "add": {
+    "label": "Neues Drehkreuz",
+    "option": "{{code}} · {{city}} ({{count}} Strecken)",
+    "button": "Zum Drehkreuz machen",
+    "cost": "Je {{amount}} pro Monat; {{named}} von {{max}} benannt."
+  },
+  "itineraries": {
+    "title": "Stärkste Verbindungen im letzten Monat",
+    "empty": "Keine Umsteiger im letzten Monat."
+  },
+  "noWaves": "Keine",
+  "waveCount": "{{count}} am Tag",
+  "wavesLabel": "Flugwellen in {{airport}}",
+  "wavesHint": "Flugwellen bündeln die Abflüge eines Drehkreuzes zu wenigen Zeiten am Tag, sodass Rückkehrer einer Welle die nächste erreichen. Das bringt mehr Anschlüsse, aber Flugzeuge warten eventuell auf die nächste Welle.",
+  "wavesGuide": {
+    "title": "Wie viele Wellen?",
+    "rule": "Ein Anschluss klappt nur, wenn der nächste Abflug {{min}} bis {{max}} nach der Landung liegt. Wähle die Wellenzahl so, dass ein typischer Umlauf ab diesem Drehkreuz (Flugzeit hin und zurück plus Bodenzeiten) zwischen zwei Wellen passt. Dann sind die Flugzeuge kurz vor der nächsten Welle zurück.",
+    "none": "Keine: Flugzeuge starten, sobald sie bereit sind. Am besten, wenn hier wenige Passagiere umsteigen oder viel Flugzeit wichtiger ist als Anschlüsse.",
+    "few": "1 oder 2: Die Wellen liegen weit auseinander. Die meisten Ankünfte verpassen das Zeitfenster und Kurzstreckenflugzeuge stehen herum. Nur für Langstreckendrehkreuze, an denen jedes Flugzeug einen Umlauf am Tag fliegt.",
+    "three": "3: ein guter Standard für ein gemischtes Netz aus Kurz- und Mittelstrecken. Konkurrenten mit Vollservice nutzen 3.",
+    "four": "4: eng liegende Wellen für Drehkreuze mit vielen Kurzstrecken, deren Umläufe zwischen zwei Wellen passen.",
+    "check": "Vergleiche nach einem Monat die Umsteiger hier mit der Flugzeugnutzung im Monatsbericht. Sinkt die Nutzung stärker, als die Anschlüsse zunehmen, nimm weniger Wellen."
+  }
+}

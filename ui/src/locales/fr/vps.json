@@ -1,0 +1,46 @@
+{
+  "title": "VP",
+  "intro": "Engagez un VP pour diriger une partie de la compagnie à votre place. Chaque mois, il examine les derniers résultats et fait des modifications dans son domaine. Ce que vous modifiez vous-même dans le mois l'emporte : le VP ne touche ni à cette ligne ni à cet emprunt.",
+  "payHint": "Salaire : un salaire mensuel par avion de votre flotte. Part des recettes : {{salaryShare}} de ce salaire, plus de {{lowShare}} (compétence 1) à {{highShare}} (compétence 5) des recettes mensuelles.",
+  "costLastMonth": "Vos VP ont coûté {{amount}} le mois dernier.",
+  "hired": "Compétence {{skill}} · {{plan}}",
+  "notHired": "Non engagé",
+  "skill": "Compétence",
+  "skillLevel": "{{level}}",
+  "plan": "Rémunération",
+  "plans": {
+    "salary": "Salaire",
+    "revenue_share": "Part des recettes"
+  },
+  "monthlyCost": "Environ {{amount}} par mois",
+  "hire": "Engager",
+  "update": "Modifier",
+  "fire": "Se séparer",
+  "skillHint": "Un VP plus compétent examine plus de lignes chaque mois, réagit à de plus petites variations du remplissage et, pour le réseau, étudie plus de destinations plus souvent.",
+  "actions_one": "{{count}} modification le mois dernier",
+  "actions_other": "{{count}} modifications le mois dernier",
+  "noActions": "Aucune modification le mois dernier.",
+  "roles": {
+    "pricing": {
+      "name": "Tarifs",
+      "does": "Augmente le niveau tarifaire d'une classe quand sa ligne est pleine et le baisse quand des sièges restent vides. Passe les sièges à tarif réduit en automatique et, sur une ligne partagée, vend un avion bien plus rapide (comme le Concorde) au-dessus des tarifs de la ligne selon le temps gagné."
+    },
+    "network": {
+      "name": "Réseau",
+      "does": "Ajoute ou retire des allers-retours hebdomadaires selon le remplissage, ferme les lignes durablement déficitaires et en ouvre de nouvelles depuis votre base principale avec les avions libres. Donne aux lignes très saisonnières leurs propres fréquences d'été et d'hiver."
+    },
+    "fleet": {
+      "name": "Flotte",
+      "does": "Loue un avion de plus du type que vous utilisez le plus quand vos lignes sont pleines et que vous en avez les moyens, en ressortant d'abord un avion stocké. Stocke les avions en trop (en gardant un de chaque configuration) avant une basse saison ou un ralentissement."
+    },
+    "finance": {
+      "name": "Finances",
+      "does": "Emprunte pour garder une réserve de quelques mois de coûts et rembourse la dette quand la trésorerie la dépasse largement."
+    },
+    "airport_business": {
+      "name": "Activité aéroportuaire",
+      "does": "Construit des salons là où partent beaucoup de passagers de Première et d'Affaires, des hôtels à votre base principale et dans vos hubs, des parkings et boutiques là où ils sont rentabilisés en quelques années, et donne votre nom au stade d'une ville fréquentée où vous avez votre base ou un hub. Vend les biens des aéroports que vous ne desservez plus."
+    }
+  },
+  "intel": "Apporte aussi des informations de marché : lignes, flottes, tarifs et résultats des autres compagnies sur la carte et l'écran Concurrents."
+}

@@ -1,0 +1,68 @@
+{
+  "title": "空港施設",
+  "intro": "就航している空港に施設を建て、就航先の大都市のスタジアムに社名をつけられます。代金は発注時に支払い、開業までは収入がなく、価値は年々下がります。売却すると帳簿価額の一部が戻ります。",
+  "revenueLastMonth": "先月の施設収入",
+  "costsLastMonth": "先月の施設・スポンサー費用",
+  "kind": {
+    "lounge": "ラウンジ",
+    "hotel": "ホテル",
+    "retail": "駐車場・売店"
+  },
+  "kindName": {
+    "lounge": "ラウンジ",
+    "hotel": "ホテル",
+    "retail": "駐車場・売店"
+  },
+  "effect": {
+    "lounge": "ここから出発する、または乗り継ぐファースト・ビジネス客に選ばれやすくなります。維持費と利用ごとの費用がかかります。",
+    "hotel": "都市を訪れる人に客室を販売します。繁忙期や好景気には利用が増えます。その都市での知名度も少し上がります。",
+    "retail": "ここから出発する、または乗り継ぐ自社旅客1人ごとに利益が出ます。固定の維持費がかかります。"
+  },
+  "columns": {
+    "property": "施設",
+    "status": "状況",
+    "customers": "先月の利用者",
+    "revenue": "収入",
+    "costs": "費用",
+    "bookValue": "帳簿価額",
+    "price": "価格",
+    "buildTime": "工期",
+    "estimatedRevenue": "月間収入（推定）",
+    "estimatedCosts": "月間費用（推定）",
+    "city": "都市",
+    "population": "人口",
+    "fee": "月額料金",
+    "awareness": "自社の知名度",
+    "holder": "スタジアムの名称",
+    "target": "目標値"
+  },
+  "open": "営業中",
+  "opensIn_other": "{{count}}か月後に開業",
+  "months_other": "{{count}}か月",
+  "sell": "{{amount}}で売却",
+  "sellHint": "売却すると帳簿価額の一定割合が戻ります。建設中の施設は価格の一部が戻ります。",
+  "owned": {
+    "title": "自社の施設",
+    "empty": "空港施設を保有していません。"
+  },
+  "alreadyOwned": "保有済み",
+  "build": "建設",
+  "buildTitle": "空港に建設",
+  "airportLabel": "空港",
+  "airportOption": "{{code}} · {{name}}（旅客{{passengers}}人）",
+  "airportTraffic": "先月、自社旅客{{passengers}}人がここから出発または乗り継ぎ、うち{{premium}}人がファーストかビジネスでした。推定はこの数字と平均的な月を基にしています。",
+  "noAirports": "まず路線を開設してください。建設できるのは就航先だけです。",
+  "stadiums": {
+    "title": "スタジアム命名権",
+    "hint_other": "契約期間は{{count}}か月です。その都市での知名度が上がり、そこから始まるすべての市場で旅客が増えます。途中で終了すると、残りの料金の{{share}}がかかります。",
+    "empty": "就航都市に、命名権を買えるスタジアムはありません。"
+  },
+  "yoursFor_other": "自社が保有、残り{{count}}か月",
+  "endNaming": "{{amount}}で終了",
+  "buyNaming": "契約",
+  "awareness": {
+    "title": "ブランド知名度",
+    "hint": "就航便以外で、都市の人々にどれだけ知られているかを示します。数か月かけて目標値に近づき、宣伝をやめると下がります。",
+    "empty": "まだ宣伝をしていません。"
+  }
+}

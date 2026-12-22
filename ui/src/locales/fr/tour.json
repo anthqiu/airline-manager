@@ -1,0 +1,76 @@
+{
+  "title": "Visite rapide",
+  "progress": "{{number}} sur {{count}}",
+  "readMore": "En savoir plus",
+  "skip": "Passer la visite",
+  "back": "Retour",
+  "next": "Suivant",
+  "finish": "Commencer à jouer",
+  "steps": {
+    "turns": {
+      "title": "Un tour, c'est un mois",
+      "text": "Planifiez aussi longtemps que vous le voulez. Vos modifications restent en attente et prennent effet quand vous cliquez sur Terminer le mois. Le jeu fait alors voler tout le mois et vous montre un rapport."
+    },
+    "map": {
+      "title": "Les lignes naissent sur la carte",
+      "text": "En mode Infos, cliquez sur un aéroport ou une ligne pour en savoir plus. En mode Nouvelle ligne, cliquez sur les aéroports dans l'ordre pour planifier une ligne. Vous voyez la demande et le résultat attendu avant de l'ouvrir."
+    },
+    "fleet": {
+      "title": "Avions",
+      "text": "Louez des avions (ils arrivent dans {{leaseDeliveryTurns}}), achetez-les d'occasion ou commandez-en des neufs. Vous choisissez aussi la cabine. Type, cabine et modernisations forment une configuration, et les lignes sont affectées à des configurations."
+    },
+    "routes": {
+      "title": "Exploiter une ligne",
+      "text": "Cliquez sur une ligne de cette liste pour régler ses allers-retours, tarifs, service et sièges à tarif réduit. Chaque modification montre d'abord son résultat attendu. En règle générale, les vols pleins peuvent coûter plus cher ; les vides devraient coûter moins ou voler moins souvent."
+    },
+    "schedule": {
+      "title": "Le programme se fait tout seul",
+      "text": "Le jeu planifie la semaine de chaque avion à partir de vos allers-retours. Ceux qui ne tiennent pas sont indiqués ici. La marge d'escale échange du temps de vol contre de la ponctualité."
+    },
+    "report": {
+      "title": "Le rapport mensuel",
+      "text": "Après chaque mois, regardez le bénéfice, le taux de remplissage et les pires lignes. La liste des événements annonce les visites à venir et les vols qui n'ont pas tenu."
+    },
+    "finance": {
+      "title": "Argent",
+      "text": "Empruntez et remboursez ici. Une seule règle met fin à la partie : une trésorerie négative pendant {{bankruptcyTurns}} d'affilée, c'est la faillite."
+    },
+    "service": {
+      "title": "Service",
+      "text": "Les formules regroupent repas, bagages, sièges et Wi-Fi. Un meilleur service attire des passagers mais coûte de l'argent. Les longues lignes d'affaires le valent bien, les courtes lignes de loisirs rarement."
+    },
+    "hubs": {
+      "title": "Hubs et vagues",
+      "text": "Les passagers peuvent changer entre vos vols à votre base principale et dans d'autres hubs, et remplir des sièges qui resteraient vides. Les vagues regroupent les départs pour que davantage de correspondances fonctionnent."
+    },
+    "slots": {
+      "title": "Créneaux des aéroports très fréquentés",
+      "text": "Les {{coordinatedMaxRank}} aéroports les plus fréquentés demandent un créneau par décollage et par atterrissage. Ils sont pris pour vous quand vous ajoutez des vols, s'il en reste. Utilisez-en au moins {{slotUseBp}} chaque saison, sinon vous perdez le reste."
+    },
+    "upkeep": {
+      "title": "Visites, retards et stockage",
+      "text": "Chaque avion est immobilisé pour une visite C tous les {{cCheckIntervalTurns}} et une visite D plus longue tous les {{dCheckIntervalTurns}}. Un avion de réserve comble les trous et les pannes. Les avions inutiles pour un temps peuvent être stockés."
+    },
+    "economy": {
+      "title": "Économie, saisons et événements",
+      "text": "La demande suit l'économie et la période de l'année, et tempêtes, grèves ou épidémies peuvent la perturber. Vous voyez ici les prévisions. Tarifs, sièges à tarif réduit et fréquences peuvent suivre la saison."
+    },
+    "competitors": {
+      "title": "Concurrents",
+      "text": "Les compagnies de l'IA se disputent les mêmes passagers et créneaux, avec les mêmes règles. Vous pouvez racheter celle qui fait faillite. Si vous jouez sans elles, cette liste ne montre que vous."
+    },
+    "property": {
+      "title": "Immobilier",
+      "text": "Dès que vous gagnez bien votre vie, investissez dans vos aéroports : les salons attirent les passagers des classes supérieures, hôtels et boutiques rapportent, et le nom d'un stade vous fait connaître dans une ville."
+    },
+    "vps": {
+      "title": "Laissez faire les autres",
+      "text": "Engagez des VP pour gérer les tarifs, le réseau, la flotte, les finances ou l'activité aéroportuaire. Ils ne touchent jamais à ce que vous avez modifié dans le mois. Le VP Réseau révèle aussi ce que font vos concurrents."
+    },
+    "finish": {
+      "title": "À vous de jouer",
+      "text": "Votre compagnie tourne déjà. Terminez un mois, ouvrez le rapport et améliorez d'abord les pires lignes. Repérez les boutons ? : survolez-en un pour une réponse courte, cliquez pour ouvrir le manuel.",
+      "textNewAirline": "Vous avez de la trésorerie mais aucun avion. Louez-en un sur l'écran Flotte, terminez le mois, puis ouvrez votre première ligne depuis votre base principale. Repérez les boutons ? : survolez-en un pour une réponse courte, cliquez pour ouvrir le manuel."
+    }
+  }
+}

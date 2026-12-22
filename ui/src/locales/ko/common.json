@@ -1,0 +1,72 @@
+{
+  "appTitle": "Airline Manager",
+  "loading": "불러오는 중…",
+  "notInTauri": "이 페이지는 데스크톱 앱에서 실행해야 합니다. “pnpm tauri dev”로 시작하세요.",
+  "attribution": "지도와 도시: Natural Earth. 공항: OurAirports. 모두 퍼블릭 도메인. 소득 및 관광 지수: 세계은행(CC BY 4.0).",
+  "close": "닫기",
+  "cancel": "취소",
+  "gameDate": "{{year}}년 차 {{month}}월",
+  "shortDate": "{{year}}년 차 {{month}}월",
+  "servicePreset": {
+    "low_cost": "저비용",
+    "standard": "표준",
+    "premium": "프리미엄"
+  },
+  "estimate": {
+    "caption": "다음 달 예상",
+    "loading": "계산 중…",
+    "now": "현재",
+    "after": "변경 후",
+    "passengers": "승객",
+    "loadFactor": "탑승률",
+    "revenue": "노선 수입",
+    "routeProfit": "노선 이익",
+    "airlineProfit": "회사 이익"
+  },
+  "fare": {
+    "label": "좌석 등급별 운임 수준",
+    "classLabel": "{{class}} 운임 수준",
+    "reset": "권장 운임으로 되돌리기",
+    "range": "각 수준은 권장 운임의 {{min}}~{{max}}입니다.",
+    "hint": "등급의 수준은 이 노선 모든 시장의 운임에 적용됩니다. 상위 등급이 비싸지면 승객이 이코노미로 옮겨 가고, 싸지면 상위 등급으로 옮겨 옵니다."
+  },
+  "routeClass": {
+    "regional": "지역 노선",
+    "continental": "중거리 노선",
+    "long_haul": "장거리 노선"
+  },
+  "check": {
+    "c": "C 점검",
+    "d": "D 점검"
+  },
+  "language": "언어",
+  "demandOutlook": {
+    "title": "수요 전망",
+    "total": "시장 수요",
+    "business": "비즈니스 승객",
+    "hint": "권장 운임 기준 월간 승객 수(왕복 합계, 모든 항공사). 음영은 경기 예측에 따른 예상 범위입니다."
+  },
+  "cabin": {
+    "first": "일등석",
+    "business": "비즈니스석",
+    "premium_economy": "프리미엄 이코노미석",
+    "economy": "이코노미석"
+  },
+  "fareBucket": {
+    "saver": "특가",
+    "discount": "할인",
+    "standard": "표준",
+    "flex": "플렉스",
+    "cabin_discount": "할인",
+    "cabin_full": "정상 운임"
+  },
+  "ticketSales": {
+    "cabin": "등급",
+    "bucket": "운임",
+    "sold": "판매 수",
+    "share": "등급 내 비중",
+    "averageFare": "평균 운임",
+    "revenue": "수입",
+    "none": "아직 판매된 항공권이 없습니다."
+  }
+}

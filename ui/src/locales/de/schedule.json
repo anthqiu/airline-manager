@@ -1,0 +1,19 @@
+{
+  "title": "Wochenflugplan",
+  "days": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+  "unscheduledTitle": "Umläufe ohne Platz",
+  "unscheduled_one": "{{route}}: {{count}} Umlauf pro Woche",
+  "unscheduled_other": "{{route}}: {{count}} Umläufe pro Woche",
+  "unscheduledHint": "Setze mehr Flugzeuge ein oder senke die Frequenz dieser Strecken.",
+  "empty": "Noch keine Flugzeuge im Dienst.",
+  "hint": "Zeiten in UTC. Der Flugplan entsteht jeden Monat automatisch aus deinen Strecken und deiner Flotte.",
+  "utilization": "{{hours}} Std./Tag",
+  "backToAuto": "Zurück zu automatisch",
+  "buffer": {
+    "label": "Bodenzeitpuffer",
+    "value_one": "{{count}} min",
+    "value_other": "{{count}} min",
+    "hint": "Minuten, die bei der Planung zu jeder Mindestbodenzeit hinzukommen. Mehr Puffer fängt Verspätungen ab, bevor sie spätere Flüge treffen, aber jedes Flugzeug schafft weniger Umläufe."
+  },
+  "onTime": "Letzter Monat: {{rate}} pünktlich, {{count}} gestrichen"
+}

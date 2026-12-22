@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EChart } from '../../components/EChart';
 import { timeSeriesOption } from '../../components/chartOptions';
+import { useLocale } from '../../hooks/useLocale';
+import { formatDecimal } from '../../utils/format';
 
 /** One curve of a {@link SeasonChart}. */
 export type SeasonChartCurve = {
@@ -27,11 +29,12 @@ export type SeasonChartProps = {
  */
 export function SeasonChart({ curves, label, height = 200 }: SeasonChartProps) {
   const { t } = useTranslation('economy');
+  const locale = useLocale();
   const option = useMemo(() => {
     const base = timeSeriesOption(
       Array.from({ length: 12 }, (_, i) => t('monthShort', { month: i + 1 })),
       curves.map((c) => ({ name: c.name, values: c.factors })),
-      (value) => value.toFixed(2),
+      (value) => formatDecimal(value, locale),
     );
     // Factors sit around 1.0; an axis from zero would flatten the curves.
     return {
@@ -44,6 +47,6 @@ export function SeasonChart({ curves, label, height = 200 }: SeasonChartProps) {
         nameTextStyle: { align: 'left' },
       },
     };
-  }, [curves, t]);
+  }, [curves, t, locale]);
   return <EChart option={option} label={label} height={height} />;
 }

@@ -86,6 +86,7 @@
     "naming_rights_ended": "Your stadium naming rights in {{city}} ran out."
   },
   "onTime": "On time",
+  "onTimeDetail_one": "{{count}} cancelled · {{failures}} technical failures",
   "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures",
   "ticketSales": "Tickets sold by fare",
   "onTimeDetailEvents": "{{count}} cancelled ({{events}} by events) · {{failures}} technical failures"

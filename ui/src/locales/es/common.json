@@ -1,0 +1,72 @@
+{
+  "appTitle": "Airline Manager",
+  "loading": "Cargando…",
+  "notInTauri": "Esta página necesita la aplicación de escritorio. Iníciala con «pnpm tauri dev».",
+  "attribution": "Mapa y ciudades: Natural Earth. Aeropuertos: OurAirports. Ambos de dominio público. Índices de renta y turismo: Banco Mundial (CC BY 4.0).",
+  "close": "Cerrar",
+  "cancel": "Cancelar",
+  "gameDate": "Año {{year}}, mes {{month}}",
+  "shortDate": "A{{year}} M{{month}}",
+  "servicePreset": {
+    "low_cost": "Bajo coste",
+    "standard": "Estándar",
+    "premium": "Premium"
+  },
+  "estimate": {
+    "caption": "Previsión para el próximo mes",
+    "loading": "Calculando…",
+    "now": "Ahora",
+    "after": "Tras el cambio",
+    "passengers": "Pasajeros",
+    "loadFactor": "Ocupación",
+    "revenue": "Ingresos de la ruta",
+    "routeProfit": "Beneficio de la ruta",
+    "airlineProfit": "Beneficio de la aerolínea"
+  },
+  "fare": {
+    "label": "Nivel de tarifas por clase",
+    "classLabel": "Nivel de tarifa: {{class}}",
+    "reset": "Volver a las tarifas sugeridas",
+    "range": "Cada nivel va del {{min}} al {{max}} de la tarifa sugerida.",
+    "hint": "El nivel de una clase fija su tarifa en todos los mercados de la ruta. Si las clases superiores se encarecen, pierden pasajeros en favor de Turista; si se abaratan, los atraen."
+  },
+  "routeClass": {
+    "regional": "Regional",
+    "continental": "Continental",
+    "long_haul": "Larga distancia"
+  },
+  "check": {
+    "c": "Revisión C",
+    "d": "Revisión D"
+  },
+  "language": "Idioma",
+  "demandOutlook": {
+    "title": "Previsión de demanda",
+    "total": "Demanda del mercado",
+    "business": "Viajeros de negocios",
+    "hint": "Pasajeros al mes, en ambos sentidos, de todas las aerolíneas, con la tarifa sugerida. Zona sombreada: el intervalo probable según la previsión económica."
+  },
+  "cabin": {
+    "first": "Primera",
+    "business": "Business",
+    "premium_economy": "Turista Premium",
+    "economy": "Turista"
+  },
+  "fareBucket": {
+    "saver": "Ahorro",
+    "discount": "Descuento",
+    "standard": "Estándar",
+    "flex": "Flexible",
+    "cabin_discount": "Descuento",
+    "cabin_full": "Tarifa completa"
+  },
+  "ticketSales": {
+    "cabin": "Clase",
+    "bucket": "Tarifa",
+    "sold": "Billetes",
+    "share": "Parte de la clase",
+    "averageFare": "Tarifa media",
+    "revenue": "Ingresos",
+    "none": "Aún no se han vendido billetes."
+  }
+}

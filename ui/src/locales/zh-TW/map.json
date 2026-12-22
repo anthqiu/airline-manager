@@ -1,0 +1,50 @@
+{
+  "title": "新增航線",
+  "pickFirst": "按順序點選或搜尋機場，規劃停靠這些機場的航線。圓點越大表示客流越高，帶綠圈的是你的主基地。",
+  "pickSecond": "已選 {{code}} · {{name}}。點選航線的下一個機場。",
+  "clearPick": "清除選擇",
+  "market": {
+    "distance": "單程飛行距離",
+    "demandOut": "去程需求（每月）",
+    "demandBack": "回程需求（每月）",
+    "businessShare": "商務旅客占比",
+    "suggestedFare": "建議基準票價",
+    "demandHint": "需求為本月各市場按建議票價的全部旅客。",
+    "showRoute": "檢視你的航線",
+    "market": "市場"
+  },
+  "open": {
+    "title": "開通航線",
+    "submit": "開通航線",
+    "hint": "航線在結束本月時開通，屆時收取開航行銷費用。",
+    "queued": "{{route}} 將在本月結束時開通。",
+    "service": "服務水準（{{class}}）",
+    "aircraft": "機型"
+  },
+  "search": "查詢機場：三字碼、名稱或城市",
+  "legend": {
+    "title": "圖例",
+    "network": "你的航網",
+    "profit": "上月盈利的航線",
+    "loss": "上月虧損的航線",
+    "none": "尚未飛航的航線",
+    "width": "線越粗，班次越多",
+    "worldTop": "世界前 100 機場",
+    "worldMajor": "世界前 300 機場",
+    "other": "其他機場",
+    "rivals": "其他航空公司的航線"
+  },
+  "plan": {
+    "addStop": "再點選一個機場可新增中停站（最多 {{max}} 個機場）。航線按停靠順序去程、原路返回；任意兩站之間都是一個市場。",
+    "fullStops": "航線中停站已達上限（{{max}} 個機場）。",
+    "removeStop": "移除 {{code}}"
+  },
+  "showRivals": "顯示其他航空公司航線",
+  "mode": {
+    "label": "地圖模式",
+    "info": "資訊",
+    "plan": "新增航線",
+    "infoTitle": "地圖資訊",
+    "infoHint": "點選機場檢視它的全部資訊，點選航線檢視經營和競爭情況。勾選顯示其他航空公司的航線後，也可以點選它們的航線。"
+  }
+}

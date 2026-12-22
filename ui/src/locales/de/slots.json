@@ -1,0 +1,31 @@
+{
+  "title": "Flughafen-Slots",
+  "intro": "Die belebtesten Flughäfen sind koordiniert: Jeder wöchentliche Start und jede Landung dort braucht einen Slot. Planänderungen nehmen sofort freie Slots aus dem Pool. Ist er leer, beantrage Slots für die nächste Saison.",
+  "season": {
+    "summer": "Sommersaison",
+    "winter": "Wintersaison",
+    "ends": "Die Nutzung wird zum Ende dieses Monats bewertet: {{date}}. Nutze über die Saison mindestens {{threshold}} deiner Slots, sonst gehen die ungenutzten zurück in den Pool."
+  },
+  "disabled": "Slots sind in diesem Spiel ausgeschaltet.",
+  "showAll": "Alle koordinierten Flughäfen zeigen",
+  "empty": "Du fliegst keinen koordinierten Flughafen an.",
+  "newEntrant": "Neueinsteiger",
+  "atRisk": "Gefährdet",
+  "columns": {
+    "airport": "Flughafen",
+    "rank": "Rang",
+    "held": "Gehalten",
+    "needed": "Verplant",
+    "use": "Nutzung in dieser Saison",
+    "pool": "Frei",
+    "requested": "Beantragt",
+    "request": "Antrag für nächste Saison",
+    "return": "Rückgabe"
+  },
+  "request": "Beantragen",
+  "return": "Zurückgeben",
+  "cancel": "Antrag zurückziehen",
+  "requestLabel": "Zu beantragende Slots pro Woche in {{airport}}",
+  "returnLabel": "Zurückzugebende Slots pro Woche in {{airport}}",
+  "hint": "Slots zählen als Starts und Landungen pro Woche. Neueinsteiger (weniger als {{count}} wöchentliche Slots an einem Flughafen) erhalten zu Saisonbeginn die erste Hälfte des Pools."
+}

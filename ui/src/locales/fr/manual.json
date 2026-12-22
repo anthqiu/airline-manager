@@ -1,0 +1,448 @@
+{
+  "title": "Manuel",
+  "months_one": "{{count}} mois",
+  "months_other": "{{count}} mois",
+  "open": "Manuel",
+  "help": "Aide : {{title}}",
+  "helpTip": "{{summary}} Cliquez pour en savoir plus.",
+  "search": "Chercher dans le manuel",
+  "noMatches": "Aucun sujet ne correspond à « {{query}} ».",
+  "related": "Voir aussi",
+  "goToScreen": "Ouvrir l'écran {{screen}}",
+  "startTour": "Faire la visite rapide",
+  "contents": "Sommaire",
+  "chapters": {
+    "basics": "Notions de base",
+    "network": "Lignes et programme",
+    "fleet": "Flotte et exploitation",
+    "world": "Marchés et concurrents",
+    "company": "Diriger la compagnie",
+    "troubleshooting": "Résolution de problèmes"
+  },
+  "topics": {
+    "turns": {
+      "title": "Comment se déroule un mois",
+      "summary": "Les modifications restent en attente et prennent effet à la fin du mois.",
+      "body": [
+        "Un tour, c'est un mois. Rien ne se passe avant que vous cliquiez sur Terminer le mois : prenez votre temps.",
+        "- Chaque modification rejoint la liste du bouton Modifications, en haut. Annuler retire la dernière.",
+        "- La plupart des écrans montrent déjà votre compagnie avec les modifications en attente.",
+        "- À la fin du mois, le jeu applique vos modifications, laisse les concurrents décider, livre et entretient les avions, exécute le programme, tient les comptes et ouvre le rapport mensuel.",
+        "La flèche à côté de Trésorerie montre ce qui reste après les paiements ponctuels de ce mois. Les coûts réguliers comme les loyers et le carburant n'y figurent pas."
+      ]
+    },
+    "first_steps": {
+      "title": "Les premiers mois d'une nouvelle compagnie",
+      "summary": "Louez un avion, terminez le mois, puis ouvrez une ligne.",
+      "body": [
+        "En bac à sable, une compagnie commence avec de la trésorerie, mais sans avion ni ligne.",
+        "- Sur la carte, cliquez sur votre base principale pour voir ses principaux marchés, et choisissez-en un dont la distance convient à un avion courant.",
+        "- Sur l'écran Flotte, louez un avion à l'autonomie suffisante. La location coûte peu au départ ; l'avion arrive {{leaseDeliveryTurns}} plus tard.",
+        "- Terminez le mois. Les avions encore en commande ne peuvent pas être affectés à une ligne.",
+        "- De retour sur la carte, passez en mode Nouvelle ligne, cliquez d'abord sur votre base principale puis sur la destination, ajoutez l'avion et vérifiez la prévision avant d'ouvrir la ligne.",
+        "- Ajoutez des allers-retours jusqu'à ce que l'avion n'ait plus de temps libre : un avion à l'arrêt coûte presque autant qu'un avion occupé.",
+        "Les nouvelles lignes mettent environ {{rampUpTurns}} à se remplir et commencent à {{rampUpFirstBp}} de leur demande : jugez-les après ce délai.",
+        "Le scénario des hubs américains commence, lui, avec un réseau en activité. Regardez-y d'abord les pires lignes du rapport mensuel."
+      ]
+    },
+    "estimates": {
+      "title": "La prévision avant une modification",
+      "summary": "Le mois prochain avec et sans la modification.",
+      "body": [
+        "Quand vous planifiez une ligne ou changez un réglage, le jeu calcule le mois prochain deux fois, avec et sans la modification, et compare les deux.",
+        "- La prévision suppose une demande moyenne et des concurrents qui gardent leurs plans. Le vrai mois sera un peu différent.",
+        "- Le bénéfice de la ligne concerne une seule ligne. Celui de la compagnie compte aussi les passagers que la modification prend à vos autres lignes : fiez-vous plutôt à lui quand des lignes se recoupent.",
+        "- Une nouvelle ligne monte encore en puissance le mois prochain. Une petite perte dans sa première prévision peut devenir un bénéfice après {{rampUpTurns}}."
+      ]
+    },
+    "report": {
+      "title": "Lire le rapport mensuel",
+      "summary": "Commencez par le bénéfice, le taux de remplissage et les pires lignes.",
+      "body": [
+        "- Le bénéfice, ce sont les recettes moins tous les coûts, amortissement compris. Le flux de trésorerie est ce qui est vraiment arrivé sur votre compte ; achats d'avions et emprunts le modifient sans changer le bénéfice.",
+        "- Le taux de remplissage est la part des sièges occupés. Très élevé, il signifie que vous refusez des passagers : augmentez les tarifs ou volez plus. Bas, c'est l'inverse.",
+        "- Les heures par avion et par jour montrent à quel point la flotte travaille.",
+        "- Cliquez sur une ligne dans les listes des meilleures et des pires pour ouvrir ses réglages.",
+        "- Événements indique ce qui demande votre attention, comme les visites à venir ou les allers-retours qui n'ont pas tenu."
+      ]
+    },
+    "routes": {
+      "title": "Lignes et escales",
+      "summary": "Une ligne est une liste d'aéroports parcourue à l'aller et au retour.",
+      "body": [
+        "Sur la carte, passez en mode Nouvelle ligne et cliquez sur les aéroports dans l'ordre. Une ligne compte de 2 à {{maxRouteAirports}} aéroports et se parcourt à l'aller et au retour par le même chemin.",
+        "- Chaque paire d'escales est un marché à part. A–B–C vend A–B, B–C et A–C, ce qui peut remplir un avion que A–C seule ne remplirait pas. Les passagers de bout en bout occupent des sièges sur les deux tronçons.",
+        "- Le premier aéroport est la base des avions de la ligne. Faites partir vos lignes de votre base principale ou d'un hub pour qu'elles puissent partager des avions.",
+        "- Ouvrir une ligne coûte {{routeLaunchCents}} de publicité. La demande s'installe ensuite en {{rampUpTurns}}.",
+        "- Plusieurs configurations d'avion peuvent exploiter la même ligne, chacune avec son nombre d'allers-retours."
+      ]
+    },
+    "demand": {
+      "title": "Demande et part de marché",
+      "summary": "Taille des villes, revenu et distance créent la demande ; les compagnies se la disputent ensuite.",
+      "body": [
+        "La demande entre deux villes dépend de leur population, de leur revenu, de leur attrait pour les affaires et le tourisme, et de la distance. Les villes à moins de {{minMarketKm}} km n'en ont pas, car on y va en voiture ou en train.",
+        "- Les chiffres affichés sont tous les voyageurs du marché, pas seulement les vôtres. Vous les partagez avec les concurrents et les autres moyens de transport.",
+        "- Les voyageurs d'affaires tiennent à la fréquence, à la durée du trajet et à la qualité. Ceux de loisirs regardent surtout le prix.",
+        "- Plus de vols donnent plus de part de marché, mais chaque vol supplémentaire apporte moins que le précédent.",
+        "- La qualité réunit le service de la ligne, votre réputation, l'espace pour les jambes et le Wi-Fi.",
+        "La demande varie aussi avec la saison, l'économie et les événements."
+      ]
+    },
+    "fares": {
+      "title": "Niveaux tarifaires",
+      "summary": "100 % est le tarif conseillé. Augmentez-le quand les vols sont pleins.",
+      "body": [
+        "Chaque classe a un niveau tarifaire par ligne : un pourcentage du tarif conseillé, jusqu'à {{fareAdjustmentBp}} au-dessus ou au-dessous. Il s'applique à tous les marchés de la ligne.",
+        "- Vols pleins ? Augmentez le niveau. Beaucoup de sièges vides ? Baissez-le.",
+        "- Des classes supérieures plus chères poussent des passagers vers l'Économique ; moins chères, elles les attirent.",
+        "- L'Économique vend quatre tarifs autour de ce niveau : Mini ({{saverFareBp}}), Réduit ({{discountFareBp}}), Standard et Flex ({{flexFareBp}}).",
+        "- Quand une ligne a plusieurs configurations, chacune peut pratiquer son propre pourcentage des tarifs de la ligne. Utile pour des avions bien plus rapides comme le Concorde : les voyageurs d'affaires paient le temps gagné, ceux de loisirs prennent surtout le vol moins cher."
+      ]
+    },
+    "discounts": {
+      "title": "Sièges à tarif réduit",
+      "summary": "Combien de sièges peuvent être vendus à bas prix avant l'arrivée des réservations tardives.",
+      "body": [
+        "Les passagers de loisirs réservent tôt et achètent des tarifs bas. Ceux d'affaires réservent tard et paient plein tarif. La part à tarif réduit limite les sièges que les tarifs bas peuvent prendre, pour en garder aux réservations tardives et chères.",
+        "- Automatique vend plus de sièges à tarif réduit quand la demande est faible et moins en haute saison. C'est un bon choix par défaut.",
+        "- Part fixe garde une seule valeur toute l'année.",
+        "- Par saison fixe une valeur pour les mois de basse, de moyenne et de haute saison.",
+        "Sièges vides ? Augmentez la part. Complet, mais avec un tarif moyen bas ? Baissez-la. Le tableau des ventes de la ligne montre ce que chaque tarif a vendu."
+      ]
+    },
+    "overbooking": {
+      "title": "Surréservation",
+      "summary": "Vendre quelques billets de plus que de sièges pour compenser les absents.",
+      "body": [
+        "Certains passagers ne viennent jamais. La surréservation revend leurs sièges, jusqu'à {{maxOverbookingBp}} de billets de plus que de sièges.",
+        "- Elle ne compte que sur les vols complets.",
+        "- S'il en vient trop, chaque passager laissé au sol coûte {{deniedBoardingCents}} et fait baisser votre note de service.",
+        "Si la ligne affiche plus que quelques refus d'embarquement, baissez la valeur."
+      ]
+    },
+    "service": {
+      "title": "Formules de service",
+      "summary": "Une formule regroupe repas, bagages, sièges et Wi-Fi ; chaque ligne en utilise une.",
+      "body": [
+        "Une formule choisit un niveau pour chaque prestation. Les niveaux élevés augmentent la note de service, qui attire des passagers, mais coûtent plus par passager ou offrent des extras que vous pourriez vendre.",
+        "- Modifiez les formules fournies ou créez les vôtres sur l'écran Service. Une modification touche toutes les lignes qui utilisent la formule.",
+        "- Les nouvelles lignes reçoivent une formule selon leur longueur : Régional jusqu'à {{regionalMaxKm}} km, Continental jusqu'à {{continentalMaxKm}} km, Long-courrier au-delà. Réglez ces choix sur l'écran Finances.",
+        "- Un bon service est rentable sur les longues lignes avec beaucoup de voyageurs d'affaires. Les courtes lignes de loisirs gagnent en général plus avec une formule bon marché."
+      ]
+    },
+    "seasonal_schedules": {
+      "title": "Fréquences d'été et d'hiver",
+      "summary": "Effectuez un nombre d'allers-retours différent à chaque saison de créneaux.",
+      "body": [
+        "Cochez « Fréquence différente en été et en hiver » dans les avions d'une ligne pour donner à chaque saison ses propres allers-retours. Le jeu change de fréquence au mois {{summerStartMonth}} et au mois {{winterStartMonth}}.",
+        "- Les créneaux sont conservés pour la saison la plus chargée : voler moins pendant l'autre n'en fait pas perdre.",
+        "- Les deux saisons doivent tenir sur votre flotte. Sinon, la modification est refusée.",
+        "Associez une ligne d'été à une ligne d'hiver pour occuper les mêmes avions toute l'année."
+      ]
+    },
+    "schedule": {
+      "title": "Comment le programme est construit",
+      "summary": "Le jeu planifie la semaine de chaque avion à partir des allers-retours de vos lignes.",
+      "body": [
+        "Vous choisissez combien de fois chaque configuration effectue une ligne. Chaque mois, le jeu en tire un plan hebdomadaire pour chaque avion. Ces règles limitent ce qui tient :",
+        "- Les aéroports ferment la nuit. Départs et arrivées doivent avoir lieu entre {{airportOpenClockMinute}} et {{airportCloseClockMinute}}, heure locale.",
+        "- Entre deux vols, un avion a besoin du temps d'escale minimal de son type plus votre marge d'escale.",
+        "- Un avion travaille depuis un seul aéroport et y effectue des allers-retours complets. Il ne peut pas servir deux lignes qui partent d'aéroports différents.",
+        "- Seuls les avions ayant exactement la configuration affectée peuvent effectuer les trajets.",
+        "- Les allers-retours d'une ligne sont répartis régulièrement sur la semaine. Celui qui ne trouve pas d'avion libre à son jour passe à un jour suivant de la même semaine.",
+        "La marge d'escale, jusqu'à {{maxBufferMinutes}} minutes, absorbe les retards mais laisse du temps pour moins de vols."
+      ]
+    },
+    "hubs": {
+      "title": "Hubs et correspondances",
+      "summary": "Dans un hub, les passagers peuvent changer entre vos propres vols.",
+      "body": [
+        "Votre base principale est toujours un hub. Vous pouvez en désigner jusqu'à {{maxExtraHubs}} de plus, à {{hubMonthlyCents}} par mois chacun.",
+        "- Une correspondance est possible quand le vol suivant part de {{minConnectionMinutes}} à {{maxConnectionMinutes}} minutes après l'atterrissage.",
+        "- Ces passagers ne prennent que les sièges laissés vides par les passagers directs : les correspondances remplissent un réseau mais ne remplacent pas la demande locale.",
+        "- Les grands détours ne se vendent pas. Un hub devrait se trouver à peu près entre les lieux qu'il relie.",
+        "Un hub vaut son coût dès qu'assez de lignes s'y croisent. L'écran Hubs montre les passagers en correspondance et les recettes du mois dernier."
+      ]
+    },
+    "waves": {
+      "title": "Vagues de vols",
+      "summary": "Les vagues regroupent les départs pour que plus de passagers puissent changer.",
+      "body": [
+        "Sans vagues, les avions partent dès qu'ils sont prêts. Avec elles, les départs du hub se concentrent à quelques moments de la journée, et les arrivées d'une vague peuvent être en correspondance avec la suivante. Un hub peut avoir jusqu'à {{maxWaves}} vagues par jour.",
+        "- Un plus grand nombre de vagues convient aux hubs avec beaucoup de lignes courtes. Ceux dont les lignes sont surtout longues en demandent peu ou aucune.",
+        "- Les avions attendent parfois leur vague, donc chacun vole moins.",
+        "Changez le nombre, terminez un mois, puis comparez les passagers en correspondance et les heures par avion. Si des allers-retours ne tiennent plus, réduisez les vagues ou ajoutez un avion."
+      ]
+    },
+    "slots": {
+      "title": "Créneaux aéroportuaires",
+      "summary": "Les aéroports très fréquentés demandent un créneau par décollage et par atterrissage. Inutilisés, ils sont perdus.",
+      "body": [
+        "Les {{coordinatedMaxRank}} aéroports les plus fréquentés sont coordonnés : chaque décollage ou atterrissage hebdomadaire y demande un créneau. Les créneaux sont gratuits, mais en nombre limité.",
+        "- Quand vous ajoutez des vols, les créneaux libres sont pris pour vous aussitôt. S'il en manque, la modification est refusée.",
+        "- Un aller-retour hebdomadaire demande deux créneaux à chaque extrémité de la ligne et quatre à une escale intermédiaire.",
+        "- Les saisons commencent au mois {{summerStartMonth}} et au mois {{winterStartMonth}}. Si vous avez utilisé moins de {{slotUseBp}} de vos créneaux sur la saison, vous perdez les inutilisés.",
+        "- Vous pouvez demander plus de créneaux pour la prochaine saison. Les compagnies nouvelles à l'aéroport sont servies d'abord."
+      ]
+    },
+    "acquiring": {
+      "title": "Louer, acheter d'occasion ou neuf",
+      "summary": "La location est rapide et demande peu de trésorerie ; l'achat l'immobilise mais augmente le crédit.",
+      "body": [
+        "- Louer : arrivée dans {{leaseDeliveryTurns}}, avec un loyer mensuel pendant au moins {{leaseMinTurns}}. Un retour anticipé coûte {{earlyReturnBp}} du loyer restant. Une location arrivée à terme se renouvelle pour la durée la plus courte.",
+        "- Acheter d'occasion : arrivée dans {{usedDeliveryTurns}}. C'est bon marché, mais les vieux avions tombent plus souvent en panne, et une flotte de plus de {{agePenaltyFromYears}} ans en moyenne nuit à votre note de service.",
+        "- Acheter neuf : arrivée dans {{newDeliveryTurns}}.",
+        "- À l'achat, vous payez {{depositBp}} à la commande et le reste à la livraison. Gardez cette somme prête.",
+        "- Les avions en propriété augmentent votre plafond de crédit et se vendent {{resaleDiscountBp}} sous leur valeur comptable.",
+        "Chaque avion ajoute {{aircraftOverheadCents}} de frais fixes par mois, et chaque famille d'avions {{familyOverheadCents}}. Peu de familles, c'est moins de coûts."
+      ]
+    },
+    "cabins": {
+      "title": "Cabines, modernisations et configurations",
+      "summary": "Type, cabine et modernisations forment ensemble une configuration.",
+      "body": [
+        "Faites glisser le curseur pour diviser la cabine. Les sièges des classes supérieures prennent plus de place mais se vendent plusieurs fois le tarif Économique. Partez de l'aménagement conseillé et utilisez les aménagements d'affaires sur les lignes d'affaires. Seuls les gros-porteurs peuvent avoir une Première.",
+        "- Des moteurs économes réduisent la consommation, un réservoir plus grand augmente l'autonomie et le Wi-Fi attire des passagers. Les modernisations ne peuvent pas être retirées.",
+        "- Une configuration, c'est le type, la cabine et les modernisations. Les lignes sont affectées à des configurations, pas à des avions précis.",
+        "Deux avions du même type avec des cabines différentes sont deux configurations et ne peuvent pas se remplacer dans le programme. Gardez peu de configurations. Pour en commander une que vous avez déjà, choisissez-la comme point de départ ; Tout modifier change un groupe entier d'un coup."
+      ]
+    },
+    "maintenance": {
+      "title": "Visites C et D",
+      "summary": "De grandes visites régulières immobilisent chaque avion pendant des mois entiers.",
+      "body": [
+        "- Visite C : tous les {{cCheckIntervalTurns}}, {{cCheckDowntimeTurns}} au sol.",
+        "- Visite D : tous les {{dCheckIntervalTurns}}, {{dCheckDowntimeTurns}} au sol. Elle comprend une visite C.",
+        "Le rapport mensuel vous prévient {{checkWarningTurns}} à l'avance. Un avion au sol coûte toujours son loyer, et ses vols sont supprimés sauf si un autre avion de la même configuration a le temps de les faire.",
+        "Vous pouvez avancer une visite sur l'écran Flotte. Faites-le pendant un mois calme et étalez les visites pour qu'elles ne tombent pas toutes ensemble."
+      ]
+    },
+    "storage": {
+      "title": "Stocker des avions",
+      "summary": "Immobilisez les avions dont vous n'avez pas besoin pour un temps.",
+      "body": [
+        "Le stockage coûte {{storageEntryCents}} une fois puis {{storageMonthlyCents}} par mois au lieu des frais fixes habituels par avion. Le délai avant la prochaine visite est suspendu.",
+        "- Loyer et amortissement continuent.",
+        "- Remettre un avion en service coûte {{reactivationCents}} et prend {{reactivationTurns}} : prévoyez-le avant la haute saison.",
+        "Le stockage convient à une saison faible ou à une récession. Si l'avion ne vous servira plus, rendez-le ou vendez-le."
+      ]
+    },
+    "delays": {
+      "title": "Retards et annulations",
+      "summary": "Un avion en retard l'est aussi pour ses vols suivants.",
+      "body": [
+        "Météo, trafic aérien et pannes retardent les vols, surtout dans les aéroports les plus fréquentés et avec de vieux avions. Un retard se reporte sur les vols suivants de l'avion jusqu'à ce qu'un trou dans son programme l'absorbe.",
+        "- Un vol en retard de {{onTimeMinutes}} minutes au plus compte comme ponctuel.",
+        "- À {{cancelAfterMinutes}} minutes, ou s'il devait atterrir pendant la fermeture nocturne, un vol est annulé. Chaque passager coûte alors {{cancellationCents}}.",
+        "- Une marge d'escale, sur l'écran Programme, empêche les retards de se propager.",
+        "- Un avion libre du même type sert de réserve et prend le relais après une panne.",
+        "Les vols en retard et annulés font baisser votre note de service."
+      ]
+    },
+    "economy": {
+      "title": "L'économie",
+      "summary": "Booms et récessions font varier la demande ; 1,00 est neutre.",
+      "body": [
+        "Un indice supérieur à 1,00 signifie plus de demande que d'habitude, inférieur à 1,00 moins. Les voyages d'affaires réagissent plus fort que ceux de loisirs. Chaque région du monde a aussi son propre indice.",
+        "- La ligne en tirets est l'évolution attendue pour les {{forecastTurns}} à venir, la zone ombrée la fourchette probable. Une récession peut quand même commencer sans prévenir.",
+        "- L'indice du carburant fait varier votre facture de carburant, l'une des plus lourdes.",
+        "Gardez de la trésorerie avant un ralentissement, et souvenez-vous que les avions commandés pendant un boom arrivent {{newDeliveryTurns}} plus tard."
+      ]
+    },
+    "seasons": {
+      "title": "Saisons",
+      "summary": "La demande change au fil de l'année, et chaque ville a son propre rythme.",
+      "body": [
+        "Les voyages d'affaires suivent partout la même courbe annuelle. Ceux de loisirs suivent les saisons des deux villes : une ligne de plage et une ligne de ski ont leur pic à des moments différents.",
+        "- Les perspectives de demande de chaque ligne montrent les mois à venir.",
+        "- En haute saison, augmentez les tarifs et ajoutez des vols. Pendant les mois calmes, baissez les tarifs, volez moins et faites vos visites.",
+        "- Les sièges à tarif réduit automatiques suivent déjà la saison."
+      ]
+    },
+    "events": {
+      "title": "Événements aléatoires",
+      "summary": "Tempêtes, grèves, cendres, épidémies et chocs pétroliers.",
+      "body": [
+        "- Tempêtes, grèves et cendres volcaniques ferment des aéroports pendant quelques jours. Les vols ainsi annulés coûtent moins que vos propres annulations et ne nuisent pas à votre réputation.",
+        "- Les épidémies réduisent la demande de voyages, qui se rétablit ensuite en plusieurs mois.",
+        "- Les chocs pétroliers renchérissent le carburant pendant un temps.",
+        "Choisissez la fréquence des événements sur l'écran Économie, ou désactivez-les."
+      ]
+    },
+    "competitors": {
+      "title": "Compagnies concurrentes",
+      "summary": "Les compagnies de l'IA suivent les mêmes règles que vous.",
+      "body": [
+        "Les concurrents ont leurs propres bases, flottes et finances, et adaptent leur activité chaque mois. Ils se disputent les mêmes passagers et créneaux.",
+        "- Engagez un VP Réseau pour voir leurs lignes, tarifs et résultats. D'ici là, vous ne voyez que l'essentiel.",
+        "- Sur la carte, vous pouvez afficher leurs lignes.",
+        "- Un concurrent en faillite est à vendre pendant {{saleListingTurns}}. L'acheteur reçoit ses avions et ses lignes, mais aussi sa dette."
+      ]
+    },
+    "finance": {
+      "title": "Trésorerie, emprunts et faillite",
+      "summary": "Ne restez jamais en négatif pendant {{bankruptcyTurns}} d'affilée.",
+      "body": [
+        "Vous pouvez emprunter {{baseCreditCents}} plus {{loanToValueBp}} de la valeur de vos avions en propriété. L'intérêt est de {{interestBp}} par an, payé chaque mois.",
+        "- Si la trésorerie est négative pendant {{bankruptcyTurns}} d'affilée, la compagnie fait faillite et la partie est terminée.",
+        "- Un emprunt arrive à la fin du mois : empruntez donc avant d'être à court.",
+        "- Gardez quelques mois de coûts en réserve pour les visites, les livraisons et les mauvais mois."
+      ]
+    },
+    "reputation": {
+      "title": "Notes de service et de marque",
+      "summary": "Le service est celui du mois dernier ; la marque est la moyenne des {{brandWindowTurns}} précédents.",
+      "body": [
+        "Les deux notes vont de 0 à 1000 et vous aident à attirer des passagers sur toutes les lignes.",
+        "- La note de service part des formules avec lesquelles vos passagers ont volé.",
+        "- Elle baisse quand moins de {{onTimeTargetBp}} des vols sont à l'heure, en cas d'annulations et de refus d'embarquement, et quand la flotte dépasse {{agePenaltyFromYears}} ans en moyenne.",
+        "- La note de marque est la moyenne des {{brandWindowTurns}} précédents : elle est lente à construire et lente à perdre."
+      ]
+    },
+    "property": {
+      "title": "Immobilier aéroportuaire et stades",
+      "summary": "Salons, hôtels, boutiques et noms de stades : des investissements à long terme.",
+      "body": [
+        "Vous pouvez construire dans les aéroports d'où vous volez. Vous payez à la commande et ne gagnez rien avant l'ouverture.",
+        "- Salon ({{loungeBuildTurns}}) : attire les passagers de Première et d'Affaires. Il ne rapporte pas d'argent lui-même.",
+        "- Parking et boutiques ({{retailBuildTurns}}) : rapporte un peu sur chacun de vos passagers sur place, il faut donc du trafic.",
+        "- Hôtel ({{hotelBuildTurns}}) : gagne sur les visiteurs de la ville, quelle que soit leur compagnie.",
+        "- Nom de stade : un contrat de {{namingTermTurns}} dans une ville d'au moins {{stadiumMinPopulationThousands}} habitants. Il y fait mieux connaître votre compagnie et attire les passagers qui commencent leur voyage dans cette ville.",
+        "Comparez les recettes et coûts estimés au prix avant de construire."
+      ]
+    },
+    "vps": {
+      "title": "VP : déléguer le travail",
+      "summary": "Engagez un VP pour diriger une partie de la compagnie à votre place.",
+      "body": [
+        "Chaque VP s'occupe d'un domaine : tarifs, réseau, flotte, finances ou activité aéroportuaire. Chaque mois, les VP regardent les derniers résultats et font leurs propres modifications.",
+        "- Vos modifications l'emportent : un VP ne touche pas à une ligne que vous avez modifiée ce mois-ci.",
+        "- Une compétence plus élevée couvre plus de lignes et réagit plus vite, mais coûte plus cher.",
+        "- Le salaire augmente avec votre flotte. La part des recettes en remplace une partie par un petit pourcentage des recettes.",
+        "- Le VP Réseau vous montre aussi ce que font les concurrents.",
+        "La fiche de chaque VP indique ce qu'il a fait le mois dernier. Engagez des VP pour ce qui ne vous amuse pas."
+      ]
+    },
+    "saves": {
+      "title": "Sauvegarder et charger",
+      "summary": "Le jeu se sauvegarde aussi tout seul après chaque mois.",
+      "body": [
+        "Sauvegarder enregistre la partie sous un nom ; le même nom remplace l'ancien fichier. Les modifications en attente sont aussi enregistrées. Le jeu se sauvegarde en plus tout seul après chaque mois et garde les dernières de ces sauvegardes.",
+        "Pour charger une partie, revenez au menu principal et ouvrez Charger une partie. Tout ce qui suit la dernière sauvegarde est perdu quand vous quittez."
+      ]
+    },
+    "fix_schedule": {
+      "title": "Les allers-retours ne tiennent pas sur les avions",
+      "summary": "Les avions affectés à la ligne n'ont plus de temps pour tous les allers-retours.",
+      "body": [
+        "Vérifiez dans l'ordre :",
+        "- Avions absents : l'un d'eux est-il en commande, en visite, en modification ou stocké ? L'écran Flotte l'indique. Les trajets reviennent d'eux-mêmes après une visite.",
+        "- Mauvaise configuration : seule compte la configuration exacte affectée à la ligne. Une autre cabine ou une autre modernisation est une configuration différente.",
+        "- Autre base : un avion travaille depuis un seul aéroport, le premier de ses lignes. Une ligne qui part d'ailleurs a besoin de ses propres avions.",
+        "- Fermeture nocturne : sur les longues lignes, un avion doit parfois attendre l'ouverture de l'aéroport à {{airportOpenClockMinute}} et fait donc moins de trajets que son temps de vol ne le suggère.",
+        "- Marge d'escale ou vagues : les deux laissent moins de temps pour voler. Baissez la marge sur l'écran Programme ou les vagues sur l'écran Hubs.",
+        "Ensuite, réduisez les allers-retours, prenez un avion à une ligne plus faible ou louez-en un de plus. Un avion loué met {{leaseDeliveryTurns}} à arriver. La ligne « Du temps pour environ … allers-retours de plus par semaine » sous une configuration montre ce qui tient encore."
+      ]
+    },
+    "fix_range": {
+      "title": "La ligne est trop longue pour l'avion",
+      "summary": "Le plus long tronçon dépasse l'autonomie de l'avion.",
+      "body": [
+        "Seul le plus long tronçon compte, pas la ligne entière.",
+        "- Choisissez une configuration avec plus d'autonomie. L'écran Flotte indique celle de chacune.",
+        "- Installez un réservoir plus grand ou des moteurs économes. Les deux augmentent l'autonomie.",
+        "- Ajoutez une escale en chemin : elle divise la ligne en tronçons plus courts et ajoute des marchés."
+      ]
+    },
+    "fix_slots": {
+      "title": "Pas assez de créneaux",
+      "summary": "L'aéroport a trop peu de créneaux libres pour les vols voulus.",
+      "body": [
+        "- Faites-y moins d'allers-retours. Chacun demande deux créneaux à l'extrémité d'une ligne et quatre à une escale intermédiaire.",
+        "- Réduisez une ligne plus faible au même aéroport et utilisez ses créneaux.",
+        "- Demandez des créneaux sur l'écran Créneaux. Ils sont répartis au début de la prochaine saison, au mois {{summerStartMonth}} ou au mois {{winterStartMonth}}.",
+        "- Utilisez un autre aéroport de la même ville qui ne demande pas de créneaux.",
+        "- Employez de plus gros avions au lieu d'ajouter des vols.",
+        "Pour rendre des créneaux, réduisez d'abord les vols qui les utilisent. Pour ne pas en perdre, utilisez-en au moins {{slotUseBp}} sur la saison."
+      ]
+    },
+    "fix_open_route": {
+      "title": "La ligne ne peut pas être ouverte",
+      "summary": "Quelque chose ne va pas avec les aéroports choisis.",
+      "body": [
+        "- Pas de ville : cet aéroport ne dessert aucune ville du jeu. Choisissez-en un plus grand à proximité.",
+        "- Même ville : deux des aéroports desservent la même ville.",
+        "- Pas de marché : les villes sont trop proches (moins de {{minMarketKm}} km), trop éloignées ou trop petites.",
+        "- Ligne existante : vous desservez déjà ces escales. Modifiez plutôt cette ligne.",
+        "- Pas d'avion : ajoutez au moins une configuration à la ligne. Si aucune ne peut être choisie, lisez « Les allers-retours ne tiennent pas sur les avions » et « La ligne est trop longue pour l'avion »."
+      ]
+    },
+    "fix_cash": {
+      "title": "À court de trésorerie",
+      "summary": "Comment sortir du rouge avant qu'il ne soit trop tard.",
+      "body": [
+        "Une trésorerie négative pendant {{bankruptcyTurns}} d'affilée met fin à la partie.",
+        "- Empruntez sur l'écran Finances, jusqu'à votre plafond de crédit.",
+        "- Retirez les achats en attente avec Annuler.",
+        "- Fermez ou réduisez les pires lignes du rapport mensuel, puis stockez, rendez ou vendez les avions ainsi libérés.",
+        "- Vendez un avion en propriété ou un bien immobilier.",
+        "- Surveillez les gros coûts ponctuels à venir : livraisons d'avions, visites C et D.",
+        "Si un paiement est refusé, il vous faut l'argent tout de suite. Un emprunt mis en attente avant lui compte."
+      ]
+    },
+    "fix_aircraft": {
+      "title": "Un avion ne peut pas être modifié",
+      "summary": "La plupart des actions demandent un avion en service.",
+      "body": [
+        "- Un avion en commande, en visite, en modification ou stocké doit d'abord revenir.",
+        "- Seuls les avions en propriété peuvent être vendus. Les avions loués se rendent.",
+        "- Si ses vols ne tenaient plus ensuite, la vente, le retour ou le stockage est refusé. Réduisez d'abord les allers-retours.",
+        "- Les modernisations ne peuvent pas être retirées.",
+        "- Un type qui n'est plus produit ne peut être acheté ou loué que d'occasion."
+      ]
+    },
+    "fix_losses": {
+      "title": "Une ligne perd de l'argent",
+      "summary": "Regardez d'abord le taux de remplissage, puis l'avion.",
+      "body": [
+        "- Nouvelle ligne ? Laissez-lui {{rampUpTurns}} pour se remplir.",
+        "- Peu de passagers : faites moins d'allers-retours ou prenez un avion plus petit, baissez les tarifs ou ajoutez une escale avec son propre marché.",
+        "- Pleine mais déficitaire : augmentez les tarifs, baissez la part à tarif réduit ou prenez une formule de service moins chère.",
+        "- Avion avec du temps libre : son loyer est payé de toute façon. Plus de vols, ici ou sur une autre ligne depuis la même base, répartissent le coût.",
+        "- Mauvaise saison : regardez les perspectives de demande avant de la fermer.",
+        "Si la prévision montre un meilleur bénéfice de la compagnie avec moins de vols, réduisez-les. Si chaque réduction aide, envisagez de fermer la ligne."
+      ]
+    },
+    "fix_empty_seats": {
+      "title": "Trop de sièges vides",
+      "summary": "Trop de sièges, un tarif trop élevé ou un concurrent trop fort.",
+      "body": [
+        "- Comparez vos passagers à la demande du marché sur l'écran de la ligne. Si vous en transportez déjà la plupart, le marché est trop petit : volez moins ou avec des avions plus petits.",
+        "- Si les concurrents en transportent la plupart, baissez le tarif, volez plus souvent ou améliorez le service.",
+        "- Augmentez la part à tarif réduit pour que plus de voyageurs prévoyants trouvent un billet bon marché.",
+        "- Une classe vide et une autre pleine ? Changez l'aménagement de la cabine.",
+        "- Faites de l'aéroport un hub pour que des passagers en correspondance comblent les vides."
+      ]
+    },
+    "fix_punctuality": {
+      "title": "Beaucoup de vols en retard ou annulés",
+      "summary": "Donnez plus de souplesse au programme.",
+      "body": [
+        "- Augmentez la marge d'escale de 10 à 15 minutes sur l'écran Programme et observez la ponctualité pendant un mois.",
+        "- Gardez un avion libre de votre type principal en réserve.",
+        "- Remplacez les avions les plus vieux ; ils tombent plus souvent en panne.",
+        "- Consultez le rapport : les annulations dues aux événements ne sont pas de votre faute et passent d'elles-mêmes."
+      ]
+    },
+    "fix_saves": {
+      "title": "La sauvegarde ou le chargement échoue",
+      "summary": "Le plus souvent le nom, le disque ou un fichier déplacé.",
+      "body": [
+        "- Utilisez des lettres, chiffres, espaces, tirets ou tirets bas dans le nom.",
+        "- Vérifiez que le disque a de la place et qu'aucun autre programme n'utilise le dossier des sauvegardes.",
+        "- Les sauvegardes de la version 0.3 ou antérieures ne s'ouvrent pas dans cette version. Une sauvegarde faite avec une version plus récente peut aussi ne pas s'ouvrir."
+      ]
+    }
+  }
+}

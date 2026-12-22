@@ -1,0 +1,448 @@
+{
+  "title": "Manual",
+  "months_one": "{{count}} mes",
+  "months_other": "{{count}} meses",
+  "open": "Manual",
+  "help": "Ayuda: {{title}}",
+  "helpTip": "{{summary}} Haz clic para leer más.",
+  "search": "Buscar en el manual",
+  "noMatches": "Ningún tema coincide con «{{query}}».",
+  "related": "Ver también",
+  "goToScreen": "Abrir la pantalla {{screen}}",
+  "startTour": "Hacer el recorrido rápido",
+  "contents": "Contenido",
+  "chapters": {
+    "basics": "Conceptos básicos",
+    "network": "Rutas y programa",
+    "fleet": "Flota y operaciones",
+    "world": "Mercados y rivales",
+    "company": "Dirigir la empresa",
+    "troubleshooting": "Solución de problemas"
+  },
+  "topics": {
+    "turns": {
+      "title": "Cómo funciona un mes",
+      "summary": "Los cambios quedan pendientes y se aplican al terminar el mes.",
+      "body": [
+        "Un turno es un mes. No pasa nada hasta que pulsas Terminar mes, así que tómate tu tiempo.",
+        "- Cada cambio que haces se añade a la lista del botón Cambios, arriba. Deshacer quita el último.",
+        "- La mayoría de las pantallas ya muestran tu aerolínea con los cambios pendientes aplicados.",
+        "- Al terminar el mes, el juego aplica tus cambios, deja decidir a los rivales, entrega y revisa aviones, vuela el programa, hace las cuentas y abre el informe mensual.",
+        "La flecha junto a Efectivo muestra lo que queda tras los pagos únicos de este mes. Los costes habituales, como el alquiler y el combustible, no están incluidos."
+      ]
+    },
+    "first_steps": {
+      "title": "Los primeros meses de una aerolínea nueva",
+      "summary": "Arrienda un avión, termina el mes y abre una ruta.",
+      "body": [
+        "Una aerolínea en modo libre empieza con efectivo, pero sin aviones ni rutas.",
+        "- En el mapa, haz clic en tu base principal para ver sus mercados más grandes y elige uno cuya distancia convenga a un avión común.",
+        "- En la pantalla Flota, arrienda un avión con alcance suficiente. Arrendar cuesta poco al principio; el avión tarda {{leaseDeliveryTurns}} en llegar.",
+        "- Termina el mes. Los aviones encargados aún no se pueden poner en una ruta.",
+        "- De vuelta en el mapa, cambia a Nueva ruta, haz clic primero en tu base principal y luego en el destino, añade el avión y mira la previsión antes de abrir la ruta.",
+        "- Sigue añadiendo idas y vueltas hasta que al avión no le quede tiempo libre: un avión parado cuesta casi lo mismo que uno ocupado.",
+        "Las rutas nuevas necesitan unos {{rampUpTurns}} para llenarse y empiezan con el {{rampUpFirstBp}} de su demanda, así que júzgalas después.",
+        "El escenario de hubs en EE. UU. empieza, en cambio, con una red en marcha. Allí, mira primero las peores rutas del informe mensual."
+      ]
+    },
+    "estimates": {
+      "title": "La previsión antes de un cambio",
+      "summary": "Cómo sería el próximo mes con el cambio y sin él.",
+      "body": [
+        "Cuando planificas una ruta o mueves un ajuste, el juego calcula el próximo mes dos veces, con el cambio y sin él, y compara los resultados.",
+        "- Supone una demanda media y que los rivales mantienen sus planes. El mes real será algo distinto.",
+        "- El beneficio de la ruta cubre una sola ruta. El de la aerolínea cuenta también los pasajeros que el cambio quita a tus otras rutas; fíate más de él cuando las rutas se solapan.",
+        "- Una ruta nueva aún está creciendo el próximo mes. Una pequeña pérdida en su primera previsión puede convertirse en beneficio tras {{rampUpTurns}}."
+      ]
+    },
+    "report": {
+      "title": "Leer el informe mensual",
+      "summary": "Empieza por el beneficio, la ocupación y las peores rutas.",
+      "body": [
+        "- El beneficio son los ingresos menos todos los costes, incluida la amortización. El flujo de caja es lo que llegó de verdad a tu cuenta; comprar aviones y pedir préstamos lo cambia sin cambiar el beneficio.",
+        "- La ocupación es la parte de asientos llenos. Si es muy alta, rechazas pasajeros: sube las tarifas o vuela más. Si es baja, lo contrario.",
+        "- Las horas por avión y día muestran cuánto trabaja la flota.",
+        "- Haz clic en una ruta de las listas de mejores y peores para abrir sus ajustes.",
+        "- Sucesos enumera lo que requiere atención, como las próximas revisiones o las idas y vueltas que no cupieron."
+      ]
+    },
+    "routes": {
+      "title": "Rutas y escalas",
+      "summary": "Una ruta es una lista de aeropuertos que se vuela de ida y vuelta.",
+      "body": [
+        "En el mapa, cambia a Nueva ruta y haz clic en los aeropuertos en orden. Una ruta tiene de 2 a {{maxRouteAirports}} aeropuertos y se vuela de ida y vuelta por el mismo camino.",
+        "- Cada par de escalas es un mercado propio. A–B–C vende A–B, B–C y A–C, lo que puede llenar un avión que A–C sola no llenaría. Los pasajeros de paso ocupan asientos en ambos tramos.",
+        "- Los aviones de la ruta tienen su base en el primer aeropuerto. Empieza tus rutas en tu base principal o en un hub para que puedan compartir aviones.",
+        "- Abrir una ruta cuesta {{routeLaunchCents}} de publicidad. Después la demanda crece durante {{rampUpTurns}}.",
+        "- Varias configuraciones de avión pueden volar la misma ruta, cada una con su número de idas y vueltas."
+      ]
+    },
+    "demand": {
+      "title": "Demanda y cuota de mercado",
+      "summary": "El tamaño de las ciudades, la renta y la distancia crean la demanda; luego las aerolíneas compiten por ella.",
+      "body": [
+        "La demanda entre dos ciudades depende de su población, su renta, su atractivo para negocios y turismo y la distancia. Las ciudades a menos de {{minMarketKm}} km no tienen, porque la gente va en coche o en tren.",
+        "- Las cifras que ves son todos los viajeros del mercado, no solo los tuyos. Los compartes con los rivales y con otras formas de viajar.",
+        "- A los viajeros de negocios les importan la frecuencia, la duración del viaje y la calidad. A los de ocio, sobre todo el precio.",
+        "- Más vuelos dan más cuota, pero cada uno aporta menos que el anterior.",
+        "- La calidad combina el servicio de la ruta, tu reputación, el espacio para las piernas y el Wi-Fi.",
+        "La demanda también varía con la temporada, la economía y los sucesos."
+      ]
+    },
+    "fares": {
+      "title": "Niveles de tarifa",
+      "summary": "El 100 % es la tarifa sugerida. Súbela cuando los vuelos vayan llenos.",
+      "body": [
+        "Cada clase tiene un nivel de tarifa por ruta: un porcentaje de la tarifa sugerida, hasta un {{fareAdjustmentBp}} por encima o por debajo. Se aplica a todos los mercados de la ruta.",
+        "- ¿Vuelos llenos? Sube el nivel. ¿Muchos asientos vacíos? Bájalo.",
+        "- Las clases superiores más caras empujan a algunos pasajeros a Turista; las más baratas los atraen hacia arriba.",
+        "- Turista vende cuatro tarifas en torno a este nivel: Ahorro ({{saverFareBp}}), Descuento ({{discountFareBp}}), Estándar y Flexible ({{flexFareBp}}).",
+        "- Cuando una ruta tiene más de una configuración, cada una puede cobrar su propio porcentaje de las tarifas de la ruta. Úsalo con aviones mucho más rápidos, como el Concorde: los viajeros de negocios pagan por el tiempo ahorrado y los de ocio suelen tomar el vuelo más barato."
+      ]
+    },
+    "discounts": {
+      "title": "Asientos con descuento",
+      "summary": "Cuántos asientos se pueden vender baratos antes de que lleguen las reservas tardías.",
+      "body": [
+        "Los pasajeros de ocio reservan pronto y compran tarifas baratas. Los de negocios reservan tarde y pagan la tarifa completa. El porcentaje con descuento limita cuántos asientos pueden ocupar las tarifas baratas, para que queden para las reservas tardías y caras.",
+        "- Automático vende más asientos con descuento cuando la demanda es débil y menos en temporada alta. Es una buena opción por defecto.",
+        "- Porcentaje fijo mantiene un valor todo el año.",
+        "- Por temporada usa un valor para los meses de temporada baja, otro para la media y otro para la alta.",
+        "¿Asientos vacíos? Sube el porcentaje. ¿Lleno, pero con una tarifa media baja? Bájalo. La tabla de billetes de la ruta muestra lo que vendió cada tarifa."
+      ]
+    },
+    "overbooking": {
+      "title": "Sobreventa",
+      "summary": "Vender unos billetes más que asientos para compensar a quienes no se presentan.",
+      "body": [
+        "Algunos pasajeros nunca aparecen. La sobreventa vuelve a vender sus asientos, hasta un {{maxOverbookingBp}} más de billetes que de asientos.",
+        "- Solo importa en los vuelos que se llenan.",
+        "- Si se presentan demasiados, cada pasajero que se queda en tierra cuesta {{deniedBoardingCents}} y baja tu puntuación de servicio.",
+        "Si la ruta muestra más de unos pocos embarques denegados, baja el valor."
+      ]
+    },
+    "service": {
+      "title": "Paquetes de servicio",
+      "summary": "Un paquete agrupa comida, equipaje, asientos y Wi-Fi; cada ruta usa uno.",
+      "body": [
+        "Un paquete elige un nivel para cada elemento de servicio. Los niveles más altos suben la puntuación de servicio, que atrae pasajeros, pero cuestan más por pasajero o regalan extras que podrías vender.",
+        "- Cambia los paquetes incluidos o crea los tuyos en la pantalla Servicio. Un cambio afecta a todas las rutas que usan el paquete.",
+        "- Las rutas nuevas reciben un paquete según su longitud: Regional hasta {{regionalMaxKm}} km, Continental hasta {{continentalMaxKm}} km y Larga distancia a partir de ahí. Elige los valores en la pantalla Finanzas.",
+        "- El buen servicio compensa en rutas largas con muchos viajeros de negocios. Las rutas cortas de ocio suelen ganar más con un paquete barato."
+      ]
+    },
+    "seasonal_schedules": {
+      "title": "Frecuencias de verano e invierno",
+      "summary": "Vuela un número distinto de idas y vueltas en cada temporada de slots.",
+      "body": [
+        "Marca «Frecuencia distinta en verano e invierno» en los aviones de una ruta para dar a cada temporada sus propias idas y vueltas. El juego cambia en el mes {{summerStartMonth}} y en el mes {{winterStartMonth}}.",
+        "- Los slots se conservan para la temporada con más vuelos, así que volar menos en la otra no los pierde.",
+        "- Ambas temporadas deben caber en tu flota. Si no, el cambio se rechaza.",
+        "Combina una ruta de verano con una de invierno para que los mismos aviones estén ocupados todo el año."
+      ]
+    },
+    "schedule": {
+      "title": "Cómo se crea el programa",
+      "summary": "El juego planifica la semana de cada avión a partir de las idas y vueltas de tus rutas.",
+      "body": [
+        "Tú decides cuántas veces vuela cada configuración una ruta. Cada mes el juego lo convierte en un plan semanal para cada avión. Estas reglas limitan lo que cabe:",
+        "- Los aeropuertos cierran de noche. Las salidas y llegadas deben ser entre las {{airportOpenClockMinute}} y las {{airportCloseClockMinute}}, hora local.",
+        "- Entre vuelos, un avión necesita la escala mínima en tierra de su tipo más tu margen de escala.",
+        "- Un avión trabaja desde un aeropuerto y hace desde él idas y vueltas completas. No puede servir a dos rutas que empiezan en aeropuertos distintos.",
+        "- Solo los aviones con la configuración exacta que asignaste pueden hacer los viajes.",
+        "- Las idas y vueltas de una ruta se reparten por igual en la semana. La que no encuentra avión libre en su día pasa a un día posterior de la misma semana.",
+        "El margen de escala, de hasta {{maxBufferMinutes}} minutos, absorbe los retrasos pero deja tiempo para menos vuelos."
+      ]
+    },
+    "hubs": {
+      "title": "Hubs y conexiones",
+      "summary": "En un hub, los pasajeros pueden cambiar entre tus propios vuelos.",
+      "body": [
+        "Tu base principal siempre es un hub. Puedes designar hasta {{maxExtraHubs}} más, por {{hubMonthlyCents}} al mes cada uno.",
+        "- Los pasajeros conectan cuando el siguiente vuelo sale entre {{minConnectionMinutes}} y {{maxConnectionMinutes}} minutos después de aterrizar.",
+        "- Solo ocupan los asientos que dejan vacíos los pasajeros directos, así que las conexiones llenan una red pero no sustituyen a la demanda local.",
+        "- Los grandes rodeos no se venden. Un hub debería estar más o menos entre los lugares que conecta.",
+        "Un hub compensa su coste cuando se cruzan allí suficientes rutas. La pantalla Hubs muestra los pasajeros en conexión y los ingresos del mes pasado."
+      ]
+    },
+    "waves": {
+      "title": "Oleadas de vuelos",
+      "summary": "Las oleadas agrupan salidas para que más pasajeros puedan conectar.",
+      "body": [
+        "Sin oleadas, los aviones salen en cuanto están listos. Con ellas, las salidas del hub se concentran en unos pocos momentos del día, y las llegadas de una oleada pueden enlazar con la siguiente. Un hub puede tener hasta {{maxWaves}} oleadas al día.",
+        "- Más oleadas convienen a los hubs con muchas rutas cortas. Los que tienen sobre todo rutas largas necesitan pocas o ninguna.",
+        "- Los aviones pueden tener que esperar a su oleada, así que cada uno vuela menos.",
+        "Cambia el número, termina un mes y compara los pasajeros en conexión con las horas por avión. Si las idas y vueltas ya no caben, usa menos oleadas o añade un avión."
+      ]
+    },
+    "slots": {
+      "title": "Slots de aeropuerto",
+      "summary": "Los aeropuertos con mucho tráfico exigen un slot por cada despegue y aterrizaje. Úsalos o los perderás.",
+      "body": [
+        "Los {{coordinatedMaxRank}} aeropuertos con más tráfico están coordinados: cada despegue o aterrizaje semanal necesita un slot. Los slots son gratuitos, pero su número es limitado.",
+        "- Cuando añades vuelos, los slots libres se toman por ti al momento. Si no hay bastantes, el cambio se rechaza.",
+        "- Una ida y vuelta semanal necesita dos slots en cada extremo de la ruta y cuatro en una escala intermedia.",
+        "- Las temporadas empiezan en el mes {{summerStartMonth}} y en el mes {{winterStartMonth}}. Si usaste menos del {{slotUseBp}} de tus slots durante la temporada, pierdes los que no usaste.",
+        "- Puedes solicitar más slots para la próxima temporada. Las aerolíneas nuevas en el aeropuerto van primero."
+      ]
+    },
+    "acquiring": {
+      "title": "Arrendar, comprar usado o comprar nuevo",
+      "summary": "Arrendar es rápido y pide poco efectivo; comprar inmoviliza efectivo pero aumenta el crédito.",
+      "body": [
+        "- Arrendar: tarda {{leaseDeliveryTurns}} en llegar, con un alquiler mensual durante al menos {{leaseMinTurns}}. Devolverlo antes cuesta el {{earlyReturnBp}} del alquiler pendiente. Un contrato que vence se renueva solo por el plazo más corto.",
+        "- Comprar usado: tarda {{usedDeliveryTurns}} en llegar. Es barato, pero los aviones viejos se averían más, y una flota de más de {{agePenaltyFromYears}} años de media perjudica tu puntuación de servicio.",
+        "- Comprar nuevo: tarda {{newDeliveryTurns}} en llegar.",
+        "- Al comprar, pagas el {{depositBp}} al encargar y el resto a la entrega. Ten listo ese efectivo.",
+        "- Los aviones propios aumentan tu límite de crédito y se venden un {{resaleDiscountBp}} por debajo del valor contable.",
+        "Cada avión añade {{aircraftOverheadCents}} al mes en costes fijos, y cada familia de aviones, {{familyOverheadCents}}. Tener pocas familias reduce los costes."
+      ]
+    },
+    "cabins": {
+      "title": "Cabinas, mejoras y configuraciones",
+      "summary": "Tipo, cabina y mejoras forman juntos una configuración.",
+      "body": [
+        "Arrastra el control para dividir la cabina. Los asientos superiores ocupan más espacio, pero se venden a varias veces la tarifa Turista. Parte de la distribución sugerida y usa distribuciones de negocios en rutas de negocios. Solo los aviones de fuselaje ancho pueden tener Primera.",
+        "- Los motores eficientes reducen el consumo, un depósito mayor aumenta el alcance y el Wi-Fi atrae pasajeros. Las mejoras no se pueden quitar.",
+        "- Una configuración es el tipo más la cabina más las mejoras. Las rutas se asignan a configuraciones, no a aviones concretos.",
+        "Dos aviones del mismo tipo con cabinas distintas son dos configuraciones y no pueden sustituirse en el programa. Ten pocas configuraciones. Para encargar una que ya tienes, elígela como punto de partida, y usa Modificar todos para cambiar un grupo entero a la vez."
+      ]
+    },
+    "maintenance": {
+      "title": "Revisiones C y D",
+      "summary": "Las grandes revisiones periódicas dejan cada avión en tierra durante meses enteros.",
+      "body": [
+        "- Revisión C: cada {{cCheckIntervalTurns}}, {{cCheckDowntimeTurns}} en tierra.",
+        "- Revisión D: cada {{dCheckIntervalTurns}}, {{dCheckDowntimeTurns}} en tierra. Incluye una revisión C.",
+        "El informe mensual te avisa con {{checkWarningTurns}} de antelación. Un avión en tierra sigue costando su alquiler, y sus vuelos se cancelan salvo que otro avión de la misma configuración tenga tiempo para ellos.",
+        "Puedes adelantar una revisión en la pantalla Flota. Hazlo en un mes tranquilo y reparte las revisiones para que no coincidan todas."
+      ]
+    },
+    "storage": {
+      "title": "Almacenar aviones",
+      "summary": "Estaciona los aviones que no necesites durante un tiempo.",
+      "body": [
+        "Almacenar cuesta {{storageEntryCents}} una vez y {{storageMonthlyCents}} al mes en lugar del coste fijo habitual por avión. El plazo hasta la próxima revisión se detiene.",
+        "- El alquiler y la amortización siguen.",
+        "- Recuperar un avión cuesta {{reactivationCents}} y tarda {{reactivationTurns}}, así que planifícalo antes de la temporada alta.",
+        "El almacenaje conviene en una temporada floja o una recesión. Si no vas a necesitar más el avión, devuélvelo o véndelo."
+      ]
+    },
+    "delays": {
+      "title": "Retrasos y cancelaciones",
+      "summary": "Un avión que llega tarde también se retrasa en sus siguientes vuelos.",
+      "body": [
+        "El tiempo, el tráfico aéreo y las averías retrasan vuelos, sobre todo en los aeropuertos con más tráfico y con aviones viejos. Un retraso pasa a los siguientes vuelos del avión hasta que un hueco en su programa lo absorbe.",
+        "- Un vuelo con hasta {{onTimeMinutes}} minutos de retraso cuenta como puntual.",
+        "- Con {{cancelAfterMinutes}} minutos, o si fuera a aterrizar durante el cierre nocturno, el vuelo se cancela. Cada pasajero cuesta entonces {{cancellationCents}}.",
+        "- Un margen de escala en la pantalla Programa impide que los retrasos se extiendan.",
+        "- Un avión libre del mismo tipo sirve de reserva y releva a otro tras una avería.",
+        "Los vuelos retrasados y cancelados bajan tu puntuación de servicio."
+      ]
+    },
+    "economy": {
+      "title": "La economía",
+      "summary": "Los auges y las recesiones mueven la demanda; 1,00 es neutro.",
+      "body": [
+        "Un índice por encima de 1,00 significa más demanda de lo habitual; por debajo, menos. Los viajes de negocios reaccionan con más fuerza que los de ocio. Cada región del mundo tiene además su propio índice.",
+        "- La línea discontinua es la evolución esperada para los próximos {{forecastTurns}} y la zona sombreada, el intervalo probable. Aun así, las recesiones pueden empezar sin aviso.",
+        "- El índice de combustible mueve tu gasto en combustible, uno de los mayores.",
+        "Guarda algo de efectivo antes de una recesión y recuerda que los aviones encargados en un auge tardan {{newDeliveryTurns}} en llegar."
+      ]
+    },
+    "seasons": {
+      "title": "Temporadas",
+      "summary": "La demanda cambia a lo largo del año, y cada ciudad tiene su propio ritmo.",
+      "body": [
+        "Los viajes de negocios siguen una misma curva anual en todas partes. Los de ocio siguen las temporadas de ambas ciudades, así que una ruta de playa y una de esquí tienen su pico en momentos distintos.",
+        "- La previsión de demanda de cada ruta muestra los próximos meses.",
+        "- En temporada alta, sube las tarifas y añade vuelos. En los meses tranquilos, baja las tarifas, vuela menos y haz las revisiones.",
+        "- Los asientos con descuento automáticos ya siguen la temporada."
+      ]
+    },
+    "events": {
+      "title": "Sucesos aleatorios",
+      "summary": "Tormentas, huelgas, ceniza, epidemias y crisis del petróleo.",
+      "body": [
+        "- Las tormentas, las huelgas y la ceniza volcánica cierran aeropuertos unos días. Los vuelos cancelados así cuestan menos que tus propias cancelaciones y no dañan tu reputación.",
+        "- Las epidemias reducen la demanda de viajes, que se recupera en varios meses.",
+        "- Las crisis del petróleo encarecen el combustible durante un tiempo.",
+        "Elige la frecuencia de los sucesos en la pantalla Economía, o desactívalos."
+      ]
+    },
+    "competitors": {
+      "title": "Aerolíneas rivales",
+      "summary": "Las aerolíneas de la IA siguen las mismas reglas que tú.",
+      "body": [
+        "Los rivales tienen sus propias bases, flotas y dinero, y ajustan su negocio cada mes. Compiten por los mismos pasajeros y slots.",
+        "- Contrata un VP de red para ver sus rutas, tarifas y resultados. Hasta entonces solo ves lo básico.",
+        "- En el mapa puedes mostrar sus rutas.",
+        "- Un rival en quiebra está en venta durante {{saleListingTurns}}. El comprador se queda con sus aviones y rutas, y también con su deuda."
+      ]
+    },
+    "finance": {
+      "title": "Efectivo, préstamos y quiebra",
+      "summary": "No tengas nunca el efectivo en negativo durante {{bankruptcyTurns}} seguidos.",
+      "body": [
+        "Puedes pedir prestados {{baseCreditCents}} más el {{loanToValueBp}} del valor de tus aviones propios. El interés es del {{interestBp}} al año y se paga cada mes.",
+        "- Si el efectivo está por debajo de cero durante {{bankruptcyTurns}} seguidos, la aerolínea quiebra y la partida termina.",
+        "- Un préstamo llega al terminar el mes, así que pídelo antes de quedarte sin dinero.",
+        "- Guarda en efectivo unos meses de costes para revisiones, entregas y meses malos."
+      ]
+    },
+    "reputation": {
+      "title": "Puntuaciones de servicio y marca",
+      "summary": "El servicio es el del mes pasado; la marca, la media de los últimos {{brandWindowTurns}}.",
+      "body": [
+        "Ambas puntuaciones van de 0 a 1000 y te ayudan a atraer pasajeros en todas las rutas.",
+        "- La puntuación de servicio parte de los paquetes con los que volaron tus pasajeros.",
+        "- Baja cuando menos del {{onTimeTargetBp}} de los vuelos son puntuales, por cancelaciones y embarques denegados, y cuando la flota supera los {{agePenaltyFromYears}} años de media.",
+        "- La puntuación de marca es la media de los últimos {{brandWindowTurns}}, así que tarda en crecer y tarda en perderse."
+      ]
+    },
+    "property": {
+      "title": "Inmuebles y estadios",
+      "summary": "Salas VIP, hoteles, tiendas y nombres de estadios: inversiones a largo plazo.",
+      "body": [
+        "Puedes construir en los aeropuertos desde los que vuelas. Pagas al encargar y no ganas nada hasta que abre.",
+        "- Sala VIP ({{loungeBuildTurns}}): atrae pasajeros de Primera y Business. No gana dinero por sí misma.",
+        "- Aparcamiento y tiendas ({{retailBuildTurns}}): gana un poco con cada pasajero tuyo allí, así que necesita tráfico.",
+        "- Hotel ({{hotelBuildTurns}}): gana con los visitantes de la ciudad, vuelen con quien vuelen.",
+        "- Nombre de estadio: un contrato de {{namingTermTurns}} en una ciudad de al menos {{stadiumMinPopulationThousands}} habitantes. Da a conocer tu aerolínea allí y atrae a pasajeros que empiezan su viaje en esa ciudad.",
+        "Compara los ingresos y costes estimados con el precio antes de construir."
+      ]
+    },
+    "vps": {
+      "title": "VP: delegar el trabajo",
+      "summary": "Contrata un VP para que dirija una parte de la aerolínea por ti.",
+      "body": [
+        "Cada VP se ocupa de un área: tarifas, red, flota, finanzas o negocio aeroportuario. Cada mes mira los últimos resultados y hace sus propios cambios.",
+        "- Tus cambios mandan: un VP no toca una ruta que hayas cambiado este mes.",
+        "- Más habilidad cubre más rutas y reacciona antes, pero cuesta más.",
+        "- El sueldo crece con tu flota. La participación cambia parte de él por una pequeña porción de los ingresos.",
+        "- El VP de red también te muestra lo que hacen los rivales.",
+        "La ficha de cada VP enumera lo que hizo el mes pasado. Contrata VP para las partes que no te gusten."
+      ]
+    },
+    "saves": {
+      "title": "Guardar y cargar",
+      "summary": "El juego también se guarda solo después de cada mes.",
+      "body": [
+        "Guardar conserva la partida con un nombre; el mismo nombre reemplaza el archivo anterior. Los cambios pendientes también se guardan. Además, el juego se guarda solo después de cada mes y conserva las últimas de esas partidas.",
+        "Para cargar una partida, vuelve al menú principal y abre Cargar partida. Al salir se pierde todo lo hecho desde el último guardado."
+      ]
+    },
+    "fix_schedule": {
+      "title": "Las idas y vueltas no caben en los aviones",
+      "summary": "A los aviones asignados a la ruta no les queda tiempo para todas las idas y vueltas.",
+      "body": [
+        "Comprueba esto por orden:",
+        "- Aviones ausentes: ¿alguno está encargado, en revisión, en modificación o almacenado? La pantalla Flota lo muestra. Los viajes vuelven solos después de una revisión.",
+        "- Configuración equivocada: solo cuenta la configuración exacta asignada a la ruta. Otra cabina u otra mejora es otra configuración.",
+        "- Otra base: un avión trabaja desde un solo aeropuerto, el primero de sus rutas. Una ruta que empieza en otro sitio necesita sus propios aviones.",
+        "- Cierre nocturno: en rutas largas, un avión puede tener que esperar a que el aeropuerto abra a las {{airportOpenClockMinute}}, así que hace menos viajes de lo que sugiere su tiempo de vuelo.",
+        "- Margen de escala u oleadas: ambos dejan menos tiempo para volar. Baja el margen en la pantalla Programa o las oleadas en la pantalla Hubs.",
+        "Después, vuela menos idas y vueltas, trae un avión de una ruta más floja o arrienda otro. Un avión arrendado tarda {{leaseDeliveryTurns}} en llegar. La línea «Hay tiempo para unas … idas y vueltas más por semana» bajo una configuración muestra lo que cabe ahora."
+      ]
+    },
+    "fix_range": {
+      "title": "La ruta es demasiado larga para el avión",
+      "summary": "El tramo más largo supera el alcance del avión.",
+      "body": [
+        "Solo cuenta el tramo más largo, no la ruta entera.",
+        "- Elige una configuración con más alcance. La pantalla Flota indica el de cada una.",
+        "- Instala un depósito mayor o motores eficientes. Ambos aumentan el alcance.",
+        "- Añade una escala por el camino: divide la ruta en tramos más cortos y suma mercados."
+      ]
+    },
+    "fix_slots": {
+      "title": "Faltan slots",
+      "summary": "El aeropuerto tiene muy pocos slots libres para los vuelos que quieres.",
+      "body": [
+        "- Vuela menos idas y vueltas allí. Cada una necesita dos slots en el extremo de una ruta y cuatro en una escala intermedia.",
+        "- Recorta una ruta más floja en el mismo aeropuerto y usa sus slots.",
+        "- Solicita slots en la pantalla Slots. Se reparten al empezar la próxima temporada, en el mes {{summerStartMonth}} o en el mes {{winterStartMonth}}.",
+        "- Usa otro aeropuerto de la misma ciudad que no necesite slots.",
+        "- Vuela aviones más grandes en vez de más vuelos.",
+        "Para devolver slots, reduce primero los vuelos que los usan. Para no perderlos, usa al menos el {{slotUseBp}} durante la temporada."
+      ]
+    },
+    "fix_open_route": {
+      "title": "La ruta no se puede abrir",
+      "summary": "Algo de los aeropuertos elegidos no funciona.",
+      "body": [
+        "- Sin ciudad: este aeropuerto no sirve a ninguna ciudad del juego. Elige uno mayor cercano.",
+        "- Misma ciudad: dos de los aeropuertos sirven a la misma ciudad.",
+        "- Sin mercado: las ciudades están demasiado cerca (menos de {{minMarketKm}} km), demasiado lejos o son demasiado pequeñas.",
+        "- La ruta existe: ya vuelas estas escalas. Cambia esa ruta.",
+        "- Sin aviones: añade al menos una configuración a la ruta. Si no se puede elegir ninguna, lee «Las idas y vueltas no caben en los aviones» y «La ruta es demasiado larga para el avión»."
+      ]
+    },
+    "fix_cash": {
+      "title": "Falta de efectivo",
+      "summary": "Formas de salir de los números rojos antes de que sea tarde.",
+      "body": [
+        "Tener el efectivo por debajo de cero durante {{bankruptcyTurns}} seguidos termina la partida.",
+        "- Pide un préstamo en la pantalla Finanzas, hasta tu límite de crédito.",
+        "- Cancela las compras pendientes con Deshacer.",
+        "- Cierra o reduce las peores rutas del informe mensual y luego almacena, devuelve o vende los aviones que queden libres.",
+        "- Vende un avión propio o un inmueble.",
+        "- Vigila los grandes costes únicos que se acercan: entregas de aviones y revisiones C y D.",
+        "Si se rechaza un pago, necesitas el efectivo ahora. Un préstamo pendiente antes de él cuenta."
+      ]
+    },
+    "fix_aircraft": {
+      "title": "Un avión no se puede cambiar",
+      "summary": "La mayoría de las acciones necesitan un avión en servicio.",
+      "body": [
+        "- Un avión encargado, en revisión, en modificación o almacenado tiene que volver primero.",
+        "- Solo se pueden vender los aviones propios. Los arrendados se devuelven.",
+        "- Si sus vuelos dejaran de caber, no se puede vender, devolver ni almacenar. Reduce antes las idas y vueltas.",
+        "- Las mejoras no se pueden quitar.",
+        "- Un tipo que ya no se fabrica solo se puede comprar o arrendar usado."
+      ]
+    },
+    "fix_losses": {
+      "title": "Una ruta pierde dinero",
+      "summary": "Mira primero la ocupación y luego el avión.",
+      "body": [
+        "- ¿Ruta nueva? Dale {{rampUpTurns}} para llenarse.",
+        "- Pocos pasajeros: vuela menos idas y vueltas o un avión más pequeño, baja las tarifas o añade una escala con su propio mercado.",
+        "- Llena pero con pérdidas: sube las tarifas, baja el porcentaje con descuento o usa un paquete de servicio más barato.",
+        "- Avión con tiempo libre: su alquiler se paga igual. Más vuelos, aquí o en otra ruta desde la misma base, reparten el coste.",
+        "- Mala temporada: mira la previsión de demanda antes de cerrarla.",
+        "Si la previsión muestra más beneficio de la aerolínea con menos vuelos, recórtalos. Si cada recorte ayuda, plantéate cerrar la ruta."
+      ]
+    },
+    "fix_empty_seats": {
+      "title": "Demasiados asientos vacíos",
+      "summary": "Demasiados asientos, una tarifa demasiado alta o un rival demasiado fuerte.",
+      "body": [
+        "- Compara tus pasajeros con la demanda del mercado en la pantalla de la ruta. Si ya llevas a la mayoría, el mercado es demasiado pequeño: vuela menos o usa aviones más pequeños.",
+        "- Si los rivales llevan a la mayoría, baja la tarifa, vuela más a menudo o mejora el servicio.",
+        "- Sube el porcentaje con descuento para que más pasajeros que reservan pronto encuentren un billete barato.",
+        "- ¿Una clase vacía y otra llena? Cambia la distribución de la cabina.",
+        "- Convierte el aeropuerto en hub para que los pasajeros en conexión llenen los huecos."
+      ]
+    },
+    "fix_punctuality": {
+      "title": "Muchos vuelos retrasados o cancelados",
+      "summary": "Da más holgura al programa.",
+      "body": [
+        "- Sube el margen de escala en la pantalla Programa entre 10 y 15 minutos y observa la puntualidad durante un mes.",
+        "- Mantén un avión libre de tu tipo principal como reserva.",
+        "- Sustituye los aviones más viejos; se averían más.",
+        "- Mira el informe: las cancelaciones por sucesos no son culpa tuya y pasan solas."
+      ]
+    },
+    "fix_saves": {
+      "title": "Fallos al guardar o cargar",
+      "summary": "Suele ser el nombre, el disco o un archivo que se ha movido.",
+      "body": [
+        "- Usa letras, números, espacios, guiones o guiones bajos en el nombre.",
+        "- Comprueba que el disco tiene espacio libre y que ningún otro programa usa la carpeta de partidas.",
+        "- Las partidas de la versión 0.3 o anteriores no se abren en esta versión. Puede que tampoco se abra una partida creada con una versión más nueva."
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "appTitle": "Airline Manager",
+  "loading": "Chargement…",
+  "notInTauri": "Cette page nécessite l'application de bureau. Lancez-la avec « pnpm tauri dev ».",
+  "attribution": "Carte et villes : Natural Earth. Aéroports : OurAirports. Tous deux dans le domaine public. Indices de revenu et de tourisme : Banque mondiale (CC BY 4.0).",
+  "close": "Fermer",
+  "cancel": "Annuler",
+  "gameDate": "Année {{year}}, mois {{month}}",
+  "shortDate": "A{{year}} M{{month}}",
+  "servicePreset": {
+    "low_cost": "Économique",
+    "standard": "Standard",
+    "premium": "Premium"
+  },
+  "estimate": {
+    "caption": "Prévision pour le mois prochain",
+    "loading": "Calcul en cours…",
+    "now": "Actuel",
+    "after": "Après modification",
+    "passengers": "Passagers",
+    "loadFactor": "Taux de remplissage",
+    "revenue": "Recettes de la ligne",
+    "routeProfit": "Bénéfice de la ligne",
+    "airlineProfit": "Bénéfice de la compagnie"
+  },
+  "fare": {
+    "label": "Niveau tarifaire par classe",
+    "classLabel": "Niveau tarifaire : {{class}}",
+    "reset": "Revenir aux tarifs conseillés",
+    "range": "Chaque niveau va de {{min}} à {{max}} du tarif conseillé.",
+    "hint": "Le niveau d'une classe fixe son tarif sur tous les marchés de la ligne. Des classes supérieures plus chères perdent des passagers au profit de l'Économique ; moins chères, elles en attirent."
+  },
+  "routeClass": {
+    "regional": "Régional",
+    "continental": "Continental",
+    "long_haul": "Long-courrier"
+  },
+  "check": {
+    "c": "Visite C",
+    "d": "Visite D"
+  },
+  "language": "Langue",
+  "demandOutlook": {
+    "title": "Perspectives de demande",
+    "total": "Demande du marché",
+    "business": "Voyageurs d'affaires",
+    "hint": "Passagers par mois, dans les deux sens, toutes compagnies, au tarif conseillé. Zone ombrée : la fourchette probable selon les prévisions économiques."
+  },
+  "cabin": {
+    "first": "Première",
+    "business": "Affaires",
+    "premium_economy": "Premium Éco",
+    "economy": "Économique"
+  },
+  "fareBucket": {
+    "saver": "Mini",
+    "discount": "Réduit",
+    "standard": "Standard",
+    "flex": "Flex",
+    "cabin_discount": "Réduit",
+    "cabin_full": "Plein tarif"
+  },
+  "ticketSales": {
+    "cabin": "Classe",
+    "bucket": "Tarif",
+    "sold": "Billets",
+    "share": "Part de la classe",
+    "averageFare": "Tarif moyen",
+    "revenue": "Recettes",
+    "none": "Aucun billet vendu pour l'instant."
+  }
+}

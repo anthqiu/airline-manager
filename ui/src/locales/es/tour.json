@@ -1,0 +1,76 @@
+{
+  "title": "Recorrido rápido",
+  "progress": "{{number}} de {{count}}",
+  "readMore": "Leer más",
+  "skip": "Saltar recorrido",
+  "back": "Atrás",
+  "next": "Siguiente",
+  "finish": "Empezar a jugar",
+  "steps": {
+    "turns": {
+      "title": "Un turno es un mes",
+      "text": "Planifica todo el tiempo que quieras. Tus cambios quedan pendientes y se aplican al pulsar Terminar mes. Entonces el juego vuela el mes entero y te muestra un informe."
+    },
+    "map": {
+      "title": "Las rutas empiezan en el mapa",
+      "text": "En el modo Información, haz clic en un aeropuerto o una ruta para conocer sus datos. En el modo Nueva ruta, haz clic en los aeropuertos en orden para planificar una ruta que pase por ellos. Verás la demanda y el resultado previsto antes de abrirla."
+    },
+    "fleet": {
+      "title": "Aviones",
+      "text": "Arrienda aviones (llegan en {{leaseDeliveryTurns}}), cómpralos usados o encarga nuevos. También eliges la cabina. Tipo, cabina y mejoras forman una configuración, y las rutas se asignan a configuraciones."
+    },
+    "routes": {
+      "title": "Gestionar una ruta",
+      "text": "Haz clic en una ruta de esta lista para ajustar sus idas y vueltas, tarifas, servicio y asientos con descuento. Cada cambio muestra antes su resultado previsto. Regla práctica: los vuelos llenos pueden costar más; los vacíos deberían costar menos o volar menos."
+    },
+    "schedule": {
+      "title": "El programa se hace solo",
+      "text": "El juego planifica la semana de cada avión a partir de tus idas y vueltas. Las que no caben aparecen aquí. El margen de escala cambia tiempo de vuelo por puntualidad."
+    },
+    "report": {
+      "title": "El informe mensual",
+      "text": "Después de cada mes, mira el beneficio, la ocupación y las peores rutas. La lista de sucesos avisa de las próximas revisiones y de los vuelos que no cupieron."
+    },
+    "finance": {
+      "title": "Dinero",
+      "text": "Pide préstamos y devuélvelos aquí. Solo una regla termina la partida: tener el efectivo por debajo de cero durante {{bankruptcyTurns}} seguidos significa la quiebra."
+    },
+    "service": {
+      "title": "Servicio",
+      "text": "Los paquetes agrupan comida, equipaje, asientos y Wi-Fi. Un mejor servicio atrae pasajeros pero cuesta dinero. Las rutas largas de negocios lo compensan; las cortas de ocio, casi nunca."
+    },
+    "hubs": {
+      "title": "Hubs y oleadas",
+      "text": "Los pasajeros pueden cambiar entre tus vuelos en tu base principal y en otros hubs, y llenar asientos que quedarían vacíos. Las oleadas agrupan salidas para que funcionen más conexiones."
+    },
+    "slots": {
+      "title": "Slots en aeropuertos con mucho tráfico",
+      "text": "Los {{coordinatedMaxRank}} aeropuertos con más tráfico exigen un slot por cada despegue y aterrizaje. Se toman por ti al añadir vuelos, si quedan libres. Usa al menos el {{slotUseBp}} cada temporada o perderás el resto."
+    },
+    "upkeep": {
+      "title": "Revisiones, retrasos y almacenaje",
+      "text": "Cada avión para por una revisión C cada {{cCheckIntervalTurns}} y por una revisión D más larga cada {{dCheckIntervalTurns}}. Un avión de reserva cubre huecos y averías. Los que no necesites durante un tiempo se pueden almacenar."
+    },
+    "economy": {
+      "title": "Economía, temporadas y sucesos",
+      "text": "La demanda varía con la economía y la época del año, y tormentas, huelgas o epidemias pueden interrumpirla. Aquí ves la previsión. Las tarifas, los asientos con descuento y las frecuencias pueden seguir la temporada."
+    },
+    "competitors": {
+      "title": "Rivales",
+      "text": "Las aerolíneas de la IA compiten por los mismos pasajeros y slots con las mismas reglas. Puedes comprar una que quiebre. Si elegiste jugar sin ellas, esta lista solo te muestra a ti."
+    },
+    "property": {
+      "title": "Inmuebles",
+      "text": "Cuando ganes bien, invierte en tus aeropuertos: las salas VIP atraen pasajeros de clases superiores, los hoteles y las tiendas dan ingresos, y el nombre de un estadio te da a conocer en una ciudad."
+    },
+    "vps": {
+      "title": "Deja que otros trabajen",
+      "text": "Contrata VP para que lleven las tarifas, la red, la flota, las finanzas o el negocio aeroportuario. Nunca tocan lo que hayas cambiado ese mes. El VP de red también te muestra lo que hacen los rivales."
+    },
+    "finish": {
+      "title": "Te toca",
+      "text": "Tienes una aerolínea en marcha. Termina un mes, abre el informe y mejora primero las peores rutas. Busca los botones ?: apunta a uno para una respuesta breve o haz clic para abrir el manual.",
+      "textNewAirline": "Tienes efectivo pero ningún avión. Arrienda uno en la pantalla Flota, termina el mes y abre tu primera ruta desde tu base principal. Busca los botones ?: apunta a uno para una respuesta breve o haz clic para abrir el manual."
+    }
+  }
+}

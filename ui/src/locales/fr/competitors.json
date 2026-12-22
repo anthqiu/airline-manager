@@ -1,0 +1,37 @@
+{
+  "title": "Concurrents",
+  "you": "Vous",
+  "empty": "Aucune compagnie.",
+  "columns": {
+    "name": "Compagnie",
+    "profile": "Type",
+    "hub": "Base principale",
+    "routes": "Lignes",
+    "aircraft": "Avions",
+    "passengers": "Passagers",
+    "revenue": "Recettes",
+    "profit": "Bénéfice",
+    "loadFactor": "Remplissage",
+    "brand": "Marque"
+  },
+  "profile": {
+    "low_cost": "À bas coûts",
+    "full_service": "Service complet",
+    "regional": "Régionale"
+  },
+  "forSale": {
+    "title": "Compagnies à vendre",
+    "hint": "Une compagnie de l'IA en faillite est mise en vente pendant 6 mois. L'acheteur paie le prix, reprend ses avions (en propriété, loués et commandés), rouvre ses lignes et assume sa dette. Sans acheteur, elle est dissoute.",
+    "empty": "Aucune compagnie n'est à vendre.",
+    "hub": "Base principale",
+    "price": "Prix",
+    "debt": "Dette reprise",
+    "fleet": "Avions",
+    "routes": "Lignes rouvertes",
+    "until": "En vente jusqu'à",
+    "buy": "Acheter",
+    "queued": "En attente ce mois-ci",
+    "tooExpensive": "Trésorerie insuffisante pour payer le prix."
+  },
+  "openHint": "Cliquez sur une compagnie pour voir ses lignes et sa flotte."
+}

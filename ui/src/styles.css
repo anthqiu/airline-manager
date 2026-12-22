@@ -14,6 +14,52 @@
   background: #0b1622;
 }
 
+:root:lang(zh-TW) {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    'PingFang TC',
+    'Microsoft JhengHei',
+    'Noto Sans CJK TC',
+    'Noto Sans TC',
+    sans-serif;
+}
+
+:root:lang(ja) {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    'Hiragino Sans',
+    'Yu Gothic UI',
+    'Meiryo',
+    'Noto Sans CJK JP',
+    'Noto Sans JP',
+    sans-serif;
+}
+
+/* Korean separates words with spaces, so lines break between words. */
+:root:lang(ko) {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    'Noto Sans CJK KR',
+    'Noto Sans KR',
+    sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 html,
 body,
 #root {

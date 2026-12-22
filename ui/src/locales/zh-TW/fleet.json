@@ -1,0 +1,165 @@
+{
+  "title": "機隊",
+  "aircraftTitle": "飛機",
+  "acquire": "引進飛機",
+  "empty": "沒有飛機。",
+  "hint": "租賃的飛機可以提前退租，但要付違約金。自有飛機可以低於帳面價出售。改客艙或加裝改裝項目期間飛機暫停營運。",
+  "columns": {
+    "id": "飛機",
+    "type": "機型",
+    "config": "構型",
+    "ownership": "合約",
+    "age": "機齡",
+    "use": "使用情況",
+    "maintenance": "下次定檢"
+  },
+  "configs": {
+    "title": "構型",
+    "available": "在役",
+    "coming": "待交付或在機庫",
+    "assigned": "航線每週往返"
+  },
+  "owned": "自有 · 帳面價 {{value}}",
+  "dryLease": "租賃 · 每月 {{rent}}，至 {{end}}",
+  "ageYears": "{{years}} 年",
+  "ageNew": "新機",
+  "onOrder": "{{date}} 到達",
+  "inHangar": "機庫改裝中，至 {{date}}",
+  "weeklyUse": "每週 {{legs}} 段，{{block}}（{{mode}}）",
+  "rotation": {
+    "auto": "自動",
+    "manual": "手動"
+  },
+  "sell": "出售得 {{proceeds}}",
+  "return": "退租",
+  "returnWithPenalty": "退租（違約金 {{penalty}}）",
+  "confirm": "確認：{{action}}",
+  "leaseQueued": "已加入本月調整：租賃 {{type}}。",
+  "buyQueued": "已加入本月調整：訂購 {{type}}。",
+  "pickType": "選擇一個機型來配置客艙並下單。",
+  "mode": {
+    "label": "引進方式",
+    "new": "購買新機",
+    "used": "購買二手",
+    "lease": "租賃"
+  },
+  "terms": {
+    "new_other": "仍在生產的機型，按訂單製造。{{count}} 個月後交付；下單時付訂金，交付時付清餘款。",
+    "used_other": "二手飛機價格為該機齡的帳面價值，{{count}} 個月後交付。機齡越老，服務評分越低。",
+    "lease_other": "租賃新機或二手機，{{count}} 個月後交付並開始營運。租期至少 {{minTerm}} 個月。"
+  },
+  "spec": {
+    "seats": "座位",
+    "range": "航程",
+    "speed": "巡航速度",
+    "turnaround": "最短地停時間",
+    "cabinClasses": "客艙",
+    "rent": "每月租金",
+    "price": "新機價格",
+    "usedPrice": "該機齡價格",
+    "usedPrices": "二手價格"
+  },
+  "body": {
+    "narrow": "窄體：商務艙、豪華經濟艙、經濟艙",
+    "wide": "寬體：頭等艙、商務艙、豪華經濟艙、經濟艙"
+  },
+  "minutes_other": "{{count}} 分鐘",
+  "termTurns": "租期（月）",
+  "age": "機齡",
+  "cabinClass": {
+    "F": "頭等艙",
+    "J": "商務艙",
+    "W": "豪華經濟艙",
+    "Y": "經濟艙"
+  },
+  "legroom": {
+    "compact": "緊湊",
+    "standard": "標準",
+    "spacious": "寬敞"
+  },
+  "cabin": {
+    "title": "客艙",
+    "preset": "佈局",
+    "custom": "自定義佈局",
+    "presetOption": "{{purpose}} · {{class}} · {{seats}}",
+    "suggested": "（推薦）",
+    "purpose": {
+      "business": "商務航線",
+      "leisure": "休閒航線"
+    },
+    "legroom": "經濟艙腿部空間",
+    "pitches": "座椅間距：頭等艙 {{first}}，商務艙 {{business}}，豪華經濟艙 {{premium}}。",
+    "endOf": "{{class}}結束位置",
+    "rows": "{{class}}排數",
+    "economyRows": "其餘為經濟艙：{{rows}} 排。",
+    "summary": "{{seats}} · 共 {{total}} 座（全經濟艙最多 {{max}} 座）",
+    "fuelBurn": "油耗",
+    "monthlyFee": "改裝月費",
+    "retrofitPrice": "改裝",
+    "modificationPrice": "改裝費用"
+  },
+  "retrofit": {
+    "title": "改裝",
+    "fitted": "已加裝",
+    "efficientEngines": {
+      "name": "省油引擎",
+      "short": "省油引擎",
+      "effect": "油耗降低 {{fuel}}，航程增加 {{range}}。"
+    },
+    "longRangeTank": {
+      "name": "加大油箱",
+      "short": "大油箱",
+      "effect": "航程增加 {{range}}，油耗增加 {{fuel}}。"
+    },
+    "wifi": {
+      "name": "機上網路",
+      "short": "Wi-Fi",
+      "effect": "大幅提升乘客吸引力（服務品質 +{{quality}}）；每月 {{fee}}。"
+    }
+  },
+  "order": {
+    "cost": "費用",
+    "retrofitsNow": "改裝費（立即支付）",
+    "deposit": "下單訂金",
+    "submit": {
+      "new": "訂購",
+      "used": "購買",
+      "lease": "租賃"
+    },
+    "startFrom": "起始配置",
+    "startSuggested": "推薦佈局",
+    "startConfig": "機隊現有：{{config}}",
+    "startPick": "選擇配置…"
+  },
+  "modify": {
+    "open": "改裝",
+    "title": "改裝 #{{aircraft}}（{{type}}）",
+    "current": "目前：{{config}}",
+    "submit": "改裝",
+    "queued": "已加入本月調整：改裝 #{{aircraft}}。",
+    "hint": "改裝下個月生效，飛機不停場。改裝項目不能拆除。",
+    "hintDowntime_other": "飛機將進機庫 {{count}} 個月，期間不飛航任何航線。改裝項目不能拆除。",
+    "all": "全部改裝",
+    "allTitle": "改裝全部 {{count}} 架：{{config}}",
+    "allHint": "這個配置所有已交付的飛機都會換成新的客艙和改裝，飛航它的航線也會改用新配置。{{count}} 架總價：{{price}}。",
+    "allQueued": "已加入本月調整：改裝 {{count}} 架飛機。"
+  },
+  "manufacturer": {
+    "label": "製造商",
+    "all": "全部製造商"
+  },
+  "check": {
+    "inCheck": "{{check}}中，{{date}} 恢復",
+    "next": "{{date}} {{check}}",
+    "start": "現在做 {{check}}",
+    "hint": "C 檢每 {{c}} 個月一次，停場 {{cDown}}；D 檢每 {{d}} 個月一次，停場 {{dDown}}。定檢期間照付租金但不能飛，請留備用機或提前租機頂替。提前做定檢會從當月重新計算間隔。"
+  },
+  "months_other": "{{count}} 個月",
+  "storage": {
+    "store": "封存（{{cost}}）",
+    "storeHint": "停放飛機：停止飛行，按月付停放費，不再計入單機管理費。租金或折舊照付，檢修計時暫停。",
+    "reactivate": "啟用（{{cost}}）",
+    "stored": "{{date}} 起封存",
+    "reactivating": "{{date}} 恢復營運"
+  }
+}

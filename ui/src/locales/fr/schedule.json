@@ -1,0 +1,19 @@
+{
+  "title": "Programme hebdomadaire",
+  "days": ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
+  "unscheduledTitle": "Allers-retours qui ne tiennent pas",
+  "unscheduled_one": "{{route}} : {{count}} aller-retour par semaine",
+  "unscheduled_other": "{{route}} : {{count}} allers-retours par semaine",
+  "unscheduledHint": "Ajoutez des avions ou réduisez la fréquence de ces lignes.",
+  "empty": "Aucun avion en service pour l'instant.",
+  "hint": "Les heures sont en UTC. Le programme est planifié automatiquement chaque mois à partir de vos lignes et de votre flotte.",
+  "utilization": "{{hours}} h/jour",
+  "backToAuto": "Revenir à l'automatique",
+  "buffer": {
+    "label": "Marge d'escale",
+    "value_one": "{{count}} min",
+    "value_other": "{{count}} min",
+    "hint": "Minutes ajoutées à chaque temps d'escale minimal lors de la planification des rotations. Une marge plus grande absorbe les retards avant qu'ils ne touchent les vols suivants, mais chaque avion fait moins de trajets."
+  },
+  "onTime": "Mois dernier : {{rate}} à l'heure, {{count}} annulés"
+}

@@ -1,0 +1,165 @@
+{
+  "title": "保有機",
+  "aircraftTitle": "機体",
+  "acquire": "機体を調達",
+  "empty": "機体がありません。",
+  "hint": "リース機は違約金を払えば期限前に返却できます。自社保有機は帳簿価額より安い価格で売却できます。客室の変更や改修の間、機体はしばらく運航できません。",
+  "columns": {
+    "id": "機体",
+    "type": "機種",
+    "config": "仕様",
+    "ownership": "契約",
+    "age": "機齢",
+    "use": "稼働",
+    "maintenance": "次の整備"
+  },
+  "configs": {
+    "title": "仕様",
+    "available": "就航中",
+    "coming": "発注済み・格納庫",
+    "assigned": "路線の週間往復数"
+  },
+  "owned": "自社保有・帳簿価額{{value}}",
+  "dryLease": "リース・月{{rent}}、{{end}}まで",
+  "ageYears": "{{years}}年",
+  "ageNew": "新品",
+  "onOrder": "到着：{{date}}",
+  "inHangar": "格納庫（{{date}}まで）",
+  "weeklyUse": "週{{legs}}便、{{block}}（{{mode}}）",
+  "rotation": {
+    "auto": "自動",
+    "manual": "手動"
+  },
+  "sell": "{{proceeds}}で売却",
+  "return": "返却",
+  "returnWithPenalty": "返却（違約金{{penalty}}）",
+  "confirm": "確定：{{action}}",
+  "leaseQueued": "{{type}}のリースを今月の変更に追加しました。",
+  "buyQueued": "{{type}}の発注を今月の変更に追加しました。",
+  "pickType": "機種を選ぶと、客室を設定して注文できます。",
+  "mode": {
+    "label": "調達方法",
+    "new": "新造機を購入",
+    "used": "中古機を購入",
+    "lease": "リース"
+  },
+  "terms": {
+    "new_other": "現在も生産中の機種を受注生産します。{{count}}か月後に届きます。発注時に頭金、納入時に残額を支払います。",
+    "used_other": "中古機の価格はその機齢の帳簿価額で、{{count}}か月後に届きます。古い機体はサービス評価を下げます。",
+    "lease_other": "リース機は新造・中古とも{{count}}か月後に届きます。リース期間は{{minTerm}}か月以上です。"
+  },
+  "spec": {
+    "seats": "座席",
+    "range": "航続距離",
+    "speed": "巡航速度",
+    "turnaround": "最短折り返し時間",
+    "cabinClasses": "客室",
+    "rent": "月額リース料",
+    "price": "新造価格",
+    "usedPrice": "この機齢での価格",
+    "usedPrices": "中古価格"
+  },
+  "body": {
+    "narrow": "ナローボディ：ビジネス、プレミアムエコノミー、エコノミー",
+    "wide": "ワイドボディ：ファースト、ビジネス、プレミアムエコノミー、エコノミー"
+  },
+  "minutes_other": "{{count}}分",
+  "termTurns": "リース月数",
+  "age": "機齢",
+  "cabinClass": {
+    "F": "ファースト",
+    "J": "ビジネス",
+    "W": "プレエコ",
+    "Y": "エコノミー"
+  },
+  "legroom": {
+    "compact": "狭め",
+    "standard": "標準",
+    "spacious": "広め"
+  },
+  "cabin": {
+    "title": "客室",
+    "preset": "座席配置",
+    "custom": "カスタム配置",
+    "presetOption": "{{purpose}} · {{class}} · {{seats}}",
+    "suggested": "（推奨）",
+    "purpose": {
+      "business": "ビジネス路線",
+      "leisure": "レジャー路線"
+    },
+    "legroom": "エコノミーの足元の広さ",
+    "pitches": "シートピッチ：ファースト{{first}}、ビジネス{{business}}、プレミアムエコノミー{{premium}}。",
+    "endOf": "{{class}}の終わり",
+    "rows": "{{class}}の列数",
+    "economyRows": "残りはエコノミー：{{rows}}列。",
+    "summary": "{{seats}}・計{{total}}席（全席エコノミーなら最大{{max}}席）",
+    "fuelBurn": "燃料消費",
+    "monthlyFee": "改修の月額費用",
+    "retrofitPrice": "改修",
+    "modificationPrice": "変更費用"
+  },
+  "retrofit": {
+    "title": "改修",
+    "fitted": "装着済み",
+    "efficientEngines": {
+      "name": "低燃費エンジン",
+      "short": "新エンジン",
+      "effect": "燃料消費{{fuel}}減、航続距離{{range}}増。"
+    },
+    "longRangeTank": {
+      "name": "長距離用燃料タンク",
+      "short": "長距離タンク",
+      "effect": "航続距離{{range}}増、燃料消費{{fuel}}増。"
+    },
+    "wifi": {
+      "name": "機内インターネット",
+      "short": "Wi-Fi",
+      "effect": "旅客に大人気（サービス品質+{{quality}}）、月{{fee}}。"
+    }
+  },
+  "order": {
+    "cost": "費用",
+    "retrofitsNow": "改修費（今すぐ支払い）",
+    "deposit": "発注時の頭金",
+    "submit": {
+      "new": "発注",
+      "used": "購入",
+      "lease": "リース"
+    },
+    "startFrom": "元にする配置",
+    "startSuggested": "推奨配置",
+    "startConfig": "保有機：{{config}}",
+    "startPick": "仕様を選択…"
+  },
+  "modify": {
+    "open": "変更",
+    "title": "#{{aircraft}}を変更（{{type}}）",
+    "current": "現在：{{config}}",
+    "submit": "変更",
+    "queued": "#{{aircraft}}の変更を今月の変更に追加しました。",
+    "hint": "変更は来月から適用され、機体は運航を続けます。改修は取り外せません。",
+    "hintDowntime_other": "機体は{{count}}か月間格納庫に入り、その間は路線を運航しません。改修は取り外せません。",
+    "all": "すべて変更",
+    "allTitle": "{{count}}機すべてを変更：{{config}}",
+    "allHint": "この仕様の納入済み機体すべてに新しい客室と改修が適用され、運航中の路線も新しい仕様に切り替わります。{{count}}機の費用：{{price}}。",
+    "allQueued": "{{count}}機の変更を今月の変更に追加しました。"
+  },
+  "manufacturer": {
+    "label": "メーカー",
+    "all": "すべてのメーカー"
+  },
+  "check": {
+    "inCheck": "{{check}}中（{{date}}まで）",
+    "next": "{{check}} {{date}}",
+    "start": "{{check}}を今すぐ開始",
+    "hint": "C整備は{{c}}か月ごとで所要{{cDown}}、D整備は{{d}}か月ごとで所要{{dDown}}です。整備中もリース料はかかりますが運航はできません。予備機を用意するか、早めに代わりの機体をリースしましょう。前倒しで行うと、次の整備までの間隔がそこから数え直されます。"
+  },
+  "months_other": "{{count}}か月",
+  "storage": {
+    "store": "保管（{{cost}}）",
+    "storeHint": "機体を駐機します。運航を止め、固定費の代わりに保管料を払います。リース料や減価償却は続きますが、整備までの期間は進みません。",
+    "reactivate": "復帰（{{cost}}）",
+    "stored": "{{date}}から保管中",
+    "reactivating": "復帰予定：{{date}}"
+  }
+}
