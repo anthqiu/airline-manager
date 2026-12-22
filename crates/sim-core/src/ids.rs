@@ -65,8 +65,8 @@ entity_id!(
 /// [`ServicePresetId::FIRST_CUSTOM`]. IDs are per airline: the same ID can
 /// name different presets at two airlines.
 ///
-/// Serialises as a number. For saves and data files written before presets
-/// had IDs it also reads the old names `"low_cost"`, `"standard"` and `"premium"`.
+/// Serialises as a number. Data files name the built-in presets, so it
+/// also reads `"low_cost"`, `"standard"` and `"premium"`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(transparent)]
@@ -107,7 +107,7 @@ impl Default for ServicePresetId {
 
 impl<'de> Deserialize<'de> for ServicePresetId {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        /// A number, or a built-in preset's old name.
+        /// A number, or a built-in preset's name.
         #[derive(Deserialize)]
         #[serde(untagged)]
         enum Raw {
@@ -129,7 +129,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn service_preset_id_reads_numbers_and_old_names() {
+    fn service_preset_id_reads_numbers_and_names() {
         let ids: Vec<ServicePresetId> = serde_json::from_str(r#"[0, "premium", 7, "low_cost"]"#).unwrap();
         assert_eq!(
             ids,

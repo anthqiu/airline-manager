@@ -19,12 +19,14 @@ long_runway_min_ft = 6000
 # Places with a smaller metropolitan population (POP_MAX) are ignored.
 # Unit: people. Range: >= 0.
 min_population = 30000
-# A place within this distance of a larger place is treated as part of it
+# A place within this distance of a larger place of the same country is treated
+# as part of it; Hong Kong and Shenzhen, 30 km apart, stay two cities
 # (Natural Earth lists some suburbs, such as New Taipei, as separate places
 # whose POP_MAX overlaps the core city's). Unit: km. Range: 0..=100.
 merge_radius_km = 30.0
-# An airport serves the place that maximises POP_MAX / max(distance, floor)^2
-# among places within this radius. Unit: km. Range: 1..=300.
+# An airport serves its own town (OurAirports municipality) if that is a city or
+# part of one, otherwise the place that maximises POP_MAX / max(distance, floor)^2,
+# always among places of its own country within this radius. Unit: km. Range: 1..=300.
 airport_radius_km = 80.0
 # Distance floor in that score, so a small town next to the runway does not
 # beat the big city 30 km away. Unit: km. Range: 1..=50.
@@ -119,6 +121,67 @@ region = "east_asia_pacific"
 gdp_per_capita = 70000.0
 arrivals = 11860000.0
 
+# Channel Islands and Montserrat: rough estimates (design assumptions), not
+# taken from a statistics table.
+[country_overrides.JEY]
+region = "europe_central_asia"
+gdp_per_capita = 57000.0
+arrivals = 770000.0
+
+[country_overrides.GGY]
+region = "europe_central_asia"
+gdp_per_capita = 53000.0
+arrivals = 430000.0
+
+[country_overrides.MSR]
+region = "latin_america_caribbean"
+gdp_per_capita = 34000.0
+arrivals = 20000.0
+
+# ---------------------------------------------------------------------------
+# ISO 3166-1 alpha-2 country, as OurAirports writes it, of the Natural Earth
+# places that have no ISO_A2 value. Natural Earth ADM0_A3 = ISO country.
+# ---------------------------------------------------------------------------
+[place_countries]
+KOS = "XK"
+SOL = "SO"
+CYN = "CY"
+
+# ---------------------------------------------------------------------------
+# Airports whose OurAirports country differs from the ISO country Natural Earth
+# gives the surrounding places. It only decides which places count as home.
+# OurAirports iso_country = Natural Earth ISO_A2.
+# ---------------------------------------------------------------------------
+[airport_country_aliases]
+EH = "MA"
+
+# ---------------------------------------------------------------------------
+# Airports that serve another city than the rules give them. Mostly secondary
+# airports of a large city that stand in a town of their own: the population of
+# the large city already includes that town, or the airport is sold as the large
+# city's. IATA code = "<place name>/<ISO country>".
+# ---------------------------------------------------------------------------
+[airport_cities]
+AVV = "Melbourne/AU"
+CRL = "Brussels/BE"
+DWC = "Dubai/AE"
+EBB = "Kampala/UG"
+FLL = "Miami/US"
+GYY = "Chicago/US"
+ILG = "Philadelphia/US"
+LTN = "London/GB"
+MCT = "Muscat/OM"
+PAE = "Seattle/US"
+RKE = "København/DK"
+SEN = "London/GB"
+TIW = "Seattle/US"
+# Shared by two cities; the municipality names the other one.
+JNH = "Jiaxing/CN"
+YTY = "Taizhou/CN"
+# Stand across the border from the city they are built for.
+BSL = "Basel/CH"
+LEU = "Andorra/AD"
+
 # ---------------------------------------------------------------------------
 # IATA metropolitan area codes used as city codes. Other cities take the IATA
 # code of their main airport. Matching is on the Natural Earth NAME and the
@@ -153,3 +216,289 @@ arrivals = 11860000.0
 "Dubai/AE" = "DXB"
 "Tehran/IR" = "THR"
 "Taipei/TW" = "TPE"
+
+# ---------------------------------------------------------------------------
+# Towns missing from Natural Earth whose airport would otherwise serve a city
+# across a border or on another island. They are cities whatever their size, and
+# serve exactly the airports listed.
+# Population is that of the town or its island or district, rounded from public
+# figures (mostly Wikidata, CC0). Positions in degrees.
+# ---------------------------------------------------------------------------
+[[extra_places]]
+name = "Eilat"
+iso_country = "IL"
+country_a3 = "ISR"
+latitude_deg = 29.557
+longitude_deg = 34.952
+population = 51900
+airports = ["ETM"]
+
+[[extra_places]]
+name = "Friedrichshafen"
+iso_country = "DE"
+country_a3 = "DEU"
+latitude_deg = 47.654
+longitude_deg = 9.479
+population = 62800
+airports = ["FDH"]
+
+[[extra_places]]
+name = "Nador"
+iso_country = "MA"
+country_a3 = "MAR"
+latitude_deg = 35.174
+longitude_deg = -2.929
+population = 158200
+airports = ["NDR"]
+
+[[extra_places]]
+name = "Phú Quốc"
+iso_country = "VN"
+country_a3 = "VNM"
+latitude_deg = 10.217
+longitude_deg = 103.959
+population = 179500
+airports = ["PQC"]
+
+[[extra_places]]
+name = "Batam"
+iso_country = "ID"
+country_a3 = "IDN"
+latitude_deg = 1.130
+longitude_deg = 104.053
+population = 1196400
+airports = ["BTH"]
+
+[[extra_places]]
+name = "Sihanoukville"
+iso_country = "KH"
+country_a3 = "KHM"
+latitude_deg = 10.633
+longitude_deg = 103.500
+population = 71100
+airports = ["KOS"]
+
+[[extra_places]]
+name = "Saint Helier"
+iso_country = "JE"
+country_a3 = "JEY"
+latitude_deg = 49.186
+longitude_deg = -2.106
+population = 103300
+airports = ["JER"]
+
+[[extra_places]]
+name = "Saint Peter Port"
+iso_country = "GG"
+country_a3 = "GGY"
+latitude_deg = 49.456
+longitude_deg = -2.536
+population = 64000
+airports = ["GCI", "ACI"]
+
+[[extra_places]]
+name = "Kinmen"
+iso_country = "TW"
+country_a3 = "TWN"
+latitude_deg = 24.440
+longitude_deg = 118.330
+population = 140000
+airports = ["KNH"]
+
+[[extra_places]]
+name = "Matsu"
+iso_country = "TW"
+country_a3 = "TWN"
+latitude_deg = 26.160
+longitude_deg = 119.950
+population = 13000
+airports = ["LZN", "MFK"]
+
+[[extra_places]]
+name = "Labuan"
+iso_country = "MY"
+country_a3 = "MYS"
+latitude_deg = 5.283
+longitude_deg = 115.247
+population = 95100
+airports = ["LBU"]
+
+[[extra_places]]
+name = "Limbang"
+iso_country = "MY"
+country_a3 = "MYS"
+latitude_deg = 4.750
+longitude_deg = 115.000
+population = 56900
+airports = ["LMN"]
+
+[[extra_places]]
+name = "Sault Ste. Marie"
+iso_country = "CA"
+country_a3 = "CAN"
+latitude_deg = 46.533
+longitude_deg = -84.350
+population = 72100
+airports = ["YAM"]
+
+[[extra_places]]
+name = "Massena"
+iso_country = "US"
+country_a3 = "USA"
+latitude_deg = 44.930
+longitude_deg = -74.892
+population = 12400
+airports = ["MSS"]
+
+[[extra_places]]
+name = "Ogdensburg"
+iso_country = "US"
+country_a3 = "USA"
+latitude_deg = 44.700
+longitude_deg = -75.483
+population = 10100
+airports = ["OGS"]
+
+[[extra_places]]
+name = "Khasab"
+iso_country = "OM"
+country_a3 = "OMN"
+latitude_deg = 26.183
+longitude_deg = 56.250
+population = 17800
+airports = ["KHS"]
+
+[[extra_places]]
+name = "Samos"
+iso_country = "GR"
+country_a3 = "GRC"
+latitude_deg = 37.757
+longitude_deg = 26.977
+population = 32600
+airports = ["SMI"]
+
+[[extra_places]]
+name = "Tabatinga"
+iso_country = "BR"
+country_a3 = "BRA"
+latitude_deg = -4.253
+longitude_deg = -69.938
+population = 72300
+airports = ["TBT"]
+
+[[extra_places]]
+name = "Tachileik"
+iso_country = "MM"
+country_a3 = "MMR"
+latitude_deg = 20.450
+longitude_deg = 99.883
+population = 51600
+airports = ["THL"]
+
+[[extra_places]]
+name = "Taba"
+iso_country = "EG"
+country_a3 = "EGY"
+latitude_deg = 29.492
+longitude_deg = 34.897
+population = 1000
+airports = ["TCP"]
+
+[[extra_places]]
+name = "Puerto Iguazú"
+iso_country = "AR"
+country_a3 = "ARG"
+latitude_deg = -25.611
+longitude_deg = -54.580
+population = 54900
+airports = ["IGR"]
+
+[[extra_places]]
+name = "Fuyuan"
+iso_country = "CN"
+country_a3 = "CHN"
+latitude_deg = 48.361
+longitude_deg = 134.287
+population = 97300
+airports = ["FYJ"]
+
+[[extra_places]]
+name = "Montserrat"
+iso_country = "MS"
+country_a3 = "MSR"
+latitude_deg = 16.750
+longitude_deg = -62.200
+population = 5400
+airports = ["MNI"]
+
+[[extra_places]]
+name = "Heringsdorf"
+iso_country = "DE"
+country_a3 = "DEU"
+latitude_deg = 53.954
+longitude_deg = 14.168
+population = 8500
+airports = ["HDF"]
+
+[[extra_places]]
+name = "Elba"
+iso_country = "IT"
+country_a3 = "ITA"
+latitude_deg = 42.780
+longitude_deg = 10.275
+population = 32000
+airports = ["EBA"]
+
+[[extra_places]]
+name = "Abu Musa"
+iso_country = "IR"
+country_a3 = "IRN"
+latitude_deg = 25.875
+longitude_deg = 55.030
+population = 4200
+airports = ["AEU"]
+
+[[extra_places]]
+name = "Charlestown"
+iso_country = "KN"
+country_a3 = "KNA"
+latitude_deg = 17.137
+longitude_deg = -62.623
+population = 12300
+airports = ["NEV"]
+
+[[extra_places]]
+name = "Puerto del Rosario"
+iso_country = "ES"
+country_a3 = "ESP"
+latitude_deg = 28.500
+longitude_deg = -13.863
+population = 127000
+airports = ["FUE"]
+
+[[extra_places]]
+name = "Charlotte Amalie"
+iso_country = "VI"
+country_a3 = "VIR"
+latitude_deg = 18.342
+longitude_deg = -64.931
+population = 42300
+airports = ["STT"]
+
+[[extra_places]]
+name = "Coxen Hole"
+iso_country = "HN"
+country_a3 = "HND"
+latitude_deg = 16.317
+longitude_deg = -86.537
+population = 41800
+airports = ["RTB"]
+
+[[extra_places]]
+name = "Langkawi"
+iso_country = "MY"
+country_a3 = "MYS"
+latitude_deg = 6.350
+longitude_deg = 99.800
+population = 64800
+airports = ["LGK"]

@@ -134,7 +134,8 @@ fn run_with(world: &mut World, turns: u32, commands: &[sim_core::command::Comman
 fn failing_rival() -> (World, AirlineId) {
     let mut world = world_with_rivals(2);
     let rival = AirlineId(1);
-    world.airlines[rival.index()].cash_cents = -50_000_000_000;
+    // Far more than any lender would cover, wherever its hub is.
+    world.airlines[rival.index()].cash_cents = -500_000_000_000;
     let rules = &data().rules.finance;
     run(&mut world, u32::from(rules.bankruptcy_after_negative_turns));
     (world, rival)

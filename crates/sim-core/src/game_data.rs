@@ -131,6 +131,12 @@ impl GameData {
         self.type_by_code.get(type_code).copied()
     }
 
+    /// The code of every city, indexed by [`CityId`]. Saves store it so that
+    /// [`relink_cities`](crate::relink::relink_cities) can translate their IDs.
+    pub fn city_codes(&self) -> Vec<String> {
+        self.cities.iter().map(|c| c.code.clone()).collect()
+    }
+
     /// The market from `origin` to `destination`, if the pair has demand.
     pub fn market_id(&self, origin: CityId, destination: CityId) -> Option<MarketId> {
         // Markets are sorted by (origin, destination); see build_markets.

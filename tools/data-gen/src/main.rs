@@ -85,7 +85,7 @@ fn run(args: Args) -> Result<(), String> {
     )?;
     let places_path = src.join("ne").join("ne_10m_populated_places.dbf");
     let places_bytes = std::fs::read(&places_path).map_err(|e| format!("{}: {e}", places_path.display()))?;
-    let places = cities::read_places(&dbf::parse(&places_bytes)?)?;
+    let places = cities::read_places(&dbf::parse(&places_bytes)?, &config)?;
 
     let gdp_dir = src.join("wb_gdp");
     let arrivals_dir = src.join("wb_arr");

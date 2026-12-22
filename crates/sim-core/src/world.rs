@@ -327,12 +327,8 @@ pub struct Aircraft {
     pub rotation: Vec<RotationLeg>,
     /// Turn index in which the next C check starts; the aircraft cannot fly
     /// from then until the check is done. See [`crate::maintenance`].
-    /// [`UNSCHEDULED`](crate::maintenance::UNSCHEDULED) in saves written
-    /// before checks existed, until the game is restored.
-    #[serde(default = "crate::maintenance::unscheduled")]
     pub next_c_check_turn: u32,
     /// Turn index in which the next D check starts.
-    #[serde(default = "crate::maintenance::unscheduled")]
     pub next_d_check_turn: u32,
 }
 

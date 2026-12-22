@@ -37,17 +37,31 @@ Options: `--config <file>` (default `tools/data-gen/config.toml`) and
 ## How cities are built
 
 1. Natural Earth places below `min_population` are ignored, and a place
-   within `merge_radius_km` of a larger one is treated as part of it.
-2. Each airport serves the place that maximises
-   `POP_MAX / max(distance, airport_distance_floor_km)^2` within
-   `airport_radius_km`. Places that no airport serves are dropped.
+   within `merge_radius_km` of a larger one **of the same country** is treated
+   as part of it. Hong Kong and Shenzhen, or El Paso and Ciudad Juárez, stay
+   two cities.
+2. Each airport serves one place of its own country within
+   `airport_radius_km`:
+   1. the one `[[extra_places]]` or `[airport_cities]` in `config.toml` gives it;
+   2. else its own town, if the OurAirports municipality is a place from step 1
+      (or the city that place is part of);
+   3. else the place that maximises
+      `POP_MAX / max(distance, airport_distance_floor_km)^2`;
+   4. else, if only foreign cities are in reach, its own small town below
+      `min_population`.
+
+   Places that no airport serves are dropped. `[airport_cities]` also holds
+   the exceptions to the country rule (Basel, Andorra).
 3. The main airport of a city is its closest `large_airport`, or its closest
    airport if it has none. Its IATA code becomes the city code unless
-   `[metro_codes]` gives the IATA metropolitan code; its country becomes the
-   city's country.
+   `[metro_codes]` gives the IATA metropolitan code.
 4. Income, business and tourism indices and the season curve follow the
    formulas in `config.toml`. Income and tourism are country-level figures,
    so cities in one country differ only by size, capital or world-city status,
    and whether a small town has a large airport.
+
+After regenerating, saves still load: they store the city codes and
+`sim_core::relink` translates their city IDs. If a code now means another
+city, though, saves follow the code, not the city.
 
 See `docs/data-format.md` for the output columns.
