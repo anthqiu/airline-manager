@@ -20,6 +20,7 @@ use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId, ServicePresetId};
 use crate::maintenance::initial_check_turns;
+use crate::property::{Property, PropertyKind, build_cost_cents, monthly_depreciation_cents, serves_airport};
 use crate::rules::Rules;
 use crate::schedule::RotationMode;
 use crate::slots::{self, SlotState};
@@ -60,6 +61,13 @@ pub struct Scenario {
     /// Starting fleet. May be omitted: the player then acquires the first aircraft.
     #[serde(default)]
     pub fleet: Vec<ScenarioFleetEntry>,
+    /// Hubs of the starting network, the home base included if it has
+    /// waves. May be omitted.
+    #[serde(default)]
+    pub hubs: Vec<ScenarioHub>,
+    /// Airport property the airline owns at the start. May be omitted.
+    #[serde(default)]
+    pub properties: Vec<ScenarioProperty>,
     /// Routes flown from the first month (established, no ramp-up). May be omitted.
     #[serde(default)]
     pub routes: Vec<ScenarioRoute>,
@@ -98,6 +106,42 @@ pub enum ScenarioOwnership {
     DryLease,
 }
 
+/// A hub of the starting network.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioHub {
+    /// IATA code. The home base is always a hub; list it only to give it waves.
+    pub airport: String,
+    /// Daily departure waves, `0..=hubs.max_waves` (0 = none).
+    #[serde(default)]
+    pub waves: u8,
+}
+
+/// Airport property owned, and already open, when the game starts.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioProperty {
+    /// IATA code; one of the starting routes must stop there.
+    pub airport: String,
+    /// What is there; at most one of each kind per airport.
+    pub kinds: Vec<PropertyKind>,
+    /// Months since it opened, which its book value has depreciated for. Unit: months.
+    #[serde(default)]
+    pub age_months: u32,
+}
+
+/// A retrofit of a starting fleet entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScenarioRetrofit {
+    /// [`Retrofits::efficient_engines`].
+    EfficientEngines,
+    /// [`Retrofits::long_range_tank`].
+    LongRangeTank,
+    /// [`Retrofits::wifi`].
+    Wifi,
+}
+
 /// A group of identical aircraft in the starting fleet.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -119,6 +163,20 @@ pub struct ScenarioFleetEntry {
     /// Route class of the cabin layout preset; omitted means the type's suggested one.
     #[serde(default)]
     pub layout_route_class: Option<RouteClass>,
+    /// Retrofits every aircraft of the entry already has. May be omitted.
+    #[serde(default)]
+    pub retrofits: Vec<ScenarioRetrofit>,
+}
+
+impl ScenarioFleetEntry {
+    /// The entry's retrofits as the simulation stores them.
+    pub fn retrofits(&self) -> Retrofits {
+        Retrofits {
+            efficient_engines: self.retrofits.contains(&ScenarioRetrofit::EfficientEngines),
+            long_range_tank: self.retrofits.contains(&ScenarioRetrofit::LongRangeTank),
+            wifi: self.retrofits.contains(&ScenarioRetrofit::Wifi),
+        }
+    }
 }
 
 /// The cabin layout of a starting fleet entry: its preset, or the type's
@@ -294,6 +352,17 @@ pub enum ScenarioError {
     /// does not allow it.
     #[error("this scenario does not allow choosing the home base or the airline name")]
     CustomStartNotAllowed,
+    /// A starting hub or property breaks a rule.
+    #[error("starting hub or property at {airport}: {error}")]
+    InvalidAirportSetup {
+        /// Airport code.
+        airport: String,
+        /// The rule it breaks.
+        error: CommandError,
+    },
+    /// A scenario that allows a custom start has starting hubs or property.
+    #[error("a scenario with custom_start must not have starting hubs or property")]
+    CustomStartWithAirportSetup,
     /// The chosen home base does not exist or serves no city.
     #[error("airport {0:?} cannot be a home base")]
     InvalidHomeBase(AirportId),
@@ -365,6 +434,9 @@ impl Scenario {
         let rules = &data.rules;
         if self.custom_start && !self.routes.is_empty() {
             return Err(ScenarioError::CustomStartWithRoutes);
+        }
+        if self.custom_start && !(self.hubs.is_empty() && self.properties.is_empty()) {
+            return Err(ScenarioError::CustomStartWithAirportSetup);
         }
         let is_custom = choices.airline_name.is_some() || choices.home_base.is_some();
         if is_custom && !self.custom_start {
@@ -460,12 +532,14 @@ impl Scenario {
                     rotation_mode: RotationMode::Auto,
                     rotation: Vec::new(),
                     cabin,
-                    retrofits: Retrofits::default(),
+                    retrofits: entry.retrofits(),
                     next_c_check_turn,
                     next_d_check_turn,
                 });
             }
         }
+        // Hubs first: their waves decide how many aircraft the routes need.
+        self.name_hubs(&mut world, data)?;
         for route in &self.routes {
             let stops = stop_ids(data, &route.origin, &route.via, &route.destination)?;
             let config = self.type_config(&world, data, &route.aircraft_type)?;
@@ -490,6 +564,7 @@ impl Scenario {
                 world.routes[id.index()].established = true;
             }
         }
+        self.hand_over_properties(&mut world, data)?;
         // The starting network holds the slots it flies.
         slots::grandfather(&mut world, data);
         Ok(world)
@@ -646,8 +721,64 @@ impl Scenario {
         Ok(commands)
     }
 
+    /// Names the starting hubs and sets their waves.
+    fn name_hubs(&self, world: &mut World, data: &GameData) -> Result<(), ScenarioError> {
+        for hub in &self.hubs {
+            let id = airport(data, &hub.airport)?;
+            if id != world.airlines[PLAYER.index()].home_base {
+                let command = Command::SetHub {
+                    airline: PLAYER,
+                    airport: id,
+                    is_hub: true,
+                };
+                apply(world, data, &command).map_err(|error| invalid(&hub.airport, error))?;
+            }
+            let command = Command::SetHubWaves {
+                airline: PLAYER,
+                airport: id,
+                waves: hub.waves,
+            };
+            apply(world, data, &command).map_err(|error| invalid(&hub.airport, error))?;
+        }
+        Ok(())
+    }
+
+    /// Hands over the starting property, already open and depreciated for
+    /// its age. Nothing is paid: it was built before the game starts.
+    fn hand_over_properties(&self, world: &mut World, data: &GameData) -> Result<(), ScenarioError> {
+        let turn = world.date.turn_index();
+        for entry in &self.properties {
+            let id = airport(data, &entry.airport)?;
+            if !serves_airport(world, PLAYER, id) {
+                return Err(invalid(&entry.airport, CommandError::AirportNotServed(id)));
+            }
+            for &kind in &entry.kinds {
+                let owned = &mut world.airlines[PLAYER.index()].properties;
+                if owned.iter().any(|p| p.airport == id && p.kind == kind) {
+                    return Err(invalid(&entry.airport, CommandError::PropertyExists(id)));
+                }
+                let cost = build_cost_cents(kind, data.airport(id), &data.rules);
+                let mut property = Property {
+                    kind,
+                    airport: id,
+                    opens_turn: turn,
+                    cost_cents: cost,
+                    book_value_cents: cost,
+                };
+                let written_off = monthly_depreciation_cents(&property, &data.rules) * i64::from(entry.age_months);
+                property.book_value_cents = (cost - written_off).max(0);
+                owned.push(property);
+            }
+        }
+        world.airlines[PLAYER.index()]
+            .properties
+            .sort_by_key(|p| (p.airport, p.kind));
+        Ok(())
+    }
+
     /// The configuration an aircraft type code stands for: the type with the
-    /// layout of its first starting fleet entry, or its suggested preset.
+    /// layout and retrofits of its first starting fleet entry, or its
+    /// suggested preset without retrofits.
     fn type_config(&self, world: &World, data: &GameData, code: &str) -> Result<AircraftConfig, ScenarioError> {
         let id = aircraft_type(data, code)?;
         let t = data.aircraft_type(id);
@@ -655,15 +786,29 @@ impl Scenario {
             .airlines
             .get(PLAYER.index())
             .map_or(self.airline.service_defaults, |a| a.service_defaults);
-        let cabin = match self.fleet.iter().find(|e| e.aircraft_type == code) {
-            Some(entry) => fleet_entry_layout(entry, t, &self.airline.service_defaults, &data.rules),
-            None => preset_layout(t, suggested_preset(t, &defaults, &data.rules), &data.rules),
+        let (cabin, retrofits) = match self.fleet.iter().find(|e| e.aircraft_type == code) {
+            Some(entry) => (
+                fleet_entry_layout(entry, t, &self.airline.service_defaults, &data.rules),
+                entry.retrofits(),
+            ),
+            None => (
+                preset_layout(t, suggested_preset(t, &defaults, &data.rules), &data.rules),
+                Retrofits::default(),
+            ),
         };
         Ok(AircraftConfig {
             aircraft_type: id,
             cabin,
-            retrofits: Retrofits::default(),
+            retrofits,
         })
+    }
+}
+
+/// The error of a starting hub or property at an airport.
+fn invalid(airport: &str, error: CommandError) -> ScenarioError {
+    ScenarioError::InvalidAirportSetup {
+        airport: airport.into(),
+        error,
     }
 }
 

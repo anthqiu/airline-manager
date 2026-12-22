@@ -148,19 +148,29 @@ A route lists `origin`, optional `via` stops (airport codes, in order) and
 `aircraft_type` flies it with the layout of the first fleet entry of that
 type. A fleet entry may set `layout_purpose` (`business` / `leisure`) and
 `layout_route_class` (`regional` / `continental` / `long_haul`) to pick one
-of the six layout presets; otherwise the type's suggested preset is used. An
+of the six layout presets; otherwise the type's suggested preset is used.
+`retrofits` lists what its aircraft already have (`efficient_engines`,
+`long_range_tank`, `wifi`); routes fly the type with the retrofits of its
+first fleet entry too. An
 optional `fare_level_bp` sets the fares of every cabin class as a share of
 the suggested fares (in the game each class has its own level).
 Script actions name routes the same way (`origin`, `via`, `destination`).
 
+`[[hubs]]` names the starting hubs (`airport`) and their daily departure
+`waves` (0 to `hubs.max_waves`); the home base is always a hub and is listed
+only to give it waves. `[[properties]]` lists airport property the airline
+owns, already open, at an airport it flies from: `kinds` (`lounge`, `hotel`,
+`retail`) and `age_months`, which its book value has depreciated for. Neither
+costs any starting cash. Both may be omitted.
+
 `custom_start = true` lets a new game replace the home base and the airline
-name. Such a scenario must not list starting routes, because routes are tied
-to their airports.
+name. Such a scenario must not list starting routes, hubs or property, because
+they are tied to their airports.
 
 | File | Use |
 | --- | --- |
+| `us_east_hubs.toml` | Reference scenario: a large airline with hubs at EWR (Europe), SFO (Asia-Pacific) and IAH (South America): 120 routes, 204 aircraft, four departure waves and airport property at each hub. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
 | `sandbox_start.toml` | Default new game: starting cash, no aircraft, no routes, any home base. |
-| `us_east_hubs.toml` | Reference scenario: a large airline with hubs at JFK, IAD and BOS flying 130 routes over 1000 km to world top-100 airports. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
 
 ## Save files (`.airsave`)
 

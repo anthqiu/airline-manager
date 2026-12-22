@@ -612,33 +612,41 @@ fn place_tasks(
         } else {
             day_start
         };
+        // A late wave can be impossible for a route (it would land in the
+        // destination's curfew); the trip then takes any earlier wave.
+        let floors = [wave_floor, day_start];
         let mut best: Option<(i32, usize, (Vec<i32>, i32))> = None;
-        for (index, planned) in fleet.iter().enumerate() {
-            if planned.station.is_some_and(|s| s != trip.origin) {
-                continue;
+        for &floor in &floors[..if wave_floor > day_start { 2 } else { 1 }] {
+            for (index, planned) in fleet.iter().enumerate() {
+                if planned.station.is_some_and(|s| s != trip.origin) {
+                    continue;
+                }
+                let earliest = next_wave(
+                    planned.free_at.max(floor),
+                    day_start,
+                    latest_departure,
+                    trip.waves,
+                    hubs,
+                );
+                let Some(times) = earliest_trip(earliest, latest_departure, legs, turnaround, ops) else {
+                    continue;
+                };
+                let first = planned.first_departure.unwrap_or(times.0[0]);
+                if times.1 + turnaround > first + MINUTES_PER_WEEK {
+                    continue;
+                }
+                // Earliest departure wins; on a tie, an aircraft already
+                // based at the station, then the lowest ID.
+                let rank = (times.0[0], planned.station.is_none() as usize);
+                if best
+                    .as_ref()
+                    .is_none_or(|(t, i, _)| rank < (*t, fleet[*i].station.is_none() as usize))
+                {
+                    best = Some((times.0[0], index, times));
+                }
             }
-            let earliest = next_wave(
-                planned.free_at.max(wave_floor),
-                day_start,
-                latest_departure,
-                trip.waves,
-                hubs,
-            );
-            let Some(times) = earliest_trip(earliest, latest_departure, legs, turnaround, ops) else {
-                continue;
-            };
-            let first = planned.first_departure.unwrap_or(times.0[0]);
-            if times.1 + turnaround > first + MINUTES_PER_WEEK {
-                continue;
-            }
-            // Earliest departure wins; on a tie, an aircraft already
-            // based at the station, then the lowest ID.
-            let rank = (times.0[0], planned.station.is_none() as usize);
-            if best
-                .as_ref()
-                .is_none_or(|(t, i, _)| rank < (*t, fleet[*i].station.is_none() as usize))
-            {
-                best = Some((times.0[0], index, times));
+            if best.is_some() {
+                break;
             }
         }
         match best {

@@ -1,5 +1,5 @@
 //! Hubs and connecting itineraries on the `us_east_hubs` scenario, whose
-//! player airline has its home base at New York JFK.
+//! player airline has its home base at Newark.
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
 #![allow(clippy::unwrap_used)]
@@ -10,7 +10,7 @@ use sim_core::report::TurnReport;
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::schedule::utc_offset_minutes;
 use sim_core::turn::advance_month;
-use sim_core::world::World;
+use sim_core::world::{RouteClass, World};
 
 const SOURCES: DataSources<'static> = DataSources {
     airports_csv: include_str!("../../../data/airports.csv"),
@@ -21,10 +21,21 @@ const SOURCES: DataSources<'static> = DataSources {
 };
 const SCENARIO_TOML: &str = include_str!("../../../data/scenarios/us_east_hubs.toml");
 
-fn start() -> (GameData, World) {
+/// The scenario as it starts: three hubs with waves and a fleet sized for them.
+fn start_with_waves() -> (GameData, World) {
     let data = GameData::load(&SOURCES).unwrap();
     let scenario = Scenario::from_toml("us_east_hubs.toml", SCENARIO_TOML).unwrap();
     let world = scenario.build_world(&data, scenario.seed).unwrap();
+    (data, world)
+}
+
+/// The scenario's network with the home base as its only hub and no waves,
+/// so each test names what it needs.
+fn start() -> (GameData, World) {
+    let (data, mut world) = start_with_waves();
+    let airline = &mut world.airlines[PLAYER.index()];
+    airline.hubs.clear();
+    airline.hub_waves.clear();
     (data, world)
 }
 
@@ -50,13 +61,13 @@ fn connecting(report: &TurnReport) -> u32 {
 fn passengers_connect_at_the_home_base_within_the_window() {
     let (data, mut world) = start();
     let report = advance_month(&mut world, &data, &[]);
-    let jfk = data.airport_id("JFK").unwrap();
+    let ewr = data.airport_id("EWR").unwrap();
     assert!(connecting(&report) > 0);
     let mine: Vec<_> = report.connections.iter().filter(|c| c.airline == PLAYER).collect();
     assert!(!mine.is_empty());
     let rules = &data.rules.hubs;
     for c in &mine {
-        assert_eq!(c.hub, jfk, "only the home base is a hub");
+        assert_eq!(c.hub, ewr, "only the home base is a hub");
         assert_ne!(c.first_route, c.second_route);
         assert!(c.passengers > 0 && c.passengers <= c.demand + 1);
         assert!(
@@ -85,23 +96,23 @@ fn naming_a_hub_adds_connections_and_its_cost() {
     let (data, world) = start();
     let mut plain = world.clone();
     let mut hubbed = world;
-    set_hub("IAD", true, &mut hubbed, &data).unwrap();
-    set_hub("BOS", true, &mut hubbed, &data).unwrap();
+    set_hub("SFO", true, &mut hubbed, &data).unwrap();
+    set_hub("IAH", true, &mut hubbed, &data).unwrap();
     let a = advance_month(&mut plain, &data, &[]);
     let b = advance_month(&mut hubbed, &data, &[]);
     assert!(connecting(&b) > connecting(&a));
     let overhead = |r: &TurnReport| r.airlines[PLAYER.index()].ledger.overhead_cents;
     assert_eq!(overhead(&b) - overhead(&a), 2 * data.rules.hubs.monthly_cost_cents);
-    let iad = data.airport_id("IAD").unwrap();
-    assert!(b.connections.iter().any(|c| c.airline == PLAYER && c.hub == iad));
+    let sfo = data.airport_id("SFO").unwrap();
+    assert!(b.connections.iter().any(|c| c.airline == PLAYER && c.hub == sfo));
 }
 
 #[test]
 fn hub_limits() {
     let (data, mut world) = start();
-    assert_eq!(set_hub("JFK", false, &mut world, &data), Err(CommandError::HomeBaseHub));
+    assert_eq!(set_hub("EWR", false, &mut world, &data), Err(CommandError::HomeBaseHub));
     let max = data.rules.hubs.max_extra_hubs;
-    let codes = ["IAD", "BOS", "ORD", "ATL", "LAX", "MIA", "DFW", "DEN"];
+    let codes = ["SFO", "IAH", "ORD", "ATL", "LAX", "MIA", "DFW", "DEN"];
     for code in &codes[..usize::from(max)] {
         set_hub(code, true, &mut world, &data).unwrap();
     }
@@ -109,7 +120,7 @@ fn hub_limits() {
         set_hub(codes[usize::from(max)], true, &mut world, &data),
         Err(CommandError::TooManyHubs { max })
     );
-    set_hub("IAD", false, &mut world, &data).unwrap();
+    set_hub("SFO", false, &mut world, &data).unwrap();
     assert_eq!(world.airlines[PLAYER.index()].hubs.len(), usize::from(max) - 1);
 }
 
@@ -129,10 +140,9 @@ fn set_waves(code: &str, waves: u8, world: &mut World, data: &GameData) -> Resul
 
 #[test]
 fn waves_time_hub_departures_and_add_connections() {
-    let (data, world) = start();
-    let mut plain = world.clone();
-    let mut waved = world;
-    set_waves("JFK", 3, &mut waved, &data).unwrap();
+    let (data, mut waved) = start_with_waves();
+    let mut plain = waved.clone();
+    plain.airlines[PLAYER.index()].hub_waves.clear();
     let a = advance_month(&mut plain, &data, &[]);
     let b = advance_month(&mut waved, &data, &[]);
     assert!(
@@ -142,17 +152,23 @@ fn waves_time_hub_departures_and_add_connections() {
         connecting(&a)
     );
 
-    // Most round trips from JFK leave at one of the three wave times (local).
-    let jfk = data.airport_id("JFK").unwrap();
+    // Most round trips from Newark leave at one of the wave times (local).
+    // Long-haul flights are left out: they wait for the night curfew at
+    // their destination to end.
+    let ewr = data.airport_id("EWR").unwrap();
     let rules = &data.rules.hubs;
-    let step = (rules.last_wave_minute - rules.first_wave_minute) / 2;
-    let waves: Vec<i32> = (0..3).map(|k| i32::from(rules.first_wave_minute + k * step)).collect();
-    let offset = utc_offset_minutes(data.airport(jfk));
+    let count = u16::from(waved.airlines[PLAYER.index()].waves_at(ewr));
+    let step = (rules.last_wave_minute - rules.first_wave_minute) / (count - 1);
+    let waves: Vec<i32> = (0..count)
+        .map(|k| i32::from(rules.first_wave_minute + k * step))
+        .collect();
+    let offset = utc_offset_minutes(data.airport(ewr));
     let (mut on_wave, mut total) = (0, 0);
     for aircraft in waved.aircraft.iter().filter(|a| a.airline == PLAYER) {
         for leg in aircraft.rotation.iter().filter(|l| l.segment == 0) {
             let route = &waved.routes[leg.route.index()];
-            if route.origin() != jfk {
+            let class = RouteClass::of(route.flown_km(), &data.rules.service.route_class);
+            if route.origin() != ewr || class == RouteClass::LongHaul {
                 continue;
             }
             total += 1;
@@ -170,7 +186,7 @@ fn waves_need_a_hub_and_a_sane_count() {
     let (data, mut world) = start();
     let max = data.rules.hubs.max_waves;
     assert_eq!(
-        set_waves("JFK", max + 1, &mut world, &data),
+        set_waves("EWR", max + 1, &mut world, &data),
         Err(CommandError::TooManyWaves { max })
     );
     let ord = data.airport_id("ORD").unwrap();
