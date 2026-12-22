@@ -4,12 +4,14 @@
 //! (gameplay design doc, "Route planning and demand model"):
 //!
 //! ```text
-//! U_i = a * ln(F_i) + b * Q_i - c * (p_i / p0) - h * T_i
+//! U_i = a * ln(F_i) + b * Q_i - c * (p_i / p0) - h * T_i + w * W_i + l * L_i
 //! share_i = exp(U_i) / (exp(U_0) + sum_j exp(U_j))
 //! ```
 //!
 //! `F` is weekly frequency, `Q` quality (0..1), `p / p0` the perceived fare
-//! relative to the reference fare and `T` trip time in hours. Option 0 is the
+//! relative to the reference fare, `T` trip time in hours, `W` the airline's
+//! brand awareness in the origin city and `L` its lounge at the departure
+//! airport (see [`crate::property`]). Option 0 is the
 //! outside option: carriers and transport modes the game does not model. Its
 //! frequency grows with the size of the market, so a small airline captures a
 //! big share of a thin market but only a slice of a busy one.
@@ -28,6 +30,10 @@ pub struct Offer {
     pub fare_ratio: SegmentDemand,
     /// Door-to-door trip time. Unit: hours.
     pub trip_hours: f64,
+    /// Brand awareness in the market's origin city, 0..1.
+    pub awareness: f64,
+    /// Share of departures (weighted) whose passengers can use a lounge, 0..1.
+    pub lounge: f64,
 }
 
 /// Result of [`allocate`].
@@ -51,6 +57,8 @@ fn utility(coefficients: &SegmentShareRules, frequency_exponent: f64, offer: &Of
     frequency_exponent * libm::log(offer.weekly_frequency.max(1e-9)) + coefficients.quality * offer.quality
         - coefficients.price * fare_ratio
         - coefficients.time_per_hour * offer.trip_hours
+        + coefficients.awareness * offer.awareness
+        + coefficients.lounge * offer.lounge
 }
 
 /// Splits one segment between the offers and the outside option.
@@ -98,6 +106,8 @@ pub fn allocate(demand: SegmentDemand, offers: &[Offer], direct_block_hours: f64
             leisure: o.leisure_fare_ratio,
         },
         trip_hours: direct_block_hours * o.time_factor,
+        awareness: 0.0,
+        lounge: 0.0,
     };
     let a = rules.share.frequency_exponent;
     let split = |coefficients: &SegmentShareRules, pick: fn(&SegmentDemand) -> f64| {
@@ -161,7 +171,27 @@ mod tests {
                 leisure: fare * 0.8,
             },
             trip_hours: 2.0,
+            awareness: 0.0,
+            lounge: 0.0,
         }
+    }
+
+    #[test]
+    fn awareness_and_lounges_win_passengers() {
+        let rules = Rules::from_toml(RULES_TOML).expect("rules parse");
+        let demand = SegmentDemand {
+            business: 1000.0,
+            leisure: 1000.0,
+        };
+        let plain = offer(14.0, 1.0);
+        let marketed = Offer {
+            awareness: 0.8,
+            lounge: 1.0,
+            ..plain
+        };
+        let result = allocate(demand, &[plain, marketed], 2.0, &rules);
+        assert!(result.per_offer[1].business > result.per_offer[0].business);
+        assert!(result.per_offer[1].leisure > result.per_offer[0].leisure);
     }
 
     #[test]

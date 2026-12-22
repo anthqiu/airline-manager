@@ -17,6 +17,7 @@ use sim_core::estimate::ChangeEstimate;
 use sim_core::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
 use sim_core::intel::{self, AirportDetail, CompetitorDetail, RouteInfo};
 use sim_core::outlook::{EconomyOutlook, economy_outlook};
+use sim_core::property::{PropertyOverview, property_overview};
 use sim_core::query::{
     self, AircraftCatalog, AirportInfo, CabinPreview, CompanyOverview, CompetitorRow, ConfigSummary, FleetRow,
     HistoryPoint, MarketInfo, MonthlyReport, RouteDetail, RouteRow, ScheduleView,
@@ -313,6 +314,20 @@ pub fn get_vp_overview(state: State<'_, AppState>) -> Result<VpOverview, AppErro
     with_game(&state, |data, game| {
         let s = &game.session;
         vp_overview(s.preview(), &data.game.rules.vp, s.player(), s.reports().last()).ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns the player's airport property, what it could build where it
+/// flies, the stadiums for sale in the cities it serves and its brand awareness.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the player's airline is missing.
+#[tauri::command]
+pub fn get_property_overview(state: State<'_, AppState>) -> Result<PropertyOverview, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        property_overview(s.preview(), &data.game, s.player(), s.reports().last()).ok_or(AppError::NotFound)
     })
 }
 

@@ -7,7 +7,9 @@
 //! 2. closes at most one route that has lost money for long enough;
 //! 3. moves each route's fares and weekly round trips with its load factor;
 //! 4. leases an aircraft when its network is full and busy;
-//! 5. every few months, opens a route with its idle aircraft.
+//! 5. every few months, opens a route with its idle aircraft;
+//! 6. builds airport property and sponsors a stadium where its traffic
+//!    justifies it (`[business]`), and sells property it no longer uses.
 //!
 //! Every decision is a [`Command`] that the turn validates like a player's.
 //!
@@ -26,6 +28,7 @@ use sim_core::game_data::GameData;
 use sim_core::ids::AircraftId;
 use sim_core::ids::{AircraftTypeId, AirlineId, RouteId};
 use sim_core::outlook::demand_outlook;
+use sim_core::property::{self, PropertyKind};
 use sim_core::report::FareGroupReport;
 use sim_core::report::{RouteReport, TurnReport};
 use sim_core::revenue::DiscountMode;
@@ -37,7 +40,7 @@ use sim_core::vp::VpRole;
 use sim_core::world::{AircraftStatus, Airline, Route, RouteAssignment, SeasonalTrips, World};
 
 use crate::network::{destinations, size_route};
-use crate::profile::{AiConfig, AiProfile};
+use crate::profile::{AiConfig, AiProfile, BusinessConfig};
 
 /// Destinations tried when an airline looks for a new route.
 const EXPANSION_CANDIDATES: usize = 12;
@@ -85,6 +88,7 @@ impl AirlineAi for RivalAi {
             airline: a,
             p,
             report,
+            business: &self.config.business,
             vp: None,
             commands: Vec::new(),
         };
@@ -92,6 +96,7 @@ impl AirlineAi for RivalAi {
         let wants_aircraft = plan.routes(rng);
         plan.fleet(wants_aircraft, rng);
         plan.expand();
+        plan.business(rng);
         plan.commands.into_iter().map(|(_, c)| c).collect()
     }
 
@@ -119,6 +124,7 @@ impl AirlineAi for RivalAi {
                 airline: a,
                 p: &p,
                 report,
+                business: &self.config.business,
                 vp: Some(VpTurn {
                     role: vp.role,
                     review_share_bp: self.config.vp.review_share_bp[level],
@@ -142,6 +148,7 @@ impl AirlineAi for RivalAi {
                     let wants_aircraft = plan.full_routes();
                     plan.fleet(wants_aircraft, rng);
                 }
+                VpRole::AirportBusiness => plan.business(rng),
             }
             commands.extend(plan.commands);
         }
@@ -167,6 +174,7 @@ struct Plan<'a> {
     airline: &'a Airline,
     p: &'a AiProfile,
     report: &'a TurnReport,
+    business: &'a BusinessConfig,
     /// Set when a VP plans for the player's airline.
     vp: Option<VpTurn>,
     /// Each command with the system it belongs to.
@@ -219,6 +227,118 @@ impl<'a> Plan<'a> {
                         amount_cents: amount,
                     },
                 );
+            }
+        }
+    }
+
+    /// Airport property and stadium naming rights: sells property where the
+    /// airline no longer flies (and lounges that lost their guests), then
+    /// builds at most one property and sponsors at most one stadium when
+    /// last month's traffic justifies it and the cash stays above the reserve.
+    ///
+    /// A VP looks at each airport with its review share, drawn from `rng`;
+    /// an AI airline looks at every airport and draws nothing.
+    fn business(&mut self, rng: &mut ChaCha8Rng) {
+        if !self.runs(VpRole::AirportBusiness) {
+            return;
+        }
+        let (world, data, a, b) = (self.world, self.data, self.airline, self.business);
+        let rules = &data.rules;
+        let turn = world.date.turn_index();
+        let traffic = property::traffic_of(Some(self.report), a.id);
+        for p in &a.properties {
+            let seen = traffic.get(&p.airport).copied().unwrap_or_default();
+            let unserved = !property::serves_airport(world, a.id, p.airport);
+            let idle_lounge =
+                p.kind == PropertyKind::Lounge && p.opens_turn < turn && seen.premium < b.sell_lounge_below_premium;
+            if unserved || idle_lounge {
+                self.push(
+                    VpRole::AirportBusiness,
+                    Command::SellProperty {
+                        airline: a.id,
+                        airport: p.airport,
+                        property: p.kind,
+                    },
+                );
+            }
+        }
+        let mut cash = a.cash_cents - self.reserve_cents();
+        let review_share_bp = self.vp.as_ref().map(|v| v.review_share_bp);
+        let mut busiest: Vec<_> = traffic.iter().map(|(&airport, &t)| (airport, t)).collect();
+        busiest.sort_by(|x, y| y.1.departing.cmp(&x.1.departing).then(x.0.cmp(&y.0)));
+        'airports: for (airport, seen) in busiest {
+            if !property::serves_airport(world, a.id, airport) {
+                continue;
+            }
+            if let Some(share) = review_share_bp
+                && below(rng, 10_000) >= u64::from(share)
+            {
+                continue;
+            }
+            let info = data.airport(airport);
+            let city = data.airport_city[airport.index()].map(|c| data.city(c));
+            for kind in PropertyKind::ALL {
+                if a.properties.iter().any(|p| p.airport == airport && p.kind == kind) {
+                    continue;
+                }
+                let cost = property::build_cost_cents(kind, info, rules);
+                if cost > cash {
+                    continue;
+                }
+                let worth = match kind {
+                    PropertyKind::Lounge => seen.premium >= b.lounge_min_premium,
+                    PropertyKind::Hotel | PropertyKind::Retail => {
+                        let (revenue, costs) = property::estimate_month(kind, info, city, seen, rules);
+                        let net = revenue - costs;
+                        (kind == PropertyKind::Retail || a.is_hub(airport))
+                            && net > 0
+                            && cost <= net * 12 * i64::from(b.payback_years)
+                    }
+                };
+                if worth {
+                    self.push(
+                        VpRole::AirportBusiness,
+                        Command::BuildProperty {
+                            airline: a.id,
+                            airport,
+                            property: kind,
+                        },
+                    );
+                    cash -= cost;
+                    break 'airports;
+                }
+            }
+        }
+        // Stadiums in the home base and hub cities, busiest first.
+        let revenue = self.report.airlines.get(a.id.index()).map_or(0, |r| r.ledger.revenue());
+        let mut cities: BTreeMap<sim_core::ids::CityId, u32> = std::iter::once(a.home_base)
+            .chain(a.hubs.iter().copied())
+            .filter_map(|airport| data.airport_city[airport.index()])
+            .map(|c| (c, 0))
+            .collect();
+        for (&airport, t) in &traffic {
+            if let Some(c) = data.airport_city[airport.index()]
+                && let Some(n) = cities.get_mut(&c)
+            {
+                *n += t.departing;
+            }
+        }
+        let mut ranked: Vec<_> = cities.into_iter().collect();
+        ranked.sort_by(|x, y| y.1.cmp(&x.1).then(x.0.cmp(&y.0)));
+        for (city, passengers) in ranked {
+            let c = data.city(city);
+            let fee = property::naming_fee_cents(c, rules);
+            if passengers >= b.naming_min_passengers
+                && property::has_stadium(c, rules)
+                && property::naming_holder(world, city).is_none()
+                && i128::from(fee) * 10_000 <= i128::from(revenue) * i128::from(b.naming_max_revenue_bp)
+                && fee * 12 <= cash
+            {
+                self.push(
+                    VpRole::AirportBusiness,
+                    Command::BuyNamingRights { airline: a.id, city },
+                );
+                break;
             }
         }
     }

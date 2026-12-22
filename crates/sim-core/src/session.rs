@@ -162,8 +162,13 @@ impl Session {
                 Charge::RouteLaunch { cents, .. }
                 | Charge::LeaseReturnPenalty { cents, .. }
                 | Charge::AircraftModification { cents, .. }
-                | Charge::AircraftStorage { cents, .. } => cents,
-                Charge::AircraftDeposit { .. } | Charge::AircraftSale { .. } | Charge::AirlineAcquisition { .. } => 0,
+                | Charge::AircraftStorage { cents, .. }
+                | Charge::NamingRightsEnded { cents, .. } => cents,
+                Charge::AircraftDeposit { .. }
+                | Charge::AircraftSale { .. }
+                | Charge::AirlineAcquisition { .. }
+                | Charge::PropertyBuilt { .. }
+                | Charge::PropertySale { .. } => 0,
             })
             .sum()
     }

@@ -77,6 +77,11 @@ export function useVpOverview() {
   return useQuery({ queryKey: [GAME_KEY, 'vps'], queryFn: coreApi.getVpOverview });
 }
 
+/** The player's airport property, stadiums and awareness (property screen). */
+export function usePropertyOverview() {
+  return useQuery({ queryKey: [GAME_KEY, 'property'], queryFn: coreApi.getPropertyOverview });
+}
+
 /** Everything the map's info mode shows about one airport; idle while `airport` is `null`. */
 export function useAirportDetail(airport: AirportId | null) {
   return useQuery({

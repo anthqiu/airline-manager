@@ -40,12 +40,16 @@
     "checks_cents": "C 检和 D 检",
     "disruption_cents": "延误与取消",
     "management_cents": "VP 薪酬",
-    "storage_cents": "飞机封存"
+    "storage_cents": "飞机封存",
+    "property_revenue_cents": "酒店与商业特许经营",
+    "property_cents": "机场物业运营成本",
+    "sponsorship_cents": "球馆冠名费",
+    "property_sale_loss_cents": "出售物业亏损"
   },
   "cashMovements": "其他现金变动",
   "netBorrowing": "净借款",
-  "aircraftPurchases": "购机支出",
-  "aircraftSales": "售机收入",
+  "aircraftPurchases": "购机与物业支出",
+  "aircraftSales": "出售飞机与物业收入",
   "debt": "月末负债",
   "bestRoutes": "最赚钱的航线",
   "worstRoutes": "最不赚钱的航线",
@@ -74,7 +78,9 @@
     "aircraft_reactivated": "飞机 #{{aircraft}} 已结束封存，恢复运营。",
     "seasonal_schedules_applied_one": "{{season}}开始：{{count}} 条航线切换到季节班次。",
     "seasonal_schedules_applied_other": "{{season}}开始：{{count}} 条航线切换到季节班次。",
-    "event_started": "{{text}}"
+    "event_started": "{{text}}",
+    "property_opened": "你在 {{airport}} 的{{property}}将于下月开业。",
+    "naming_rights_ended": "你在{{city}}的球馆冠名合同已到期。"
   },
   "onTime": "准点率",
   "onTimeDetail_other": "取消 {{count}} 班 · 技术故障 {{failures}} 次",

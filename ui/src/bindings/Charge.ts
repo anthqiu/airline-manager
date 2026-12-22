@@ -64,4 +64,32 @@ airline: AirlineId,
 /**
  * Amount. Unit: cents.
  */
+cents: number, } | { "kind": "property_built", 
+/**
+ * Paying airline.
+ */
+airline: AirlineId, 
+/**
+ * Amount. Unit: cents.
+ */
+cents: number, } | { "kind": "property_sale", 
+/**
+ * Selling airline.
+ */
+airline: AirlineId, 
+/**
+ * Cash received. Unit: cents.
+ */
+proceeds_cents: number, 
+/**
+ * Book value written off minus the proceeds (a non-cash loss). Unit: cents.
+ */
+loss_cents: number, } | { "kind": "naming_rights_ended", 
+/**
+ * Paying airline.
+ */
+airline: AirlineId, 
+/**
+ * Amount. Unit: cents.
+ */
 cents: number, };

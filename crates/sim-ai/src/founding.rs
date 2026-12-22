@@ -221,6 +221,9 @@ fn found_airline(
         },
         service_presets: Vec::new(),
         vps: Vec::new(),
+        properties: Vec::new(),
+        naming_rights: Vec::new(),
+        awareness: Vec::new(),
     });
     let turn = world.date.turn_index();
     for (config, count) in counts {

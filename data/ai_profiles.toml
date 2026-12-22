@@ -181,3 +181,27 @@ seasonal_split_min = 0.15
 store_below_outlook = 0.92
 fast_min_saving = 0.25
 fast_fare_per_hour = 0.15
+
+# ---------------------------------------------------------------------------
+# Airport property and stadium naming rights, for AI airlines and the
+# player's airport-business VP (who looks at the review share of its skill
+# each month). Each month at most one property is built and one stadium
+# sponsored, only with cash above the reserve. All values are design assumptions.
+#   lounge_min_premium         First and business passengers a month departing or
+#                              connecting at an airport that justify a lounge.
+#   sell_lounge_below_premium  An open lounge with fewer guests than this is sold.
+#                              Range: <= lounge_min_premium.
+#   payback_years              Hotels (only at the home base and hubs) and
+#                              concessions are built when a neutral month's estimated
+#                              net income pays the price back within this. Range: 1..=50.
+#   naming_min_passengers      Passengers a month departing a home base or hub city
+#                              that justify sponsoring its stadium.
+#   naming_max_revenue_bp      The fee may be at most this share of last month's
+#                              revenue. Range: 0..=10000.
+# ---------------------------------------------------------------------------
+[business]
+lounge_min_premium = 3000
+sell_lounge_below_premium = 800
+payback_years = 10
+naming_min_passengers = 150000
+naming_max_revenue_bp = 150

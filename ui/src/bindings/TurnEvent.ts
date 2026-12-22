@@ -3,7 +3,9 @@ import type { AircraftId } from "./AircraftId";
 import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { CheckKind } from "./CheckKind";
+import type { CityId } from "./CityId";
 import type { GameDate } from "./GameDate";
+import type { PropertyKind } from "./PropertyKind";
 import type { RouteId } from "./RouteId";
 import type { SeasonKind } from "./SeasonKind";
 import type { WorldEvent } from "./WorldEvent";
@@ -111,7 +113,27 @@ airline: AirlineId,
 /**
  * Consecutive months with negative cash so far.
  */
-months: number, } | { "kind": "bankrupt", 
+months: number, } | { "kind": "property_opened", 
+/**
+ * The owner.
+ */
+airline: AirlineId, 
+/**
+ * What opens.
+ */
+property: PropertyKind, 
+/**
+ * Where.
+ */
+airport: AirportId, } | { "kind": "naming_rights_ended", 
+/**
+ * The airline that held it.
+ */
+airline: AirlineId, 
+/**
+ * The city.
+ */
+city: CityId, } | { "kind": "bankrupt", 
 /**
  * The airline.
  */

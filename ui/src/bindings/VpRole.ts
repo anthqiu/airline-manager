@@ -3,4 +3,4 @@
 /**
  * The system a VP runs.
  */
-export type VpRole = "pricing" | "network" | "fleet" | "finance";
+export type VpRole = "pricing" | "network" | "fleet" | "finance" | "airport_business";

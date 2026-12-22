@@ -1,0 +1,68 @@
+{
+  "title": "机场物业",
+  "intro": "在你运营的机场建设物业，并在你通航的大城市冠名球馆。物业在下单时付款，开业前没有收入，并逐年折旧；出售时按账面价值的一部分回收。",
+  "revenueLastMonth": "上月物业收入",
+  "costsLastMonth": "上月物业与冠名成本",
+  "kind": {
+    "lounge": "休息室",
+    "hotel": "酒店",
+    "retail": "停车与零售特许经营"
+  },
+  "kindName": {
+    "lounge": "休息室",
+    "hotel": "酒店",
+    "retail": "停车与零售"
+  },
+  "effect": {
+    "lounge": "在这里出发或中转的头等舱、公务舱旅客更愿意选择你。需要维护费和每人次的使用费。",
+    "hotel": "向城市访客出售客房；旺季和经济好时更忙。也会稍微提高你在这座城市的品牌知名度。",
+    "retail": "你在这里出发或中转的每位旅客都带来一笔利润，扣除固定维护费。"
+  },
+  "columns": {
+    "property": "物业",
+    "status": "状态",
+    "customers": "上月客人",
+    "revenue": "收入",
+    "costs": "成本",
+    "bookValue": "账面价值",
+    "price": "价格",
+    "buildTime": "建设期",
+    "estimatedRevenue": "月收入（估）",
+    "estimatedCosts": "月成本（估）",
+    "city": "城市",
+    "population": "人口",
+    "fee": "月费",
+    "awareness": "你的知名度",
+    "holder": "球馆冠名",
+    "target": "目标"
+  },
+  "open": "已开业",
+  "opensIn_other": "{{count}} 个月后开业",
+  "months_other": "{{count}} 个月",
+  "sell": "以 {{amount}} 出售",
+  "sellHint": "出售按账面价值的回收比例付款；在建物业退回部分价款。",
+  "owned": {
+    "title": "你的物业",
+    "empty": "你还没有机场物业。"
+  },
+  "alreadyOwned": "已拥有",
+  "build": "建设",
+  "buildTitle": "在机场建设",
+  "airportLabel": "机场",
+  "airportOption": "{{code}} · {{name}}（{{passengers}} 名旅客）",
+  "airportTraffic": "上月你有 {{passengers}} 名旅客在这里出发或中转，其中 {{premium}} 名乘坐头等舱或公务舱。估算按这些数字和中性月份计算。",
+  "noAirports": "请先开通航线：只能在你运营的机场建设。",
+  "stadiums": {
+    "title": "球馆冠名权",
+    "hint_other": "合同为期 {{count}} 个月，会提高你在这座城市的品牌知名度，从而在所有从这座城市出发的市场中赢得更多旅客。提前终止需支付剩余费用的 {{share}}。",
+    "empty": "你通航的城市都没有可冠名的球馆。"
+  },
+  "yoursFor_other": "你的冠名，剩余 {{count}} 个月",
+  "endNaming": "以 {{amount}} 终止",
+  "buyNaming": "签约",
+  "awareness": {
+    "title": "品牌知名度",
+    "hint": "一座城市的人们在航班之外对你航司的熟悉程度。几个月内逐步升向目标，营销停止后会逐渐回落。",
+    "empty": "还没有营销投入。"
+  }
+}

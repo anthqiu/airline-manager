@@ -159,6 +159,16 @@ pub struct Airline {
     /// VPs the airline has hired, in role order (see [`crate::vp`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vps: Vec<crate::vp::Vp>,
+    /// Lounges, hotels and concessions the airline owns, by airport then
+    /// kind (see [`crate::property`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub properties: Vec<crate::property::Property>,
+    /// Stadium naming rights the airline holds, by city.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub naming_rights: Vec<crate::property::NamingRights>,
+    /// Brand awareness in the cities where the airline has marketed itself, by city.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub awareness: Vec<crate::property::CityAwareness>,
 }
 
 /// How many daily departure waves the planner times flights from a hub into

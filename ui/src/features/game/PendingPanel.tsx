@@ -70,7 +70,10 @@ export function PendingPanel({ onClose }: PendingPanelProps) {
 function cashEffect(charges: Charge[]): number {
   return charges.reduce(
     (sum, charge) =>
-      sum + (charge.kind === 'aircraft_sale' ? charge.proceeds_cents : -charge.cents),
+      sum +
+      (charge.kind === 'aircraft_sale' || charge.kind === 'property_sale'
+        ? charge.proceeds_cents
+        : -charge.cents),
     0,
   );
 }

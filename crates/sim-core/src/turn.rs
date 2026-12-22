@@ -711,6 +711,7 @@ pub(crate) fn run_month(
         }
     }
     let conditions = current_conditions(world, data);
+    let share_effects = crate::property::ShareEffects::of(world);
     let mut demand_rng = stage_rng(world.seed, date.year, date.month, Stage::Demand);
     let sigma = rules.demand.noise_sigma;
     let mut market_demand: BTreeMap<MarketId, SegmentDemand> = BTreeMap::new();
@@ -735,6 +736,8 @@ pub(crate) fn run_month(
                     quality: 0.0,
                     fare_ratio: SegmentDemand::default(),
                     trip_hours: 0.0,
+                    awareness: share_effects.awareness(airline, market.origin),
+                    lounge: 0.0,
                 };
                 let mut departures = 0.0;
                 for &i in indices {
@@ -758,6 +761,14 @@ pub(crate) fn run_month(
                     offer.fare_ratio.business += w * fares[rules.share.business.perceived_bucket] as f64 / reference;
                     offer.fare_ratio.leisure += w * fares[rules.share.leisure.perceived_bucket] as f64 / reference;
                     offer.trip_hours += w * s.trip_hours;
+                    let origin = world.routes[flying[s.route_index].route.index()].stops[s.from_stop];
+                    offer.lounge += w * match s.connection {
+                        Some(onward) => {
+                            0.5 * (share_effects.lounge(airline, origin)
+                                + share_effects.lounge(airline, links[onward.link].hub))
+                        }
+                        None => share_effects.lounge(airline, origin),
+                    };
                 }
                 let trip_hours = offer.trip_hours / departures;
                 let mut fare_ratio = offer.fare_ratio.scaled(1.0 / departures);
@@ -786,6 +797,8 @@ pub(crate) fn run_month(
                     quality: offer.quality / departures,
                     fare_ratio,
                     trip_hours,
+                    awareness: offer.awareness,
+                    lounge: offer.lounge / departures,
                 }
             })
             .collect();
@@ -1109,6 +1122,46 @@ pub(crate) fn run_month(
         }
     }
 
+    // Airport property and naming rights: each airline's passengers per
+    // airport (departing at the origin, and again at a connecting hub).
+    let mut traffic: Vec<BTreeMap<AirportId, crate::property::AirportTraffic>> = vec![BTreeMap::new(); airline_count];
+    for (i, s) in services.iter().enumerate() {
+        let sold = &service_sales[i];
+        let premium = sold.premium_boarded[0] + sold.premium_boarded[1];
+        let boarded = sold.economy.boarded + sold.premium_boarded.iter().sum::<u32>();
+        if boarded == 0 {
+            continue;
+        }
+        let route = &world.routes[flying[s.route_index].route.index()];
+        let mut at = |airport: AirportId| {
+            let t = traffic[route.airline.index()].entry(airport).or_default();
+            t.departing += boarded;
+            t.premium += premium;
+        };
+        at(route.stops[s.from_stop]);
+        if let Some(onward) = s.connection {
+            at(links[onward.link].hub);
+        }
+    }
+    let airport_passengers: Vec<crate::property::AirportPassengers> = traffic
+        .iter()
+        .enumerate()
+        .flat_map(|(a, by_airport)| {
+            by_airport
+                .iter()
+                .map(move |(&airport, t)| crate::property::AirportPassengers {
+                    airline: AirlineId(a as u32),
+                    airport,
+                    departing: t.departing,
+                    premium: t.premium,
+                })
+        })
+        .collect();
+    let (property_ledgers, property_reports) = crate::property::settle_month(world, data, &conditions, &traffic, days);
+    for (ledger, extra) in ledgers.iter_mut().zip(&property_ledgers) {
+        ledger.add(extra);
+    }
+
     // Airline-level costs: aircraft ownership, retrofit fees, overhead and interest.
     let mut fixed = vec![Ledger::default(); airline_count];
     let mut families: Vec<Vec<&str>> = vec![Vec::new(); airline_count];
@@ -1245,6 +1298,10 @@ pub(crate) fn run_month(
             airline.negative_cash_turns = 0;
         }
     }
+    for &airline in &newly_bankrupt {
+        crate::property::release(world, airline);
+    }
+    crate::property::step_month(world, data, &mut events);
     list_failed_airlines(world, data, &newly_bankrupt, &mut events);
     dissolve_unsold_airlines(world, turn, &mut events);
     slots::end_month(world, data, date, &mut events);
@@ -1373,6 +1430,8 @@ pub(crate) fn run_month(
         events,
         connections,
         vp_actions,
+        properties: property_reports,
+        airport_passengers,
     }
 }
 
@@ -1825,6 +1884,16 @@ fn book_charges(applied: &Applied, ledgers: &mut [Ledger], purchases: &mut [i64]
             }
             Charge::AircraftModification { airline, cents } => ledgers[airline.index()].modification_cents += cents,
             Charge::AircraftStorage { airline, cents } => ledgers[airline.index()].storage_cents += cents,
+            Charge::PropertyBuilt { airline, cents } => purchases[airline.index()] += cents,
+            Charge::PropertySale {
+                airline,
+                proceeds_cents,
+                loss_cents,
+            } => {
+                sales[airline.index()] += proceeds_cents;
+                ledgers[airline.index()].property_sale_loss_cents += loss_cents;
+            }
+            Charge::NamingRightsEnded { airline, cents } => ledgers[airline.index()].sponsorship_cents += cents,
         }
     }
 }

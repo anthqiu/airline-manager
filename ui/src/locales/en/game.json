@@ -14,7 +14,8 @@
     "slots": "Slots",
     "hubs": "Hubs",
     "service": "Service",
-    "vps": "VPs"
+    "vps": "VPs",
+    "property": "Property"
   },
   "turn": {
     "title": "Ending the month…",
@@ -105,6 +106,10 @@
     "reactivate_aircraft": "Reactivate aircraft #{{aircraft}}",
     "set_fare_factor": "{{route}}: {{type}} fares at {{factor}} of the route's",
     "clear_fare_factor": "{{route}}: {{type}} at the route's fares",
-    "set_random_events": "Random events: {{frequency}}"
+    "set_random_events": "Random events: {{frequency}}",
+    "build_property": "Build a {{property}} at {{airport}}",
+    "sell_property": "Sell the {{property}} at {{airport}}",
+    "buy_naming_rights": "Name the stadium in {{city}}",
+    "end_naming_rights": "End the stadium naming rights in {{city}}"
   }
 }

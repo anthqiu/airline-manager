@@ -8,6 +8,7 @@ import { FinanceScreen } from '../finance/FinanceScreen';
 import { EconomyScreen } from '../economy/EconomyScreen';
 import { FleetScreen } from '../fleet/FleetScreen';
 import { ReportScreen } from '../report/ReportScreen';
+import { PropertyScreen } from '../property/PropertyScreen';
 import { MapScreen } from '../route-map/MapScreen';
 import { RoutesScreen } from '../routes/RoutesScreen';
 import { HubsScreen } from '../hubs/HubsScreen';
@@ -28,6 +29,7 @@ const SCREENS: GameScreen[] = [
   'slots',
   'service',
   'vps',
+  'property',
   'competitors',
   'report',
   'economy',
@@ -76,6 +78,7 @@ export function GameShell() {
         {screen === 'hubs' && <HubsScreen />}
         {screen === 'service' && <ServiceScreen />}
         {screen === 'vps' && <VpScreen />}
+        {screen === 'property' && <PropertyScreen />}
         {screen === 'slots' && <SlotsScreen />}
         {screen === 'competitors' && <CompetitorsScreen />}
         {screen === 'report' && <ReportScreen />}

@@ -39,6 +39,7 @@ pub struct Rules {
     pub vp: crate::vp::VpRules,
     pub economy: EconomyRules,
     pub events: EventRules,
+    pub property: PropertyRules,
     pub map: MapRules,
 }
 
@@ -219,6 +220,8 @@ pub struct SegmentShareRules {
     pub price: f64,
     pub time_per_hour: f64,
     pub perceived_bucket: usize,
+    pub awareness: f64,
+    pub lounge: f64,
 }
 
 /// The outside option of the share model (`[outside_option]`).
@@ -496,6 +499,83 @@ pub struct EventRules {
     pub fuel_shock_rise: [f64; 2],
 }
 
+/// Airport property, stadium naming rights and brand awareness
+/// (`[property]`); see [`crate::property`].
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PropertyRules {
+    pub resale_share: f64,
+    pub lounge: LoungeRules,
+    pub hotel: HotelRules,
+    pub retail: RetailRules,
+    pub naming: NamingRules,
+    pub awareness: AwarenessRules,
+}
+
+/// Lounges (`[property.lounge]`). Arrays are by airport size: large, medium.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoungeRules {
+    pub build_cents: [i64; 2],
+    pub build_turns: u32,
+    pub life_years: u32,
+    pub upkeep_cents_per_month: [i64; 2],
+    pub cents_per_visit: i64,
+}
+
+/// Hotels (`[property.hotel]`). Arrays are by airport size: large, medium.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HotelRules {
+    pub build_cents: [i64; 2],
+    pub build_turns: u32,
+    pub life_years: u32,
+    pub rooms: [u32; 2],
+    pub room_rate_cents: i64,
+    pub occupancy: f64,
+    pub max_occupancy: f64,
+    pub operating_share: f64,
+}
+
+/// Parking and retail concessions (`[property.retail]`). Arrays are by
+/// airport size: large, medium.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RetailRules {
+    pub build_cents: [i64; 2],
+    pub build_turns: u32,
+    pub life_years: u32,
+    pub upkeep_cents_per_month: [i64; 2],
+    pub cents_per_passenger: i64,
+}
+
+/// Stadium naming rights (`[property.naming]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NamingRules {
+    pub min_population_thousands: u32,
+    pub fee_cents_per_month: i64,
+    pub population_exponent: f64,
+    pub term_turns: u32,
+    pub cancel_share: f64,
+}
+
+/// Brand awareness per city (`[property.awareness]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AwarenessRules {
+    pub naming_target: f64,
+    pub hotel_target: f64,
+    pub grow: f64,
+    pub fade: f64,
+}
+
 /// Chance and size of one kind of airport closure.
 #[allow(missing_docs)]
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -606,6 +686,45 @@ impl Rules {
             "map.importance.world_major_rank",
             "must satisfy 1 <= world_top_rank <= world_major_rank",
         )?;
+        let p = &self.property;
+        let build = |cents: [i64; 2], turns: u32, life: u32| {
+            cents[0] >= cents[1] && cents[1] > 0 && turns <= 60 && (1..=60).contains(&life)
+        };
+        check(
+            (0.0..=1.0).contains(&p.resale_share)
+                && build(p.lounge.build_cents, p.lounge.build_turns, p.lounge.life_years)
+                && build(p.hotel.build_cents, p.hotel.build_turns, p.hotel.life_years)
+                && build(p.retail.build_cents, p.retail.build_turns, p.retail.life_years)
+                && p.lounge.upkeep_cents_per_month.iter().all(|&c| c >= 0)
+                && p.lounge.cents_per_visit >= 0
+                && p.hotel.rooms.iter().all(|&r| (1..=5000).contains(&r))
+                && p.hotel.room_rate_cents > 0
+                && (0.0..=p.hotel.max_occupancy).contains(&p.hotel.occupancy)
+                && p.hotel.max_occupancy <= 1.0
+                && (0.0..=1.0).contains(&p.hotel.operating_share)
+                && p.retail.upkeep_cents_per_month.iter().all(|&c| c >= 0)
+                && p.retail.cents_per_passenger >= 0
+                && p.naming.fee_cents_per_month > 0
+                && (0.0..=2.0).contains(&p.naming.population_exponent)
+                && (1..=240).contains(&p.naming.term_turns)
+                && (0.0..=1.0).contains(&p.naming.cancel_share)
+                && (0.0..=1.0).contains(&p.awareness.naming_target)
+                && (0.0..=1.0).contains(&p.awareness.hotel_target)
+                && (0.01..=1.0).contains(&p.awareness.grow)
+                && (0.01..=1.0).contains(&p.awareness.fade),
+            "property",
+            "a price, term, share or rate is outside its documented range",
+        )?;
+        for (name, s) in [
+            ("share.business", &self.share.business),
+            ("share.leisure", &self.share.leisure),
+        ] {
+            check(
+                (0.0..=5.0).contains(&s.awareness) && (0.0..=5.0).contains(&s.lounge),
+                name,
+                "awareness and lounge must be within 0..=5",
+            )?;
+        }
         let e = &self.events;
         let share = |r: [f64; 2]| 0.0 <= r[0] && r[0] <= r[1] && r[1] <= 1.0;
         let closure = |d: &DisruptionRules| {

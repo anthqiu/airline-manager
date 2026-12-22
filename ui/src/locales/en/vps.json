@@ -36,6 +36,10 @@
     "finance": {
       "name": "Finance",
       "does": "Borrows to keep a cash reserve of a few months of costs and repays debt when cash is well above it."
+    },
+    "airport_business": {
+      "name": "Airport business",
+      "does": "Builds lounges where many first and business passengers depart, hotels at your home base and hubs and parking/retail concessions where they pay back within a few years, and names the stadium in a busy home or hub city. Sells property at airports you no longer fly to."
     }
   },
   "intel": "Also brings market intelligence: other airlines' routes, fleets, fares and results on the map and the Competitors screen."

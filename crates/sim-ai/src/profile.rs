@@ -24,6 +24,22 @@ pub struct AiConfig {
     pub profiles: BTreeMap<String, AiProfile>,
     /// How the player's VPs behave.
     pub vp: VpConfig,
+    /// When AI airlines and the airport-business VP build airport property
+    /// and buy stadium naming rights.
+    pub business: BusinessConfig,
+}
+
+/// Airport property and naming rights decisions (`[business]` in
+/// `ai_profiles.toml`), shared by AI airlines and the airport-business VP.
+#[allow(missing_docs)] // Documented key by key in ai_profiles.toml.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BusinessConfig {
+    pub lounge_min_premium: u32,
+    pub sell_lounge_below_premium: u32,
+    pub payback_years: u32,
+    pub naming_min_passengers: u32,
+    pub naming_max_revenue_bp: u32,
 }
 
 /// How the player's VPs behave by skill (`[vp]` in `ai_profiles.toml`).
@@ -197,7 +213,22 @@ impl AiConfig {
                 return Err(out_of_range(field("cash/debt"), "must be >= 0"));
             }
         }
+        self.validate_business()?;
         self.validate_vp(data)
+    }
+
+    fn validate_business(&self) -> Result<(), DataError> {
+        let b = &self.business;
+        if b.sell_lounge_below_premium > b.lounge_min_premium
+            || !(1..=50).contains(&b.payback_years)
+            || b.naming_max_revenue_bp > 10_000
+        {
+            return Err(out_of_range(
+                "business",
+                "sell_lounge_below_premium must not exceed lounge_min_premium, payback_years must be within 1..=50 and naming_max_revenue_bp within 0..=10000",
+            ));
+        }
+        Ok(())
     }
 
     fn validate_vp(&self, data: &GameData) -> Result<(), DataError> {

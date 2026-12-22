@@ -67,6 +67,14 @@
     "bad_preset_name": "预设名称需要 1 到 {{max}} 个字符。",
     "service_preset_in_use": "此预设仍在使用中：{{routes}} 条航线或新航线默认设置在用它。",
     "bad_vp_skill": "VP 能力等级须为 1 到 {{max}}。",
-    "no_vp": "这块业务没有 VP。"
+    "no_vp": "这块业务没有 VP。",
+    "unknown_city": "未知城市。",
+    "airport_not_served": "你没有航线经停这个机场。",
+    "city_not_served": "你没有航线通往这座城市。",
+    "property_exists": "你在这个机场已经有这项物业。",
+    "no_property": "你在这个机场没有这项物业。",
+    "no_stadium": "这座城市太小，没有可冠名的球馆。",
+    "naming_rights_taken": "这座球馆已经由另一家航司冠名。",
+    "no_naming_rights": "你在这座城市没有球馆冠名权。"
   }
 }

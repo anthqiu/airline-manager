@@ -40,7 +40,7 @@ pub struct Ledger {
     pub compensation_cents: i64,
     /// Aircraft lease rent.
     pub aircraft_rent_cents: i64,
-    /// Depreciation of owned aircraft (not a cash cost).
+    /// Depreciation of owned aircraft and airport property (not a cash cost).
     pub depreciation_cents: i64,
     /// Fixed overhead: head office, per-aircraft and per-family costs.
     pub overhead_cents: i64,
@@ -71,17 +71,31 @@ pub struct Ledger {
     /// reactivating. Absent in reports written before storage existed.
     #[serde(default)]
     pub storage_cents: i64,
+    /// Hotel rooms and parking/retail concessions. Absent in reports written
+    /// before airport property existed.
+    #[serde(default)]
+    pub property_revenue_cents: i64,
+    /// Running airport property: upkeep, lounge visits, hotel operation.
+    #[serde(default)]
+    pub property_cents: i64,
+    /// Stadium naming rights fees and early-termination payments.
+    #[serde(default)]
+    pub sponsorship_cents: i64,
+    /// Book value written off when selling property, minus the proceeds
+    /// (not a cash cost).
+    #[serde(default)]
+    pub property_sale_loss_cents: i64,
 }
 
 impl Ledger {
     /// All revenue.
     pub fn revenue(&self) -> i64 {
-        self.ticket_revenue_cents + self.ancillary_revenue_cents
+        self.ticket_revenue_cents + self.ancillary_revenue_cents + self.property_revenue_cents
     }
 
-    /// All costs, including depreciation and losses on aircraft sales.
+    /// All costs, including depreciation and losses on aircraft and property sales.
     pub fn costs(&self) -> i64 {
-        self.cash_costs() + self.depreciation_cents + self.aircraft_sale_loss_cents
+        self.cash_costs() + self.depreciation_cents + self.aircraft_sale_loss_cents + self.property_sale_loss_cents
     }
 
     /// Costs paid in cash this period (all costs except depreciation).
@@ -105,6 +119,8 @@ impl Ledger {
             + self.disruption_cents
             + self.management_cents
             + self.storage_cents
+            + self.property_cents
+            + self.sponsorship_cents
     }
 
     /// Revenue minus all costs.
@@ -142,6 +158,10 @@ impl Ledger {
         self.disruption_cents += other.disruption_cents;
         self.management_cents += other.management_cents;
         self.storage_cents += other.storage_cents;
+        self.property_revenue_cents += other.property_revenue_cents;
+        self.property_cents += other.property_cents;
+        self.sponsorship_cents += other.sponsorship_cents;
+        self.property_sale_loss_cents += other.property_sale_loss_cents;
     }
 }
 

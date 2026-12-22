@@ -13,8 +13,8 @@ import { useCommandLabels } from '../game/useCommandLabels';
 const DEFAULT_SKILL = 3;
 
 /**
- * The VP screen: hire AI managers to run pricing, network, fleet or
- * finance, choose their skill and pay plan, and see what they did last month.
+ * The VP screen: hire AI managers to run pricing, network, fleet, finance
+ * or airport business, choose their skill and pay plan, and see what they did last month.
  */
 export function VpScreen() {
   const { t } = useTranslation('vps');

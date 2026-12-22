@@ -13,7 +13,8 @@
     "slots": "时刻",
     "hubs": "枢纽",
     "service": "服务",
-    "vps": "VP"
+    "vps": "VP",
+    "property": "物业"
   },
   "turn": {
     "title": "正在结算本月…",
@@ -104,6 +105,10 @@
     "reactivate_aircraft": "启用封存飞机 #{{aircraft}}",
     "set_fare_factor": "{{route}}：{{type}} 票价为航线票价的 {{factor}}",
     "clear_fare_factor": "{{route}}：{{type}} 按航线票价销售",
-    "set_random_events": "随机事件：{{frequency}}"
+    "set_random_events": "随机事件：{{frequency}}",
+    "build_property": "在 {{airport}} 建设{{property}}",
+    "sell_property": "出售 {{airport}} 的{{property}}",
+    "buy_naming_rights": "冠名{{city}}的球馆",
+    "end_naming_rights": "终止{{city}}的球馆冠名"
   }
 }

@@ -19,6 +19,7 @@ import type { CompanyOverview } from '../bindings/CompanyOverview';
 import type { CompetitorRow } from '../bindings/CompetitorRow';
 import type { HubOverview } from '../bindings/HubOverview';
 import type { ServiceOverview } from '../bindings/ServiceOverview';
+import type { PropertyOverview } from '../bindings/PropertyOverview';
 import type { VpOverview } from '../bindings/VpOverview';
 import type { SlotOverview } from '../bindings/SlotOverview';
 import type { ConfigSummary } from '../bindings/ConfigSummary';
@@ -105,6 +106,11 @@ export const coreApi = {
   /** @returns The player's VPs, their costs by skill and plan, and last month's actions. */
   getVpOverview(): Promise<VpOverview> {
     return invoke('get_vp_overview');
+  },
+
+  /** @returns The player's airport property, building options, stadiums and brand awareness. */
+  getPropertyOverview(): Promise<PropertyOverview> {
+    return invoke('get_property_overview');
   },
 
   /**

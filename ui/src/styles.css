@@ -223,6 +223,7 @@ button.danger {
 
 .chip {
   display: inline-block;
+  white-space: nowrap;
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: 10px;
@@ -792,6 +793,10 @@ button.danger {
 .estimate-table .numeric,
 .pnl-table .numeric {
   text-align: right;
+}
+
+.data-table td.numeric {
+  white-space: nowrap;
 }
 
 .data-table tbody tr[class] {

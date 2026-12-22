@@ -6,8 +6,10 @@ import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { CabinLayout } from "./CabinLayout";
 import type { CheckKind } from "./CheckKind";
+import type { CityId } from "./CityId";
 import type { DiscountMode } from "./DiscountMode";
 import type { EventFrequency } from "./EventFrequency";
+import type { PropertyKind } from "./PropertyKind";
 import type { Retrofits } from "./Retrofits";
 import type { RotationLeg } from "./RotationLeg";
 import type { RouteAssignment } from "./RouteAssignment";
@@ -362,7 +364,47 @@ airline: AirlineId,
 /**
  * The system.
  */
-role: VpRole, } | { "type": "repay", 
+role: VpRole, } | { "type": "build_property", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The airport; one of the airline's open routes must stop there.
+ */
+airport: AirportId, 
+/**
+ * What to build; one of each kind per airport.
+ */
+property: PropertyKind, } | { "type": "sell_property", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The airport.
+ */
+airport: AirportId, 
+/**
+ * The property.
+ */
+property: PropertyKind, } | { "type": "buy_naming_rights", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The city; large enough to have a stadium, and no other airline's name on it.
+ */
+city: CityId, } | { "type": "end_naming_rights", 
+/**
+ * The airline.
+ */
+airline: AirlineId, 
+/**
+ * The city.
+ */
+city: CityId, } | { "type": "repay", 
 /**
  * The airline.
  */
