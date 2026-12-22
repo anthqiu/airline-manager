@@ -37,8 +37,8 @@ use crate::world::World;
 /// Slot state of every coordinated airport.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SlotState {
-    /// Whether slots are enforced. Off in worlds from saves made before
-    /// slots existed until [`grandfather`] runs, and while a scenario is built.
+    /// Whether slots are enforced. Off while a scenario is built, until
+    /// [`grandfather`] runs.
     pub enabled: bool,
     /// Turns of the current season recorded so far.
     pub season_turns: u32,
@@ -217,7 +217,7 @@ pub fn grandfather(world: &mut World, data: &GameData) {
 /// Gives an airline the slots a command made it need, from the pools.
 ///
 /// Only airports where the command raised the airline's movements are
-/// checked, so a schedule that was already short (an old save, say) does
+/// checked, so a schedule that was already short does
 /// not block unrelated commands.
 ///
 /// # Arguments

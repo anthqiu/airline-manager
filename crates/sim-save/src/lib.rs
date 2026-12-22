@@ -36,36 +36,14 @@ use sim_core::world::World;
 use thiserror::Error;
 
 /// Version of the save format this build writes. Increase it whenever the
-/// tables or the encoding of a stored type change, and add a step to
-/// `migrate`.
+/// tables or the encoding of a stored type change in a way serde defaults
+/// cannot fill in.
 pub const FORMAT_VERSION: u32 = 10;
 
-/// Codes of the cities in saves up to version 9, one per line in ID order.
-/// They were all written with the same city list. Each line is the code the
-/// city has now, or the code of its airport if it is no longer a city:
-/// several codes moved to another city in version 10.
-const CITY_CODES_V9: &str = include_str!("city_codes_v9.txt");
-
-/// Oldest save format version this build reads. Version 2 changed the
-/// stored world (cabin configurations, multi-stop routes, fare levels) in
-/// ways that cannot be filled in from version 1, so version 1 saves are
-/// refused with [`SaveError::TooOld`]. Version 3 gave every route one fare
-/// level per cabin class; `migrate` upgrades version 2. Version 4 added
-/// C and D check turns to aircraft and a turnaround buffer to airlines; both
-/// have serde defaults (checks unscheduled until
-/// `sim_core::session::Session::restore` schedules them, buffer 0), so
-/// version 3 needs no change. Version 5 added AI airlines (profile, sale
-/// listing, dissolved flag); the
-/// airline fields default to a player-style airline, so version 4 needs no
-/// change either. Version 6 added airport slots to the world; they default
-/// to off, and `Session::restore` hands out the slots the schedule flies.
-/// Version 7 added named hubs to airlines and connections to reports, both
-/// defaulting to empty. Version 8 stores service presets as numeric IDs and
-/// adds the airline's own presets (default empty);
-/// `sim_core::ids::ServicePresetId` still reads the old preset names.
-/// Version 9 adds the airline's VPs and their actions in reports (default empty).
-/// Version 10 adds the `city` table; older saves use `CITY_CODES_V9`.
-pub const OLDEST_READABLE_VERSION: u32 = 2;
+/// Oldest save format version this build reads; older saves are refused with
+/// [`SaveError::TooOld`]. Versions before 10 come from development builds and
+/// do not record which cities their city IDs stand for.
+pub const OLDEST_READABLE_VERSION: u32 = 10;
 
 /// zstd compression level: a fast level, saves are small.
 const ZSTD_LEVEL: i32 = 3;
@@ -293,61 +271,6 @@ pub fn read_meta(path: &Path) -> Result<SaveMeta, SaveError> {
     read_meta_from(&open_read_only(path)?)
 }
 
-/// Upgrades the stored world and queued commands of an older format
-/// version, as JSON, to the current format, one version at a time.
-///
-/// # Errors
-/// [`SaveError::Corrupt`] for a version this build has no upgrade from.
-fn migrate(
-    format_version: u32,
-    world: &mut serde_json::Value,
-    pending: &mut [serde_json::Value],
-) -> Result<(), SaveError> {
-    let mut version = format_version;
-    while version < FORMAT_VERSION {
-        match version {
-            2 => upgrade_v2(world, pending),
-            // Versions 4 to 10 need no change to the world; see OLDEST_READABLE_VERSION.
-            3..=9 => {}
-            other => return Err(SaveError::Corrupt(format!("unknown format version {other}"))),
-        }
-        version += 1;
-    }
-    if version == FORMAT_VERSION {
-        Ok(())
-    } else {
-        Err(SaveError::Corrupt(format!("unknown format version {format_version}")))
-    }
-}
-
-/// Version 2 to 3: a route's single `fare_level_bp` becomes
-/// `fare_levels_bp`, the same level for each of the four cabin classes, in
-/// the world and in queued `open_route` and `set_fare_level` commands.
-fn upgrade_v2(world: &mut serde_json::Value, pending: &mut [serde_json::Value]) {
-    use serde_json::Value;
-    /// Replaces `fare_level_bp` in an object by four copies under `fare_levels_bp`.
-    fn spread_level(object: &mut serde_json::Map<String, Value>) {
-        if let Some(level) = object.remove("fare_level_bp") {
-            let levels = match level {
-                Value::Null => Value::Null,
-                level => Value::Array(vec![level.clone(), level.clone(), level.clone(), level]),
-            };
-            object.insert("fare_levels_bp".into(), levels);
-        }
-    }
-    if let Some(routes) = world.get_mut("routes").and_then(Value::as_array_mut) {
-        for route in routes.iter_mut().filter_map(Value::as_object_mut) {
-            spread_level(route);
-        }
-    }
-    for command in pending.iter_mut().filter_map(Value::as_object_mut) {
-        if command.get("type").and_then(Value::as_str) == Some("set_fare_level") {
-            command.insert("type".into(), Value::String("set_fare_levels".into()));
-        }
-        spread_level(command);
-    }
-}
-
 /// Reads a whole save file.
 ///
 /// # Errors
@@ -367,11 +290,10 @@ pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
     }
     let world_bytes: Vec<u8> = conn.query_row("SELECT world FROM snapshot WHERE id = 1", [], |row| row.get(0))?;
     let world_json = zstd::decode_all(world_bytes.as_slice())?;
-    // The hash covers the world exactly as it was written, before any upgrade.
     if StateHash::of_world_json(&world_json).to_hex() != meta.state_hash {
         return Err(SaveError::Corrupt("the world does not match its state hash".into()));
     }
-    let mut world: serde_json::Value = serde_json::from_slice(&world_json)?;
+    let world: World = serde_json::from_slice(&world_json)?;
     let mut reports = Vec::new();
     let mut statement = conn.prepare("SELECT report FROM turn_report ORDER BY turn")?;
     let mut rows = statement.query([])?;
@@ -379,31 +301,17 @@ pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
         let bytes: Vec<u8> = row.get(0)?;
         reports.push(decompress(&bytes)?);
     }
-    let mut pending = Vec::new();
+    let mut pending: Vec<Command> = Vec::new();
     let mut statement = conn.prepare("SELECT command FROM pending_command ORDER BY seq")?;
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let text: String = row.get(0)?;
-        pending.push(serde_json::from_str::<serde_json::Value>(&text)?);
+        pending.push(serde_json::from_str(&text)?);
     }
-    let city_codes = if meta.format_version < 10 {
-        CITY_CODES_V9.lines().map(str::to_string).collect()
-    } else {
-        let mut statement = conn.prepare("SELECT code FROM city ORDER BY id")?;
-        let codes = statement.query_map([], |row| row.get(0))?;
-        codes.collect::<Result<Vec<String>, _>>()?
-    };
-    migrate(meta.format_version, &mut world, &mut pending)?;
-    let world: World = serde_json::from_value(world)?;
-    let pending = pending
-        .into_iter()
-        .map(serde_json::from_value)
-        .collect::<Result<Vec<Command>, _>>()?;
-    let meta = SaveMeta {
-        format_version: FORMAT_VERSION,
-        state_hash: world.state_hash().to_hex(),
-        ..meta
-    };
+    let mut statement = conn.prepare("SELECT code FROM city ORDER BY id")?;
+    let city_codes = statement
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<Vec<String>, _>>()?;
     Ok(SaveGame {
         meta,
         world,

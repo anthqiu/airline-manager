@@ -10,7 +10,7 @@
  * [`ServicePresetId::FIRST_CUSTOM`]. IDs are per airline: the same ID can
  * name different presets at two airlines.
  *
- * Serialises as a number. For saves and data files written before presets
- * had IDs it also reads the old names `"low_cost"`, `"standard"` and `"premium"`.
+ * Serialises as a number. Data files name the built-in presets, so it
+ * also reads `"low_cost"`, `"standard"` and `"premium"`.
  */
 export type ServicePresetId = number;

@@ -10,7 +10,7 @@ use std::sync::OnceLock;
 use sim_core::command::{Command, CommandError, apply};
 use sim_core::game_data::{DataSources, GameData};
 use sim_core::ids::AircraftId;
-use sim_core::maintenance::{CheckKind, UNSCHEDULED, schedule_unknown_checks};
+use sim_core::maintenance::CheckKind;
 use sim_core::report::{TurnEvent, TurnReport};
 use sim_core::scenario::{PLAYER, Scenario};
 use sim_core::turn::advance_month;
@@ -149,27 +149,6 @@ fn a_check_can_be_brought_forward_and_restarts_its_interval() {
     );
     assert_eq!(a.next_d_check_turn, now + rules.d_check_interval_turns);
     assert_eq!(a.next_c_check_turn, now + rules.c_check_interval_turns);
-}
-
-#[test]
-fn checks_left_unscheduled_by_an_old_save_are_spread_over_the_interval() {
-    let data = data();
-    let mut world = world(data);
-    for a in &mut world.aircraft {
-        a.next_c_check_turn = UNSCHEDULED;
-        a.next_d_check_turn = UNSCHEDULED;
-    }
-    schedule_unknown_checks(&mut world, &data.rules.maintenance);
-    let now = world.date.turn_index();
-    let mut starts: Vec<u32> = world.aircraft.iter().map(|a| a.next_c_check_turn).collect();
-    assert!(
-        starts
-            .iter()
-            .all(|&t| t > now && t <= now + 2 * data.rules.maintenance.c_check_interval_turns)
-    );
-    starts.sort_unstable();
-    starts.dedup();
-    assert!(starts.len() > 1, "all aircraft would go into the hangar together");
 }
 
 #[test]

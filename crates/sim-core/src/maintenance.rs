@@ -22,17 +22,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::aircraft_type::AircraftType;
 use crate::rules::MaintenanceRules;
-use crate::world::{Aircraft, AircraftStatus, World};
-
-/// Check turn of an aircraft whose checks are not scheduled yet: one loaded
-/// from a save written before checks existed. [`schedule_unknown_checks`]
-/// replaces it.
-pub const UNSCHEDULED: u32 = u32::MAX;
-
-/// Default for the check turns of a stored aircraft that has none.
-pub(crate) fn unscheduled() -> u32 {
-    UNSCHEDULED
-}
+use crate::world::{Aircraft, AircraftStatus};
 
 /// A kind of heavy maintenance check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -155,27 +145,6 @@ pub fn start_check(aircraft: &mut Aircraft, kind: CheckKind, turn: u32, rules: &
         aircraft.next_c_check_turn = aircraft.next_d_check_turn + rules.c_check_interval_turns;
     }
     return_turn
-}
-
-/// Schedules the checks of every aircraft that has none ([`UNSCHEDULED`]),
-/// from its age, as if it had joined the fleet now (or on delivery). Aircraft
-/// are spread over the intervals by ID.
-///
-/// Called when a game is restored from a save written before checks existed.
-pub fn schedule_unknown_checks(world: &mut World, rules: &MaintenanceRules) {
-    let turn = world.date.turn_index();
-    for aircraft in &mut world.aircraft {
-        if aircraft.next_c_check_turn != UNSCHEDULED && aircraft.next_d_check_turn != UNSCHEDULED {
-            continue;
-        }
-        let from = match aircraft.status {
-            AircraftStatus::OnOrder { delivery_turn, .. } => delivery_turn.max(turn),
-            _ => turn,
-        };
-        let (c, d) = initial_check_turns(aircraft.age_months, (aircraft.id.0 % 12, 12), from, rules);
-        aircraft.next_c_check_turn = c;
-        aircraft.next_d_check_turn = d;
-    }
 }
 
 #[cfg(test)]

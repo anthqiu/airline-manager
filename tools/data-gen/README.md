@@ -62,6 +62,6 @@ Options: `--config <file>` (default `tools/data-gen/config.toml`) and
 
 After regenerating, saves still load: they store the city codes and
 `sim_core::relink` translates their city IDs. If a code now means another
-city, though, saves written before the change need a mapping in `sim-save`.
+city, though, saves follow the code, not the city.
 
 See `docs/data-format.md` for the output columns.

@@ -24,7 +24,6 @@ use crate::command::{Applied, Charge, Command, CommandError, acting_airline, app
 use crate::estimate::{ChangeEstimate, estimate_change};
 use crate::game_data::GameData;
 use crate::ids::{AirlineId, RouteId};
-use crate::maintenance::schedule_unknown_checks;
 use crate::relink::relink_cities;
 use crate::report::TurnReport;
 use crate::turn::{AiTurn, AirlineAi, TurnStage, advance_month_with_ai};
@@ -89,11 +88,8 @@ impl Session {
     /// Restores a session with queued commands, for example from a save.
     ///
     /// City and market IDs are translated to the current base data first
-    /// ([`relink_cities`]). Commands are queued again in order; one that no longer applies is
-    /// dropped (the real turn would reject it anyway). Aircraft from saves
-    /// written before C and D checks existed get their checks scheduled
-    /// ([`schedule_unknown_checks`]), and worlds from before slots existed get
-    /// the slots their schedule flies ([`crate::slots::grandfather`]).
+    /// ([`relink_cities`]). Commands are queued again in order; one that no
+    /// longer applies is dropped (the real turn would reject it anyway).
     ///
     /// # Arguments
     /// * `city_codes` - Code of every city when the game was saved, indexed
@@ -112,11 +108,6 @@ impl Session {
         let mut world = world;
         let mut reports = reports;
         let pending = relink_cities(&mut world, &mut reports, pending, city_codes, data);
-        schedule_unknown_checks(&mut world, &data.rules.maintenance);
-        if !world.slots.enabled {
-            // A save from before slots existed: the network keeps what it flies.
-            crate::slots::grandfather(&mut world, data);
-        }
         let mut session = Session::new(world, player, reports);
         let dropped = pending
             .iter()
