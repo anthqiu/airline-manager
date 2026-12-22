@@ -3,7 +3,7 @@
 An open-source, single-player, turn-based airline management simulation for desktop.
 
 > **Status:** pre-alpha (0.3). Milestone M3 is in progress: the desktop app is a playable prototype with AI rival
-> airlines. Start a sandbox airline at any airport or take over a large US East network, open routes on the world map,
+> airlines. Start a sandbox airline at any airport or take over a large three-hub US network, open routes on the world map,
 > lease or buy aircraft, set fares and service presets, manage slots and hubs, end the month and read the monthly
 > report. VP automation, the tutorial and events come in later releases. Saves are stored in the app data folder.
 
