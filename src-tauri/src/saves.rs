@@ -11,6 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 use sim_core::calendar::GameDate;
+use sim_core::game_data::GameData;
 use sim_save::{FORMAT_VERSION, SaveGame, SaveMeta};
 use ts_rs::TS;
 
@@ -92,7 +93,10 @@ fn now_unix_seconds() -> i64 {
 }
 
 /// Captures a game for saving.
-pub fn snapshot(game: &Game) -> SaveGame {
+///
+/// # Arguments
+/// * `data` - The base data the game is played with.
+pub fn snapshot(data: &GameData, game: &Game) -> SaveGame {
     let world = game.session.world();
     let player = game.session.player();
     SaveGame {
@@ -109,6 +113,7 @@ pub fn snapshot(game: &Game) -> SaveGame {
         world: world.clone(),
         reports: game.session.reports().to_vec(),
         pending: game.session.pending_commands(),
+        city_codes: data.city_codes(),
     }
 }
 

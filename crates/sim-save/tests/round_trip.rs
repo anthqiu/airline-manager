@@ -21,7 +21,7 @@ const SOURCES: DataSources<'static> = DataSources {
 };
 const M1_TOML: &str = include_str!("../../sim-core/tests/fixtures/europe_test.toml");
 
-fn save_of(session: &Session) -> SaveGame {
+fn save_of(session: &Session, data: &GameData) -> SaveGame {
     SaveGame {
         meta: SaveMeta {
             format_version: FORMAT_VERSION,
@@ -36,6 +36,7 @@ fn save_of(session: &Session) -> SaveGame {
         world: session.world().clone(),
         reports: session.reports().to_vec(),
         pending: session.pending_commands(),
+        city_codes: data.city_codes(),
     }
 }
 
@@ -62,7 +63,7 @@ fn a_loaded_game_plays_on_identically() {
 
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("game.airsave");
-    write_save(&path, &save_of(&session)).unwrap();
+    write_save(&path, &save_of(&session, &data)).unwrap();
     assert!(!dir.path().join("game.airsave.tmp").exists());
 
     let meta = read_meta(&path).unwrap();
@@ -72,8 +73,16 @@ fn a_loaded_game_plays_on_identically() {
     assert_eq!(loaded.world, *session.world());
     assert_eq!(loaded.reports, session.reports());
     assert_eq!(loaded.pending, session.pending_commands());
+    assert_eq!(loaded.city_codes, data.city_codes());
 
-    let (mut restored, dropped) = Session::restore(loaded.world, PLAYER, loaded.reports, &loaded.pending, &data);
+    let (mut restored, dropped) = Session::restore(
+        loaded.world,
+        PLAYER,
+        loaded.reports,
+        &loaded.pending,
+        &loaded.city_codes,
+        &data,
+    );
     assert_eq!(dropped, 0);
     assert_eq!(restored.preview(), session.preview());
     for _ in 0..6 {
@@ -83,7 +92,7 @@ fn a_loaded_game_plays_on_identically() {
     }
 
     // Saving over an existing file replaces it.
-    write_save(&path, &save_of(&session)).unwrap();
+    write_save(&path, &save_of(&session, &data)).unwrap();
     assert_eq!(read_meta(&path).unwrap().date, session.world().date);
 }
 
@@ -98,7 +107,7 @@ fn damaged_and_foreign_files_are_rejected() {
     let scenario = Scenario::from_toml("europe_test.toml", M1_TOML).unwrap();
     let session = Session::new(scenario.build_world(&data, 1).unwrap(), PLAYER, Vec::new());
     let path = dir.path().join("future.airsave");
-    write_save(&path, &save_of(&session)).unwrap();
+    write_save(&path, &save_of(&session, &data)).unwrap();
     {
         let conn = rusqlite_for_test(&path);
         conn.execute("UPDATE meta SET value = '999' WHERE key = 'format_version'", [])
@@ -108,7 +117,7 @@ fn damaged_and_foreign_files_are_rejected() {
 
     // Version 1 saves predate cabin configurations and are refused.
     let path = dir.path().join("old.airsave");
-    write_save(&path, &save_of(&session)).unwrap();
+    write_save(&path, &save_of(&session, &data)).unwrap();
     {
         let conn = rusqlite_for_test(&path);
         conn.execute("UPDATE meta SET value = '1' WHERE key = 'format_version'", [])
@@ -117,7 +126,7 @@ fn damaged_and_foreign_files_are_rejected() {
     assert!(matches!(read_save(&path), Err(SaveError::TooOld { found: 1, .. })));
 
     let path = dir.path().join("tampered.airsave");
-    write_save(&path, &save_of(&session)).unwrap();
+    write_save(&path, &save_of(&session, &data)).unwrap();
     {
         let conn = rusqlite_for_test(&path);
         conn.execute("UPDATE meta SET value = 'abc' WHERE key = 'state_hash'", [])
@@ -143,7 +152,7 @@ fn version_2_saves_get_one_fare_level_per_cabin_class() {
         .unwrap();
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("v2.airsave");
-    write_save(&path, &save_of(&session)).unwrap();
+    write_save(&path, &save_of(&session, &data)).unwrap();
 
     // Rewrite it as version 2 wrote it: one fare level per route and the
     // old command name, with the state hash of that world.
@@ -185,6 +194,30 @@ fn version_2_saves_get_one_fare_level_per_cabin_class() {
             fare_levels_bp: [11000; 4],
         }]
     );
+}
+
+#[test]
+fn version_9_saves_know_the_cities_they_were_written_with() {
+    let data = GameData::load(&SOURCES).unwrap();
+    let scenario = Scenario::from_toml("europe_test.toml", M1_TOML).unwrap();
+    let session = Session::new(scenario.build_world(&data, 1).unwrap(), PLAYER, Vec::new());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("v9.airsave");
+    write_save(&path, &save_of(&session, &data)).unwrap();
+    {
+        let conn = rusqlite_for_test(&path);
+        conn.execute_batch("DROP TABLE city; UPDATE meta SET value = '9' WHERE key = 'format_version';")
+            .unwrap();
+    }
+    let codes = read_save(&path).unwrap().city_codes;
+    assert_eq!(codes.len(), 2082);
+    for code in &codes {
+        let is_city = data.cities.iter().any(|c| c.code == *code);
+        let is_airport = data
+            .airport_id(code)
+            .is_some_and(|a| data.airport_city[a.index()].is_some());
+        assert!(is_city || is_airport, "{code}");
+    }
 }
 
 fn rusqlite_for_test(path: &std::path::Path) -> rusqlite::Connection {

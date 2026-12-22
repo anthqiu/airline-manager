@@ -103,6 +103,7 @@ builds show that version.
 | Coastlines, lakes, country borders | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 | Airports | [OurAirports](https://ourairports.com/data/) | Public domain |
 | Cities (names, positions, metropolitan population) | [Natural Earth](https://www.naturalearthdata.com/) populated places | Public domain |
+| Population of about 30 towns missing there | [Wikidata](https://www.wikidata.org/) | CC0 |
 | Income and tourism indices (GDP per capita PPP, international arrivals) | [World Bank](https://data.worldbank.org/) World Development Indicators | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Contributing
@@ -119,7 +120,7 @@ requirements for both human contributors and AI coding agents. In short:
 
 - Coastlines and borders: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Airports: [OurAirports](https://ourairports.com/data/) (public domain)
-- Cities: [Natural Earth](https://www.naturalearthdata.com/) populated places (public domain)
+- Cities: [Natural Earth](https://www.naturalearthdata.com/) populated places (public domain), a few missing towns from [Wikidata](https://www.wikidata.org/) (CC0)
 - Income and tourism indices: derived from [World Bank](https://data.worldbank.org/) World Development Indicators (CC BY 4.0)
 
 ## License

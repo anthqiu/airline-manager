@@ -657,7 +657,7 @@ pub async fn end_turn(app: AppHandle, state: State<'_, AppState>) -> Result<Mont
             saves::write(
                 &dir,
                 &saves::autosave_file_name(report.date.turn_index()),
-                &saves::snapshot(game),
+                &saves::snapshot(&data.game, game),
             )
         });
         if let Err(error) = autosave {
@@ -732,7 +732,9 @@ pub fn get_economy_outlook(state: State<'_, AppState>) -> Result<EconomyOutlook,
 pub fn save_game(name: String, app: AppHandle, state: State<'_, AppState>) -> Result<String, AppError> {
     let file_name = saves::file_name_for(&name)?;
     let dir = saves_dir(&app)?;
-    with_game(&state, |_, game| saves::write(&dir, &file_name, &saves::snapshot(game)))?;
+    with_game(&state, |data, game| {
+        saves::write(&dir, &file_name, &saves::snapshot(&data.game, game))
+    })?;
     Ok(file_name)
 }
 
@@ -761,7 +763,14 @@ pub async fn load_game(file_name: String, app: AppHandle, state: State<'_, AppSt
     if data.scenario(&save.meta.scenario).is_none() {
         return Err(AppError::UnknownScenario(save.meta.scenario));
     }
-    let (session, dropped) = Session::restore(save.world, PLAYER, save.reports, &save.pending, &data.game);
+    let (session, dropped) = Session::restore(
+        save.world,
+        PLAYER,
+        save.reports,
+        &save.pending,
+        &save.city_codes,
+        &data.game,
+    );
     let result = LoadResult {
         overview: overview(&data, &session)?,
         dropped_commands: u32::try_from(dropped).unwrap_or(u32::MAX),

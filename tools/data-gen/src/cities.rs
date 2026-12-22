@@ -9,6 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use sim_core::geo::{LatLon, great_circle_km};
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 use crate::airports::AirportRow;
 use crate::config::Config;
@@ -18,6 +20,10 @@ use crate::dbf::Table;
 #[derive(Debug, Clone)]
 pub struct Place {
     pub name: String,
+    /// Every spelling Natural Earth gives, normalised with [`name_key`].
+    pub name_keys: BTreeSet<String>,
+    /// ISO 3166-1 alpha-2, comparable with the country of an airport.
+    pub iso_country: String,
     /// Natural Earth ADM0_A3 (ISO 3166-1 alpha-3 for almost every country).
     pub country_a3: String,
     pub position: LatLon,
@@ -25,6 +31,9 @@ pub struct Place {
     pub is_capital: bool,
     pub is_world_city: bool,
     pub is_megacity: bool,
+    /// Airports listed for a place added by `[[extra_places]]`; empty for
+    /// the places read from Natural Earth. Such a place serves only these.
+    pub fixed_airports: Vec<String>,
 }
 
 /// A generated city row.
@@ -53,12 +62,13 @@ pub struct CountryData<'a> {
     pub regions: &'a BTreeMap<String, String>,
 }
 
-/// Reads all populated places from the Natural Earth table.
+/// Reads all populated places from the Natural Earth table and appends the
+/// configured extra places.
 ///
 /// # Errors
 /// A readable message if a required field is missing or not a number.
-pub fn read_places(table: &Table) -> Result<Vec<Place>, String> {
-    table
+pub fn read_places(table: &Table, config: &Config) -> Result<Vec<Place>, String> {
+    let mut places = table
         .records
         .iter()
         .enumerate()
@@ -74,9 +84,20 @@ pub fn read_places(table: &Table) -> Result<Vec<Place>, String> {
                     .map_err(|e| format!("populated places record {index}: {key}: {e}"))
             };
             let flag = |key: &str| -> Result<bool, String> { Ok(number(key)? > 0.0) };
+            let country_a3 = text("ADM0_A3")?;
+            let mut name_keys = BTreeSet::new();
+            for field in ["NAME", "NAMEPAR", "NAMEALT", "NAMEASCII", "NAME_EN"] {
+                name_keys.extend(text(field)?.split('|').map(name_key));
+            }
+            name_keys.remove("");
             Ok(Place {
                 name: text("NAME")?,
-                country_a3: text("ADM0_A3")?,
+                name_keys,
+                iso_country: match config.place_countries.get(&country_a3) {
+                    Some(iso) => iso.clone(),
+                    None => text("ISO_A2")?,
+                },
+                country_a3,
                 position: LatLon {
                     lat_deg: number("LATITUDE")?,
                     lon_deg: number("LONGITUDE")?,
@@ -85,15 +106,168 @@ pub fn read_places(table: &Table) -> Result<Vec<Place>, String> {
                 is_capital: flag("ADM0CAP")?,
                 is_world_city: flag("WORLDCITY")?,
                 is_megacity: flag("MEGACITY")?,
+                fixed_airports: Vec::new(),
             })
         })
+        .collect::<Result<Vec<Place>, String>>()?;
+    places.extend(config.extra_places.iter().map(|p| Place {
+        name: p.name.clone(),
+        name_keys: BTreeSet::new(),
+        iso_country: p.iso_country.clone(),
+        country_a3: p.country_a3.clone(),
+        position: LatLon {
+            lat_deg: p.latitude_deg,
+            lon_deg: p.longitude_deg,
+        },
+        population: p.population,
+        is_capital: false,
+        is_world_city: false,
+        is_megacity: false,
+        fixed_airports: p.airports.clone(),
+    }));
+    Ok(places)
+}
+
+/// Reduces a place name to the lower-case ASCII letters of its base
+/// characters, so that "Hakkâri" and "Hakkari" compare equal.
+fn name_key(name: &str) -> String {
+    name.nfd()
+        .filter(|c| !is_combining_mark(*c) && c.is_ascii_alphabetic())
+        .map(|c| c.to_ascii_lowercase())
         .collect()
+}
+
+/// The names an airport's municipality may go by: the whole text without
+/// its bracketed part, and each part between commas, slashes and brackets
+/// ("Bâle / Mulhouse", "Southend-on-Sea, Essex", "Huizhou (Pingtan)").
+fn municipality_keys(municipality: &str) -> BTreeSet<String> {
+    let whole = municipality.split('(').next().unwrap_or_default();
+    std::iter::once(whole)
+        .chain(municipality.split([',', '/', '(', ')']))
+        .map(name_key)
+        // Shorter keys are province codes such as "MI".
+        .filter(|key| key.len() > 2)
+        .collect()
+}
+
+/// Whether `airport` may serve `place` without crossing a border.
+fn is_home(airport: &AirportRow, place: &Place, config: &Config) -> bool {
+    let country = config
+        .airport_country_aliases
+        .get(&airport.iso_country)
+        .unwrap_or(&airport.iso_country);
+    *country == place.iso_country
+}
+
+/// Merges places into larger ones nearby.
+///
+/// # Returns
+/// For every Natural Earth place of at least `min_population`, the place it
+/// is part of: itself, or a larger place of the same country within
+/// `merge_radius_km`.
+fn merge_places(places: &[Place], config: &Config) -> BTreeMap<usize, usize> {
+    let mut candidates: Vec<usize> = (0..places.len())
+        .filter(|&i| places[i].fixed_airports.is_empty() && places[i].population >= config.min_population)
+        .collect();
+    // Largest first, so each place is compared with the bigger places kept so far.
+    candidates.sort_by(|&a, &b| places[b].population.cmp(&places[a].population).then(a.cmp(&b)));
+    let mut kept: Vec<usize> = Vec::with_capacity(candidates.len());
+    let mut part_of = BTreeMap::new();
+    for i in candidates {
+        let absorber = kept.iter().copied().find(|&k| {
+            places[k].iso_country == places[i].iso_country
+                && great_circle_km(places[k].position, places[i].position) < config.merge_radius_km
+        });
+        if absorber.is_none() {
+            kept.push(i);
+        }
+        part_of.insert(i, absorber.unwrap_or(i));
+    }
+    part_of
+}
+
+/// Finds the place an airport serves; the rules are in the generator's
+/// README, "How cities are built".
+///
+/// # Arguments
+/// * `part_of` - Result of [`merge_places`].
+///
+/// # Errors
+/// A readable message if `[airport_cities]` names an unknown place.
+fn place_served(
+    airport: &AirportRow,
+    places: &[Place],
+    part_of: &BTreeMap<usize, usize>,
+    config: &Config,
+) -> Result<Option<usize>, String> {
+    if let Some(extra) = places
+        .iter()
+        .position(|p| p.fixed_airports.contains(&airport.iata_code))
+    {
+        return Ok(Some(extra));
+    }
+    if let Some(wanted) = config.airport_cities.get(&airport.iata_code) {
+        return part_of
+            .iter()
+            .find(|&(&i, &whole)| i == whole && format!("{}/{}", places[i].name, places[i].iso_country) == *wanted)
+            .map(|(&i, _)| Some(i))
+            .ok_or_else(|| format!("airport_cities.{}: no city {wanted}", airport.iata_code));
+    }
+    let distance = |i: usize| great_circle_km(airport.position, places[i].position);
+    let in_reach = |i: &usize| distance(*i) <= config.airport_radius_km;
+    let names = municipality_keys(&airport.municipality);
+    let is_named = |i: &usize| !places[*i].name_keys.is_disjoint(&names);
+    let closest = |a: &usize, b: &usize| distance(*a).total_cmp(&distance(*b)).then(a.cmp(b));
+    let strongest = |a: &usize, b: &usize| {
+        let pull = |i: usize| {
+            let floor = distance(i).max(config.airport_distance_floor_km);
+            places[i].population as f64 / (floor * floor)
+        };
+        pull(*a).total_cmp(&pull(*b)).then(b.cmp(a))
+    };
+
+    let near: Vec<usize> = part_of.keys().copied().filter(in_reach).collect();
+    let home: Vec<usize> = near
+        .iter()
+        .copied()
+        .filter(|&i| is_home(airport, &places[i], config))
+        .collect();
+    let is_whole = |i: &usize| part_of[i] == *i;
+    if let Some(town) = home.iter().copied().filter(is_named).min_by(closest) {
+        return Ok(Some(part_of[&town]));
+    }
+    if let Some(city) = home.iter().copied().filter(is_whole).max_by(strongest) {
+        return Ok(Some(city));
+    }
+    if !near.iter().any(is_whole) {
+        return Ok(None);
+    }
+    // Only foreign cities are in reach: the airport serves its own small town instead.
+    let small: Vec<usize> = (0..places.len())
+        .filter(in_reach)
+        .filter(|&i| is_home(airport, &places[i], config))
+        .filter(|&i| places[i].fixed_airports.is_empty() && places[i].population > 0)
+        .collect();
+    let town = small
+        .iter()
+        .copied()
+        .filter(is_named)
+        .min_by(closest)
+        .or_else(|| small.iter().copied().max_by(strongest));
+    if town.is_none() {
+        eprintln!(
+            "note: {} ({}, {}) only has foreign cities in reach and serves none",
+            airport.iata_code, airport.municipality, airport.iso_country
+        );
+    }
+    Ok(town)
 }
 
 /// Assigns airports to places and derives every city column.
 ///
 /// # Errors
-/// A readable message if two cities end up with the same city code.
+/// A readable message if two cities end up with the same city code or an
+/// `[airport_cities]` entry names an unknown place.
 pub fn build(
     places: &[Place],
     airports: &[AirportRow],
@@ -102,38 +276,24 @@ pub fn build(
 ) -> Result<Vec<CityRow>, String> {
     // Sum of place populations per country: the denominator of the tourism ratio.
     let mut urban_population: BTreeMap<String, f64> = BTreeMap::new();
-    for p in places {
+    // Extra places only count in countries without any other place: a town
+    // added by hand must not change the indices of the other cities.
+    let (extra, listed): (Vec<&Place>, Vec<&Place>) = places.iter().partition(|p| !p.fixed_airports.is_empty());
+    for p in listed {
         *urban_population.entry(country_key(p, config)).or_default() += p.population as f64;
     }
-
-    let mut candidates: Vec<usize> = (0..places.len())
-        .filter(|&i| places[i].population >= config.min_population)
-        .collect();
-    // Largest first, so each place is compared with the bigger places kept so far.
-    candidates.sort_by(|&a, &b| places[b].population.cmp(&places[a].population).then(a.cmp(&b)));
-    let mut kept: Vec<usize> = Vec::with_capacity(candidates.len());
-    for i in candidates {
-        let absorbed = kept
-            .iter()
-            .any(|&k| great_circle_km(places[k].position, places[i].position) < config.merge_radius_km);
-        if !absorbed {
-            kept.push(i);
-        }
+    let mut extra_population: BTreeMap<String, f64> = BTreeMap::new();
+    for p in extra {
+        *extra_population.entry(country_key(p, config)).or_default() += p.population as f64;
     }
-    let candidates = kept;
+    for (country, population) in extra_population {
+        urban_population.entry(country).or_insert(population);
+    }
+
+    let part_of = merge_places(places, config);
     let mut served: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     for (airport_index, airport) in airports.iter().enumerate() {
-        let best = candidates
-            .iter()
-            .filter_map(|&i| {
-                let d = great_circle_km(airport.position, places[i].position);
-                (d <= config.airport_radius_km).then(|| {
-                    let floor = d.max(config.airport_distance_floor_km);
-                    (places[i].population as f64 / (floor * floor), i)
-                })
-            })
-            .max_by(|a, b| a.0.total_cmp(&b.0).then(b.1.cmp(&a.1)));
-        if let Some((_, place)) = best {
+        if let Some(place) = place_served(airport, places, &part_of, config)? {
             served.entry(place).or_default().push(airport_index);
         }
     }
@@ -158,7 +318,11 @@ pub fn build(
                 la.cmp(&lb).then(da.total_cmp(&db)).then(a.cmp(&b))
             })
             .ok_or("internal: a served place has no airport")?;
-        let iso_country = airports[main].iso_country.clone();
+        let iso_country = if is_home(&airports[main], place, config) {
+            airports[main].iso_country.clone()
+        } else {
+            place.iso_country.clone()
+        };
         let city_code = config
             .metro_codes
             .get(&format!("{}/{}", place.name, iso_country))
@@ -328,4 +492,18 @@ pub fn to_csv(cities: &[CityRow]) -> Result<String, String> {
     }
     let bytes = writer.into_inner().map_err(|e| e.to_string())?;
     String::from_utf8(bytes).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn municipalities_match_places_whatever_the_accents_and_extras() {
+        assert_eq!(name_key("Hakkâri"), name_key("Hakkari"));
+        assert!(municipality_keys("Huizhou (Pingtan)").contains("huizhou"));
+        assert!(municipality_keys("Southend-on-Sea, Essex").contains("southendonsea"));
+        assert!(municipality_keys("Bâle / Mulhouse").contains("mulhouse"));
+        assert!(!municipality_keys("Ferno (VA)").contains("va"));
+    }
 }

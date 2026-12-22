@@ -9,6 +9,7 @@
 //! | `snapshot` | The current [`World`], zstd-compressed JSON (one row). |
 //! | `turn_report` | One zstd-compressed JSON [`TurnReport`] per month played. |
 //! | `pending_command` | Commands queued for the current turn, as JSON. |
+//! | `city` | Code of every city of the base data, by the city ID the save uses. |
 //!
 //! JSON is used instead of a binary encoding because the world uses
 //! internally tagged enums, which binary serde formats cannot read back.
@@ -37,7 +38,13 @@ use thiserror::Error;
 /// Version of the save format this build writes. Increase it whenever the
 /// tables or the encoding of a stored type change, and add a step to
 /// `migrate`.
-pub const FORMAT_VERSION: u32 = 9;
+pub const FORMAT_VERSION: u32 = 10;
+
+/// Codes of the cities in saves up to version 9, one per line in ID order.
+/// They were all written with the same city list. Each line is the code the
+/// city has now, or the code of its airport if it is no longer a city:
+/// several codes moved to another city in version 10.
+const CITY_CODES_V9: &str = include_str!("city_codes_v9.txt");
 
 /// Oldest save format version this build reads. Version 2 changed the
 /// stored world (cabin configurations, multi-stop routes, fare levels) in
@@ -57,6 +64,7 @@ pub const FORMAT_VERSION: u32 = 9;
 /// adds the airline's own presets (default empty);
 /// `sim_core::ids::ServicePresetId` still reads the old preset names.
 /// Version 9 adds the airline's VPs and their actions in reports (default empty).
+/// Version 10 adds the `city` table; older saves use `CITY_CODES_V9`.
 pub const OLDEST_READABLE_VERSION: u32 = 2;
 
 /// zstd compression level: a fast level, saves are small.
@@ -96,6 +104,10 @@ pub struct SaveGame {
     pub reports: Vec<TurnReport>,
     /// Commands queued for the current turn.
     pub pending: Vec<Command>,
+    /// Code of every city of the base data, indexed by the city IDs used in
+    /// the other fields. `sim_core::session::Session::restore` needs it to
+    /// load the game with a different city list.
+    pub city_codes: Vec<String>,
 }
 
 /// Why a save could not be written or read.
@@ -181,7 +193,8 @@ fn write_database(path: &Path, save: &SaveGame) -> Result<(), SaveError> {
              month INTEGER NOT NULL,
              report BLOB NOT NULL
          );
-         CREATE TABLE pending_command (seq INTEGER PRIMARY KEY, command TEXT NOT NULL);",
+         CREATE TABLE pending_command (seq INTEGER PRIMARY KEY, command TEXT NOT NULL);
+         CREATE TABLE city (id INTEGER PRIMARY KEY, code TEXT NOT NULL);",
     )?;
     let meta = &save.meta;
     let pairs: [(&str, String); 9] = [
@@ -218,6 +231,12 @@ fn write_database(path: &Path, save: &SaveGame) -> Result<(), SaveError> {
             "INSERT INTO pending_command (seq, command) VALUES (?1, ?2)",
             params![seq as i64, serde_json::to_string(command)?],
         )?;
+    }
+    {
+        let mut statement = tx.prepare("INSERT INTO city (id, code) VALUES (?1, ?2)")?;
+        for (id, code) in save.city_codes.iter().enumerate() {
+            statement.execute(params![id as i64, code])?;
+        }
     }
     tx.commit()?;
     conn.close().map_err(|(_, e)| e)?;
@@ -288,8 +307,8 @@ fn migrate(
     while version < FORMAT_VERSION {
         match version {
             2 => upgrade_v2(world, pending),
-            // Versions 4 to 9 only added fields with serde defaults; see OLDEST_READABLE_VERSION.
-            3..=8 => {}
+            // Versions 4 to 10 need no change to the world; see OLDEST_READABLE_VERSION.
+            3..=9 => {}
             other => return Err(SaveError::Corrupt(format!("unknown format version {other}"))),
         }
         version += 1;
@@ -367,6 +386,13 @@ pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
         let text: String = row.get(0)?;
         pending.push(serde_json::from_str::<serde_json::Value>(&text)?);
     }
+    let city_codes = if meta.format_version < 10 {
+        CITY_CODES_V9.lines().map(str::to_string).collect()
+    } else {
+        let mut statement = conn.prepare("SELECT code FROM city ORDER BY id")?;
+        let codes = statement.query_map([], |row| row.get(0))?;
+        codes.collect::<Result<Vec<String>, _>>()?
+    };
     migrate(meta.format_version, &mut world, &mut pending)?;
     let world: World = serde_json::from_value(world)?;
     let pending = pending
@@ -383,5 +409,6 @@ pub fn read_save(path: &Path) -> Result<SaveGame, SaveError> {
         world,
         reports,
         pending,
+        city_codes,
     })
 }
