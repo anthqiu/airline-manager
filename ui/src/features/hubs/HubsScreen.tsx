@@ -3,6 +3,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HubRow } from '../../bindings/HubRow';
 import type { ItineraryRow } from '../../bindings/ItineraryRow';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DataTable } from '../../components/DataTable';
 import { useCompetitors, useHubOverview, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -154,7 +156,9 @@ export function HubsScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="hubs" />
+        </h1>
       </header>
       <p className="hint">
         {t('intro', {
@@ -162,7 +166,9 @@ export function HubsScreen() {
           max: formatDuration(data.connectionMinutes[1]),
         })}
       </p>
-      <p className="hint">{t('wavesHint')}</p>
+      <p className="hint">
+        {t('wavesHint')} <HelpButton topic="waves" />
+      </p>
       <details className="hint waves-guide">
         <summary>{t('wavesGuide.title')}</summary>
         <p>
@@ -215,7 +221,7 @@ export function HubsScreen() {
             max: data.maxExtraHubs,
           })}
         </span>
-        {submit.isError && <span className="tone-negative">{errorMessage(submit.error)}</span>}
+        {submit.isError && <ErrorNote error={submit.error} />}
       </div>
       <h2>{t('itineraries.title')}</h2>
       <DataTable

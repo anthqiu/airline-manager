@@ -1,3 +1,4 @@
+import type { AppError } from '../bindings/AppError';
 import type { CabinError } from '../bindings/CabinError';
 import type { CommandError } from '../bindings/CommandError';
 import i18n from '../i18n';
@@ -93,7 +94,18 @@ function interpolationValues(detail: unknown): Record<string, string | number> {
  * @returns A one-line message in the current language.
  */
 export function commandErrorMessage(error: CommandError): string {
-  return errorMessage({ kind: 'session', detail: { kind: 'command', detail: error } });
+  return errorMessage(asCommandError(error));
+}
+
+/**
+ * Wraps a core `CommandError` reported as data the way a rejected command
+ * arrives, for components that show any error.
+ *
+ * @param error - The command error.
+ * @returns The same error as an `AppError`.
+ */
+export function asCommandError(error: CommandError): AppError {
+  return { kind: 'session', detail: { kind: 'command', detail: error } };
 }
 
 /**

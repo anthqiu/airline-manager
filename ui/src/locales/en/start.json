@@ -35,5 +35,6 @@
   "events": {
     "label": "Random events",
     "hint": "Storms, strikes, volcanic ash, epidemics and fuel price shocks. You can change this later on the Economy screen."
-  }
+  },
+  "tour": "Show the quick tour of all systems"
 }

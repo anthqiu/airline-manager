@@ -1,0 +1,448 @@
+{
+  "title": "Manual",
+  "months_one": "{{count}} month",
+  "months_other": "{{count}} months",
+  "open": "Manual",
+  "help": "Help: {{title}}",
+  "helpTip": "{{summary}} Click to read more.",
+  "search": "Search the manual",
+  "noMatches": "No topic matches “{{query}}”.",
+  "related": "See also",
+  "goToScreen": "Open the {{screen}} screen",
+  "startTour": "Take the quick tour",
+  "contents": "Contents",
+  "chapters": {
+    "basics": "Basics",
+    "network": "Routes and schedule",
+    "fleet": "Fleet and operations",
+    "world": "Markets and rivals",
+    "company": "Running the company",
+    "troubleshooting": "Troubleshooting"
+  },
+  "topics": {
+    "turns": {
+      "title": "How a month works",
+      "summary": "Changes are queued and take effect when you end the month.",
+      "body": [
+        "One turn is one month. Nothing happens until you press End month, so take your time.",
+        "- Every change you make joins the queue behind the Changes button at the top. Undo removes the last one.",
+        "- Most screens already show your airline with the queued changes applied.",
+        "- When you end the month, the game applies your changes, lets the rivals decide, delivers and services aircraft, flies the schedule, books the money and opens the monthly report.",
+        "The arrow next to Cash shows what is left after this month's one-off payments. Regular costs such as rent and fuel are not in it."
+      ]
+    },
+    "first_steps": {
+      "title": "The first months of a new airline",
+      "summary": "Lease an aircraft, end the month, then open a route.",
+      "body": [
+        "A sandbox airline starts with cash but no aircraft and no routes.",
+        "- On the map, click your home base to see its biggest markets, and pick one whose distance suits a common aircraft.",
+        "- On the Fleet screen, lease an aircraft with enough range. Leasing costs little up front; the aircraft arrives {{leaseDeliveryTurns}} later.",
+        "- End the month. Aircraft still on order cannot be put on a route.",
+        "- Back on the map, switch to New route, click your home base first and then the destination, add the aircraft and check the estimate before you open the route.",
+        "- Keep adding round trips until the aircraft has no spare time: an idle aircraft costs almost as much as a busy one.",
+        "New routes need about {{rampUpTurns}} to fill, starting at {{rampUpFirstBp}} of their demand, so judge them after that.",
+        "The US hub scenario starts with a running network instead. There, look at the worst routes in the monthly report first."
+      ]
+    },
+    "estimates": {
+      "title": "The estimate before a change",
+      "summary": "What next month would look like with and without the change.",
+      "body": [
+        "When you plan a route or move a setting, the game calculates next month twice, with and without the change, and compares the two.",
+        "- It assumes average demand and that rivals keep their current plans. The real month will differ a little.",
+        "- Route profit covers one route. Airline profit also counts passengers the change takes from your other routes, so trust it more when routes overlap.",
+        "- A new route is still ramping up next month. A small loss in its first estimate can become a profit after {{rampUpTurns}}."
+      ]
+    },
+    "report": {
+      "title": "Reading the monthly report",
+      "summary": "Start with profit, load factor and the worst routes.",
+      "body": [
+        "- Profit is revenue less all costs, including depreciation. Cash flow is what actually reached your account; buying aircraft and loans change it without changing profit.",
+        "- Load factor is the share of seats filled. Very high means you turn passengers away: raise fares or fly more. Low means the opposite.",
+        "- Hours per aircraft per day shows how hard the fleet works.",
+        "- Click a route in the best and worst lists to open its settings.",
+        "- Events lists what needs attention, such as checks coming up or round trips that did not fit."
+      ]
+    },
+    "routes": {
+      "title": "Routes and stops",
+      "summary": "A route is a list of airports flown out and back.",
+      "body": [
+        "On the map, switch to New route and click the airports in order. A route has 2 to {{maxRouteAirports}} airports and is flown out and back the same way.",
+        "- Every pair of stops is its own market. A–B–C sells A–B, B–C and A–C, which can fill an aircraft that A–C alone would not. Through passengers use seats on both legs.",
+        "- The first airport is where the route's aircraft are based. Start your routes at your home base or a hub so that they can share aircraft.",
+        "- Opening a route costs {{routeLaunchCents}} for marketing. Demand then builds up over {{rampUpTurns}}.",
+        "- Several aircraft configurations can fly the same route, each with its own number of round trips."
+      ]
+    },
+    "demand": {
+      "title": "Demand and market share",
+      "summary": "City size, income and distance make demand; airlines then compete for it.",
+      "body": [
+        "Demand between two cities depends on their population, income, business and tourism appeal, and on distance. Cities closer than {{minMarketKm}} km have none, because people drive or take the train.",
+        "- The figures you see are all travellers in the market, not yours. You share them with rivals and with other ways to travel.",
+        "- Business travellers care about frequency, travel time and quality. Leisure travellers care most about price.",
+        "- More flights win more share, but each extra one adds less than the one before.",
+        "- Quality combines the route's service, your reputation, cabin legroom and Wi-Fi.",
+        "Demand also moves with the season, the economy and events."
+      ]
+    },
+    "fares": {
+      "title": "Fare levels",
+      "summary": "100% is the suggested fare. Raise it when flights are full.",
+      "body": [
+        "Each cabin class has one fare level per route: a percentage of the suggested fare, up to {{fareAdjustmentBp}} above or below it. It applies to every market on the route.",
+        "- Flights full? Raise the level. Many empty seats? Lower it.",
+        "- Dearer premium cabins push some passengers into economy, and cheaper ones draw them up.",
+        "- Economy sells four fares around this level: saver ({{saverFareBp}}), discount ({{discountFareBp}}), standard, and flex ({{flexFareBp}}).",
+        "- When a route has more than one configuration, each can charge its own percentage of the route's fares. Use it for much faster aircraft such as Concorde: business travellers pay for the time saved, leisure travellers mostly take the cheaper flight."
+      ]
+    },
+    "discounts": {
+      "title": "Discount seats",
+      "summary": "How many seats may be sold cheaply before the late bookers arrive.",
+      "body": [
+        "Leisure passengers book early and buy cheap fares. Business passengers book late and pay full fares. The discount share limits how many seats the cheap fares may take, so that seats are left for the late, dear bookings.",
+        "- Automatic sells more discount seats when demand is weak and fewer in peak months. It is a good default.",
+        "- Fixed share keeps one value all year.",
+        "- By season sets one value each for low, mid and peak months.",
+        "Seats empty? Raise the share. Full, but with a low average fare? Lower it. The ticket sales table on the route shows what each fare sold."
+      ]
+    },
+    "overbooking": {
+      "title": "Overbooking",
+      "summary": "Selling a few more tickets than seats to make up for no-shows.",
+      "body": [
+        "Some passengers never turn up. Overbooking sells their seats again, up to {{maxOverbookingBp}} more tickets than seats.",
+        "- It only matters on flights that sell out.",
+        "- If too many turn up, each passenger left behind costs {{deniedBoardingCents}} and lowers your service score.",
+        "If the route shows more than a few denied boardings, lower the rate."
+      ]
+    },
+    "service": {
+      "title": "Service presets",
+      "summary": "A preset bundles meals, bags, seats and Wi-Fi; each route uses one.",
+      "body": [
+        "A preset picks a level for each service item. Higher levels raise the service score, which wins passengers, but cost more per passenger or give away extras you could sell.",
+        "- Change the built-in presets or make your own on the Service screen. A change reaches every route that uses the preset.",
+        "- New routes get a preset by length: regional up to {{regionalMaxKm}} km, continental up to {{continentalMaxKm}} km, long haul beyond. Set the defaults on the Finance screen.",
+        "- Good service pays off on long routes with many business travellers. Short leisure routes usually earn more with a cheap preset."
+      ]
+    },
+    "seasonal_schedules": {
+      "title": "Summer and winter frequencies",
+      "summary": "Fly a different number of round trips in each slot season.",
+      "body": [
+        "Tick “Different frequency in summer and winter” on a route's aircraft to give each season its own round trips. The game switches in month {{summerStartMonth}} and month {{winterStartMonth}}.",
+        "- Slots are held for the busier season, so flying less in the other one does not lose them.",
+        "- Both seasons must fit your fleet. Otherwise the change is refused.",
+        "Pair a summer route with a winter route so that the same aircraft stay busy all year."
+      ]
+    },
+    "schedule": {
+      "title": "How the schedule is built",
+      "summary": "The game plans every aircraft's week from your routes' round trips.",
+      "body": [
+        "You choose how often each configuration flies a route. Each month the game turns that into a weekly plan for every aircraft. These rules limit what fits:",
+        "- Airports are closed at night. Departures and arrivals must be between {{airportOpenClockMinute}} and {{airportCloseClockMinute}} local time.",
+        "- Between flights an aircraft needs its type's minimum turnaround plus your turnaround buffer.",
+        "- An aircraft works from one airport and flies complete round trips from it. It cannot serve two routes that start at different airports.",
+        "- Only aircraft of exactly the configuration you assigned can fly the trips.",
+        "- A route's round trips are spread evenly over the week.",
+        "The turnaround buffer, up to {{maxBufferMinutes}} minutes, absorbs delays but leaves time for fewer flights."
+      ]
+    },
+    "hubs": {
+      "title": "Hubs and connections",
+      "summary": "At a hub, passengers can change between your own flights.",
+      "body": [
+        "Your home base is always a hub. You can name up to {{maxExtraHubs}} more, at {{hubMonthlyCents}} a month each.",
+        "- Passengers connect when the next flight leaves {{minConnectionMinutes}} to {{maxConnectionMinutes}} minutes after they land.",
+        "- They only take seats that direct passengers leave empty, so connections fill a network but do not replace local demand.",
+        "- Big detours do not sell. A hub should lie roughly between the places it connects.",
+        "A hub is worth its cost once enough routes meet there. The Hubs screen shows last month's connecting passengers and revenue."
+      ]
+    },
+    "waves": {
+      "title": "Flight waves",
+      "summary": "Waves group departures so that more passengers can connect.",
+      "body": [
+        "Without waves, aircraft leave as soon as they are ready. With waves, departures from the hub gather at a few times a day, so arrivals from one wave can connect to the next. A hub can have up to {{maxWaves}} waves a day.",
+        "- More waves suit hubs with many short routes. Hubs with mostly long routes need few or none.",
+        "- Aircraft may wait for their wave, so each one flies less.",
+        "Change the number, end a month, then compare connecting passengers with hours per aircraft. If round trips no longer fit, use fewer waves or add an aircraft."
+      ]
+    },
+    "slots": {
+      "title": "Airport slots",
+      "summary": "Busy airports need a slot for every take-off and landing. Use them or lose them.",
+      "body": [
+        "The {{coordinatedMaxRank}} busiest airports are coordinated: every weekly take-off or landing there needs a slot. Slots are free of charge, but there is a limited number.",
+        "- When you add flights, free slots are taken for you at once. If too few are free, the change is refused.",
+        "- One weekly round trip needs two slots at each end of the route and four at a stop in between.",
+        "- Seasons start in month {{summerStartMonth}} and month {{winterStartMonth}}. If you used less than {{slotUseBp}} of your slots over the season, you lose the unused ones.",
+        "- You can request more slots for the next season. Airlines new to the airport are served first."
+      ]
+    },
+    "acquiring": {
+      "title": "Lease, buy used or buy new",
+      "summary": "Leasing is quick and needs little cash; buying ties up cash but adds credit.",
+      "body": [
+        "- Lease: arrives in {{leaseDeliveryTurns}}, with a monthly rent for at least {{leaseMinTurns}}. Returning early costs {{earlyReturnBp}} of the rent still owed. A lease that runs out renews itself for the shortest term.",
+        "- Buy used: arrives in {{usedDeliveryTurns}}. Cheap, but old aircraft fail more often, and a fleet older than {{agePenaltyFromYears}} years on average hurts your service score.",
+        "- Buy new: arrives in {{newDeliveryTurns}}.",
+        "- When you buy, you pay {{depositBp}} on order and the rest on delivery. Keep that cash ready.",
+        "- Owned aircraft raise your credit limit, and sell for {{resaleDiscountBp}} less than book value.",
+        "Every aircraft adds {{aircraftOverheadCents}} a month in fixed costs, and every aircraft family {{familyOverheadCents}}. Few families keep costs down."
+      ]
+    },
+    "cabins": {
+      "title": "Cabins, retrofits and configurations",
+      "summary": "Type, cabin and retrofits together make a configuration.",
+      "body": [
+        "Drag the slider to divide the cabin. Premium seats take more room but sell for several times the economy fare. Start from the suggested layout, and use business layouts on business routes. Only wide bodies can have first class.",
+        "- Efficient engines cut fuel burn, a larger tank adds range, and Wi-Fi attracts passengers. Retrofits cannot be removed.",
+        "- A configuration is the type plus the cabin plus the retrofits. Routes are assigned to configurations, not to single aircraft.",
+        "Two aircraft of the same type with different cabins are two configurations and cannot stand in for each other in the schedule. Keep few configurations. To order one you already have, choose it as the starting layout, and use Modify all to change a whole group at once."
+      ]
+    },
+    "maintenance": {
+      "title": "C and D checks",
+      "summary": "Regular heavy checks ground each aircraft for whole months.",
+      "body": [
+        "- C check: every {{cCheckIntervalTurns}}, {{cCheckDowntimeTurns}} on the ground.",
+        "- D check: every {{dCheckIntervalTurns}}, {{dCheckDowntimeTurns}} on the ground. It includes a C check.",
+        "The monthly report warns you {{checkWarningTurns}} ahead. A grounded aircraft still costs rent, and its flights are cut unless another aircraft of the same configuration has time for them.",
+        "You can start a check early on the Fleet screen. Do it in a quiet month, and spread the checks so that they do not all fall together."
+      ]
+    },
+    "storage": {
+      "title": "Storing aircraft",
+      "summary": "Park aircraft you do not need for a while.",
+      "body": [
+        "Storing costs {{storageEntryCents}} once and {{storageMonthlyCents}} a month instead of the usual fixed cost per aircraft. The time to the next check stands still.",
+        "- Rent and depreciation go on.",
+        "- Bringing an aircraft back costs {{reactivationCents}} and takes {{reactivationTurns}}, so plan ahead of the peak season.",
+        "Storage suits a weak season or a recession. If you will not need the aircraft again, return or sell it instead."
+      ]
+    },
+    "delays": {
+      "title": "Delays and cancellations",
+      "summary": "A late aircraft is late for its next flights too.",
+      "body": [
+        "Weather, air traffic and technical failures delay flights, more so at the busiest airports and with older aircraft. A delay carries over to the aircraft's next flights until a gap in its schedule absorbs it.",
+        "- A flight up to {{onTimeMinutes}} minutes late counts as on time.",
+        "- At {{cancelAfterMinutes}} minutes, or when it would land during the night closure, a flight is cancelled. Each passenger then costs {{cancellationCents}}.",
+        "- A turnaround buffer on the Schedule screen stops delays from spreading.",
+        "- An idle aircraft of the same type acts as a spare and takes over after a technical failure.",
+        "Late and cancelled flights lower your service score."
+      ]
+    },
+    "economy": {
+      "title": "The economy",
+      "summary": "Booms and recessions move demand; 1.00 is neutral.",
+      "body": [
+        "An index above 1.00 means more demand than usual, below 1.00 less. Business travel reacts more strongly than leisure travel. Each world region also has its own index.",
+        "- The dashed line is the expected path for the next {{forecastTurns}} and the shaded area the likely range. Recessions can still start without warning.",
+        "- The fuel index moves your fuel cost, one of your biggest.",
+        "Keep some cash before a downturn, and remember that aircraft ordered in a boom arrive {{newDeliveryTurns}} later."
+      ]
+    },
+    "seasons": {
+      "title": "Seasons",
+      "summary": "Demand changes over the year, and each city has its own pattern.",
+      "body": [
+        "Business travel follows one yearly curve everywhere. Leisure travel follows the seasons of both cities, so a beach route and a ski route peak at different times.",
+        "- The demand outlook on each route shows the coming months.",
+        "- In peak months, raise fares and add flights. In quiet months, lower fares, fly less, and do your checks.",
+        "- Automatic discount seats already follow the season."
+      ]
+    },
+    "events": {
+      "title": "Random events",
+      "summary": "Storms, strikes, ash, epidemics and fuel shocks.",
+      "body": [
+        "- Storms, strikes and volcanic ash close airports for some days. Flights cancelled this way cost less than your own cancellations and do not hurt your reputation.",
+        "- Epidemics cut travel demand, which then recovers over several months.",
+        "- Fuel shocks raise the fuel price for a while.",
+        "Choose how often events happen on the Economy screen, or switch them off."
+      ]
+    },
+    "competitors": {
+      "title": "Rival airlines",
+      "summary": "AI airlines follow the same rules as you.",
+      "body": [
+        "Rivals have their own bases, fleets and money, and adjust their business every month. They compete for the same passengers and slots.",
+        "- Hire a network VP to see their routes, fares and results. Until then you only see the basics.",
+        "- On the map you can show their routes.",
+        "- A bankrupt rival is for sale for {{saleListingTurns}}. The buyer gets its aircraft and routes, and also its debt."
+      ]
+    },
+    "finance": {
+      "title": "Cash, loans and bankruptcy",
+      "summary": "Never stay below zero cash for {{bankruptcyTurns}} in a row.",
+      "body": [
+        "You can borrow {{baseCreditCents}} plus {{loanToValueBp}} of the value of the aircraft you own. Interest is {{interestBp}} a year, paid monthly.",
+        "- If cash is below zero for {{bankruptcyTurns}} in a row, the airline is bankrupt and the game is over.",
+        "- A loan arrives when the month ends, so borrow before you run out.",
+        "- Keep a few months of costs in cash for checks, deliveries and bad months."
+      ]
+    },
+    "reputation": {
+      "title": "Service and brand scores",
+      "summary": "Service is last month; brand is the average of the last {{brandWindowTurns}}.",
+      "body": [
+        "Both scores run from 0 to 1000 and help you win passengers on every route.",
+        "- The service score starts from the presets your passengers flew with.",
+        "- It drops when fewer than {{onTimeTargetBp}} of flights are on time, for cancellations and denied boardings, and when the fleet is older than {{agePenaltyFromYears}} years on average.",
+        "- The brand score averages the last {{brandWindowTurns}}, so it is slow to build and slow to lose."
+      ]
+    },
+    "property": {
+      "title": "Airport property and stadiums",
+      "summary": "Lounges, hotels, shops and stadium names: long-term investments.",
+      "body": [
+        "You can build at airports you fly from. You pay when you order, and nothing is earned until it opens.",
+        "- Lounge ({{loungeBuildTurns}}): attracts first and business passengers. It earns no money itself.",
+        "- Parking and retail ({{retailBuildTurns}}): earns a little from each of your passengers there, so it needs traffic.",
+        "- Hotel ({{hotelBuildTurns}}): earns from the city's visitors, whoever they flew with.",
+        "- Stadium name: a contract for {{namingTermTurns}} in a city of at least {{stadiumMinPopulationThousands}} people. It makes your airline better known there and wins passengers who start their trip in that city.",
+        "Compare the estimated revenue and costs with the price before you build."
+      ]
+    },
+    "vps": {
+      "title": "VPs: handing work over",
+      "summary": "Hire a VP to run one part of the airline for you.",
+      "body": [
+        "Each VP looks after one area: pricing, network, fleet, finance or airport business. Every month they look at the last results and make their own changes.",
+        "- Your changes win: a VP leaves alone a route you changed this month.",
+        "- Higher skill covers more routes and reacts faster, but costs more.",
+        "- Salary grows with your fleet. Revenue share swaps part of it for a small cut of revenue.",
+        "- The network VP also shows you what rivals are doing.",
+        "Each VP's card lists what they did last month. Hire VPs for the parts you do not enjoy."
+      ]
+    },
+    "saves": {
+      "title": "Saving and loading",
+      "summary": "The game also saves by itself after every month.",
+      "body": [
+        "Save stores the game under a name; the same name replaces the old file. Queued changes are saved too. The game also saves by itself after every month and keeps the last few of these saves.",
+        "To load a game, go back to the main menu and open Load game. Anything since the last save is lost when you leave."
+      ]
+    },
+    "fix_schedule": {
+      "title": "Round trips do not fit the aircraft",
+      "summary": "The aircraft assigned to the route have no time left for all round trips.",
+      "body": [
+        "Check these in order:",
+        "- Aircraft away: is one of them on order, in a check, being modified or in storage? The Fleet screen shows it. Trips return by themselves after a check.",
+        "- Wrong configuration: only the exact configuration assigned to the route counts. Another cabin or retrofit is a different configuration.",
+        "- Different base: an aircraft works from one airport only, the first airport of its routes. A route that starts elsewhere needs its own aircraft.",
+        "- Night closure: on long routes an aircraft may have to wait for the airport to open at {{airportOpenClockMinute}}, so it flies fewer trips than its flying time suggests.",
+        "- Turnaround buffer or waves: both leave less time for flying. Lower the buffer on the Schedule screen or the waves on the Hubs screen.",
+        "Then either fly fewer round trips, move an aircraft from a weaker route, or lease one more. A lease takes {{leaseDeliveryTurns}} to arrive. The line “Time for about … more round trips a week” under a configuration shows what fits now."
+      ]
+    },
+    "fix_range": {
+      "title": "The route is too far for the aircraft",
+      "summary": "The longest leg is longer than the aircraft's range.",
+      "body": [
+        "Only the longest single leg counts, not the whole route.",
+        "- Choose a configuration with more range. The Fleet screen lists the range of each.",
+        "- Fit a larger tank or efficient engines. Both add range.",
+        "- Add a stop on the way, which splits the route into shorter legs and adds markets."
+      ]
+    },
+    "fix_slots": {
+      "title": "Not enough slots",
+      "summary": "The airport has too few free slots for the flights you want.",
+      "body": [
+        "- Fly fewer round trips there. Each needs two slots at the end of a route and four at a stop in between.",
+        "- Cut a weaker route at the same airport and use its slots.",
+        "- Request slots on the Slots screen. They are shared out when the next season starts, in month {{summerStartMonth}} or month {{winterStartMonth}}.",
+        "- Use another airport of the same city that needs no slots.",
+        "- Fly larger aircraft instead of more flights.",
+        "To give slots back, first reduce the flights that use them. To avoid losing slots, use at least {{slotUseBp}} of them over the season."
+      ]
+    },
+    "fix_open_route": {
+      "title": "The route cannot be opened",
+      "summary": "Something about the chosen airports does not work.",
+      "body": [
+        "- No city: this airport serves no city in the game. Choose a larger one nearby.",
+        "- Same city: two of the airports serve the same city.",
+        "- No market: the cities are too close (under {{minMarketKm}} km), too far apart, or too small.",
+        "- Route exists: you already fly these stops. Change that route instead.",
+        "- No aircraft: add at least one configuration to the route. If none can be chosen, read “Round trips do not fit the aircraft” and “The route is too far for the aircraft”."
+      ]
+    },
+    "fix_cash": {
+      "title": "Short of cash",
+      "summary": "Ways to get out of the red before it is too late.",
+      "body": [
+        "Cash below zero for {{bankruptcyTurns}} in a row ends the game.",
+        "- Borrow on the Finance screen, up to your credit limit.",
+        "- Cancel queued purchases with Undo.",
+        "- Close or shrink the worst routes in the monthly report, then store, return or sell the aircraft they free up.",
+        "- Sell an owned aircraft or a property.",
+        "- Check for large one-off costs coming: aircraft deliveries and C and D checks.",
+        "If a payment is refused, you need the cash now. A loan queued before it counts."
+      ]
+    },
+    "fix_aircraft": {
+      "title": "An aircraft cannot be changed",
+      "summary": "Most actions need an aircraft that is in service.",
+      "body": [
+        "- An aircraft that is on order, in a check, being modified or in storage has to come back first.",
+        "- Only owned aircraft can be sold. Leased ones are returned.",
+        "- If its flights would no longer fit, selling, returning or storing it is refused. Reduce round trips first.",
+        "- Retrofits cannot be removed.",
+        "- A type that is out of production can only be bought or leased used."
+      ]
+    },
+    "fix_losses": {
+      "title": "A route loses money",
+      "summary": "Look at the load factor first, then at the aircraft.",
+      "body": [
+        "- New route? Give it {{rampUpTurns}} to fill.",
+        "- Few passengers: fly fewer round trips or a smaller aircraft, lower the fares, or add a stop with its own market.",
+        "- Full but still losing: raise the fares, lower the discount share, or use a cheaper service preset.",
+        "- Aircraft with spare time: its rent is paid anyway. More flights, here or on another route from the same base, spread the cost.",
+        "- Wrong season: look at the demand outlook before you close it.",
+        "If the estimate shows a higher airline profit with fewer flights, cut them. If every cut helps, consider closing the route."
+      ]
+    },
+    "fix_empty_seats": {
+      "title": "Too many empty seats",
+      "summary": "Too many seats, too high a fare or too strong a rival.",
+      "body": [
+        "- Compare your passengers with the market's demand on the route screen. If you already carry most of them, the market is too small: fly less or use smaller aircraft.",
+        "- If rivals carry most of them, lower the fare, fly more often or improve the service.",
+        "- Raise the discount share so that more early bookers find a cheap ticket.",
+        "- One cabin empty and another full? Change the cabin layout.",
+        "- Make the airport a hub so that connecting passengers fill the gaps."
+      ]
+    },
+    "fix_punctuality": {
+      "title": "Many late or cancelled flights",
+      "summary": "Give the schedule more slack.",
+      "body": [
+        "- Raise the turnaround buffer on the Schedule screen by 10 to 15 minutes and watch the on-time rate for a month.",
+        "- Keep one idle aircraft of your main type as a spare.",
+        "- Replace the oldest aircraft; they fail more often.",
+        "- Check the report: cancellations caused by events are not your fault and pass by themselves."
+      ]
+    },
+    "fix_saves": {
+      "title": "Saving or loading fails",
+      "summary": "Usually the name, the disk or a file that has moved.",
+      "body": [
+        "- Use letters, digits, spaces, dashes or underscores in the name.",
+        "- Check that the disk has free space and that no other program is using the save folder.",
+        "- A save made by a newer version, or by a very old one, may not open in this version."
+      ]
+    }
+  }
+}

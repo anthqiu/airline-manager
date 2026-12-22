@@ -1,0 +1,76 @@
+{
+  "title": "Quick tour",
+  "progress": "{{number}} of {{count}}",
+  "readMore": "Read more",
+  "skip": "Skip tour",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Start playing",
+  "steps": {
+    "turns": {
+      "title": "One turn is one month",
+      "text": "Plan as long as you like. Your changes wait in a queue and take effect when you press End month. The game then flies the whole month and shows you a report."
+    },
+    "map": {
+      "title": "The map is where routes begin",
+      "text": "In Info mode, click an airport or a route to learn about it. In New route mode, click airports in order to plan a route through them. You see the demand and the expected result before you open it."
+    },
+    "fleet": {
+      "title": "Aircraft",
+      "text": "Lease aircraft (they arrive in {{leaseDeliveryTurns}}), buy them used, or order new ones. You also choose the cabin. Type, cabin and retrofits together form a configuration, and routes are assigned to configurations."
+    },
+    "routes": {
+      "title": "Running a route",
+      "text": "Click a route in this list to set its round trips, fares, service and discount seats. Each change shows its expected result first. Rule of thumb: full flights can cost more, empty ones should cost less or fly less often."
+    },
+    "schedule": {
+      "title": "The schedule makes itself",
+      "text": "The game plans each aircraft's week from your round trips. If some do not fit, they are listed here. The turnaround buffer trades flying time for punctuality."
+    },
+    "report": {
+      "title": "The monthly report",
+      "text": "After each month, check the profit, the load factor and the worst routes. The events list warns you about upcoming checks and flights that did not fit."
+    },
+    "finance": {
+      "title": "Money",
+      "text": "Borrow and repay here. The one rule that ends the game: cash below zero for {{bankruptcyTurns}} in a row means bankruptcy."
+    },
+    "service": {
+      "title": "Service",
+      "text": "Presets bundle meals, bags, seats and Wi-Fi. Better service wins passengers but costs money. Long business routes reward it, short leisure routes rarely do."
+    },
+    "hubs": {
+      "title": "Hubs and waves",
+      "text": "Passengers can change between your flights at your home base and other hubs, and fill seats that would stay empty. Flight waves group departures so that more connections work."
+    },
+    "slots": {
+      "title": "Slots at busy airports",
+      "text": "The {{coordinatedMaxRank}} busiest airports need a slot for each take-off and landing. They are taken for you when you add flights, if any are free. Use at least {{slotUseBp}} of them each season or lose the rest."
+    },
+    "upkeep": {
+      "title": "Checks, delays and storage",
+      "text": "Each aircraft is grounded for a C check every {{cCheckIntervalTurns}} and a longer D check every {{dCheckIntervalTurns}}. A spare aircraft covers gaps and breakdowns. Aircraft you do not need for a while can go into storage."
+    },
+    "economy": {
+      "title": "Economy, seasons and events",
+      "text": "Demand moves with the economy and the time of year, and storms, strikes or epidemics can interrupt it. Here you see the forecast. Fares, discount seats and frequencies can follow the season."
+    },
+    "competitors": {
+      "title": "Rivals",
+      "text": "AI airlines compete for the same passengers and slots under the same rules. You can buy one that goes bankrupt. If you chose to play without them, this list only shows you."
+    },
+    "property": {
+      "title": "Property",
+      "text": "Once you are earning well, invest at your airports: lounges attract premium passengers, hotels and shops bring income, and a stadium name makes you known in a city."
+    },
+    "vps": {
+      "title": "Let others do the work",
+      "text": "Hire VPs to run pricing, the network, the fleet, finance or airport business for you. They never override what you changed that month. The network VP also reveals what rivals are doing."
+    },
+    "finish": {
+      "title": "Your turn",
+      "text": "You have a running airline. End a month, open the report and improve the worst routes first. Look for the ? buttons: point at one for a short answer, click it for the manual.",
+      "textNewAirline": "You have cash but no aircraft. Lease one on the Fleet screen, end the month, then open your first route from your home base. Look for the ? buttons: point at one for a short answer, click it for the manual."
+    }
+  }
+}

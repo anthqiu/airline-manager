@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConfigOption } from '../../bindings/ConfigOption';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
+import { HelpButton } from '../../components/HelpButton';
 import { formatDuration } from '../../utils/format';
 import { configLabel } from '../fleet/configLabel';
 import { defaultAssignment, unavailability } from './assignments';
@@ -171,6 +172,7 @@ export function AssignmentEditor({
                 onChange={(event) => setSeasonal(index, event.target.checked)}
               />
               <span>{t('assignments.seasonal')}</span>
+              <HelpButton topic="seasonal_schedules" />
             </label>
           </div>
         );
@@ -210,7 +212,8 @@ export function AssignmentEditor({
       )}
       {selectable.length === 0 && value.length === 0 && (
         <p className="hint">
-          {options.length === 0 ? t('assignments.noOptions') : t('assignments.noneFree')}
+          {options.length === 0 ? t('assignments.noOptions') : t('assignments.noneFree')}{' '}
+          <HelpButton topic={options.length === 0 ? 'fix_range' : 'fix_schedule'} />
         </p>
       )}
     </div>

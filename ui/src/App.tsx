@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameShell } from './features/game/GameShell';
+import { Manual } from './features/manual/ManualDialog';
 import { StartScreen } from './features/start/StartScreen';
 import { coreApi } from './services/coreApi';
 import { useShellStore } from './stores/shellStore';
@@ -38,6 +39,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       {isInGame ? <GameShell /> : <StartScreen />}
+      <Manual />
       {hasOverlayTitleBar && !isInGame && <div className="title-bar-drag" data-tauri-drag-region />}
     </QueryClientProvider>
   );

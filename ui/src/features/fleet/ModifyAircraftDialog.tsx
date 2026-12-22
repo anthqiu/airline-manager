@@ -5,10 +5,10 @@ import type { Command } from '../../bindings/Command';
 import type { ConfigSummary } from '../../bindings/ConfigSummary';
 import type { FleetRow } from '../../bindings/FleetRow';
 import type { FleetTerms } from '../../bindings/FleetTerms';
+import { ErrorNote } from '../../components/ErrorNote';
 import { Dialog } from '../../components/Dialog';
 import { useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { formatMoney } from '../../utils/format';
 import { CabinEditor } from './CabinEditor';
@@ -138,7 +138,7 @@ export function ModifyAircraftDialog({ target, type, terms, onClose }: ModifyAir
         preview={preview.data}
         fitted={current.retrofits}
       />
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
     </Dialog>
   );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { EconomyPhase } from '../../bindings/EconomyPhase';
 import type { EventFrequency } from '../../bindings/EventFrequency';
 import type { IndexOutlook } from '../../bindings/IndexOutlook';
+import { HelpButton } from '../../components/HelpButton';
 import { EChart } from '../../components/EChart';
 import { StatCard } from '../../components/StatCard';
 import { type ForecastSeries, forecastOption } from '../../components/chartOptions';
@@ -112,7 +113,9 @@ export function EconomyScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="economy" />
+        </h1>
         <span className="hint">{t('nextMonth', o.nextMonth)}</span>
       </header>
       <div className="stat-grid">
@@ -189,7 +192,9 @@ export function EconomyScreen() {
       </section>
 
       <section>
-        <h2>{t('seasons')}</h2>
+        <h2>
+          {t('seasons')} <HelpButton topic="seasons" />
+        </h2>
         <p className="hint">{t('seasonsHint')}</p>
         <label className="field">
           <span>{t('leisureCurvePicker')}</span>
@@ -214,7 +219,9 @@ export function EconomyScreen() {
       </section>
 
       <section>
-        <h2>{t('events.title')}</h2>
+        <h2>
+          {t('events.title')} <HelpButton topic="events" />
+        </h2>
         <p className="hint">{t('events.hint')}</p>
         <label className="field">
           <span>{t('events.frequency')}</span>

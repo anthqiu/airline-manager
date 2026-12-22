@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { Ledger } from '../../bindings/Ledger';
 import type { MonthlyReport } from '../../bindings/MonthlyReport';
 import type { ReportRoute } from '../../bindings/ReportRoute';
+import type { TurnEvent } from '../../bindings/TurnEvent';
+import { HelpButton } from '../../components/HelpButton';
 import { StatCard } from '../../components/StatCard';
 import { TicketSalesTable } from '../../components/TicketSalesTable';
 import { useHistory, useReport } from '../../hooks/gameQueries';
@@ -12,6 +14,7 @@ import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatDuration, formatMoney, formatPercentBp } from '../../utils/format';
 import { useCommandLabels } from '../game/useCommandLabels';
 import { describeEvent } from './describeEvent';
+import { eventHelpTopic } from './eventHelp';
 
 /** Routes listed in the best and worst lists. */
 const ROUTES_LISTED = 5;
@@ -70,7 +73,9 @@ export function ReportScreen() {
   if (!report.data) {
     return (
       <section className="page">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="report" />
+        </h1>
         <p className="empty">{t('none')}</p>
       </section>
     );
@@ -78,7 +83,9 @@ export function ReportScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('titleFor', report.data.date)}</h1>
+        <h1>
+          {t('titleFor', report.data.date)} <HelpButton topic="report" />
+        </h1>
         <div className="button-row">
           <button
             type="button"
@@ -105,7 +112,6 @@ export function ReportScreen() {
 function ReportBody({ report }: { report: MonthlyReport }) {
   const { t } = useTranslation('report');
   const locale = useLocale();
-  const labels = useCommandLabels();
   const openRoute = useUiStore((s) => s.openRoute);
   const money = (cents: number) => formatMoney(cents, locale);
   const compact = (cents: number) => formatMoney(cents, locale, true);
@@ -139,6 +145,7 @@ function ReportBody({ report }: { report: MonthlyReport }) {
         />
         <StatCard
           label={t('cash')}
+          help={report.cashCents < 0 ? 'fix_cash' : undefined}
           value={compact(report.cashCents)}
           detail={t('cashFlow', { amount: compact(report.totals.cashFlowCents) })}
           tone={report.cashCents < 0 ? 'negative' : undefined}
@@ -146,6 +153,7 @@ function ReportBody({ report }: { report: MonthlyReport }) {
         <StatCard label={t('passengers')} value={formatCount(report.passengers, locale)} />
         <StatCard
           label={t('loadFactor')}
+          help="fix_empty_seats"
           value={formatPercentBp(report.loadFactorBp, locale)}
           detail={t('deniedBoardings', { count: report.deniedBoardings })}
         />
@@ -156,6 +164,7 @@ function ReportBody({ report }: { report: MonthlyReport }) {
         />
         <StatCard
           label={t('onTime')}
+          help="fix_punctuality"
           value={formatPercentBp(report.onTimeBp, locale)}
           detail={t(report.flightsCancelledByEvents > 0 ? 'onTimeDetailEvents' : 'onTimeDetail', {
             count: report.flightsCancelled,
@@ -166,6 +175,7 @@ function ReportBody({ report }: { report: MonthlyReport }) {
         />
         <StatCard
           label={t('scores')}
+          help="reputation"
           value={`${report.serviceScore} / ${report.brandScore}`}
           detail={t('indices', {
             business: report.businessIndex.toFixed(2),
@@ -226,7 +236,9 @@ function ReportBody({ report }: { report: MonthlyReport }) {
           {best.length > 0 ? routeList(best) : <p className="empty">{t('noRoutes')}</p>}
           {worst.length > 0 && (
             <>
-              <h2>{t('worstRoutes')}</h2>
+              <h2>
+                {t('worstRoutes')} <HelpButton topic="fix_losses" />
+              </h2>
               {routeList(worst)}
             </>
           )}
@@ -236,13 +248,39 @@ function ReportBody({ report }: { report: MonthlyReport }) {
           ) : (
             <ul className="event-list">
               {report.events.map((event, index) => (
-                <li key={index}>{describeEvent(event, t, labels, locale)}</li>
+                <EventLine
+                  key={index}
+                  event={event}
+                  // Several events of one kind are common; one question mark is enough.
+                  isFirstOfKind={report.events.findIndex((e) => e.kind === event.kind) === index}
+                />
               ))}
             </ul>
           )}
         </section>
       </div>
     </>
+  );
+}
+
+/** Props of {@link EventLine}. */
+type EventLineProps = {
+  /** The event. */
+  event: TurnEvent;
+  /** Whether no earlier line is about the same kind of event. */
+  isFirstOfKind: boolean;
+};
+
+/** One line of the event list, with a question mark if the manual can help with it. */
+function EventLine({ event, isFirstOfKind }: EventLineProps) {
+  const { t } = useTranslation('report');
+  const locale = useLocale();
+  const labels = useCommandLabels();
+  const topic = isFirstOfKind ? eventHelpTopic(event) : null;
+  return (
+    <li>
+      {describeEvent(event, t, labels, locale)} {topic && <HelpButton topic={topic} />}
+    </li>
   );
 }
 

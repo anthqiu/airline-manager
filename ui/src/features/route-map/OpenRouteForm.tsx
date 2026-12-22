@@ -5,11 +5,11 @@ import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { MarketInfo } from '../../bindings/MarketInfo';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { ServicePresetId } from '../../bindings/ServicePresetId';
+import { ErrorNote } from '../../components/ErrorNote';
 import { EstimateTable } from '../../components/EstimateTable';
 import { FareLevelsEditor, SUGGESTED_LEVELS_BP } from '../../components/FareLevelsEditor';
 import { useEstimate, useSubmitCommand } from '../../hooks/gameQueries';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { AssignmentEditor } from '../routes/AssignmentEditor';
 import { offeredClasses } from '../routes/assignments';
@@ -85,11 +85,11 @@ export function OpenRouteForm({ overview, market, onOpened }: OpenRouteFormProps
       />
       {command &&
         (estimate.isError ? (
-          <p className="error">{errorMessage(estimate.error)}</p>
+          <ErrorNote error={estimate.error} />
         ) : (
           <EstimateTable estimate={estimate.data} isUpdating={estimate.isFetching} />
         ))}
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
       <button
         type="submit"
         className="primary"

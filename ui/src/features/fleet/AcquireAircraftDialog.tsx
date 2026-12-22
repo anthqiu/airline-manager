@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import type { AircraftCatalog } from '../../bindings/AircraftCatalog';
 import type { AircraftTypeInfo } from '../../bindings/AircraftTypeInfo';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { Dialog } from '../../components/Dialog';
 import { useCatalog } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney } from '../../utils/format';
 import { ACQUIRE_MODES, type AcquireMode, isOffered } from './acquireMode';
 import { OrderPanel } from './OrderPanel';
@@ -35,7 +36,7 @@ export function AcquireAircraftDialog({ overview, onClose }: AcquireAircraftDial
 
   return (
     <Dialog title={t('acquire')} onClose={onClose} isWide isTall>
-      {catalog.isError && <p className="error">{errorMessage(catalog.error)}</p>}
+      {catalog.isError && <ErrorNote error={catalog.error} />}
       {catalog.data && (
         <>
           <div className="segmented" role="tablist" aria-label={t('mode.label')}>
@@ -55,7 +56,9 @@ export function AcquireAircraftDialog({ overview, onClose }: AcquireAircraftDial
               </button>
             ))}
           </div>
-          <p className="hint">{modeTerms(mode, catalog.data, t)}</p>
+          <p className="hint">
+            {modeTerms(mode, catalog.data, t)} <HelpButton topic="acquiring" />
+          </p>
           <label className="inline-field">
             {t('manufacturer.label')}
             <select

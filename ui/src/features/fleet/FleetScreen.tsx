@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { FleetRow } from '../../bindings/FleetRow';
 import type { GameDate } from '../../bindings/GameDate';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DataTable } from '../../components/DataTable';
 import { useCatalog, useFleet, useFleetConfigs, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -234,15 +236,24 @@ export function FleetScreen({ overview }: FleetScreenProps) {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
-        <button type="button" className="primary" onClick={() => setIsAcquireOpen(true)}>
+        <h1>
+          {t('title')} <HelpButton topic="acquiring" />
+        </h1>
+        <button
+          type="button"
+          className="primary"
+          data-tour="acquire"
+          onClick={() => setIsAcquireOpen(true)}
+        >
           {t('acquire')}
         </button>
       </header>
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
       {configs.data && configs.data.length > 0 && (
         <>
-          <h2>{t('configs.title')}</h2>
+          <h2>
+            {t('configs.title')} <HelpButton topic="cabins" />
+          </h2>
           <table className="data-table">
             <thead>
               <tr>
@@ -278,7 +289,9 @@ export function FleetScreen({ overview }: FleetScreenProps) {
               ))}
             </tbody>
           </table>
-          <h2>{t('aircraftTitle')}</h2>
+          <h2>
+            {t('aircraftTitle')} <HelpButton topic="maintenance" />
+          </h2>
         </>
       )}
       <DataTable

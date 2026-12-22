@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../hooks/useLocale';
 import { formatPercentBp } from '../utils/format';
+import { HelpButton } from './HelpButton';
 
 /** Slider step of a fare level. Unit: basis points. */
 const FARE_LEVEL_STEP_BP = 100;
@@ -82,7 +83,7 @@ export function FareLevelsEditor({ value, offered, min, max, onChange }: FareLev
           min: formatPercentBp(min, locale, 0),
           max: formatPercentBp(max, locale, 0),
         })}{' '}
-        {t('fare.hint')}
+        {t('fare.hint')} <HelpButton topic="fares" />
       </span>
     </div>
   );

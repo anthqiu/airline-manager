@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ErrorNote } from '../../components/ErrorNote';
 import { useSaves, useStartGame } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { coreApi } from '../../services/coreApi';
-import { errorMessage } from '../../services/errorMessage';
 
 /** Lists the save files, newest first, with load and delete buttons. */
 export function SaveList() {
@@ -24,7 +24,7 @@ export function SaveList() {
     return <p className="hint">{t('common:loading')}</p>;
   }
   if (saves.isError) {
-    return <p className="error">{errorMessage(saves.error)}</p>;
+    return <ErrorNote error={saves.error} />;
   }
   if (saves.data.length === 0) {
     return <p className="empty">{t('noSaves')}</p>;
@@ -69,8 +69,8 @@ export function SaveList() {
           </li>
         ))}
       </ul>
-      {startGame.isError && <p className="error">{errorMessage(startGame.error)}</p>}
-      {deleteSave.isError && <p className="error">{errorMessage(deleteSave.error)}</p>}
+      {startGame.isError && <ErrorNote error={startGame.error} />}
+      {deleteSave.isError && <ErrorNote error={deleteSave.error} />}
     </>
   );
 }

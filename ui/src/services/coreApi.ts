@@ -27,6 +27,7 @@ import type { DeterminismReport } from '../bindings/DeterminismReport';
 import type { FleetRow } from '../bindings/FleetRow';
 import type { HistoryPoint } from '../bindings/HistoryPoint';
 import type { LoadResult } from '../bindings/LoadResult';
+import type { ManualFacts } from '../bindings/ManualFacts';
 import type { MarketInfo } from '../bindings/MarketInfo';
 import type { MonthlyReport } from '../bindings/MonthlyReport';
 import type { PendingState } from '../bindings/PendingState';
@@ -150,6 +151,11 @@ export const coreApi = {
   /** @returns Aircraft types with lease and purchase terms. */
   getAircraftCatalog(): Promise<AircraftCatalog> {
     return invoke('get_aircraft_catalog');
+  },
+
+  /** @returns The rule figures the manual quotes; works without a game in progress. */
+  getManualFacts(): Promise<ManualFacts> {
+    return invoke('get_manual_facts');
   },
 
   /**

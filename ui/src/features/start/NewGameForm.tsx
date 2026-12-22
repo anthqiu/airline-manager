@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import type { AirportId } from '../../bindings/AirportId';
 import type { EventFrequency } from '../../bindings/EventFrequency';
 import type { ScenarioSummary } from '../../bindings/ScenarioSummary';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { useScenarios, useStartGame } from '../../hooks/gameQueries';
-import { errorMessage } from '../../services/errorMessage';
+import { hasSeenTour } from '../../services/tourMemory';
 import { EVENT_FREQUENCIES } from '../economy/eventFrequencies';
 import { HomeBasePicker } from './HomeBasePicker';
 
@@ -24,7 +26,7 @@ export function NewGameForm() {
     return <p className="hint">{t('common:loading')}</p>;
   }
   if (scenarios.isError) {
-    return <p className="error">{errorMessage(scenarios.error)}</p>;
+    return <ErrorNote error={scenarios.error} />;
   }
   const scenario = scenarios.data.find((s) => s.key === scenarioKey) ?? scenarios.data[0];
   return (
@@ -58,12 +60,14 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
   const [homeBase, setHomeBase] = useState<AirportId>(scenario.defaultHomeBase);
   const [rivals, setRivals] = useState(Math.max(1, scenario.defaultAiAirlines));
   const [hasRivals, setHasRivals] = useState(scenario.defaultAiAirlines > 0);
+  const [wantsTour, setWantsTour] = useState(() => !hasSeenTour());
   const [events, setEvents] = useState<EventFrequency>('normal');
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     startGame.mutate({
       kind: 'new',
+      wantsTour,
       scenario: scenario.key,
       choices: {
         ...(scenario.customStart
@@ -113,7 +117,9 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
           />
           {t('rivals.sandbox')}
         </label>
-        <p className="hint">{t('rivals.hint')}</p>
+        <p className="hint">
+          {t('rivals.hint')} <HelpButton topic="competitors" />
+        </p>
       </fieldset>
       <label className="field">
         <span>{t('events.label')}</span>
@@ -127,9 +133,19 @@ function StartForm({ scenario }: { scenario: ScenarioSummary }) {
             </option>
           ))}
         </select>
-        <span className="hint">{t('events.hint')}</span>
+        <span className="hint">
+          {t('events.hint')} <HelpButton topic="events" />
+        </span>
       </label>
-      {startGame.isError && <p className="error">{errorMessage(startGame.error)}</p>}
+      <label className="checkbox-field">
+        <input
+          type="checkbox"
+          checked={wantsTour}
+          onChange={(event) => setWantsTour(event.target.checked)}
+        />
+        <span>{t('tour')}</span>
+      </label>
+      {startGame.isError && <ErrorNote error={startGame.error} />}
       <button type="submit" className="primary" disabled={startGame.isPending}>
         {startGame.isPending ? t('starting') : t('start')}
       </button>

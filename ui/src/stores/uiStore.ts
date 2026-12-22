@@ -2,6 +2,9 @@ import { create } from 'zustand';
 import type { AirportId } from '../bindings/AirportId';
 import type { RouteId } from '../bindings/RouteId';
 import type { TurnProgress } from '../bindings/TurnProgress';
+import { FIRST_TOPIC, type ManualTopicId } from '../features/manual/manualTopics';
+import { TOUR_STEPS } from '../features/tour/tourSteps';
+import { rememberTourSeen } from '../services/tourMemory';
 
 /**
  * Most airports the map pick holds. The core's own limit (`maxStops` of the
@@ -65,6 +68,22 @@ export type UiState = {
   reportIndex: number | null;
   /** A short message shown as a toast, or `null`. */
   notice: string | null;
+  /** Topic the manual is open at, or `null` while it is closed. */
+  manualTopic: ManualTopicId | null;
+  /** Opens the manual at a topic, by default the one last read, else the first. */
+  openManual: (topic?: ManualTopicId) => void;
+  /** Closes the manual. */
+  closeManual: () => void;
+  /** Topic last read, so the manual reopens there. */
+  lastManualTopic: ManualTopicId;
+  /** Index of the quick tour's current step, or `null` when it is not running. */
+  tourStep: number | null;
+  /** Starts the quick tour from its first step and closes the manual. */
+  startTour: () => void;
+  /** Goes to a step of the quick tour and opens the step's screen. */
+  goToTourStep: (index: number) => void;
+  /** Ends the quick tour and remembers that the player has seen it. */
+  endTour: () => void;
   /** Whether the map draws other airlines' routes. */
   isShowingRivals: boolean;
   /** What a click on the map does. */
@@ -117,6 +136,26 @@ export const useUiStore = create<UiState>()((set) => ({
   turnProgress: null,
   reportIndex: null,
   notice: null,
+  manualTopic: null,
+  lastManualTopic: FIRST_TOPIC,
+  openManual: (topic) =>
+    set((state) => {
+      const shown = topic ?? state.lastManualTopic;
+      return { manualTopic: shown, lastManualTopic: shown };
+    }),
+  closeManual: () => set({ manualTopic: null }),
+  tourStep: null,
+  startTour: () => set({ tourStep: 0, screen: TOUR_STEPS[0].screen, manualTopic: null }),
+  goToTourStep: (index) => {
+    const step = TOUR_STEPS[index];
+    if (step) {
+      set({ tourStep: index, screen: step.screen });
+    }
+  },
+  endTour: () => {
+    rememberTourSeen();
+    set({ tourStep: null });
+  },
   isShowingRivals: false,
   mapMode: 'info',
   mapView: null,
@@ -139,8 +178,9 @@ export const useUiStore = create<UiState>()((set) => ({
       pickedAirports: [],
       reportIndex: null,
       mapView: null,
+      tourStep: null,
     }),
-  leaveGame: () => set({ isInGame: false }),
+  leaveGame: () => set({ isInGame: false, tourStep: null }),
   setScreen: (screen) => set({ screen }),
   openRoute: (route) => set({ screen: 'routes', selectedRoute: route }),
   pickAirport: (airport) =>

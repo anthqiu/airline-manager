@@ -6,6 +6,8 @@ import type { BuildOption } from '../../bindings/BuildOption';
 import type { Command } from '../../bindings/Command';
 import type { PropertyView } from '../../bindings/PropertyView';
 import type { StadiumView } from '../../bindings/StadiumView';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DataTable } from '../../components/DataTable';
 import { StatCard } from '../../components/StatCard';
 import { useCompetitors, usePropertyOverview, useSubmitCommand } from '../../hooks/gameQueries';
@@ -252,7 +254,9 @@ export function PropertyScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="property" />
+        </h1>
       </header>
       <p className="hint">{t('intro')}</p>
       <div className="stat-grid">
@@ -265,7 +269,7 @@ export function PropertyScreen() {
           value={formatMoney(data.costsLastMonthCents, locale, true)}
         />
       </div>
-      {submit.isError && <p className="tone-negative">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
 
       <h2>{t('owned.title')}</h2>
       <DataTable
@@ -326,7 +330,9 @@ export function PropertyScreen() {
         emptyText={t('stadiums.empty')}
       />
 
-      <h2>{t('awareness.title')}</h2>
+      <h2>
+        {t('awareness.title')} <HelpButton topic="demand" />
+      </h2>
       <p className="hint">{t('awareness.hint')}</p>
       <DataTable
         label={t('awareness.title')}

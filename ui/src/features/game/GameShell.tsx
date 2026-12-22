@@ -15,6 +15,7 @@ import { HubsScreen } from '../hubs/HubsScreen';
 import { ScheduleScreen } from '../schedule/ScheduleScreen';
 import { ServiceScreen } from '../service/ServiceScreen';
 import { SlotsScreen } from '../slots/SlotsScreen';
+import { QuickTour } from '../tour/QuickTour';
 import { VpScreen } from '../vps/VpScreen';
 import { TopBar } from './TopBar';
 import { TurnProgressOverlay } from './TurnProgressOverlay';
@@ -63,6 +64,7 @@ export function GameShell() {
           <button
             key={option}
             type="button"
+            data-tour={`nav-${option}`}
             aria-current={screen === option ? 'page' : undefined}
             onClick={() => setScreen(option)}
           >
@@ -87,6 +89,7 @@ export function GameShell() {
       </main>
       {turnProgress && <TurnProgressOverlay progress={turnProgress} />}
       <NoticeToast />
+      <QuickTour overview={overview.data} />
     </div>
   );
 }

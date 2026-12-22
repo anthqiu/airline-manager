@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { DemandSeason } from '../../bindings/DemandSeason';
 import type { DiscountMode } from '../../bindings/DiscountMode';
+import { HelpButton } from '../../components/HelpButton';
 import { useLocale } from '../../hooks/useLocale';
 import { formatPercentBp } from '../../utils/format';
 
@@ -111,7 +112,9 @@ export function DiscountEditor({
             onChange({ kind: 'mode', mode: { ...mode, [`${season}_bp`]: bp } }),
           ),
         )}
-      <span className="hint">{t(`discount.hint.${mode.kind}`)}</span>
+      <span className="hint">
+        {t(`discount.hint.${mode.kind}`)} <HelpButton topic="discounts" />
+      </span>
     </div>
   );
 }

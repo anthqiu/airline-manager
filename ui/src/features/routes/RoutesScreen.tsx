@@ -2,6 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RouteRow } from '../../bindings/RouteRow';
+import { HelpButton } from '../../components/HelpButton';
 import { DataTable } from '../../components/DataTable';
 import { useRoutes } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -74,7 +75,7 @@ export function RoutesScreen() {
           const row = info.row.original;
           return row.scheduledRoundTrips < row.weeklyRoundTrips ? (
             <span className="tone-warning" title={t('underScheduledHint')}>
-              {row.scheduledRoundTrips}/{row.weeklyRoundTrips}
+              {row.scheduledRoundTrips}/{row.weeklyRoundTrips} <HelpButton topic="fix_schedule" />
             </span>
           ) : (
             row.weeklyRoundTrips
@@ -131,7 +132,9 @@ export function RoutesScreen() {
     <div className="split-screen">
       <section className="split-main">
         <header className="screen-header">
-          <h1>{t('title')}</h1>
+          <h1>
+            {t('title')} <HelpButton topic="fares" />
+          </h1>
           <button type="button" onClick={() => setScreen('map')}>
             {t('openOnMap')}
           </button>

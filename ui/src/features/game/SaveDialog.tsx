@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ErrorNote } from '../../components/ErrorNote';
 import { Dialog } from '../../components/Dialog';
 import { coreApi } from '../../services/coreApi';
-import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 
 /** Props of {@link SaveDialog}. */
@@ -42,7 +42,7 @@ export function SaveDialog({ defaultName, onClose }: SaveDialogProps) {
           <input value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
         </label>
         <p className="hint">{t('save.hint')}</p>
-        {save.isError && <p className="error">{errorMessage(save.error)}</p>}
+        {save.isError && <ErrorNote error={save.error} />}
         <div className="button-row">
           <button type="button" onClick={onClose}>
             {t('common:cancel')}

@@ -75,6 +75,8 @@
     "no_property": "You have no such property at this airport.",
     "no_stadium": "This city is too small to have a stadium for sale.",
     "naming_rights_taken": "Another airline's name is already on this stadium.",
-    "no_naming_rights": "You hold no naming rights in this city."
+    "no_naming_rights": "You hold no naming rights in this city.",
+    "not_storable": "This aircraft cannot be stored: it must be in service and not in the hangar.",
+    "not_stored": "This aircraft is not in storage, or is already being reactivated."
   }
 }

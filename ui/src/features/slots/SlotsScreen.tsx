@@ -2,6 +2,8 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SlotRow } from '../../bindings/SlotRow';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DataTable } from '../../components/DataTable';
 import { useCompetitors, useSlotOverview, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -97,7 +99,9 @@ export function SlotsScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="slots" />
+        </h1>
       </header>
       {!data.isEnabled ? (
         <p className="empty">{t('disabled')}</p>
@@ -205,7 +209,7 @@ function SlotActions({ row, airline }: SlotActionsProps) {
           {`${t('return')} ${unused}`}
         </button>
       )}
-      {submit.isError && <span className="tone-negative">{errorMessage(submit.error)}</span>}
+      {submit.isError && <ErrorNote error={submit.error} />}
     </div>
   );
 }

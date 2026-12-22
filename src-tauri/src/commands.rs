@@ -16,6 +16,7 @@ use sim_core::connections::{HubOverview, hub_overview};
 use sim_core::estimate::ChangeEstimate;
 use sim_core::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId};
 use sim_core::intel::{self, AirportDetail, CompetitorDetail, RouteInfo};
+use sim_core::manual::{ManualFacts, manual_facts};
 use sim_core::outlook::{EconomyOutlook, economy_outlook};
 use sim_core::property::{PropertyOverview, property_overview};
 use sim_core::query::{
@@ -379,6 +380,15 @@ pub fn get_competitor_detail(airline: AirlineId, state: State<'_, AppState>) -> 
 #[tauri::command]
 pub fn list_airports(state: State<'_, AppState>) -> Result<Vec<AirportInfo>, AppError> {
     Ok(query::airports(&state.base_data()?.game))
+}
+
+/// Returns the rule figures the in-game manual quotes. Needs no game in progress.
+///
+/// # Errors
+/// [`AppError::Data`] if the base data is invalid.
+#[tauri::command]
+pub fn get_manual_facts(state: State<'_, AppState>) -> Result<ManualFacts, AppError> {
+    Ok(manual_facts(&state.base_data()?.game.rules))
 }
 
 /// Lists the aircraft types and the lease and purchase terms. Suggested
