@@ -4,6 +4,7 @@ import type { CabinLayout } from '../../bindings/CabinLayout';
 import type { CabinPreview } from '../../bindings/CabinPreview';
 import type { Retrofits } from '../../bindings/Retrofits';
 import type { RetrofitTerms } from '../../bindings/RetrofitTerms';
+import { HelpButton } from '../../components/HelpButton';
 import { useLocale } from '../../hooks/useLocale';
 import { cabinErrorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
@@ -114,12 +115,15 @@ export function CabinEditor({ type, terms, draft, onChange, preview, fitted }: C
                 seats: formatSeats(preview.seats),
                 total: preview.totalSeats,
                 max: type.seatsMax,
-              })}
+              })}{' '}
+          {preview.problem && <HelpButton topic="cabins" />}
         </p>
       )}
 
       <fieldset className="retrofits">
-        <legend>{t('retrofit.title')}</legend>
+        <legend>
+          {t('retrofit.title')} <HelpButton topic="cabins" />
+        </legend>
         {RETROFITS.map((key) => {
           const isFitted = fitted?.[key] ?? false;
           return (

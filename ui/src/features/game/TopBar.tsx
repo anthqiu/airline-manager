@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { LanguageSelect } from '../../components/LanguageSelect';
 import { useEndTurn, usePending, usePendingActions } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { useShellStore } from '../../stores/shellStore';
 import { useUiStore } from '../../stores/uiStore';
 import { formatMoney } from '../../utils/format';
@@ -29,6 +30,7 @@ export function TopBar({ overview }: TopBarProps) {
   const { undo, redo } = usePendingActions();
   const endTurn = useEndTurn();
   const leaveGame = useUiStore((s) => s.leaveGame);
+  const openManual = useUiStore((s) => s.openManual);
   const [isPendingOpen, setIsPendingOpen] = useState(false);
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   // Under the macOS overlay title bar, the top bar is where the window is dragged.
@@ -79,7 +81,8 @@ export function TopBar({ overview }: TopBarProps) {
             {t('top.negativeCash', {
               months: overview.negativeCashTurns,
               limit: overview.bankruptcyAfterNegativeTurns,
-            })}
+            })}{' '}
+            <HelpButton topic="fix_cash" />
           </span>
         )
       )}
@@ -112,6 +115,9 @@ export function TopBar({ overview }: TopBarProps) {
         >
           ↷
         </button>
+        <button type="button" data-tour="manual" onClick={() => openManual()}>
+          {t('manual:open')}
+        </button>
         <button type="button" onClick={() => setIsSaveOpen(true)}>
           {t('top.save')}
         </button>
@@ -131,6 +137,7 @@ export function TopBar({ overview }: TopBarProps) {
         <button
           type="button"
           className="primary end-turn"
+          data-tour="end-turn"
           disabled={overview.bankrupt || endTurn.isPending}
           onClick={() => endTurn.mutate()}
         >
@@ -138,7 +145,7 @@ export function TopBar({ overview }: TopBarProps) {
         </button>
         <LanguageSelect />
       </div>
-      {endTurn.isError && <p className="error top-error">{errorMessage(endTurn.error)}</p>}
+      {endTurn.isError && <ErrorNote error={endTurn.error} className="top-error" />}
       {isSaveOpen && (
         <SaveDialog
           defaultName={`${overview.name} ${overview.date.year}-${String(overview.date.month).padStart(2, '0')}`}

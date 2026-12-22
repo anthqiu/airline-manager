@@ -1535,10 +1535,12 @@ html.has-overlay-title-bar .top-bar {
   width: auto;
 }
 
-.start-language {
+.start-corner {
   position: absolute;
   top: 12px;
   right: 16px;
+  display: flex;
+  gap: 6px;
 }
 
 /* Bottom-right corner of the map: the competitor toggle above the legend. */
@@ -1643,4 +1645,149 @@ html.has-overlay-title-bar .top-bar {
 
 .ticket-sales td.numeric {
   white-space: nowrap;
+}
+
+/* ---------- Help: question marks, manual and quick tour ---------- */
+
+.help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: -2px 0 -2px 4px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: help;
+}
+
+.help-button:hover {
+  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* The manual can open from inside another dialog or the tour. */
+.manual-backdrop {
+  z-index: 40;
+}
+
+.dialog-tall .manual-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.manual-contents {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.manual-topics {
+  flex: 1;
+  overflow: auto;
+}
+
+.manual-topics h3 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.manual-topics ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.manual-topics button {
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.manual-topics button[aria-current='page'] {
+  background: rgba(47, 129, 247, 0.25);
+}
+
+.manual-article {
+  overflow: auto;
+  padding-right: 8px;
+  line-height: 1.6;
+}
+
+.manual-article h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.manual-article h3 {
+  margin: 20px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.manual-article li {
+  margin-bottom: 4px;
+}
+
+.manual-lead {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+.manual-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Above dialogs the player opens during the tour, below the manual. */
+.tour-card {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 35;
+  width: min(560px, calc(100vw - 48px));
+  box-sizing: border-box;
+  transform: translateX(-50%);
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  border: 1px solid var(--accent);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.tour-card p {
+  margin: 8px 0 12px;
+  line-height: 1.55;
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+.tour-outline {
+  position: fixed;
+  z-index: 34;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  pointer-events: none;
 }

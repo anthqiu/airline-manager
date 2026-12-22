@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { AircraftTimeline } from '../../bindings/AircraftTimeline';
 import type { TimelineLeg } from '../../bindings/TimelineLeg';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { SERIES_COLORS } from '../../components/chartOptions';
 import { useOverview, useReport, useSchedule, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -35,12 +37,14 @@ export function ScheduleScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="schedule" />
+        </h1>
       </header>
       <BufferControl />
       {schedule.data.unscheduled.length > 0 && (
         <div className="callout tone-warning">
-          <strong>{t('unscheduledTitle')}</strong>
+          <strong>{t('unscheduledTitle')}</strong> <HelpButton topic="fix_schedule" />
           <ul>
             {schedule.data.unscheduled.map((u) => (
               <li key={u.route}>
@@ -123,8 +127,10 @@ function BufferControl() {
           })}
         </span>
       )}
-      <p className="hint">{t('buffer.hint')}</p>
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      <p className="hint">
+        {t('buffer.hint')} <HelpButton topic="delays" />
+      </p>
+      {submit.isError && <ErrorNote error={submit.error} />}
     </div>
   );
 }

@@ -216,6 +216,11 @@ export function useCatalog() {
   return useQuery({ queryKey: [GAME_KEY, 'catalog'], queryFn: coreApi.getAircraftCatalog });
 }
 
+/** Rule figures the manual quotes (static). */
+export function useManualFacts() {
+  return useQuery({ queryKey: ['manual-facts'], queryFn: coreApi.getManualFacts });
+}
+
 /** Scenarios for a new game (static). */
 export function useScenarios() {
   return useQuery({ queryKey: ['scenarios'], queryFn: coreApi.listScenarios, staleTime: Infinity });
@@ -300,7 +305,8 @@ export function useEndTurn() {
 
 /** How a game is started: a new game from a scenario, or a save file. */
 export type GameStart =
-  { kind: 'new'; scenario: string; choices: StartChoices } | { kind: 'load'; fileName: string };
+  | { kind: 'new'; scenario: string; choices: StartChoices; wantsTour: boolean }
+  | { kind: 'load'; fileName: string };
 
 /**
  * Starts or loads a game, drops every cached game query and opens the shell.
@@ -319,10 +325,13 @@ export function useStartGame() {
       const result = await coreApi.loadGame(start.fileName);
       return result.droppedCommands;
     },
-    onSuccess: (droppedCommands) => {
+    onSuccess: (droppedCommands, start) => {
       client.removeQueries({ queryKey: [GAME_KEY] });
-      const { enterGame, showNotice } = useUiStore.getState();
+      const { enterGame, showNotice, startTour } = useUiStore.getState();
       enterGame();
+      if (start.kind === 'new' && start.wantsTour) {
+        startTour();
+      }
       if (droppedCommands > 0) {
         showNotice(i18n.t('game:droppedCommands', { count: droppedCommands }));
       }

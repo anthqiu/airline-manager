@@ -42,6 +42,7 @@ pub mod ids;
 pub mod importance;
 pub mod intel;
 pub mod maintenance;
+pub mod manual;
 pub mod market;
 pub mod operations;
 pub mod outlook;

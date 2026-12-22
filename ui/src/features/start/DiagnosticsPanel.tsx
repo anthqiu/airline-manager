@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ErrorNote } from '../../components/ErrorNote';
 import { coreApi } from '../../services/coreApi';
-import { errorMessage } from '../../services/errorMessage';
 
 /** Turns run by the determinism check; matches the CI check in `sim-cli`. */
 const DETERMINISM_TURNS = 60;
@@ -44,7 +44,7 @@ export function DiagnosticsPanel() {
           <div className="hash">{check.data.finalHash}</div>
         </>
       )}
-      {check.isError && <p className="error">{errorMessage(check.error)}</p>}
+      {check.isError && <ErrorNote error={check.error} />}
       <p className="hint">{t('diagnostics.hint')}</p>
     </details>
   );

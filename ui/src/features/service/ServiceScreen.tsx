@@ -2,9 +2,10 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ServiceItem } from '../../bindings/ServiceItem';
 import type { ServicePresetRow } from '../../bindings/ServicePresetRow';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { useCompetitors, useServiceOverview, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney } from '../../utils/format';
 import { presetName } from './useServicePresetLabel';
 
@@ -60,7 +61,9 @@ export function ServiceScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="service" />
+        </h1>
       </header>
       <p className="hint">{t('intro')}</p>
       <div className="table-scroll">
@@ -210,7 +213,7 @@ export function ServiceScreen() {
         <span className="hint">{t('limit', { count: presets.length, max: data.maxPresets })}</span>
       </form>
       <p className="hint">{t('costHint')}</p>
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
     </section>
   );
 }

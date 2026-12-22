@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { RouteClass } from '../../bindings/RouteClass';
 import type { ServiceDefaults } from '../../bindings/ServiceDefaults';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { EChart } from '../../components/EChart';
 import { StatCard } from '../../components/StatCard';
 import { timeSeriesOption } from '../../components/chartOptions';
 import { useHistory, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { ServicePresetSelect } from '../service/ServicePresetSelect';
 
@@ -77,7 +78,9 @@ export function FinanceScreen({ overview }: FinanceScreenProps) {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="finance" />
+        </h1>
       </header>
       <div className="stat-grid">
         <StatCard
@@ -98,12 +101,18 @@ export function FinanceScreen({ overview }: FinanceScreenProps) {
           value={formatPercentBp(overview.interestBpPerYear, locale)}
           detail={t('perYear')}
         />
-        <StatCard label={t('scores')} value={`${overview.serviceScore} / ${overview.brandScore}`} />
+        <StatCard
+          label={t('scores')}
+          help="reputation"
+          value={`${overview.serviceScore} / ${overview.brandScore}`}
+        />
       </div>
 
       <div className="columns">
         <section>
-          <h2>{t('loans')}</h2>
+          <h2>
+            {t('loans')} <HelpButton topic="fix_cash" />
+          </h2>
           <form className="form" onSubmit={handleLoan('borrow')}>
             <label className="field">
               <span>{t('amount')}</span>
@@ -129,7 +138,9 @@ export function FinanceScreen({ overview }: FinanceScreenProps) {
             </div>
             <p className="hint">{t('loanHint')}</p>
           </form>
-          <h2>{t('serviceDefaults')}</h2>
+          <h2>
+            {t('serviceDefaults')} <HelpButton topic="service" />
+          </h2>
           <p className="hint">
             {t('serviceDefaultsHint', {
               regional: formatCount(overview.regionalMaxKm, locale),
@@ -155,7 +166,7 @@ export function FinanceScreen({ overview }: FinanceScreenProps) {
             </div>
           ))}
           <p className="hint">{t('presetsOnServiceScreen')}</p>
-          {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+          {submit.isError && <ErrorNote error={submit.error} />}
         </section>
         <section>
           {history.data && history.data.length > 0 ? (

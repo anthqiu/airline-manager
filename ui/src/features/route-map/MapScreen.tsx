@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { AirportId } from '../../bindings/AirportId';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
 import type { RouteId } from '../../bindings/RouteId';
+import { HelpButton } from '../../components/HelpButton';
 import { AirportSearch } from '../../components/AirportSearch';
 import {
   useAirports,
@@ -101,7 +102,7 @@ export function MapScreen({ overview }: MapScreenProps) {
         onRivalRouteClick={isInfo ? setInfoRoute : undefined}
         onError={setMapError}
       />
-      <aside className="panel map-panel">
+      <aside className="panel map-panel" data-tour="map-panel">
         <div className="segmented map-mode" role="group" aria-label={t('mode.label')}>
           {MAP_MODES.map((option) => (
             <button
@@ -125,7 +126,9 @@ export function MapScreen({ overview }: MapScreenProps) {
         {isInfo ? (
           infoAirport === null ? (
             <>
-              <h2>{t('mode.infoTitle')}</h2>
+              <h2>
+                {t('mode.infoTitle')} <HelpButton topic="routes" />
+              </h2>
               <p className="hint">{t('mode.infoHint')}</p>
             </>
           ) : (
@@ -140,7 +143,9 @@ export function MapScreen({ overview }: MapScreenProps) {
           <MarketPanel overview={overview} stops={picked} onClose={clearPick} />
         ) : (
           <>
-            <h2>{t('title')}</h2>
+            <h2>
+              {t('title')} <HelpButton topic="routes" />
+            </h2>
             <p className="hint">
               {firstPick
                 ? t('pickSecond', { code: firstPick.iataCode, name: firstPick.name })

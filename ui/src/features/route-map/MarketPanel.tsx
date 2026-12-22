@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import type { AirportId } from '../../bindings/AirportId';
 import type { CompanyOverview } from '../../bindings/CompanyOverview';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DemandOutlookChart } from '../../components/DemandOutlookChart';
 import { useMarket } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { commandErrorMessage, errorMessage } from '../../services/errorMessage';
+import { asCommandError } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { OpenRouteForm } from './OpenRouteForm';
@@ -32,7 +34,7 @@ export function MarketPanel({ overview, stops, onClose }: MarketPanelProps) {
   const removePick = useUiStore((s) => s.removePick);
 
   if (market.isError) {
-    return <p className="error">{errorMessage(market.error)}</p>;
+    return <ErrorNote error={market.error} />;
   }
   if (!market.data) {
     return <p className="hint">{t('common:loading')}</p>;
@@ -100,10 +102,14 @@ export function MarketPanel({ overview, stops, onClose }: MarketPanelProps) {
           ))}
         </div>
       )}
-      <p className="hint">{t('market.demandHint')}</p>
+      <p className="hint">
+        {t('market.demandHint')} <HelpButton topic="demand" />
+      </p>
       {m.demandOutlook.length > 0 && (
         <>
-          <h3>{t('common:demandOutlook.title')}</h3>
+          <h3>
+            {t('common:demandOutlook.title')} <HelpButton topic="seasons" />
+          </h3>
           <DemandOutlookChart outlook={m.demandOutlook} />
         </>
       )}
@@ -112,7 +118,7 @@ export function MarketPanel({ overview, stops, onClose }: MarketPanelProps) {
           {t('market.showRoute')}
         </button>
       ) : m.problem ? (
-        <p className="error">{commandErrorMessage(m.problem)}</p>
+        <ErrorNote error={asCommandError(m.problem)} />
       ) : (
         <OpenRouteForm key={m.stops.join('-')} overview={overview} market={m} onOpened={onClose} />
       )}

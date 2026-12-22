@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Charge } from '../../bindings/Charge';
+import { HelpButton } from '../../components/HelpButton';
 import { usePending, usePendingActions } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { formatMoney } from '../../utils/format';
@@ -56,7 +57,9 @@ export function PendingPanel({ onClose }: PendingPanelProps) {
           })}
         </ol>
       )}
-      <p className="hint">{t('pending.hint')}</p>
+      <p className="hint">
+        {t('pending.hint')} <HelpButton topic="turns" />
+      </p>
       {commands.length > 0 && (
         <button type="button" className="danger" onClick={() => clear.mutate()}>
           {t('pending.clear')}

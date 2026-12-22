@@ -75,6 +75,8 @@
     "no_property": "你在这个机场没有这项物业。",
     "no_stadium": "这座城市太小，没有可冠名的球馆。",
     "naming_rights_taken": "这座球馆已经由另一家航司冠名。",
-    "no_naming_rights": "你在这座城市没有球馆冠名权。"
+    "no_naming_rights": "你在这座城市没有球馆冠名权。",
+    "not_storable": "这架飞机不能封存：必须在役，且不在机库中。",
+    "not_stored": "这架飞机没有封存，或者已经在恢复中。"
   }
 }

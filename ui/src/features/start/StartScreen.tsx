@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect } from '../../components/LanguageSelect';
+import { useUiStore } from '../../stores/uiStore';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { NewGameForm } from './NewGameForm';
 import { SaveList } from './SaveList';
@@ -11,11 +12,17 @@ import { SaveList } from './SaveList';
  */
 export function StartScreen() {
   const { t } = useTranslation('start');
+  const openManual = useUiStore((s) => s.openManual);
   const [tab, setTab] = useState<'new' | 'load'>('new');
 
   return (
     <main className="start-screen">
-      <LanguageSelect className="start-language" />
+      <div className="start-corner">
+        <button type="button" onClick={() => openManual()}>
+          {t('manual:open')}
+        </button>
+        <LanguageSelect />
+      </div>
       <div className="start-card">
         <h1>{t('common:appTitle')}</h1>
         <p className="subtitle">{t('tagline')}</p>

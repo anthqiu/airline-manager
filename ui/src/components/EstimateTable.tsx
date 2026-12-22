@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { ChangeEstimate } from '../bindings/ChangeEstimate';
 import { useLocale } from '../hooks/useLocale';
 import { formatCount, formatMoney, formatPercentBp } from '../utils/format';
+import { HelpButton } from './HelpButton';
 
 /** Props of {@link EstimateTable}. */
 export type EstimateTableProps = {
@@ -45,7 +46,9 @@ export function EstimateTable({ estimate, isUpdating = false }: EstimateTablePro
   ];
   return (
     <table className={isUpdating ? 'estimate-table updating' : 'estimate-table'}>
-      <caption>{t('estimate.caption')}</caption>
+      <caption>
+        {t('estimate.caption')} <HelpButton topic="estimates" />
+      </caption>
       <thead>
         <tr>
           <th />

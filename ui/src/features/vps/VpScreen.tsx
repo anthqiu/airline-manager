@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { VpPlan } from '../../bindings/VpPlan';
 import type { VpRow } from '../../bindings/VpRow';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { useCompetitors, useSubmitCommand, useVpOverview } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { formatMoney, formatPercentBp } from '../../utils/format';
 import { describeCommand } from '../game/describeCommand';
 import { useCommandLabels } from '../game/useCommandLabels';
@@ -31,7 +32,9 @@ export function VpScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="vps" />
+        </h1>
       </header>
       <p className="hint">{t('intro')}</p>
       <p className="hint">
@@ -151,7 +154,7 @@ function VpCard({ row, maxSkill, player, isIntel }: VpCardProps) {
       ) : (
         row.vp && <p className="hint">{t('noActions')}</p>
       )}
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
     </article>
   );
 }

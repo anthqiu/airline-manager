@@ -4,9 +4,10 @@ import type { AircraftTypeInfo } from '../../bindings/AircraftTypeInfo';
 import type { AirlineId } from '../../bindings/AirlineId';
 import type { Command } from '../../bindings/Command';
 import type { FleetTerms } from '../../bindings/FleetTerms';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { useFleetConfigs, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { type AcquireMode, offeredAges } from './acquireMode';
@@ -122,7 +123,9 @@ export function OrderPanel({ mode, type, terms, airline }: OrderPanelProps) {
         </label>
       )}
 
-      <h4>{t('cabin.title')}</h4>
+      <h4>
+        {t('cabin.title')} <HelpButton topic="cabins" />
+      </h4>
       {fleetConfigs.length > 0 && (
         <label className="field">
           <span>{t('order.startFrom')}</span>
@@ -185,8 +188,8 @@ export function OrderPanel({ mode, type, terms, airline }: OrderPanelProps) {
           </>
         )}
       </dl>
-      {preview.isError && <p className="error">{errorMessage(preview.error)}</p>}
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {preview.isError && <ErrorNote error={preview.error} />}
+      {submit.isError && <ErrorNote error={submit.error} />}
       <div className="button-row">
         <button
           type="button"

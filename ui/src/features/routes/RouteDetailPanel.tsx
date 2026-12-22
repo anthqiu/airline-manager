@@ -4,6 +4,8 @@ import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteDetail } from '../../bindings/RouteDetail';
 import type { RouteId } from '../../bindings/RouteId';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DemandOutlookChart } from '../../components/DemandOutlookChart';
 import { EChart } from '../../components/EChart';
 import { TicketSalesTable } from '../../components/TicketSalesTable';
@@ -15,7 +17,6 @@ import { timeSeriesOption } from '../../components/chartOptions';
 import { useEstimate, useRouteDetail, useSubmitCommand } from '../../hooks/gameQueries';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { CABIN_CODES, formatSeats } from '../fleet/configLabel';
 import { ServicePresetSelect } from '../service/ServicePresetSelect';
@@ -42,7 +43,7 @@ export function RouteDetailPanel({ route, onClose }: RouteDetailPanelProps) {
   const { t } = useTranslation('routes');
   const detail = useRouteDetail(route);
   if (detail.isError) {
-    return <p className="error">{errorMessage(detail.error)}</p>;
+    return <ErrorNote error={detail.error} />;
   }
   if (!detail.data) {
     return <p className="hint">{t('common:loading')}</p>;
@@ -159,7 +160,10 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
               count: last.cancelledFlights,
             })}
           </dd>
-          <dt>{t('columns.profit')}</dt>
+          <dt>
+            {t('columns.profit')}{' '}
+            {last.outlook.profitCents < 0 && <HelpButton topic="fix_losses" />}
+          </dt>
           <dd className={last.outlook.profitCents < 0 ? 'tone-negative' : undefined}>
             {formatMoney(last.outlook.profitCents, locale)}
           </dd>
@@ -185,7 +189,8 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
                       `${a.config.aircraftTypeCode} ${a.scheduledRoundTrips}/${a.weeklyRoundTrips}`,
                   )
                   .join(', '),
-              })}
+              })}{' '}
+              <HelpButton topic="fix_schedule" />
             </span>
           )}
         </div>
@@ -230,13 +235,15 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
               })
             }
           />
-          <span className="hint">{t('overbookingHint')}</span>
+          <span className="hint">
+            {t('overbookingHint')} <HelpButton topic="overbooking" />
+          </span>
         </label>
       </div>
       {draft && (
         <>
           {estimate.isError ? (
-            <p className="error">{errorMessage(estimate.error)}</p>
+            <ErrorNote error={estimate.error} />
           ) : (
             <EstimateTable estimate={estimate.data} isUpdating={estimate.isFetching} />
           )}
@@ -255,7 +262,7 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
           </div>
         </>
       )}
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
 
       <h3>{t('ticketSales')}</h3>
       <TicketSalesTable rows={detail.ticketSales} />
@@ -266,7 +273,9 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
         </>
       )}
 
-      <h3>{t('markets.title')}</h3>
+      <h3>
+        {t('markets.title')} <HelpButton topic="demand" />
+      </h3>
       {!detail.hasIntel && <p className="hint">{t('markets.intelHint')}</p>}
       <div className="market-list">
         {detail.markets.map((m) => (
@@ -358,7 +367,9 @@ function RouteEditor({ detail, onClose }: { detail: RouteDetail; onClose: () => 
 
       {detail.demandOutlook.length > 0 && (
         <>
-          <h3>{t('common:demandOutlook.title')}</h3>
+          <h3>
+            {t('common:demandOutlook.title')} <HelpButton topic="seasons" />
+          </h3>
           <DemandOutlookChart outlook={detail.demandOutlook} />
         </>
       )}

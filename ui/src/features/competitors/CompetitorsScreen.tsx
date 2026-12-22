@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AirlineId } from '../../bindings/AirlineId';
 import type { CompetitorRow } from '../../bindings/CompetitorRow';
+import { HelpButton } from '../../components/HelpButton';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DataTable } from '../../components/DataTable';
 import { useCompetitors, usePending, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
@@ -99,7 +101,9 @@ export function CompetitorsScreen() {
   return (
     <section className="page">
       <header className="screen-header">
-        <h1>{t('title')}</h1>
+        <h1>
+          {t('title')} <HelpButton topic="competitors" />
+        </h1>
       </header>
       <DataTable
         label={t('title')}
@@ -159,7 +163,7 @@ function SaleCard({ row, buyer }: { row: CompetitorRow; buyer: number }) {
         <dt>{t('forSale.until')}</dt>
         <dd>{t('common:shortDate', sale.until)}</dd>
       </dl>
-      {submit.isError && <p className="error">{errorMessage(submit.error)}</p>}
+      {submit.isError && <ErrorNote error={submit.error} />}
       <button
         type="button"
         className="primary"

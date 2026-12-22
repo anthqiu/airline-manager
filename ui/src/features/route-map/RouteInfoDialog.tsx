@@ -3,11 +3,11 @@ import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompetingRoute } from '../../bindings/CompetingRoute';
 import type { RouteId } from '../../bindings/RouteId';
+import { ErrorNote } from '../../components/ErrorNote';
 import { DataTable } from '../../components/DataTable';
 import { Dialog } from '../../components/Dialog';
 import { useRouteInfo } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
-import { errorMessage } from '../../services/errorMessage';
 import { type FareView, useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
 import { IntelLocked } from '../intel/IntelLocked';
@@ -153,7 +153,7 @@ export function RouteInfoDialog({ route, onOpenDetail, onClose }: RouteInfoDialo
         ) : undefined
       }
     >
-      {info.isError && <p className="error">{errorMessage(info.error)}</p>}
+      {info.isError && <ErrorNote error={info.error} />}
       {!d && !info.isError && <p className="status">{t('common:loading')}</p>}
       {d && (
         <div className="route-info">
