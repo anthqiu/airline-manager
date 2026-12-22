@@ -193,4 +193,5 @@ autosaves (`autosave-1..3.airsave`) after each turn.
 
 `ui/public/map/basemap.pmtiles` is a vector-tile archive built from
 [Natural Earth](https://www.naturalearthdata.com/) (public domain) by
-`tools/basemap/build_basemap.py`. See [`tools/basemap/README.md`](../tools/basemap/README.md).
+`tools/basemap/build_basemap.py`. Its `boundaries` layer has a `kind` property,
+`international` or `disputed`. See [`tools/basemap/README.md`](../tools/basemap/README.md).

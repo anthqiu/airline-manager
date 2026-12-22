@@ -17,6 +17,9 @@ export const MAP_COLORS = {
   rivalRoute: '#a371f7',
 } as const;
 
+/** Width of country borders, solid and dashed. Unit: CSS pixels. */
+const BOUNDARY_WIDTH_PX = 0.8;
+
 /** Width and opacity of other airlines' route lines. */
 export const RIVAL_ROUTE_STYLE = { widthPx: 1, opacity: 0.8 } as const;
 
@@ -40,6 +43,9 @@ export const NETWORK_AIRPORT_EXTRA_PX = 1.5;
  * Builds the offline base style: ocean, land, lakes and country borders.
  *
  * @remarks
+ * Settled borders are solid. Disputed borders, lines of control and the lines
+ * claimed by each party are all dashed alike, so the map takes no side.
+ *
  * The style has no glyphs or sprites, so it needs no network access. Labels
  * will be added with a bundled font in a later milestone.
  */
@@ -81,10 +87,19 @@ export function buildBaseStyle(): StyleSpecification {
         type: 'line',
         source: 'basemap',
         'source-layer': 'boundaries',
+        filter: ['==', ['get', 'kind'], 'international'],
+        paint: { 'line-color': MAP_COLORS.boundary, 'line-width': BOUNDARY_WIDTH_PX },
+      },
+      {
+        id: 'disputed-boundaries',
+        type: 'line',
+        source: 'basemap',
+        'source-layer': 'boundaries',
+        filter: ['==', ['get', 'kind'], 'disputed'],
         paint: {
           'line-color': MAP_COLORS.boundary,
-          'line-width': 0.6,
-          'line-dasharray': [2, 2],
+          'line-width': BOUNDARY_WIDTH_PX,
+          'line-dasharray': [4, 3],
         },
       },
     ],
