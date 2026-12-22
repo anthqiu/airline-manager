@@ -22,7 +22,9 @@ import {
   RIVAL_ROUTE_STYLE,
   buildBaseStyle,
 } from './mapStyle';
+import { useLocale } from '../../hooks/useLocale';
 import { useUiStore } from '../../stores/uiStore';
+import { formatCount } from '../../utils/format';
 import { PolarRouteLayer, hexToRgb } from './polarRouteLayer';
 import { registerOfflineBasemap } from './offlineBasemap';
 import {
@@ -127,6 +129,7 @@ export function RouteMap({
   onRivalRouteClick,
   onError,
 }: RouteMapProps) {
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const labelsRef = useRef<AirportLabelOverlay | null>(null);
@@ -227,7 +230,7 @@ export function RouteMap({
       const { id, origin, destination, distanceKm } = feature.properties;
       routeLabelsRef.current.set(
         id,
-        `${origin} – ${destination} · ${distanceKm.toLocaleString()} km`,
+        `${origin} – ${destination} · ${formatCount(distanceKm, locale)} km`,
       );
     }
     if (map.getLayer('polar-routes')) {
@@ -242,7 +245,7 @@ export function RouteMap({
     });
     polarRef.current = polar;
     map.addLayer(polar, 'all-airports');
-  }, [isReady, network, routeStyles]);
+  }, [isReady, network, routeStyles, locale]);
 
   useEffect(() => {
     const map = mapRef.current;

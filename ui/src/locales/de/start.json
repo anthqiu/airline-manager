@@ -1,0 +1,50 @@
+{
+  "tagline": "Baue eine Airline auf, Monat für Monat.",
+  "tabs": {
+    "new": "Neues Spiel",
+    "load": "Spiel laden"
+  },
+  "scenario": "Szenario",
+  "airlineName": "Name der Airline",
+  "homeBase": "Heimatbasis",
+  "searchAirport": "Nach Code, Flughafen oder Stadt suchen",
+  "fixedStart": "Airline, Basis und Streckennetz sind in diesem Szenario vorgegeben.",
+  "start": "Spiel starten",
+  "starting": "Startet …",
+  "noSaves": "Noch keine Spielstände.",
+  "autosave": "Automatisch gespeichert",
+  "load": "Laden",
+  "delete": "Löschen",
+  "confirmDelete": "Endgültig löschen",
+  "diagnostics": {
+    "title": "Diagnose",
+    "build": "Version {{version}} · {{os}} / {{arch}}",
+    "run": "Determinismustest starten ({{turns}} Runden)",
+    "running": "Läuft …",
+    "finalHash": "Zustands-Hash nach Jahr {{year}}, Monat {{month}} ({{ms}} ms):",
+    "hint": "Der Hash muss auf jedem Computer und Betriebssystem gleich sein. Gib ihn an, wenn du einen Fehler meldest."
+  },
+  "rivals": {
+    "label": "KI-Airlines",
+    "count_one": "{{count}} Airline",
+    "count_other": "{{count}} Airlines",
+    "none": "Keine",
+    "sandbox": "Keine KI-Airlines (Sandbox)",
+    "hint": "KI-Airlines beginnen mit eigenen Drehkreuzen, Flotten und Strecken, folgen denselben Regeln wie du und reagieren auf die Ergebnisse des letzten Monats."
+  },
+  "events": {
+    "label": "Zufallsereignisse",
+    "hint": "Stürme, Streiks, Vulkanasche, Epidemien und Ölpreisschocks. Du kannst das später auf der Seite „Wirtschaft“ ändern."
+  },
+  "tour": "Kurze Tour durch alle Systeme zeigen",
+  "scenarios": {
+    "sandbox_start": {
+      "name": "Sandbox-Start",
+      "description": "Eine neue Airline mit Geld, aber ohne Flugzeuge und Strecken. Wähle einen beliebigen Flughafen als Heimatbasis und lease oder kaufe dann dein erstes Flugzeug."
+    },
+    "us_east_hubs": {
+      "name": "Drehkreuznetz USA",
+      "description": "Eine große Airline mit Drehkreuzen in Newark (Europa), San Francisco (Asien-Pazifik) und Houston (Südamerika): 120 Strecken und 204 Flugzeuge."
+    }
+  }
+}

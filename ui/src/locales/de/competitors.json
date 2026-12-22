@@ -1,0 +1,37 @@
+{
+  "title": "Konkurrenten",
+  "you": "Du",
+  "empty": "Keine Airlines.",
+  "columns": {
+    "name": "Airline",
+    "profile": "Typ",
+    "hub": "Heimatbasis",
+    "routes": "Strecken",
+    "aircraft": "Flugzeuge",
+    "passengers": "Passagiere",
+    "revenue": "Umsatz",
+    "profit": "Gewinn",
+    "loadFactor": "Auslastung",
+    "brand": "Marke"
+  },
+  "profile": {
+    "low_cost": "Billigflieger",
+    "full_service": "Vollservice",
+    "regional": "Regional"
+  },
+  "forSale": {
+    "title": "Airlines zum Verkauf",
+    "hint": "Eine gescheiterte KI-Airline steht 6 Monate zum Verkauf. Der Käufer zahlt den Preis, übernimmt ihre Flugzeuge (eigene, geleaste und bestellte), nimmt ihre Strecken wieder auf und übernimmt ihre Schulden. Findet sich kein Käufer, wird die Airline aufgelöst.",
+    "empty": "Keine Airline steht zum Verkauf.",
+    "hub": "Heimatbasis",
+    "price": "Preis",
+    "debt": "Übernommene Schulden",
+    "fleet": "Flugzeuge",
+    "routes": "Wiederaufgenommene Strecken",
+    "until": "Zu verkaufen bis",
+    "buy": "Kaufen",
+    "queued": "Für diesen Monat vorgemerkt",
+    "tooExpensive": "Nicht genug Geld für den Kaufpreis."
+  },
+  "openHint": "Klicke auf eine Airline, um ihre Strecken und ihre Flotte zu sehen."
+}

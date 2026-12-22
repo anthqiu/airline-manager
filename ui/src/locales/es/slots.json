@@ -1,0 +1,31 @@
+{
+  "title": "Slots de aeropuerto",
+  "intro": "Los aeropuertos con más tráfico están coordinados: cada salida o llegada semanal necesita un slot. Al cambiar el programa se toman al momento los slots libres de la reserva; cuando está vacía, solicita slots para la próxima temporada.",
+  "season": {
+    "summer": "Temporada de verano",
+    "winter": "Temporada de invierno",
+    "ends": "El uso se evalúa al terminar este mes: {{date}}. Usa al menos el {{threshold}} de tus slots durante la temporada o los que no uses volverán a la reserva."
+  },
+  "disabled": "Los slots están desactivados en esta partida.",
+  "showAll": "Mostrar todos los aeropuertos coordinados",
+  "empty": "No vuelas a ningún aeropuerto coordinado.",
+  "newEntrant": "Nuevo operador",
+  "atRisk": "En riesgo",
+  "columns": {
+    "airport": "Aeropuerto",
+    "rank": "Puesto",
+    "held": "Tuyos",
+    "needed": "Programados",
+    "use": "Uso esta temporada",
+    "pool": "Libres",
+    "requested": "Solicitados",
+    "request": "Solicitar para la próxima temporada",
+    "return": "Devolver"
+  },
+  "request": "Solicitar",
+  "return": "Devolver",
+  "cancel": "Cancelar solicitud",
+  "requestLabel": "Slots semanales que solicitar en {{airport}}",
+  "returnLabel": "Slots semanales que devolver en {{airport}}",
+  "hint": "Los slots se cuentan en movimientos semanales. Los nuevos operadores (menos de {{count}} slots semanales en un aeropuerto) reciben la primera mitad de la reserva al empezar la temporada."
+}

@@ -1,0 +1,72 @@
+{
+  "appTitle": "Airline Manager",
+  "loading": "読み込み中…",
+  "notInTauri": "このページはデスクトップアプリで動作します。「pnpm tauri dev」で起動してください。",
+  "attribution": "地図と都市：Natural Earth。空港：OurAirports。いずれもパブリックドメイン。所得・観光指数：世界銀行（CC BY 4.0）。",
+  "close": "閉じる",
+  "cancel": "キャンセル",
+  "gameDate": "{{year}}年目 {{month}}月",
+  "shortDate": "{{year}}年目{{month}}月",
+  "servicePreset": {
+    "low_cost": "格安",
+    "standard": "標準",
+    "premium": "プレミアム"
+  },
+  "estimate": {
+    "caption": "来月の見込み",
+    "loading": "計算中…",
+    "now": "現在",
+    "after": "変更後",
+    "passengers": "旅客数",
+    "loadFactor": "搭乗率",
+    "revenue": "路線収入",
+    "routeProfit": "路線利益",
+    "airlineProfit": "会社の利益"
+  },
+  "fare": {
+    "label": "クラス別の運賃水準",
+    "classLabel": "{{class}}の運賃水準",
+    "reset": "推奨運賃に戻す",
+    "range": "各クラスの水準は推奨運賃の{{min}}～{{max}}です。",
+    "hint": "クラスの水準は、この路線の全市場の運賃に適用されます。上位クラスを値上げするとエコノミーへ移る旅客が増え、値下げすると上位クラスへ移ってきます。"
+  },
+  "routeClass": {
+    "regional": "地域路線",
+    "continental": "中距離路線",
+    "long_haul": "長距離路線"
+  },
+  "check": {
+    "c": "C整備",
+    "d": "D整備"
+  },
+  "language": "言語",
+  "demandOutlook": {
+    "title": "需要見通し",
+    "total": "市場の需要",
+    "business": "ビジネス客",
+    "hint": "推奨運賃での月間旅客数（往復合計、全航空会社）。網かけは景気予測に基づく予想範囲です。"
+  },
+  "cabin": {
+    "first": "ファースト",
+    "business": "ビジネス",
+    "premium_economy": "プレミアムエコノミー",
+    "economy": "エコノミー"
+  },
+  "fareBucket": {
+    "saver": "セーバー",
+    "discount": "割引",
+    "standard": "標準",
+    "flex": "フレックス",
+    "cabin_discount": "割引",
+    "cabin_full": "正規運賃"
+  },
+  "ticketSales": {
+    "cabin": "クラス",
+    "bucket": "運賃",
+    "sold": "販売数",
+    "share": "クラス内の割合",
+    "averageFare": "平均運賃",
+    "revenue": "収入",
+    "none": "まだ航空券は売れていません。"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "title": "航線",
+  "openOnMap": "在地圖上規劃新航線",
+  "empty": "還沒有航線。在地圖上選兩個或更多機場來開通。",
+  "lastMonthHint": "旅客、載客率和利潤為上月資料。",
+  "columns": {
+    "route": "航線",
+    "distance": "距離",
+    "type": "機型",
+    "frequency": "每週往返",
+    "fare": "經濟艙票價水準",
+    "passengers": "旅客",
+    "loadFactor": "載客率",
+    "profit": "利潤",
+    "service": "服務"
+  },
+  "rampingUp": "新",
+  "rampingUpHint": "新航線的需求仍在培育中。",
+  "underScheduledHint": "部分班次排不進飛機：已排/計劃。",
+  "summary": "單程 {{distance}} 公里（{{legs}} 公里）",
+  "averageFare": "平均實收票價",
+  "routeDemand": "本航線需求 / 市場",
+  "deniedBoardings": "拒載人數",
+  "settings": "設定",
+  "overbooking": "超額訂位",
+  "overbookingHint": "為抵消未登機旅客而多賣的票。過多會導致拒載和賠償。",
+  "apply": "套用",
+  "history": "歷史",
+  "chart": {
+    "revenue": "收入",
+    "profit": "利潤"
+  },
+  "closeConfirm": "在本月結束時關閉這條航線？",
+  "closeRoute": "關閉航線",
+  "service": "服務水準（{{class}}）",
+  "aircraft": "機型",
+  "underScheduled": "部分班次排不進飛機（已排/計劃）：{{trips}}。",
+  "markets": {
+    "title": "市場",
+    "market": "市場",
+    "baseFare": "經濟艙基準票價",
+    "premiumFares": "高艙等票價",
+    "passengers": "旅客 / 需求",
+    "buckets": "經濟艙票價檔：{{fares}}",
+    "hint": "任意兩站之間都是一個雙向市場。旅客和需求為上月資料。",
+    "carriers": "該市場的航空公司（需求占比 · 旅客）",
+    "intelHint": "其他航空公司的旅客占比需要市場情報（見 VP 頁面）。"
+  },
+  "segments": {
+    "title": "上月各航段",
+    "segment": "航段",
+    "seats": "座位",
+    "boarded": "在機旅客"
+  },
+  "assignments": {
+    "empty": "這條航線還沒有安排飛機。",
+    "inService_other": "在役 {{count}} 架",
+    "block": "輪擋時間 {{block}}",
+    "perAircraft": "一架飛機每週約飛 {{trips}} 班往返",
+    "spare": "還能再排約 {{trips}} 班往返/週",
+    "trips": "每週往返",
+    "remove": "移除",
+    "pick": "飛機構型",
+    "placeholder": "選擇機隊…",
+    "option": "{{config}}（在役 {{available}} 架 · 每週還能排 {{spare}} 班）",
+    "optionDisabled": {
+      "outOfRange": "{{config}}（航程不足）",
+      "noAircraft": "{{config}}（本月無可用飛機）",
+      "busy": "{{config}}（在役 {{available}} 架 · 已排滿）"
+    },
+    "add": "新增",
+    "noOptions": "機隊中沒有能飛這條航線的飛機：請租賃或購買航程覆蓋最長航段的飛機。",
+    "noneFree": "航程足夠的機隊都已排滿：請租賃或購買更多飛機，或從其他航線調出一些。",
+    "seasonal": "夏季和冬季班次不同",
+    "seasonalHint": "每個時間帶季開始時自動切換班次。時間帶按較忙的一季保有，冬季減班不會丟失時間帶。",
+    "seasonTrips": {
+      "summer": "夏季時間帶季每週往返",
+      "winter": "冬季時間帶季每週往返"
+    },
+    "fareFactor": "本機型票價（航線票價的 %）",
+    "fareFactorHint": "讓更快或更好的機型在共用航線上賣更高的價，例如協和號定為 200%。商務旅客願意為節省時間多付錢，休閒旅客大多選便宜的航班。"
+  },
+  "onTime": "準點率",
+  "onTimeValue_other": "{{rate}}，取消 {{count}} 班",
+  "ticketSales": "上月售票",
+  "discount": {
+    "title": "折扣艙位",
+    "mode": {
+      "auto": "自動（跟隨季節和經濟）",
+      "manual": "固定比例",
+      "seasonal": "按季節（淡季/平季/旺季）"
+    },
+    "share": "折扣艙位比例",
+    "season": {
+      "low": "淡季",
+      "mid": "平季",
+      "peak": "旺季"
+    },
+    "now": "下月：需求係數 {{factor}}（{{season}}）",
+    "nowShare": "，折扣艙位 {{share}}。",
+    "hint": {
+      "auto": "需求弱時多放折扣座位，旺季和經濟繁榮時少放。",
+      "manual": "低價檔最多可賣的座位比例：經濟艙特價和折扣檔，以及商務艙、豪經的折扣票。其餘座位留給臨近起飛的高價票。",
+      "seasonal": "分別設定淡季、平季、旺季的比例；月份類型按需求係數判斷。"
+    }
+  },
+  "fareGroups": {
+    "title": "各票價倍數售票（上月）",
+    "factor": "票價倍數",
+    "departures": "航班",
+    "seats": "座位",
+    "boarded": "乘客",
+    "loadFactor": "載客率",
+    "revenue": "機票收入"
+  }
+}

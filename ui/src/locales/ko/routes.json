@@ -1,0 +1,116 @@
+{
+  "title": "노선",
+  "openOnMap": "지도에서 새 노선 계획",
+  "empty": "아직 노선이 없습니다. 지도에서 공항을 두 곳 이상 골라 개설하세요.",
+  "lastMonthHint": "승객, 탑승률, 이익은 지난달 수치입니다.",
+  "columns": {
+    "route": "노선",
+    "distance": "거리",
+    "type": "기종",
+    "frequency": "주간 왕복",
+    "fare": "이코노미석 운임 수준",
+    "passengers": "승객",
+    "loadFactor": "탑승률",
+    "profit": "이익",
+    "service": "서비스"
+  },
+  "rampingUp": "신규",
+  "rampingUpHint": "새 노선이라 수요가 아직 늘어나는 중입니다.",
+  "underScheduledHint": "일부 왕복을 항공기에 배치하지 못했습니다: 배치 / 희망.",
+  "summary": "편도 {{distance}} km({{legs}} km)",
+  "averageFare": "평균 지불 운임",
+  "routeDemand": "확보한 수요 / 시장",
+  "deniedBoardings": "탑승 거부",
+  "settings": "설정",
+  "overbooking": "초과 예약",
+  "overbookingHint": "나타나지 않는 승객을 감안해 더 파는 항공권입니다. 너무 많으면 탑승 거부와 보상이 생깁니다.",
+  "apply": "적용",
+  "history": "기록",
+  "chart": {
+    "revenue": "수입",
+    "profit": "이익"
+  },
+  "closeConfirm": "월말에 이 노선을 폐지할까요?",
+  "closeRoute": "노선 폐지",
+  "service": "서비스({{class}})",
+  "aircraft": "항공기",
+  "underScheduled": "일부 왕복을 항공기에 배치하지 못했습니다(배치/희망): {{trips}}.",
+  "markets": {
+    "title": "시장",
+    "market": "시장",
+    "baseFare": "이코노미석 기본 운임",
+    "premiumFares": "상위 등급 운임",
+    "passengers": "승객 / 수요",
+    "buckets": "이코노미석 운임 종류: {{fares}}",
+    "hint": "경유지의 모든 조합이 양방향으로 각각 시장입니다. 승객과 수요는 지난달 수치입니다.",
+    "carriers": "이 시장의 항공사(수요 점유율 · 승객)",
+    "intelHint": "다른 항공사의 승객 점유율을 보려면 시장 정보가 필요합니다(부사장 화면 참고)."
+  },
+  "segments": {
+    "title": "지난달 구간별 실적",
+    "segment": "구간",
+    "seats": "좌석",
+    "boarded": "탑승 승객"
+  },
+  "assignments": {
+    "empty": "아직 이 노선을 운항하는 항공기가 없습니다.",
+    "inService_other": "운항 중 {{count}}대",
+    "block": "블록 타임 {{block}}",
+    "perAircraft": "한 대가 일주일에 약 {{trips}}회 왕복",
+    "spare": "일주일에 약 {{trips}}회 더 왕복할 수 있음",
+    "trips": "주간 왕복",
+    "remove": "제거",
+    "pick": "항공기 구성",
+    "placeholder": "항공기 선택…",
+    "option": "{{config}}(운항 중 {{available}}대 · 주 {{spare}}회 더 가능)",
+    "optionDisabled": {
+      "outOfRange": "{{config}}(항속거리 부족)",
+      "noAircraft": "{{config}}(이번 달 사용 불가)",
+      "busy": "{{config}}(운항 중 {{available}}대 · 여유 없음)"
+    },
+    "add": "추가",
+    "noOptions": "보유기 중 이 노선을 운항할 수 있는 항공기가 없습니다. 가장 긴 구간을 비행할 수 있는 항공기를 리스하거나 구매하세요.",
+    "noneFree": "이 노선을 비행할 수 있는 항공기에 남은 시간이 없습니다. 항공기를 더 리스하거나 구매하고, 아니면 다른 노선에서 빼 오세요.",
+    "seasonal": "여름과 겨울 운항 횟수 다르게",
+    "seasonalHint": "운항 횟수는 슬롯 시즌이 시작될 때마다 바뀝니다. 슬롯은 더 바쁜 시즌에 맞춰 유지되므로 겨울에 줄여도 잃지 않습니다.",
+    "seasonTrips": {
+      "summer": "주간 왕복, 여름 시즌",
+      "winter": "주간 왕복, 겨울 시즌"
+    },
+    "fareFactor": "이 항공기의 운임(노선 운임 대비 %)",
+    "fareFactorHint": "같은 노선에서 더 빠르거나 좋은 항공기를 더 비싸게 팔 수 있습니다. 예를 들어 콩코드를 200%로 정하세요. 비즈니스 승객은 시간을 아끼려고 더 내고, 레저 승객은 대부분 싼 항공편을 고릅니다."
+  },
+  "onTime": "정시 운항률",
+  "onTimeValue_other": "{{rate}}, 취소 {{count}}편",
+  "ticketSales": "지난달 항공권 판매",
+  "discount": {
+    "title": "할인 좌석",
+    "mode": {
+      "auto": "자동(계절과 경기에 따름)",
+      "manual": "고정 비율",
+      "seasonal": "계절별(비수기 / 평시 / 성수기)"
+    },
+    "share": "할인 좌석 비율",
+    "season": {
+      "low": "비수기",
+      "mid": "평시",
+      "peak": "성수기"
+    },
+    "now": "다음 달: 수요 계수 {{factor}}({{season}})",
+    "nowShare": ", 할인 좌석 {{share}}.",
+    "hint": {
+      "auto": "수요가 약하면 할인 좌석을 더 팔고 성수기와 호황기에는 덜 팝니다.",
+      "manual": "싼 운임으로 팔 수 있는 좌석의 비율입니다. 이코노미석의 특가와 할인, 비즈니스석과 프리미엄 이코노미석의 할인 운임이 해당합니다. 나머지는 늦게 팔리는 비싼 운임을 위해 남겨 둡니다.",
+      "seasonal": "비수기, 평시, 성수기의 비율을 각각 정하세요. 어느 시기인지는 수요 계수로 판단합니다."
+    }
+  },
+  "fareGroups": {
+    "title": "운임 배율별 판매(지난달)",
+    "factor": "운임 배율",
+    "departures": "출발편",
+    "seats": "좌석",
+    "boarded": "승객",
+    "loadFactor": "탑승률",
+    "revenue": "항공권 수입"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "title": "Rutas",
+  "openOnMap": "Planificar una ruta nueva en el mapa",
+  "empty": "Aún no hay rutas. Elige dos o más aeropuertos en el mapa para abrir una.",
+  "lastMonthHint": "Pasajeros, ocupación y beneficio son del mes pasado.",
+  "columns": {
+    "route": "Ruta",
+    "distance": "Distancia",
+    "type": "Aviones",
+    "frequency": "Ida y vuelta/sem.",
+    "fare": "Tarifa Turista",
+    "passengers": "Pasajeros",
+    "loadFactor": "Ocupación",
+    "profit": "Beneficio",
+    "service": "Servicio"
+  },
+  "rampingUp": "Nueva",
+  "rampingUpHint": "La demanda de esta ruta nueva aún está creciendo.",
+  "underScheduledHint": "No todas las idas y vueltas caben en tus aviones: programadas / deseadas.",
+  "summary": "{{distance}} km por sentido ({{legs}} km)",
+  "averageFare": "Tarifa media pagada",
+  "routeDemand": "Demanda captada / mercado",
+  "deniedBoardings": "Embarques denegados",
+  "settings": "Ajustes",
+  "overbooking": "Sobreventa",
+  "overbookingHint": "Billetes de más que se venden para compensar a quienes no se presentan. Demasiados suponen embarques denegados e indemnizaciones.",
+  "apply": "Aplicar",
+  "history": "Historial",
+  "chart": {
+    "revenue": "Ingresos",
+    "profit": "Beneficio"
+  },
+  "closeConfirm": "¿Cerrar esta ruta al terminar el mes?",
+  "closeRoute": "Cerrar ruta",
+  "service": "Servicio ({{class}})",
+  "aircraft": "Aviones",
+  "underScheduled": "No todas las idas y vueltas caben en tus aviones (programadas/deseadas): {{trips}}.",
+  "markets": {
+    "title": "Mercados",
+    "market": "Mercado",
+    "baseFare": "Tarifa base Turista",
+    "premiumFares": "Tarifas superiores",
+    "passengers": "Pasajeros / demanda",
+    "buckets": "Tarifas de Turista: {{fares}}",
+    "hint": "Cada par de escalas es un mercado, en ambos sentidos. Pasajeros y demanda son del mes pasado.",
+    "carriers": "Aerolíneas en este mercado (cuota de demanda · pasajeros)",
+    "intelHint": "Para ver la cuota de otras aerolíneas necesitas información de mercado (consulta VP)."
+  },
+  "segments": {
+    "title": "Tramos del mes pasado",
+    "segment": "Tramo",
+    "seats": "Asientos",
+    "boarded": "Pasajeros a bordo"
+  },
+  "assignments": {
+    "empty": "Ningún avión vuela aún esta ruta.",
+    "inService_one": "{{count}} en servicio",
+    "inService_other": "{{count}} en servicio",
+    "block": "Tiempo de bloque {{block}}",
+    "perAircraft": "Un avión hace unas {{trips}} idas y vueltas por semana",
+    "spare": "Hay tiempo para unas {{trips}} idas y vueltas más por semana",
+    "trips": "Idas y vueltas por semana",
+    "remove": "Quitar",
+    "pick": "Configuración de avión",
+    "placeholder": "Elige una flota…",
+    "option": "{{config}} ({{available}} en servicio · {{spare}} más por semana)",
+    "optionDisabled": {
+      "outOfRange": "{{config}} (sin alcance suficiente)",
+      "noAircraft": "{{config}} (ninguno disponible este mes)",
+      "busy": "{{config}} ({{available}} en servicio · sin tiempo libre)"
+    },
+    "add": "Añadir",
+    "noOptions": "Ningún avión de tu flota puede volar esta ruta: arrienda o compra uno con alcance para el tramo más largo.",
+    "noneFree": "A ninguna flota con alcance para esta ruta le queda tiempo: arrienda o compra más aviones, o quita alguno de otras rutas.",
+    "seasonal": "Frecuencia distinta en verano e invierno",
+    "seasonalHint": "La frecuencia cambia al empezar cada temporada de slots. Los slots se conservan para la temporada con más vuelos, así que un invierno más tranquilo no pierde ninguno.",
+    "seasonTrips": {
+      "summer": "Idas y vueltas por semana, temporada de verano",
+      "winter": "Idas y vueltas por semana, temporada de invierno"
+    },
+    "fareFactor": "Tarifas en este avión (% de las de la ruta)",
+    "fareFactorHint": "Permite que un avión más rápido o mejor venda más caro en una ruta compartida: por ejemplo, el Concorde al 200 %. Los viajeros de negocios pagan más por ahorrar tiempo; los de ocio suelen elegir los vuelos más baratos."
+  },
+  "onTime": "Puntualidad",
+  "onTimeValue_one": "{{rate}}, {{count}} cancelado",
+  "onTimeValue_other": "{{rate}}, {{count}} cancelados",
+  "ticketSales": "Billetes vendidos el mes pasado",
+  "discount": {
+    "title": "Asientos con descuento",
+    "mode": {
+      "auto": "Automático (según temporada y economía)",
+      "manual": "Porcentaje fijo",
+      "seasonal": "Por temporada (baja / media / alta)"
+    },
+    "share": "Porcentaje de asientos con descuento",
+    "season": {
+      "low": "Temporada baja",
+      "mid": "Temporada media",
+      "peak": "Temporada alta"
+    },
+    "now": "Próximo mes: factor de demanda {{factor}} ({{season}})",
+    "nowShare": ", asientos con descuento {{share}}.",
+    "hint": {
+      "auto": "Vende más asientos con descuento cuando la demanda es débil y menos en temporada alta y en los auges.",
+      "manual": "El porcentaje de asientos que pueden vender las tarifas baratas: Ahorro y Descuento en Turista, y la tarifa con descuento de Business y Turista Premium. El resto se guarda para las tarifas tardías y más caras.",
+      "seasonal": "Elige un porcentaje para los meses de temporada baja, media y alta; cada mes se clasifica por su factor de demanda."
+    }
+  },
+  "fareGroups": {
+    "title": "Ventas por factor de tarifa (mes pasado)",
+    "factor": "Factor de tarifa",
+    "departures": "Salidas",
+    "seats": "Asientos",
+    "boarded": "Pasajeros",
+    "loadFactor": "Ocupación",
+    "revenue": "Ingresos por billetes"
+  }
+}

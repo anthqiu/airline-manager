@@ -1,0 +1,116 @@
+{
+  "title": "路線",
+  "openOnMap": "地図で新規路線を計画",
+  "empty": "まだ路線がありません。地図で空港を2つ以上選んで開設しましょう。",
+  "lastMonthHint": "旅客数、搭乗率、利益は先月の数字です。",
+  "columns": {
+    "route": "路線",
+    "distance": "距離",
+    "type": "機種",
+    "frequency": "週間往復数",
+    "fare": "エコノミー運賃水準",
+    "passengers": "旅客数",
+    "loadFactor": "搭乗率",
+    "profit": "利益",
+    "service": "サービス"
+  },
+  "rampingUp": "新規",
+  "rampingUpHint": "新しい路線のため、需要はまだ伸びている途中です。",
+  "underScheduledHint": "一部の往復が機体に組み込めません：計画済み／希望。",
+  "summary": "片道{{distance}} km（{{legs}} km）",
+  "averageFare": "平均支払運賃",
+  "routeDemand": "獲得した需要／市場",
+  "deniedBoardings": "搭乗拒否",
+  "settings": "設定",
+  "overbooking": "オーバーブッキング",
+  "overbookingHint": "現れない旅客を見込んで余分に販売する航空券です。多すぎると搭乗拒否と補償が発生します。",
+  "apply": "適用",
+  "history": "履歴",
+  "chart": {
+    "revenue": "収入",
+    "profit": "利益"
+  },
+  "closeConfirm": "この路線を月末に廃止しますか？",
+  "closeRoute": "路線を廃止",
+  "service": "サービス（{{class}}）",
+  "aircraft": "機体",
+  "underScheduled": "一部の往復が機体に組み込めません（計画済み／希望）：{{trips}}。",
+  "markets": {
+    "title": "市場",
+    "market": "市場",
+    "baseFare": "エコノミー基本運賃",
+    "premiumFares": "上位クラスの運賃",
+    "passengers": "旅客数／需要",
+    "buckets": "エコノミーの運賃区分：{{fares}}",
+    "hint": "経由地のすべての組み合わせが、往復それぞれ市場になります。旅客数と需要は先月の数字です。",
+    "carriers": "この市場の航空会社（需要シェア · 旅客数）",
+    "intelHint": "他社の旅客シェアを見るには市場情報が必要です（「役員」を参照）。"
+  },
+  "segments": {
+    "title": "先月の区間別実績",
+    "segment": "区間",
+    "seats": "座席",
+    "boarded": "搭乗旅客"
+  },
+  "assignments": {
+    "empty": "この路線にはまだ機体が割り当てられていません。",
+    "inService_other": "就航中{{count}}機",
+    "block": "ブロックタイム {{block}}",
+    "perAircraft": "1機で週に約{{trips}}往復できます",
+    "spare": "あと週に約{{trips}}往復できます",
+    "trips": "週間往復数",
+    "remove": "外す",
+    "pick": "機体仕様",
+    "placeholder": "機体を選択…",
+    "option": "{{config}}（就航中{{available}}機 · あと週{{spare}}往復）",
+    "optionDisabled": {
+      "outOfRange": "{{config}}（航続距離不足）",
+      "noAircraft": "{{config}}（今月は使用不可）",
+      "busy": "{{config}}（就航中{{available}}機 · 空きなし）"
+    },
+    "add": "追加",
+    "noOptions": "この路線を飛べる機体がありません。最長区間に届く機体をリースまたは購入してください。",
+    "noneFree": "この路線に届く機体には空き時間がありません。機体をリースまたは購入するか、他の路線から回してください。",
+    "seasonal": "夏と冬で便数を変える",
+    "seasonalHint": "便数は発着枠シーズンの開始時に切り替わります。発着枠は便数の多いシーズンに合わせて保持されるので、冬に減便しても失いません。",
+    "seasonTrips": {
+      "summer": "週間往復数（夏シーズン）",
+      "winter": "週間往復数（冬シーズン）"
+    },
+    "fareFactor": "この機体の運賃（路線運賃に対する%）",
+    "fareFactorHint": "同じ路線で、より速い機体や良い機体を高く売れます。たとえばコンコルドを200%に。ビジネス客は時間短縮に多く払い、レジャー客の多くは安い便を選びます。"
+  },
+  "onTime": "定時運航率",
+  "onTimeValue_other": "{{rate}}、欠航{{count}}便",
+  "ticketSales": "先月の航空券販売",
+  "discount": {
+    "title": "割引席",
+    "mode": {
+      "auto": "自動（季節と景気に連動）",
+      "manual": "固定割合",
+      "seasonal": "季節別（閑散期／通常期／繁忙期）"
+    },
+    "share": "割引席の割合",
+    "season": {
+      "low": "閑散期",
+      "mid": "通常期",
+      "peak": "繁忙期"
+    },
+    "now": "来月：需要係数{{factor}}（{{season}}）",
+    "nowShare": "、割引席{{share}}。",
+    "hint": {
+      "auto": "需要が弱いときは割引席を増やし、繁忙期や好況時は減らします。",
+      "manual": "安い運賃で販売できる座席の割合です。エコノミーのセーバーと割引、ビジネスとプレミアムエコノミーの割引運賃が対象です。残りは直前に売れる高い運賃のために確保します。",
+      "seasonal": "閑散期、通常期、繁忙期の割合をそれぞれ設定します。どの時期かは需要係数で判定します。"
+    }
+  },
+  "fareGroups": {
+    "title": "運賃倍率別の販売（先月）",
+    "factor": "運賃倍率",
+    "departures": "出発便数",
+    "seats": "座席",
+    "boarded": "旅客数",
+    "loadFactor": "搭乗率",
+    "revenue": "航空券収入"
+  }
+}

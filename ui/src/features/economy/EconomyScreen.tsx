@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EconomyPhase } from '../../bindings/EconomyPhase';
 import type { EventFrequency } from '../../bindings/EventFrequency';
@@ -10,7 +10,7 @@ import { type ForecastSeries, forecastOption } from '../../components/chartOptio
 import { useEconomyOutlook, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
-import { formatCount } from '../../utils/format';
+import { formatCount, formatDecimal } from '../../utils/format';
 import { useCommandLabels } from '../game/useCommandLabels';
 import { SeasonChart } from './SeasonChart';
 import { describeWorldEvent } from './describeWorldEvent';
@@ -26,11 +26,6 @@ const PHASE_TONE: Record<EconomyPhase, 'positive' | 'negative' | 'warning' | und
   recession: 'negative',
   recovery: undefined,
 };
-
-/** Formats an index (1.0 = neutral) with two decimals. */
-function formatIndex(value: number): string {
-  return value.toFixed(2);
-}
 
 /** Formats a fraction per year as a signed percentage. */
 function formatGrowth(value: number, locale: string): string {
@@ -61,6 +56,8 @@ function toSeries(name: string, outlook: IndexOutlook): ForecastSeries {
 export function EconomyScreen() {
   const { t } = useTranslation('economy');
   const locale = useLocale();
+  /** Formats an index (1.0 = neutral) with two decimals. */
+  const formatIndex = useCallback((value: number) => formatDecimal(value, locale), [locale]);
   const outlook = useEconomyOutlook();
   const submit = useSubmitCommand();
   const labels = useCommandLabels();
@@ -91,7 +88,7 @@ export function EconomyScreen() {
         { showBands: false, baseline: 1 },
       ),
     };
-  }, [outlook.data, t]);
+  }, [formatIndex, outlook.data, t]);
 
   if (outlook.isPending) {
     return <div className="status">{t('common:loading')}</div>;

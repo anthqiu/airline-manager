@@ -1,0 +1,50 @@
+{
+  "title": "Neue Strecke",
+  "pickFirst": "Klicke Flughäfen der Reihe nach an oder suche sie, um eine Strecke zu planen. Größere Punkte sind belebtere Flughäfen, deine Heimatbasis hat einen grünen Ring.",
+  "pickSecond": "{{code}} · {{name}} ausgewählt. Klicke auf den nächsten Flughafen der Strecke.",
+  "clearPick": "Auswahl aufheben",
+  "market": {
+    "distance": "Flugdistanz einfach",
+    "demandOut": "Nachfrage hin (pro Monat)",
+    "demandBack": "Nachfrage zurück (pro Monat)",
+    "businessShare": "Geschäftsreisende",
+    "suggestedFare": "Empfohlener Grundtarif",
+    "demandHint": "Die Nachfrage zählt alle Passagiere in jedem Markt in diesem Monat zum empfohlenen Tarif.",
+    "showRoute": "Deine Strecke anzeigen",
+    "market": "Markt"
+  },
+  "open": {
+    "title": "Strecke eröffnen",
+    "submit": "Strecke eröffnen",
+    "hint": "Die Strecke öffnet, wenn du den Monat beendest. Dann werden auch die Werbekosten zum Start fällig.",
+    "queued": "{{route}} öffnet am Monatsende.",
+    "service": "Service ({{class}})",
+    "aircraft": "Flugzeuge"
+  },
+  "search": "Flughafen suchen: Code, Name oder Stadt",
+  "legend": {
+    "title": "Legende",
+    "network": "In deinem Netz",
+    "profit": "Strecke mit Gewinn im letzten Monat",
+    "loss": "Strecke mit Verlust im letzten Monat",
+    "none": "Strecke noch nicht geflogen",
+    "width": "Dickere Linien fliegen häufiger",
+    "worldTop": "Flughafen der weltweiten Top 100",
+    "worldMajor": "Flughafen der weltweiten Top 300",
+    "other": "Anderer Flughafen",
+    "rivals": "Strecke einer anderen Airline"
+  },
+  "plan": {
+    "addStop": "Klicke auf einen weiteren Flughafen, um einen Stopp hinzuzufügen (bis zu {{max}} Flughäfen). Die Strecke führt über alle Stopps hin und genauso zurück. Jedes Paar von Stopps ist ein Markt.",
+    "fullStops": "Die Strecke hat die höchste erlaubte Zahl an Stopps ({{max}} Flughäfen).",
+    "removeStop": "{{code}} entfernen"
+  },
+  "showRivals": "Strecken anderer Airlines zeigen",
+  "mode": {
+    "label": "Kartenmodus",
+    "info": "Info",
+    "plan": "Neue Strecke",
+    "infoTitle": "Karteninfo",
+    "infoHint": "Klicke auf einen Flughafen, um alles über ihn zu sehen, oder auf eine Strecke für Ergebnisse und Konkurrenz. Blende die Strecken anderer Airlines ein, um auch diese anzuklicken."
+  }
+}

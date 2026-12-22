@@ -42,8 +42,12 @@ export function NewGameForm() {
               checked={s.key === scenario.key}
               onChange={() => setScenarioKey(s.key)}
             />
-            <span className="choice-title">{s.name}</span>
-            <span className="choice-text">{s.description}</span>
+            <span className="choice-title">
+              {t(`scenarios.${s.key}.name`, { defaultValue: s.name })}
+            </span>
+            <span className="choice-text">
+              {t(`scenarios.${s.key}.description`, { defaultValue: s.description })}
+            </span>
           </label>
         ))}
       </fieldset>

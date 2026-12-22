@@ -11,6 +11,7 @@
   "backToAuto": "Back to automatic",
   "buffer": {
     "label": "Turnaround buffer",
+    "value_one": "{{count}} min",
     "value_other": "{{count}} min",
     "hint": "Minutes added to every minimum turnaround when the planner builds rotations. More buffer absorbs delays before they spread to later flights, but fewer trips fit on each aircraft."
   },

@@ -1,0 +1,72 @@
+{
+  "title": "Flughafenimmobilien",
+  "intro": "Baue an den Flughäfen, die du anfliegst, und gib einem Stadion in einer Großstadt deinen Namen. Immobilien werden bei Auftrag bezahlt, bringen bis zur Eröffnung nichts ein und verlieren über die Jahre an Wert. Beim Verkauf erhältst du einen Teil des Buchwerts zurück.",
+  "revenueLastMonth": "Immobilienumsatz im letzten Monat",
+  "costsLastMonth": "Kosten für Immobilien und Sponsoring im letzten Monat",
+  "kind": {
+    "lounge": "Lounge",
+    "hotel": "Hotel",
+    "retail": "Parkhaus und Ladenflächen"
+  },
+  "kindName": {
+    "lounge": "Lounge",
+    "hotel": "Hotel",
+    "retail": "Parken und Läden"
+  },
+  "effect": {
+    "lounge": "First- und Business-Passagiere, die hier abfliegen oder umsteigen, wählen dich häufiger. Kostet Unterhalt und eine Gebühr pro Besuch.",
+    "hotel": "Vermietet Zimmer an Besucher der Stadt, in der Hochsaison und bei guter Wirtschaft mehr. Steigert deine Bekanntheit in der Stadt ein wenig.",
+    "retail": "Verdient an jedem deiner Passagiere, der hier abfliegt oder umsteigt, abzüglich fester Unterhaltskosten."
+  },
+  "columns": {
+    "property": "Immobilie",
+    "status": "Status",
+    "customers": "Gäste im letzten Monat",
+    "revenue": "Umsatz",
+    "costs": "Kosten",
+    "bookValue": "Buchwert",
+    "price": "Preis",
+    "buildTime": "Bauzeit",
+    "estimatedRevenue": "Umsatz pro Monat (gesch.)",
+    "estimatedCosts": "Kosten pro Monat (gesch.)",
+    "city": "Stadt",
+    "population": "Einwohner",
+    "fee": "Gebühr pro Monat",
+    "awareness": "Deine Bekanntheit",
+    "holder": "Name am Stadion",
+    "target": "Zielwert"
+  },
+  "open": "Geöffnet",
+  "opensIn_one": "Öffnet in {{count}} Monat",
+  "opensIn_other": "Öffnet in {{count}} Monaten",
+  "months_one": "{{count}} Monat",
+  "months_other": "{{count}} Monate",
+  "sell": "Verkaufen für {{amount}}",
+  "sellHint": "Beim Verkauf erhältst du den Wiederverkaufsanteil des Buchwerts, bei einer Immobilie im Bau einen Teil des Preises.",
+  "owned": {
+    "title": "Deine Immobilien",
+    "empty": "Du besitzt keine Flughafenimmobilien."
+  },
+  "alreadyOwned": "Vorhanden",
+  "build": "Bauen",
+  "buildTitle": "An einem Flughafen bauen",
+  "airportLabel": "Flughafen",
+  "airportOption": "{{code}} · {{name}} ({{passengers}} Passagiere)",
+  "airportTraffic": "Im letzten Monat sind {{passengers}} deiner Passagiere hier abgeflogen oder umgestiegen, davon {{premium}} in First oder Business. Die Schätzungen beruhen auf diesen Zahlen und einem neutralen Monat.",
+  "noAirports": "Eröffne zuerst eine Strecke: Du kannst nur bauen, wo du fliegst.",
+  "stadiums": {
+    "title": "Namensrechte an Stadien",
+    "hint_one": "Ein Vertrag läuft {{count}} Monat und steigert deine Bekanntheit in der Stadt. Das bringt dir Passagiere in allen Märkten, die dort beginnen. Ein vorzeitiges Ende kostet {{share}} der noch fälligen Gebühren.",
+    "hint_other": "Ein Vertrag läuft {{count}} Monate und steigert deine Bekanntheit in der Stadt. Das bringt dir Passagiere in allen Märkten, die dort beginnen. Ein vorzeitiges Ende kostet {{share}} der noch fälligen Gebühren.",
+    "empty": "Keine der Städte, die du anfliegst, hat ein Stadion zu vergeben."
+  },
+  "yoursFor_one": "Deins, noch {{count}} Monat",
+  "yoursFor_other": "Deins, noch {{count}} Monate",
+  "endNaming": "Beenden für {{amount}}",
+  "buyNaming": "Unterschreiben",
+  "awareness": {
+    "title": "Markenbekanntheit",
+    "hint": "Wie gut die Menschen in einer Stadt deine Airline über deine Flüge hinaus kennen. Sie steigt über einige Monate zum Zielwert und lässt nach, sobald die Werbung endet.",
+    "empty": "Noch keine Werbung."
+  }
+}

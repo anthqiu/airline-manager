@@ -10,7 +10,7 @@ import { DataTable } from '../../components/DataTable';
 import { useCatalog, useFleet, useFleetConfigs, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
-import { formatCount, formatDuration, formatMoney } from '../../utils/format';
+import { formatCount, formatDecimal, formatDuration, formatMoney } from '../../utils/format';
 import { AcquireAircraftDialog } from './AcquireAircraftDialog';
 import { configKey, configLabel } from './configLabel';
 import { ModifyAircraftDialog, type ModifyTarget } from './ModifyAircraftDialog';
@@ -71,7 +71,7 @@ export function FleetScreen({ overview }: FleetScreenProps) {
       }),
       column.accessor('ageMonths', {
         header: t('columns.age'),
-        cell: (info) => t('ageYears', { years: (info.getValue() / 12).toFixed(1) }),
+        cell: (info) => t('ageYears', { years: formatDecimal(info.getValue() / 12, locale, 1) }),
         meta: { isNumeric: true },
       }),
       column.accessor((r) => (r.delivery ? -1 : r.weeklyBlockMinutes), {

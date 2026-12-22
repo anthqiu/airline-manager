@@ -1,0 +1,43 @@
+{
+  "title": "Hubs",
+  "intro": "Dans vos hubs, les passagers changent entre vos propres vols si le suivant part de {{min}} à {{max}} après l'atterrissage. Les passagers en correspondance ne prennent que les sièges laissés vides par les passagers directs. Votre base principale est toujours un hub.",
+  "empty": "Aucun hub.",
+  "homeBase": "Base principale",
+  "remove": "Retirer",
+  "columns": {
+    "airport": "Hub",
+    "routes": "Lignes",
+    "connecting": "Passagers en correspondance",
+    "itineraries": "Itinéraires",
+    "revenue": "Recettes",
+    "itinerary": "Itinéraire",
+    "weekly": "Correspondances par semaine",
+    "wait": "Attente moyenne",
+    "demand": "Demande",
+    "passengers": "Passagers",
+    "waves": "Vagues"
+  },
+  "add": {
+    "label": "Nouveau hub",
+    "option": "{{code}} · {{city}} ({{count}} lignes)",
+    "button": "Créer le hub",
+    "cost": "{{amount}} par mois chacun ; {{named}} sur {{max}} désignés."
+  },
+  "itineraries": {
+    "title": "Correspondances les plus fréquentées du mois dernier",
+    "empty": "Aucun passager en correspondance le mois dernier."
+  },
+  "noWaves": "Aucune",
+  "waveCount": "{{count}} par jour",
+  "wavesLabel": "Vagues de vols à {{airport}}",
+  "wavesHint": "Les vagues regroupent les départs d'un hub à quelques moments de la journée, pour que les vols revenant d'une vague soient en correspondance avec la suivante. Il y a plus de correspondances, mais les avions attendent parfois la vague suivante.",
+  "wavesGuide": {
+    "title": "Combien de vagues ?",
+    "rule": "Une correspondance n'est possible que si le départ suivant a lieu de {{min}} à {{max}} après l'atterrissage. Choisissez un nombre de vagues dont l'intervalle convient à un aller-retour type depuis ce hub (temps de vol dans les deux sens plus les escales), pour que les avions reviennent juste avant la vague suivante.",
+    "none": "Aucune : les avions partent dès qu'ils sont prêts. Idéal si peu de passagers sont en correspondance ici, ou si l'utilisation des avions compte plus que les correspondances.",
+    "few": "1 ou 2 : les vagues sont très espacées, la plupart des arrivées manquent donc la correspondance et les avions court-courriers attendent. Seulement pour les hubs long-courriers où chaque avion fait un aller-retour par jour.",
+    "three": "3 : un bon choix par défaut pour un réseau mixte de lignes courtes et moyennes. Les concurrents à service complet en utilisent 3.",
+    "four": "4 : des vagues rapprochées, pour les hubs aux nombreuses lignes courtes dont les allers-retours tiennent entre deux vagues.",
+    "check": "Après un mois, comparez les passagers en correspondance ici avec l'utilisation des avions dans le rapport mensuel. Si l'utilisation baisse plus que les correspondances n'augmentent, réduisez le nombre de vagues."
+  }
+}

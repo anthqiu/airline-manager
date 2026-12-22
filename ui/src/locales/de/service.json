@@ -1,0 +1,68 @@
+{
+  "title": "Service",
+  "intro": "Jede Strecke nutzt ein Servicepaket. Ein Paket legt für jede Leistung eine Stufe fest: Höhere Stufen steigern die Servicewertung und bringen Passagiere, kosten aber mehr oder verschenken Extras, die du sonst verkaufen könntest. Ändere die mitgelieferten Pakete oder erstelle eigene. Strecken mit einem geänderten Paket ziehen ab dem nächsten Monat mit.",
+  "preset": "Paket",
+  "edited": "Geändert",
+  "rename": "{{name}} umbenennen",
+  "levelOf": "{{item}} in {{preset}}",
+  "optionWithScore": "{{name}} (Wertung {{score}})",
+  "score": "Servicewertung",
+  "cost": "Servicekosten pro Passagier",
+  "ancillary": "Verkaufte Extras pro Passagier",
+  "routes": "Strecken",
+  "defaultFor": "Vorgabe für neue Strecken dieser Klasse",
+  "reset": "Zurücksetzen",
+  "delete": "Löschen",
+  "inUse": "Strecken oder Vorgaben für neue Strecken nutzen dieses Paket.",
+  "newLabel": "Neues Paket",
+  "newPlaceholder": "Name",
+  "create": "Erstellen",
+  "limit": "{{count}} von {{max}} Paketen.",
+  "costHint": "Kosten und Extras gelten pro Economy-Passagier. Premiumklassen kosten ein Mehrfaches. Die Wertung versteht sich vor Abzügen für Verspätungen, Ausfälle, nicht beförderte Passagiere und Flottenalter.",
+  "items": {
+    "catering": "Verpflegung",
+    "checked_bags": "Aufgegebenes Gepäck",
+    "seat_selection": "Sitzplatzwahl",
+    "entertainment": "Unterhaltung",
+    "wifi": "WLAN",
+    "ground": "Bodenservice"
+  },
+  "itemHints": {
+    "catering": "Essen und Getränke an Bord.",
+    "checked_bags": "Im Tarif enthaltenes Aufgabegepäck.",
+    "seat_selection": "Sitzplatz bei der Buchung wählen.",
+    "entertainment": "Unterhaltung an Bord.",
+    "wifi": "WLAN an Bord.",
+    "ground": "Check-in, Boarding und Lounges."
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "Bordverkauf",
+      "snack": "Gratis-Snack",
+      "hot_meal": "Warme Mahlzeit",
+      "fine_dining": "Feine Küche"
+    },
+    "checked_bags": {
+      "paid": "Kostenpflichtig",
+      "one_free": "Ein Stück frei",
+      "two_free": "Zwei Stück frei"
+    },
+    "seat_selection": {
+      "paid": "Kostenpflichtig",
+      "free": "Kostenlos"
+    },
+    "entertainment": {
+      "none": "Keine",
+      "streaming": "Streaming auf eigene Geräte",
+      "seatback": "Bildschirme am Sitz"
+    },
+    "wifi": {
+      "paid": "Kostenpflichtig",
+      "free": "Kostenlos"
+    },
+    "ground": {
+      "basic": "Einfach",
+      "priority": "Priorität und Lounges"
+    }
+  }
+}

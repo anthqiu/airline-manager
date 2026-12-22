@@ -1,0 +1,50 @@
+{
+  "title": "Nouvelle ligne",
+  "pickFirst": "Cliquez sur les aéroports dans l'ordre, ou cherchez-les, pour planifier une ligne qui les relie. Les plus gros points sont les aéroports les plus fréquentés ; votre base principale est cerclée de vert.",
+  "pickSecond": "{{code}} · {{name}} sélectionné. Cliquez sur l'aéroport suivant de la ligne.",
+  "clearPick": "Effacer la sélection",
+  "market": {
+    "distance": "Distance parcourue par trajet",
+    "demandOut": "Demande à l'aller (par mois)",
+    "demandBack": "Demande au retour (par mois)",
+    "businessShare": "Voyageurs d'affaires",
+    "suggestedFare": "Tarif de base conseillé",
+    "demandHint": "La demande compte tous les passagers de chaque marché ce mois-ci, au tarif conseillé.",
+    "showRoute": "Afficher votre ligne",
+    "market": "Marché"
+  },
+  "open": {
+    "title": "Ouvrir une ligne",
+    "submit": "Ouvrir la ligne",
+    "hint": "La ligne ouvre à la fin du mois. La campagne de lancement est alors facturée.",
+    "queued": "{{route}} ouvrira à la fin du mois.",
+    "service": "Service ({{class}})",
+    "aircraft": "Avions"
+  },
+  "search": "Chercher un aéroport : code, nom ou ville",
+  "legend": {
+    "title": "Légende",
+    "network": "Dans votre réseau",
+    "profit": "Ligne bénéficiaire le mois dernier",
+    "loss": "Ligne déficitaire le mois dernier",
+    "none": "Ligne pas encore exploitée",
+    "width": "Trait plus épais : vols plus fréquents",
+    "worldTop": "Aéroport du top 100 mondial",
+    "worldMajor": "Aéroport du top 300 mondial",
+    "other": "Autre aéroport",
+    "rivals": "Ligne d'une autre compagnie"
+  },
+  "plan": {
+    "addStop": "Cliquez sur un autre aéroport pour ajouter une escale (jusqu'à {{max}} aéroports). La ligne passe par les escales à l'aller et revient par le même chemin ; chaque paire d'escales est un marché.",
+    "fullStops": "La ligne a le nombre maximal d'escales ({{max}} aéroports).",
+    "removeStop": "Retirer {{code}}"
+  },
+  "showRivals": "Afficher les lignes des autres compagnies",
+  "mode": {
+    "label": "Mode de la carte",
+    "info": "Infos",
+    "plan": "Nouvelle ligne",
+    "infoTitle": "Infos de la carte",
+    "infoHint": "Cliquez sur un aéroport pour tout savoir sur lui, ou sur une ligne pour ses résultats et sa concurrence. Affichez les lignes des autres compagnies pour cliquer aussi dessus."
+  }
+}

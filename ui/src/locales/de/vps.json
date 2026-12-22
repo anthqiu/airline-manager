@@ -1,0 +1,46 @@
+{
+  "title": "VPs",
+  "intro": "Stelle einen VP ein, der einen Bereich der Airline für dich führt. Jeden Monat sieht er sich die letzten Ergebnisse an und nimmt in seinem Bereich Änderungen vor. Was du in einem Monat selbst änderst, hat Vorrang: Diese Strecke oder diesen Kredit lässt der VP in Ruhe.",
+  "payHint": "Gehalt: ein Monatsgehalt je Flugzeug in deiner Flotte. Umsatzbeteiligung: {{salaryShare}} dieses Gehalts plus {{lowShare}} (Fähigkeit 1) bis {{highShare}} (Fähigkeit 5) des Monatsumsatzes.",
+  "costLastMonth": "Deine VPs haben letzten Monat {{amount}} gekostet.",
+  "hired": "Fähigkeit {{skill}} · {{plan}}",
+  "notHired": "Nicht eingestellt",
+  "skill": "Fähigkeit",
+  "skillLevel": "{{level}}",
+  "plan": "Vergütung",
+  "plans": {
+    "salary": "Gehalt",
+    "revenue_share": "Umsatzbeteiligung"
+  },
+  "monthlyCost": "Etwa {{amount}} pro Monat",
+  "hire": "Einstellen",
+  "update": "Ändern",
+  "fire": "Entlassen",
+  "skillHint": "Ein fähigerer VP prüft jeden Monat mehr Strecken, reagiert auf kleinere Änderungen der Auslastung und sucht beim Streckennetz häufiger unter mehr Zielen.",
+  "actions_one": "{{count}} Änderung im letzten Monat",
+  "actions_other": "{{count}} Änderungen im letzten Monat",
+  "noActions": "Keine Änderungen im letzten Monat.",
+  "roles": {
+    "pricing": {
+      "name": "Preise",
+      "does": "Hebt das Tarifniveau einer Klasse an, wenn die Strecke voll ist, und senkt es bei leeren Plätzen. Stellt Rabattplätze auf automatisch und setzt den Preis eines viel schnelleren Flugzeugs auf einer gemeinsamen Strecke (etwa der Concorde) je nach gesparter Zeit über die Streckentarife."
+    },
+    "network": {
+      "name": "Streckennetz",
+      "does": "Erhöht oder senkt die wöchentlichen Umläufe je nach Auslastung, schließt dauerhaft verlustreiche Strecken und eröffnet mit freien Flugzeugen neue ab deiner Heimatbasis. Gibt Strecken mit starken Saisonschwankungen eigene Sommer- und Winterfrequenzen."
+    },
+    "fleet": {
+      "name": "Flotte",
+      "does": "Least ein weiteres Flugzeug deines meistgeflogenen Typs, wenn deine Strecken voll sind und du es dir leisten kannst, holt aber zuerst eingelagerte zurück. Lagert vor Nebensaison oder Abschwung überzählige Flugzeuge ein (eines je Konfiguration bleibt)."
+    },
+    "finance": {
+      "name": "Finanzen",
+      "does": "Nimmt Kredite auf, um eine Reserve für einige Monatskosten zu halten, und tilgt Schulden, wenn das Geld deutlich darüber liegt."
+    },
+    "airport_business": {
+      "name": "Flughafengeschäft",
+      "does": "Baut Lounges, wo viele First- und Business-Passagiere abfliegen, Hotels an Heimatbasis und Drehkreuzen sowie Parkhäuser und Läden, wo sie sich in wenigen Jahren auszahlen, und benennt das Stadion in einer belebten Basis- oder Drehkreuzstadt. Verkauft Immobilien an Flughäfen, die du nicht mehr anfliegst."
+    }
+  },
+  "intel": "Bringt auch Marktkenntnis: Strecken, Flotten, Tarife und Ergebnisse anderer Airlines auf der Karte und der Seite „Konkurrenten“."
+}

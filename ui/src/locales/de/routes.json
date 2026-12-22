@@ -1,0 +1,118 @@
+{
+  "title": "Strecken",
+  "openOnMap": "Neue Strecke auf der Karte planen",
+  "empty": "Noch keine Strecken. Wähle auf der Karte zwei oder mehr Flughäfen, um eine zu eröffnen.",
+  "lastMonthHint": "Passagiere, Auslastung und Gewinn stammen aus dem letzten Monat.",
+  "columns": {
+    "route": "Strecke",
+    "distance": "Distanz",
+    "type": "Flugzeuge",
+    "frequency": "Umläufe/Woche",
+    "fare": "Tarif Economy",
+    "passengers": "Passagiere",
+    "loadFactor": "Auslastung",
+    "profit": "Gewinn",
+    "service": "Service"
+  },
+  "rampingUp": "Neu",
+  "rampingUpHint": "Auf dieser neuen Strecke baut sich die Nachfrage noch auf.",
+  "underScheduledHint": "Nicht alle Umläufe passen auf deine Flugzeuge: geplant / gewünscht.",
+  "summary": "{{distance}} km einfach ({{legs}} km)",
+  "averageFare": "Bezahlter Durchschnittstarif",
+  "routeDemand": "Eigene Nachfrage / Markt",
+  "deniedBoardings": "Nicht beförderte Passagiere",
+  "settings": "Einstellungen",
+  "overbooking": "Überbuchung",
+  "overbookingHint": "Zusätzlich verkaufte Tickets als Ausgleich für nicht erschienene Passagiere. Zu viele führen zu abgewiesenen Passagieren und Entschädigungen.",
+  "apply": "Übernehmen",
+  "history": "Verlauf",
+  "chart": {
+    "revenue": "Umsatz",
+    "profit": "Gewinn"
+  },
+  "closeConfirm": "Diese Strecke am Monatsende schließen?",
+  "closeRoute": "Strecke schließen",
+  "service": "Service ({{class}})",
+  "aircraft": "Flugzeuge",
+  "underScheduled": "Nicht alle Umläufe passen auf deine Flugzeuge (geplant/gewünscht): {{trips}}.",
+  "markets": {
+    "title": "Märkte",
+    "market": "Markt",
+    "baseFare": "Grundtarif Economy",
+    "premiumFares": "Premiumtarife",
+    "passengers": "Passagiere / Nachfrage",
+    "buckets": "Economy-Tarife: {{fares}}",
+    "hint": "Jedes Paar von Stopps ist ein Markt, in beide Richtungen. Passagiere und Nachfrage stammen aus dem letzten Monat.",
+    "carriers": "Airlines in diesem Markt (Anteil an der Nachfrage · Passagiere)",
+    "intelHint": "Für die Passagieranteile anderer Airlines brauchst du Marktkenntnis (siehe VPs)."
+  },
+  "segments": {
+    "title": "Teilstrecken im letzten Monat",
+    "segment": "Teilstrecke",
+    "seats": "Sitze",
+    "boarded": "Passagiere an Bord"
+  },
+  "assignments": {
+    "empty": "Auf dieser Strecke fliegen noch keine Flugzeuge.",
+    "inService_one": "{{count}} im Dienst",
+    "inService_other": "{{count}} im Dienst",
+    "block": "Blockzeit {{block}}",
+    "perAircraft": "Ein Flugzeug fliegt etwa {{trips}} Umläufe pro Woche",
+    "spare": "Zeit für etwa {{trips}} weitere Umläufe pro Woche",
+    "trips": "Umläufe pro Woche",
+    "remove": "Entfernen",
+    "pick": "Flugzeugkonfiguration",
+    "placeholder": "Flotte wählen …",
+    "option": "{{config}} ({{available}} im Dienst · {{spare}} weitere pro Woche)",
+    "optionDisabled": {
+      "outOfRange": "{{config}} (Reichweite zu gering)",
+      "noAircraft": "{{config}} (diesen Monat keine verfügbar)",
+      "busy": "{{config}} ({{available}} im Dienst · voll ausgelastet)"
+    },
+    "add": "Hinzufügen",
+    "noOptions": "Kein Flugzeug deiner Flotte kann diese Strecke fliegen. Lease oder kaufe eines mit genug Reichweite für die längste Teilstrecke.",
+    "noneFree": "Keine Flotte mit der nötigen Reichweite hat noch Zeit. Lease oder kaufe weitere Flugzeuge oder ziehe welche von anderen Strecken ab.",
+    "seasonal": "Unterschiedliche Frequenz in Sommer und Winter",
+    "seasonalHint": "Die Frequenz wechselt zu Beginn jeder Slot-Saison. Slots werden für die stärkere Saison gehalten, ein ruhigerer Winter kostet dich also keine.",
+    "seasonTrips": {
+      "summer": "Umläufe pro Woche, Sommersaison",
+      "winter": "Umläufe pro Woche, Wintersaison"
+    },
+    "fareFactor": "Tarife auf diesem Flugzeug (% der Streckentarife)",
+    "fareFactorHint": "So verkauft ein schnelleres oder besseres Flugzeug auf einer gemeinsamen Strecke teurer, die Concorde zum Beispiel zu 200 %. Geschäftsreisende zahlen für gesparte Zeit mehr, Urlauber nehmen meist den günstigeren Flug."
+  },
+  "onTime": "Pünktlich",
+  "onTimeValue_one": "{{rate}}, {{count}} gestrichen",
+  "onTimeValue_other": "{{rate}}, {{count}} gestrichen",
+  "ticketSales": "Verkaufte Tickets im letzten Monat",
+  "discount": {
+    "title": "Rabattplätze",
+    "mode": {
+      "auto": "Automatisch (folgt Saison und Wirtschaft)",
+      "manual": "Fester Anteil",
+      "seasonal": "Nach Saison (Neben- / Zwischen- / Hochsaison)"
+    },
+    "share": "Anteil der Rabattplätze",
+    "season": {
+      "low": "Nebensaison",
+      "mid": "Zwischensaison",
+      "peak": "Hochsaison"
+    },
+    "now": "Nächster Monat: Nachfragefaktor {{factor}} ({{season}})",
+    "nowShare": ", Rabattplätze {{share}}.",
+    "hint": {
+      "auto": "Verkauft mehr Rabattplätze bei schwacher Nachfrage und weniger in Hochsaison und Aufschwung.",
+      "manual": "Der Anteil der Plätze, den günstige Tarife belegen dürfen: Spar- und Rabatttarif der Economy sowie der Rabatttarif von Business und Premium Economy. Der Rest bleibt für späte, teurere Buchungen.",
+      "seasonal": "Wähle je einen Anteil für Neben-, Zwischen- und Hochsaison. Welche gilt, entscheidet der Nachfragefaktor des Monats."
+    }
+  },
+  "fareGroups": {
+    "title": "Verkäufe nach Tariffaktor (letzter Monat)",
+    "factor": "Tariffaktor",
+    "departures": "Abflüge",
+    "seats": "Sitze",
+    "boarded": "Passagiere",
+    "loadFactor": "Auslastung",
+    "revenue": "Ticketumsatz"
+  }
+}

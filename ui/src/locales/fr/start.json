@@ -1,0 +1,50 @@
+{
+  "tagline": "Bâtissez une compagnie aérienne, un mois à la fois.",
+  "tabs": {
+    "new": "Nouvelle partie",
+    "load": "Charger une partie"
+  },
+  "scenario": "Scénario",
+  "airlineName": "Nom de la compagnie",
+  "homeBase": "Base principale",
+  "searchAirport": "Chercher par code, aéroport ou ville",
+  "fixedStart": "Ce scénario commence avec une compagnie, une base et un réseau fixes.",
+  "start": "Commencer la partie",
+  "starting": "Démarrage…",
+  "noSaves": "Aucune partie sauvegardée.",
+  "autosave": "Sauvegarde automatique",
+  "load": "Charger",
+  "delete": "Supprimer",
+  "confirmDelete": "Supprimer définitivement",
+  "diagnostics": {
+    "title": "Diagnostic",
+    "build": "Version {{version}} · {{os}} / {{arch}}",
+    "run": "Lancer le test de déterminisme ({{turns}} tours)",
+    "running": "En cours…",
+    "finalHash": "Hash de l'état après l'année {{year}}, mois {{month}} ({{ms}} ms) :",
+    "hint": "Le hash doit être identique sur tous les ordinateurs et systèmes d'exploitation. Joignez-le quand vous signalez un bug."
+  },
+  "rivals": {
+    "label": "Compagnies de l'IA",
+    "count_one": "{{count}} compagnie",
+    "count_other": "{{count}} compagnies",
+    "none": "Aucune",
+    "sandbox": "Aucune compagnie de l'IA (bac à sable)",
+    "hint": "Les compagnies de l'IA commencent avec leurs propres hubs, flottes et lignes, suivent les mêmes règles que vous et réagissent aux résultats du mois précédent."
+  },
+  "events": {
+    "label": "Événements aléatoires",
+    "hint": "Tempêtes, grèves, cendres volcaniques, épidémies et chocs pétroliers. Vous pourrez changer ce choix sur l'écran Économie."
+  },
+  "tour": "Afficher la visite rapide de tous les systèmes",
+  "scenarios": {
+    "sandbox_start": {
+      "name": "Bac à sable",
+      "description": "Une nouvelle compagnie avec de la trésorerie, mais sans avion ni ligne. Choisissez n'importe quel aéroport comme base principale, puis louez ou achetez votre premier avion."
+    },
+    "us_east_hubs": {
+      "name": "Réseau de hubs aux États-Unis",
+      "description": "Une grande compagnie avec des hubs à Newark (Europe), San Francisco (Asie-Pacifique) et Houston (Amérique du Sud) : 120 lignes et 204 avions."
+    }
+  }
+}

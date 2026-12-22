@@ -3,7 +3,7 @@ import type { DemandSeason } from '../../bindings/DemandSeason';
 import type { DiscountMode } from '../../bindings/DiscountMode';
 import { HelpButton } from '../../components/HelpButton';
 import { useLocale } from '../../hooks/useLocale';
-import { formatPercentBp } from '../../utils/format';
+import { formatDecimal, formatPercentBp } from '../../utils/format';
 
 /** Step of the discount share sliders. Unit: basis points. */
 const SHARE_STEP_BP = 500;
@@ -97,7 +97,7 @@ export function DiscountEditor({
       </label>
       <span className="hint">
         {t('discount.now', {
-          factor: demandFactor.toFixed(2),
+          factor: formatDecimal(demandFactor, locale),
           season: t(`discount.season.${demandSeason}`),
         })}
         {!isDrafting && t('discount.nowShare', { share: percent(currentShareBp) })}

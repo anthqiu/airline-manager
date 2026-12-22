@@ -1,0 +1,171 @@
+{
+  "title": "Flotte",
+  "aircraftTitle": "Flugzeuge",
+  "acquire": "Flugzeuge beschaffen",
+  "empty": "Keine Flugzeuge.",
+  "hint": "Geleaste Flugzeuge lassen sich gegen eine Gebühr vorzeitig zurückgeben. Eigene Flugzeuge lassen sich unter Buchwert verkaufen. Ein Kabinenumbau oder eine Nachrüstung nimmt das Flugzeug eine Zeit lang aus dem Dienst.",
+  "columns": {
+    "id": "Flugzeug",
+    "type": "Typ",
+    "config": "Konfiguration",
+    "ownership": "Vertrag",
+    "age": "Alter",
+    "use": "Einsatz",
+    "maintenance": "Nächster Check"
+  },
+  "configs": {
+    "title": "Konfigurationen",
+    "available": "Im Dienst",
+    "coming": "Bestellt oder im Hangar",
+    "assigned": "Wöchentliche Umläufe auf Strecken"
+  },
+  "owned": "Eigentum · Buchwert {{value}}",
+  "dryLease": "Geleast · {{rent}}/Monat bis {{end}}",
+  "ageYears": "{{years}} Jahre",
+  "ageNew": "Neu",
+  "onOrder": "Ankunft: {{date}}",
+  "inHangar": "Im Hangar bis {{date}}",
+  "weeklyUse": "{{legs}} Flüge, {{block}} pro Woche ({{mode}})",
+  "rotation": {
+    "auto": "automatisch",
+    "manual": "manuell"
+  },
+  "sell": "Verkaufen für {{proceeds}}",
+  "return": "Zurückgeben",
+  "returnWithPenalty": "Zurückgeben (Gebühr {{penalty}})",
+  "confirm": "Bestätigen: {{action}}",
+  "leaseQueued": "Leasing von {{type}} für diesen Monat vorgemerkt.",
+  "buyQueued": "Bestellung von {{type}} für diesen Monat vorgemerkt.",
+  "pickType": "Wähle einen Typ, um seine Kabine zu gestalten und ihn zu bestellen.",
+  "mode": {
+    "label": "Art der Beschaffung",
+    "new": "Neu kaufen",
+    "used": "Gebraucht kaufen",
+    "lease": "Leasen"
+  },
+  "terms": {
+    "new_one": "Typen aus laufender Produktion, auf Bestellung gebaut. Das Flugzeug kommt nächsten Monat an. Bei der Bestellung wird eine Anzahlung fällig, der Rest bei Lieferung.",
+    "new_other": "Typen aus laufender Produktion, auf Bestellung gebaut. Das Flugzeug kommt nach {{count}} Monaten an. Bei der Bestellung wird eine Anzahlung fällig, der Rest bei Lieferung.",
+    "used_one": "Gebrauchte Flugzeuge kosten den Buchwert ihres Alters und kommen nächsten Monat an. Ältere Flugzeuge senken deine Servicewertung.",
+    "used_other": "Gebrauchte Flugzeuge kosten den Buchwert ihres Alters und kommen nach {{count}} Monaten an. Ältere Flugzeuge senken deine Servicewertung.",
+    "lease_one": "Geleaste Flugzeuge, neu oder gebraucht, kommen nächsten Monat an und fliegen ab dann. Leasingverträge laufen mindestens {{minTerm}} Monate.",
+    "lease_other": "Geleaste Flugzeuge, neu oder gebraucht, kommen nach {{count}} Monaten an. Leasingverträge laufen mindestens {{minTerm}} Monate."
+  },
+  "spec": {
+    "seats": "Sitze",
+    "range": "Reichweite",
+    "speed": "Reisegeschwindigkeit",
+    "turnaround": "Mindestbodenzeit",
+    "cabinClasses": "Kabine",
+    "rent": "Leasingrate pro Monat",
+    "price": "Neupreis",
+    "usedPrice": "Preis in diesem Alter",
+    "usedPrices": "Gebrauchtpreise"
+  },
+  "body": {
+    "narrow": "Schmalrumpf: Business, Premium Economy, Economy",
+    "wide": "Großraum: First, Business, Premium Economy, Economy"
+  },
+  "minutes_one": "{{count}} Minute",
+  "minutes_other": "{{count}} Minuten",
+  "termTurns": "Leasingdauer (Monate)",
+  "age": "Alter",
+  "cabinClass": {
+    "F": "First",
+    "J": "Business",
+    "W": "Prem. Eco.",
+    "Y": "Economy"
+  },
+  "legroom": {
+    "compact": "Eng",
+    "standard": "Standard",
+    "spacious": "Großzügig"
+  },
+  "cabin": {
+    "title": "Kabine",
+    "preset": "Bestuhlung",
+    "custom": "Eigene Bestuhlung",
+    "presetOption": "{{purpose}} · {{class}} · {{seats}}",
+    "suggested": "(empfohlen)",
+    "purpose": {
+      "business": "Geschäftsstrecken",
+      "leisure": "Urlaubsstrecken"
+    },
+    "legroom": "Beinfreiheit in der Economy",
+    "pitches": "Sitzabstand: First {{first}}, Business {{business}}, Premium Economy {{premium}}.",
+    "endOf": "Ende der {{class}}",
+    "rows": "Reihen {{class}}",
+    "economyRows": "Der Rest ist Economy: {{rows}} Reihen.",
+    "summary": "{{seats}} · {{total}} Sitze (höchstens {{max}} bei reiner Economy)",
+    "fuelBurn": "Treibstoffverbrauch",
+    "monthlyFee": "Gebühren für Nachrüstungen pro Monat",
+    "retrofitPrice": "Nachrüstungen",
+    "modificationPrice": "Preis der Änderung"
+  },
+  "retrofit": {
+    "title": "Nachrüstungen",
+    "fitted": "eingebaut",
+    "efficientEngines": {
+      "name": "Sparsame Triebwerke",
+      "short": "Neue Triebwerke",
+      "effect": "{{fuel}} weniger Treibstoff, {{range}} mehr Reichweite."
+    },
+    "longRangeTank": {
+      "name": "Langstreckentank",
+      "short": "Langstreckentank",
+      "effect": "{{range}} mehr Reichweite, {{fuel}} mehr Treibstoff."
+    },
+    "wifi": {
+      "name": "Internet an Bord",
+      "short": "WLAN",
+      "effect": "Bei Passagieren sehr beliebt (+{{quality}} Servicequalität); {{fee}} pro Monat."
+    }
+  },
+  "order": {
+    "cost": "Kosten",
+    "retrofitsNow": "Nachrüstungen, sofort fällig",
+    "deposit": "Anzahlung bei Bestellung",
+    "submit": {
+      "new": "Bestellen",
+      "used": "Kaufen",
+      "lease": "Leasen"
+    },
+    "startFrom": "Ausgangspunkt",
+    "startSuggested": "Empfohlene Bestuhlung",
+    "startConfig": "Flotte: {{config}}",
+    "startPick": "Konfiguration wählen …"
+  },
+  "modify": {
+    "open": "Umbauen",
+    "title": "#{{aircraft}} umbauen ({{type}})",
+    "current": "Jetzt: {{config}}",
+    "submit": "Umbauen",
+    "queued": "Umbau von #{{aircraft}} für diesen Monat vorgemerkt.",
+    "hint": "Die Änderung gilt ab dem nächsten Monat, das Flugzeug fliegt weiter. Nachrüstungen können nicht entfernt werden.",
+    "hintDowntime_one": "Das Flugzeug steht {{count}} Monat im Hangar und fliegt in dieser Zeit keine seiner Strecken. Nachrüstungen können nicht entfernt werden.",
+    "hintDowntime_other": "Das Flugzeug steht {{count}} Monate im Hangar und fliegt in dieser Zeit keine seiner Strecken. Nachrüstungen können nicht entfernt werden.",
+    "all": "Alle umbauen",
+    "allTitle": "Alle {{count}} Flugzeuge umbauen: {{config}}",
+    "allHint": "Alle ausgelieferten Flugzeuge dieser Konfiguration erhalten die neue Kabine und die Nachrüstungen. Strecken, auf denen sie fliegen, wechseln zur neuen Konfiguration. Preis für {{count}} Flugzeuge: {{price}}.",
+    "allQueued": "Umbau von {{count}} Flugzeugen für diesen Monat vorgemerkt."
+  },
+  "manufacturer": {
+    "label": "Hersteller",
+    "all": "Alle Hersteller"
+  },
+  "check": {
+    "inCheck": "{{check}} bis {{date}}",
+    "next": "{{check}} {{date}}",
+    "start": "{{check}} jetzt beginnen",
+    "hint": "C-Checks sind alle {{c}} Monate fällig und dauern {{cDown}}, D-Checks alle {{d}} Monate und dauern {{dDown}}. Ein Flugzeug im Check kostet seine Leasingrate, kann aber nicht fliegen: Halte Reserven bereit oder lease rechtzeitig Ersatz. Ein vorgezogener Check startet das Intervall neu."
+  },
+  "months_one": "{{count}} Monat",
+  "months_other": "{{count}} Monate",
+  "storage": {
+    "store": "Einlagern ({{cost}})",
+    "storeHint": "Flugzeug abstellen: Es fliegt nicht mehr und kostet Lagergebühren statt Fixkosten. Leasingrate oder Abschreibung laufen weiter, die Wartungsfristen stehen still.",
+    "reactivate": "Reaktivieren ({{cost}})",
+    "stored": "Eingelagert seit {{date}}",
+    "reactivating": "Wieder im Dienst: {{date}}"
+  }
+}
