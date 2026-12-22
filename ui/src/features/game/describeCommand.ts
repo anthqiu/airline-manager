@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { AircraftTypeId } from '../../bindings/AircraftTypeId';
 import type { AirlineId } from '../../bindings/AirlineId';
 import type { AirportId } from '../../bindings/AirportId';
+import type { CityId } from '../../bindings/CityId';
 import type { Command } from '../../bindings/Command';
 import type { RouteAssignment } from '../../bindings/RouteAssignment';
 import type { RouteId } from '../../bindings/RouteId';
@@ -23,6 +24,8 @@ export type CommandLabels = {
   isPlayer: (id: AirlineId) => boolean;
   /** Name of one of the player's service presets. */
   servicePreset: (id: ServicePresetId) => string;
+  /** Name of a city. */
+  city: (id: CityId) => string;
 };
 
 /**
@@ -193,6 +196,15 @@ export function describeCommand(
       return t('game:commands.buy_airline', { airline: labels.airline(command.target) });
     case 'borrow':
       return t('game:commands.borrow', { amount: money(command.amount_cents) });
+    case 'build_property':
+    case 'sell_property':
+      return t(`game:commands.${command.type}`, {
+        property: t(`property:kind.${command.property}`),
+        airport: labels.airport(command.airport),
+      });
+    case 'buy_naming_rights':
+    case 'end_naming_rights':
+      return t(`game:commands.${command.type}`, { city: labels.city(command.city) });
     case 'repay':
       return t('game:commands.repay', { amount: money(command.amount_cents) });
   }

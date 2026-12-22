@@ -17,7 +17,11 @@ import { describeEvent } from './describeEvent';
 const ROUTES_LISTED = 5;
 
 /** Ledger lines that are revenue, in display order. */
-const REVENUE_LINES = ['ticket_revenue_cents', 'ancillary_revenue_cents'] as const;
+const REVENUE_LINES = [
+  'ticket_revenue_cents',
+  'ancillary_revenue_cents',
+  'property_revenue_cents',
+] as const;
 
 /** Ledger lines that are costs, in display order. */
 const COST_LINES = [
@@ -42,6 +46,9 @@ const COST_LINES = [
   'disruption_cents',
   'management_cents',
   'storage_cents',
+  'property_cents',
+  'sponsorship_cents',
+  'property_sale_loss_cents',
 ] as const satisfies readonly (keyof Ledger)[];
 
 /** The monthly report: headline numbers, profit and loss, best and worst routes and events. */

@@ -9,6 +9,7 @@ const LABELS: CommandLabels = {
   airline: () => 'Halcyon Air',
   isPlayer: (id) => id === 0,
   servicePreset: (id) => ['Low cost', 'Standard', 'Premium'][id] ?? `#${id}`,
+  city: (id) => `City ${id}`,
 };
 
 describe('describeCommand', () => {

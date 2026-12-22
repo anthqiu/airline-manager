@@ -89,6 +89,13 @@ export function describeEvent(
       });
     case 'event_started':
       return describeWorldEvent(event.event, t, labels.airport, locale);
+    case 'property_opened':
+      return t('report:events.property_opened', {
+        property: t(`property:kind.${event.property}`),
+        airport: labels.airport(event.airport),
+      });
+    case 'naming_rights_ended':
+      return t('report:events.naming_rights_ended', { city: labels.city(event.city) });
     case 'slots_allocated':
       return t('report:events.slots_allocated', {
         airport: labels.airport(event.airport),

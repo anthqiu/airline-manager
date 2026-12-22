@@ -41,12 +41,16 @@
     "checks_cents": "C and D checks",
     "disruption_cents": "Delays and cancellations",
     "management_cents": "VPs",
-    "storage_cents": "Aircraft storage"
+    "storage_cents": "Aircraft storage",
+    "property_revenue_cents": "Hotels and concessions",
+    "property_cents": "Airport property running costs",
+    "sponsorship_cents": "Stadium naming rights",
+    "property_sale_loss_cents": "Loss on property sales"
   },
   "cashMovements": "Other cash movements",
   "netBorrowing": "Net borrowing",
-  "aircraftPurchases": "Aircraft purchases",
-  "aircraftSales": "Aircraft sales",
+  "aircraftPurchases": "Aircraft and property purchases",
+  "aircraftSales": "Aircraft and property sales",
   "debt": "Debt at month end",
   "bestRoutes": "Most profitable routes",
   "worstRoutes": "Least profitable routes",
@@ -77,7 +81,9 @@
     "aircraft_reactivated": "Aircraft #{{aircraft}} is back from storage and flying again.",
     "seasonal_schedules_applied_one": "{{season}} began: {{count}} route switched to its seasonal frequency.",
     "seasonal_schedules_applied_other": "{{season}} began: {{count}} routes switched to their seasonal frequencies.",
-    "event_started": "{{text}}"
+    "event_started": "{{text}}",
+    "property_opened": "Your {{property}} at {{airport}} opens next month.",
+    "naming_rights_ended": "Your stadium naming rights in {{city}} ran out."
   },
   "onTime": "On time",
   "onTimeDetail_other": "{{count}} cancelled · {{failures}} technical failures",

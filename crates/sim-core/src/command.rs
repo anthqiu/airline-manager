@@ -351,6 +351,43 @@ pub enum Command {
         /// The system.
         role: VpRole,
     },
+    /// Builds a lounge, hotel or parking/retail concession at an airport the
+    /// airline flies from, paying the price now; it opens after the build
+    /// time (see [`crate::property`]).
+    BuildProperty {
+        /// The airline.
+        airline: AirlineId,
+        /// The airport; one of the airline's open routes must stop there.
+        airport: AirportId,
+        /// What to build; one of each kind per airport.
+        property: crate::property::PropertyKind,
+    },
+    /// Sells a property (or stops building it) for the resale share of its
+    /// book value.
+    SellProperty {
+        /// The airline.
+        airline: AirlineId,
+        /// The airport.
+        airport: AirportId,
+        /// The property.
+        property: crate::property::PropertyKind,
+    },
+    /// Signs a stadium naming rights contract in a city the airline serves,
+    /// for `property.naming.term_turns` turns from this month.
+    BuyNamingRights {
+        /// The airline.
+        airline: AirlineId,
+        /// The city; large enough to have a stadium, and no other airline's name on it.
+        city: CityId,
+    },
+    /// Ends a naming rights contract early, paying `property.naming.cancel_share`
+    /// of the fees still due.
+    EndNamingRights {
+        /// The airline.
+        airline: AirlineId,
+        /// The city.
+        city: CityId,
+    },
     /// Repays debt from cash.
     Repay {
         /// The airline.
@@ -587,6 +624,35 @@ pub enum CommandError {
         /// Weekly movements the schedule needs there.
         needed: u32,
     },
+    /// The city does not exist.
+    #[error("unknown city {0:?}")]
+    UnknownCity(CityId),
+    /// The airline flies no open route through the airport.
+    #[error("the airline flies no route through airport {0:?}")]
+    AirportNotServed(AirportId),
+    /// The airline flies no open route to the city.
+    #[error("the airline flies no route to city {0:?}")]
+    CityNotServed(CityId),
+    /// The airline already has this kind of property at the airport.
+    #[error("the airline already has this property at airport {0:?}")]
+    PropertyExists(AirportId),
+    /// The airline has no such property at the airport.
+    #[error("the airline has no such property at airport {0:?}")]
+    NoProperty(AirportId),
+    /// The city is too small to have a stadium for sale.
+    #[error("city {0:?} has no stadium for sale")]
+    NoStadium(CityId),
+    /// Another airline (or this one) already holds the city's naming rights.
+    #[error("airline {holder:?} holds the naming rights in city {city:?}")]
+    NamingRightsTaken {
+        /// The city.
+        city: CityId,
+        /// The airline that holds them.
+        holder: AirlineId,
+    },
+    /// The airline holds no naming rights in the city.
+    #[error("the airline holds no naming rights in city {0:?}")]
+    NoNamingRights(CityId),
     /// The airline does not have the cash a payment needs.
     #[error("needs {needed_cents} cents but only {cash_cents} cents are available")]
     NotEnoughCash {
@@ -681,6 +747,30 @@ pub enum Charge {
         /// Amount. Unit: cents.
         cents: i64,
     },
+    /// Price of a property ordered (a capital payment, not a cost). [`apply`]
+    /// already took it from the airline's cash.
+    PropertyBuilt {
+        /// Paying airline.
+        airline: AirlineId,
+        /// Amount. Unit: cents.
+        cents: i64,
+    },
+    /// Sale of a property. [`apply`] already added the proceeds to the cash.
+    PropertySale {
+        /// Selling airline.
+        airline: AirlineId,
+        /// Cash received. Unit: cents.
+        proceeds_cents: i64,
+        /// Book value written off minus the proceeds (a non-cash loss). Unit: cents.
+        loss_cents: i64,
+    },
+    /// Payment for ending a naming rights contract early, booked as a cost this month.
+    NamingRightsEnded {
+        /// Paying airline.
+        airline: AirlineId,
+        /// Amount. Unit: cents.
+        cents: i64,
+    },
 }
 
 /// What applying a command changed beyond the world itself.
@@ -720,6 +810,10 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SetRandomEvents { airline, .. }
         | Command::FireVp { airline, .. }
         | Command::ReturnSlots { airline, .. }
+        | Command::BuildProperty { airline, .. }
+        | Command::SellProperty { airline, .. }
+        | Command::BuyNamingRights { airline, .. }
+        | Command::EndNamingRights { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
         Command::CloseRoute { route }
         | Command::SetRouteFleet { route, .. }
@@ -1835,6 +1929,100 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             a.debt_cents -= amount_cents;
             a.cash_cents -= amount_cents;
         }
+        Command::BuildProperty {
+            airline,
+            airport,
+            property,
+        } => {
+            let (airline, airport, kind) = (*airline, *airport, *property);
+            active_airline(world, airline)?;
+            check_airport(data, airport)?;
+            if !crate::property::serves_airport(world, airline, airport) {
+                return Err(CommandError::AirportNotServed(airport));
+            }
+            let a = &world.airlines[airline.index()];
+            if a.properties.iter().any(|p| p.airport == airport && p.kind == kind) {
+                return Err(CommandError::PropertyExists(airport));
+            }
+            let cost = crate::property::build_cost_cents(kind, data.airport(airport), &data.rules);
+            check_cash(world, airline, cost)?;
+            let turn = world.date.turn_index();
+            let a = &mut world.airlines[airline.index()];
+            a.cash_cents -= cost;
+            a.properties.push(crate::property::Property {
+                kind,
+                airport,
+                opens_turn: turn + crate::property::build_turns(kind, &data.rules),
+                cost_cents: cost,
+                book_value_cents: cost,
+            });
+            a.properties.sort_by_key(|p| (p.airport, p.kind));
+            applied.charges.push(Charge::PropertyBuilt { airline, cents: cost });
+        }
+        Command::SellProperty {
+            airline,
+            airport,
+            property,
+        } => {
+            let (airline, airport, kind) = (*airline, *airport, *property);
+            active_airline(world, airline)?;
+            let a = &mut world.airlines[airline.index()];
+            let index = a
+                .properties
+                .iter()
+                .position(|p| p.airport == airport && p.kind == kind)
+                .ok_or(CommandError::NoProperty(airport))?;
+            let sold = a.properties.remove(index);
+            let proceeds = crate::property::sale_proceeds_cents(&sold, &data.rules);
+            a.cash_cents += proceeds;
+            applied.charges.push(Charge::PropertySale {
+                airline,
+                proceeds_cents: proceeds,
+                loss_cents: sold.book_value_cents - proceeds,
+            });
+        }
+        Command::BuyNamingRights { airline, city } => {
+            let (airline, city) = (*airline, *city);
+            active_airline(world, airline)?;
+            if city.index() >= data.cities.len() {
+                return Err(CommandError::UnknownCity(city));
+            }
+            let c = data.city(city);
+            if !crate::property::has_stadium(c, &data.rules) {
+                return Err(CommandError::NoStadium(city));
+            }
+            if let Some(holder) = crate::property::naming_holder(world, city) {
+                return Err(CommandError::NamingRightsTaken { city, holder });
+            }
+            if !crate::property::serves_city(world, data, airline, city) {
+                return Err(CommandError::CityNotServed(city));
+            }
+            let turn = world.date.turn_index();
+            let a = &mut world.airlines[airline.index()];
+            a.naming_rights.push(crate::property::NamingRights {
+                city,
+                until_turn: turn + data.rules.property.naming.term_turns - 1,
+                fee_cents_per_month: crate::property::naming_fee_cents(c, &data.rules),
+            });
+            a.naming_rights.sort_by_key(|n| n.city);
+        }
+        Command::EndNamingRights { airline, city } => {
+            let (airline, city) = (*airline, *city);
+            active_airline(world, airline)?;
+            let turn = world.date.turn_index();
+            let a = &mut world.airlines[airline.index()];
+            let index = a
+                .naming_rights
+                .iter()
+                .position(|n| n.city == city)
+                .ok_or(CommandError::NoNamingRights(city))?;
+            let ended = a.naming_rights.remove(index);
+            // Booked as a cost this month, which takes it from the cash.
+            let cents = crate::property::cancel_cost_cents(&ended, turn, &data.rules);
+            if cents > 0 {
+                applied.charges.push(Charge::NamingRightsEnded { airline, cents });
+            }
+        }
     }
     Ok(applied)
 }
@@ -1950,17 +2138,21 @@ pub fn sale_proceeds_cents(book_value_cents: i64, data: &GameData) -> i64 {
 }
 
 /// Most debt an airline may carry: a base credit line plus a share of its
-/// owned aircraft's book value.
+/// owned aircraft's and airport property's book value.
 pub fn credit_limit_cents(world: &World, data: &GameData, airline: AirlineId) -> i64 {
-    let owned_value: i64 = world
-        .aircraft
-        .iter()
-        .filter(|a| a.airline == airline && a.is_in_fleet())
-        .map(|a| match a.ownership {
-            Ownership::Owned { book_value_cents } => book_value_cents,
-            Ownership::DryLease { .. } => 0,
-        })
-        .sum();
+    let property_value: i64 = world
+        .airline(airline)
+        .map_or(0, |a| a.properties.iter().map(|p| p.book_value_cents).sum());
+    let owned_value: i64 = property_value
+        + world
+            .aircraft
+            .iter()
+            .filter(|a| a.airline == airline && a.is_in_fleet())
+            .map(|a| match a.ownership {
+                Ownership::Owned { book_value_cents } => book_value_cents,
+                Ownership::DryLease { .. } => 0,
+            })
+            .sum::<i64>();
     let finance = &data.rules.finance;
     finance.base_credit_cents + (owned_value as f64 * finance.loan_to_value).floor() as i64
 }

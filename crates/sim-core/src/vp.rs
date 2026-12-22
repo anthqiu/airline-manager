@@ -38,11 +38,20 @@ pub enum VpRole {
     Fleet,
     /// Borrowing to keep a cash reserve and repaying debt above it.
     Finance,
+    /// Lounges, hotels and concessions at the airports the airline flies
+    /// from, and stadium naming rights in its hub cities (see [`crate::property`]).
+    AirportBusiness,
 }
 
 impl VpRole {
     /// Every role, in display order.
-    pub const ALL: [VpRole; 4] = [VpRole::Pricing, VpRole::Network, VpRole::Fleet, VpRole::Finance];
+    pub const ALL: [VpRole; 5] = [
+        VpRole::Pricing,
+        VpRole::Network,
+        VpRole::Fleet,
+        VpRole::Finance,
+        VpRole::AirportBusiness,
+    ];
 }
 
 /// How a VP is paid.
@@ -144,6 +153,22 @@ pub fn conflicts_with_player(vp_command: &Command, player_commands: &[Command]) 
         _ => None,
     };
     let is_finance = |c: &Command| matches!(c, C::Borrow { .. } | C::Repay { .. });
+    let property_of = |c: &Command| match c {
+        C::BuildProperty { airport, property, .. } | C::SellProperty { airport, property, .. } => {
+            Some((*airport, *property))
+        }
+        _ => None,
+    };
+    let stadium_of = |c: &Command| match c {
+        C::BuyNamingRights { city, .. } | C::EndNamingRights { city, .. } => Some(*city),
+        _ => None,
+    };
+    if let Some(p) = property_of(vp_command) {
+        return player_commands.iter().any(|c| property_of(c) == Some(p));
+    }
+    if let Some(city) = stadium_of(vp_command) {
+        return player_commands.iter().any(|c| stadium_of(c) == Some(city));
+    }
     if let Some(route) = route_of(vp_command) {
         return player_commands.iter().any(|c| route_of(c) == Some(route));
     }

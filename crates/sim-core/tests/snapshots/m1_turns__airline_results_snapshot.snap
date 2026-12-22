@@ -34,7 +34,11 @@ expression: picked
           "checks_cents": 0,
           "disruption_cents": 62534486,
           "management_cents": 0,
-          "storage_cents": 0
+          "storage_cents": 0,
+          "property_revenue_cents": 0,
+          "property_cents": 0,
+          "sponsorship_cents": 0,
+          "property_sale_loss_cents": 0
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
@@ -134,7 +138,11 @@ expression: picked
           "checks_cents": 0,
           "disruption_cents": 87116157,
           "management_cents": 0,
-          "storage_cents": 0
+          "storage_cents": 0,
+          "property_revenue_cents": 0,
+          "property_cents": 0,
+          "sponsorship_cents": 0,
+          "property_sale_loss_cents": 0
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
@@ -237,7 +245,11 @@ expression: picked
           "checks_cents": 84400000,
           "disruption_cents": 81179998,
           "management_cents": 0,
-          "storage_cents": 0
+          "storage_cents": 0,
+          "property_revenue_cents": 0,
+          "property_cents": 0,
+          "sponsorship_cents": 0,
+          "property_sale_loss_cents": 0
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,

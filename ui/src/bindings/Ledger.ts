@@ -53,7 +53,7 @@ compensation_cents: number,
  */
 aircraft_rent_cents: number, 
 /**
- * Depreciation of owned aircraft (not a cash cost).
+ * Depreciation of owned aircraft and airport property (not a cash cost).
  */
 depreciation_cents: number, 
 /**
@@ -98,4 +98,22 @@ management_cents: number,
  * Aircraft storage: monthly parking and the cost of storing and
  * reactivating. Absent in reports written before storage existed.
  */
-storage_cents: number, };
+storage_cents: number, 
+/**
+ * Hotel rooms and parking/retail concessions. Absent in reports written
+ * before airport property existed.
+ */
+property_revenue_cents: number, 
+/**
+ * Running airport property: upkeep, lounge visits, hotel operation.
+ */
+property_cents: number, 
+/**
+ * Stadium naming rights fees and early-termination payments.
+ */
+sponsorship_cents: number, 
+/**
+ * Book value written off when selling property, minus the proceeds
+ * (not a cash cost).
+ */
+property_sale_loss_cents: number, };

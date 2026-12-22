@@ -93,12 +93,20 @@ price = 1.0
 time_per_hour = 0.3
 # Fare bucket the segment compares when choosing (0 = cheapest). Range: 0..=3.
 perceived_bucket = 2
+# Utility of brand awareness in the origin city (awareness is 0..1; see
+# [property.awareness]). Range: 0.0..=5.0.
+awareness = 0.12
+# Utility of a lounge at the airport the passenger departs from (or half of it
+# at each end of a connection: origin and hub). Range: 0.0..=5.0.
+lounge = 0.08
 
 [share.leisure]
 quality = 1.0
 price = 3.0
 time_per_hour = 0.15
 perceived_bucket = 1
+awareness = 0.2
+lounge = 0.02
 
 [outside_option]
 # Share of a market the outside option could carry on its own. The option offers
@@ -932,3 +940,81 @@ lon_deg = -72.61
 name = "Ruapehu"
 lat_deg = -39.28
 lon_deg = 175.57
+
+# ---------------------------------------------------------------------------
+# Airport property and stadium naming rights (gameplay design: M4 decision).
+# An airline builds lounges, hotels and parking/retail concessions at airports
+# it flies from, and sponsors a stadium in a large city it serves. Arrays
+# marked "by size" are [large airport, medium airport]. All values are design
+# assumptions.
+# ---------------------------------------------------------------------------
+[property]
+# Share of a property's book value paid when it is sold (or of the price paid
+# so far while it is being built). Range: 0.0..=1.0.
+resale_share = 0.6
+
+# Lounges: first and business passengers departing or connecting there choose
+# the airline more often (see share.*.lounge).
+[property.lounge]
+# Price to build, by size. Unit: cents. Range: large >= medium > 0.
+build_cents = [1200000000, 500000000]
+# Turns from the order to opening. Range: 0..=60.
+build_turns = 3
+# Straight-line depreciation period. Unit: years. Range: 1..=60.
+life_years = 15
+# Running cost per month, by size. Unit: cents. Range: >= 0.
+upkeep_cents_per_month = [15000000, 6000000]
+# Cost of one visit by a first or business passenger. Unit: cents. Range: >= 0.
+cents_per_visit = 3500
+
+# Hotels: rooms sold to the city's visitors. Occupancy follows the city's
+# economy, its leisure season and epidemics.
+[property.hotel]
+build_cents = [6000000000, 2500000000]
+build_turns = 18
+life_years = 30
+# Rooms, by size. Range: 1..=5000.
+rooms = [300, 150]
+# Room rate per night in a city of income index 1.0 (scaled by the city's
+# index). Unit: cents. Range: > 0.
+room_rate_cents = 16000
+# Occupancy in a neutral month (economy 1.0, season factor 1.0), and the most
+# a hotel can sell. Range: 0 <= occupancy <= max_occupancy <= 1.
+occupancy = 0.72
+max_occupancy = 0.95
+# Share of room revenue spent running the hotel. Range: 0.0..=1.0.
+operating_share = 0.6
+
+# Parking and retail concessions: a margin on every passenger of the airline
+# departing or connecting at the airport.
+[property.retail]
+build_cents = [1200000000, 400000000]
+build_turns = 6
+life_years = 15
+upkeep_cents_per_month = [15000000, 5000000]
+# Margin per passenger in a city of income index 1.0 (scaled by the city's
+# index). Unit: cents. Range: >= 0.
+cents_per_passenger = 70
+
+# Stadium naming rights: one airline per city; raise brand awareness there.
+[property.naming]
+# Smallest city with a stadium for sale. Unit: thousands of people. Range: >= 0.
+min_population_thousands = 1000
+# Monthly fee = fee_cents_per_month * population_millions ^ population_exponent
+# * income_index. Unit: cents. Range: fee > 0, exponent 0.0..=2.0.
+fee_cents_per_month = 25000000
+population_exponent = 0.7
+# Length of a contract. Unit: turns. Range: 1..=240.
+term_turns = 60
+# Share of the fees still due that ending a contract early costs. Range: 0.0..=1.0.
+cancel_share = 0.5
+
+# Brand awareness of an airline in a city, 0..1. It moves each month toward a
+# target: naming_target with the city's stadium name, plus hotel_target per
+# hotel of the airline there (at most 1). It rises by grow and falls by fade
+# times the gap. Range: targets 0.0..=1.0, rates 0.01..=1.0.
+[property.awareness]
+naming_target = 0.8
+hotel_target = 0.15
+grow = 0.25
+fade = 0.1

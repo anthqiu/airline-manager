@@ -67,6 +67,14 @@
     "bad_preset_name": "A preset name needs 1 to {{max}} characters.",
     "service_preset_in_use": "This preset is still in use: {{routes}} routes or new-route defaults use it.",
     "bad_vp_skill": "VP skill must be 1 to {{max}}.",
-    "no_vp": "No VP runs this area."
+    "no_vp": "No VP runs this area.",
+    "unknown_city": "Unknown city.",
+    "airport_not_served": "You fly no route through this airport.",
+    "city_not_served": "You fly no route to this city.",
+    "property_exists": "You already have this at the airport.",
+    "no_property": "You have no such property at this airport.",
+    "no_stadium": "This city is too small to have a stadium for sale.",
+    "naming_rights_taken": "Another airline's name is already on this stadium.",
+    "no_naming_rights": "You hold no naming rights in this city."
   }
 }

@@ -1,0 +1,72 @@
+{
+  "title": "Airport property",
+  "intro": "Build at the airports you fly from, and put your name on a stadium in a big city you serve. Property is paid when ordered, earns nothing until it opens and loses value over the years; selling it returns part of its book value.",
+  "revenueLastMonth": "Property revenue last month",
+  "costsLastMonth": "Property and sponsorship costs last month",
+  "kind": {
+    "lounge": "lounge",
+    "hotel": "hotel",
+    "retail": "parking and retail concession"
+  },
+  "kindName": {
+    "lounge": "Lounge",
+    "hotel": "Hotel",
+    "retail": "Parking and retail"
+  },
+  "effect": {
+    "lounge": "First and business passengers departing or connecting here choose you more often. Costs upkeep and a fee per visit.",
+    "hotel": "Sells rooms to the city's visitors; busier in high season and a good economy. Raises your brand awareness in the city a little.",
+    "retail": "Earns a margin on each of your passengers departing or connecting here, after a fixed upkeep."
+  },
+  "columns": {
+    "property": "Property",
+    "status": "Status",
+    "customers": "Guests last month",
+    "revenue": "Revenue",
+    "costs": "Costs",
+    "bookValue": "Book value",
+    "price": "Price",
+    "buildTime": "Build time",
+    "estimatedRevenue": "Revenue a month (est.)",
+    "estimatedCosts": "Costs a month (est.)",
+    "city": "City",
+    "population": "Population",
+    "fee": "Fee a month",
+    "awareness": "Your awareness",
+    "holder": "Name on the stadium",
+    "target": "Heading for"
+  },
+  "open": "Open",
+  "opensIn_one": "Opens in {{count}} month",
+  "opensIn_other": "Opens in {{count}} months",
+  "months_one": "{{count}} month",
+  "months_other": "{{count}} months",
+  "sell": "Sell for {{amount}}",
+  "sellHint": "Selling pays the resale share of the book value; a property still being built returns part of its price.",
+  "owned": {
+    "title": "Your property",
+    "empty": "You own no airport property."
+  },
+  "alreadyOwned": "Owned",
+  "build": "Build",
+  "buildTitle": "Build at an airport",
+  "airportLabel": "Airport",
+  "airportOption": "{{code}} · {{name}} ({{passengers}} passengers)",
+  "airportTraffic": "Last month {{passengers}} of your passengers departed or connected here, {{premium}} of them in first or business. Estimates use these numbers and a neutral month.",
+  "noAirports": "Open a route first: you can only build where you fly.",
+  "stadiums": {
+    "title": "Stadium naming rights",
+    "hint_one": "A contract runs {{count}} month and raises your brand awareness in that city, which wins you passengers in every market starting there. Ending it early costs {{share}} of the fees still due.",
+    "hint_other": "A contract runs {{count}} months and raises your brand awareness in that city, which wins you passengers in every market starting there. Ending it early costs {{share}} of the fees still due.",
+    "empty": "None of the cities you serve has a stadium for sale."
+  },
+  "yoursFor_one": "Yours, {{count}} month left",
+  "yoursFor_other": "Yours, {{count}} months left",
+  "endNaming": "End for {{amount}}",
+  "buyNaming": "Sign",
+  "awareness": {
+    "title": "Brand awareness",
+    "hint": "How well people in a city know your airline beyond your flights. It climbs toward its target over a few months and fades once the marketing stops.",
+    "empty": "No marketing yet."
+  }
+}

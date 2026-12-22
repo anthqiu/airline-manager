@@ -19,12 +19,13 @@ ledger: Ledger,
  */
 net_borrowing_cents: number, 
 /**
- * Cash paid for aircraft this month: order deposits and balances due on
- * delivery. Unit: cents.
+ * Cash paid for long-lived assets this month: aircraft order deposits
+ * and balances due on delivery, airlines bought and airport property
+ * built. Unit: cents.
  */
 aircraft_purchases_cents: number, 
 /**
- * Cash received from aircraft sales this month. Unit: cents.
+ * Cash received from aircraft and property sales this month. Unit: cents.
  */
 aircraft_sales_cents: number, 
 /**

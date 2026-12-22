@@ -47,6 +47,15 @@ pub struct TurnReport {
     /// Absent (empty) in reports written before VPs.
     #[serde(default)]
     pub vp_actions: Vec<crate::vp::VpAction>,
+    /// What each open airport property earned and cost this month, by
+    /// airline, then airport and kind. Absent (empty) in reports written
+    /// before airport property existed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub properties: Vec<crate::property::PropertyReport>,
+    /// Each airline's passengers per airport this month, by airline, then
+    /// airport. Absent (empty) in reports written before airport property.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub airport_passengers: Vec<crate::property::AirportPassengers>,
 }
 
 /// One connecting itinerary: passengers who changed aircraft at a hub
@@ -91,11 +100,12 @@ pub struct AirlineReport {
     pub ledger: Ledger,
     /// Cash raised by borrowing minus debt repaid this month. Unit: cents.
     pub net_borrowing_cents: i64,
-    /// Cash paid for aircraft this month: order deposits and balances due on
-    /// delivery. Unit: cents.
+    /// Cash paid for long-lived assets this month: aircraft order deposits
+    /// and balances due on delivery, airlines bought and airport property
+    /// built. Unit: cents.
     #[serde(default)]
     pub aircraft_purchases_cents: i64,
-    /// Cash received from aircraft sales this month. Unit: cents.
+    /// Cash received from aircraft and property sales this month. Unit: cents.
     #[serde(default)]
     pub aircraft_sales_cents: i64,
     /// Cash at the end of the month. Unit: cents.
@@ -458,6 +468,22 @@ pub enum TurnEvent {
         airline: AirlineId,
         /// Consecutive months with negative cash so far.
         months: u8,
+    },
+    /// A property of the airline opens next month.
+    PropertyOpened {
+        /// The owner.
+        airline: AirlineId,
+        /// What opens.
+        property: crate::property::PropertyKind,
+        /// Where.
+        airport: crate::ids::AirportId,
+    },
+    /// A stadium naming rights contract ran out.
+    NamingRightsEnded {
+        /// The airline that held it.
+        airline: AirlineId,
+        /// The city.
+        city: crate::ids::CityId,
     },
     /// An airline went bankrupt and stopped operating.
     Bankrupt {

@@ -5,6 +5,7 @@ import type { AirlineId } from "./AirlineId";
 import type { AirportId } from "./AirportId";
 import type { AmountProblem } from "./AmountProblem";
 import type { CabinError } from "./CabinError";
+import type { CityId } from "./CityId";
 import type { RateField } from "./RateField";
 import type { RotationError } from "./RotationError";
 import type { RouteId } from "./RouteId";
@@ -129,7 +130,15 @@ airport_code: string,
 /**
  * Weekly movements the schedule needs there.
  */
-needed: number, } } | { "kind": "not_enough_cash", "detail": { 
+needed: number, } } | { "kind": "unknown_city", "detail": CityId } | { "kind": "airport_not_served", "detail": AirportId } | { "kind": "city_not_served", "detail": CityId } | { "kind": "property_exists", "detail": AirportId } | { "kind": "no_property", "detail": AirportId } | { "kind": "no_stadium", "detail": CityId } | { "kind": "naming_rights_taken", "detail": { 
+/**
+ * The city.
+ */
+city: CityId, 
+/**
+ * The airline that holds them.
+ */
+holder: AirlineId, } } | { "kind": "no_naming_rights", "detail": CityId } | { "kind": "not_enough_cash", "detail": { 
 /**
  * Payment due now. Unit: cents.
  */
