@@ -1,12 +1,14 @@
 """Builds the offline vector basemap (PMTiles) from Natural Earth GeoJSON.
 
-The output is a single PMTiles archive of Mapbox Vector Tiles (zoom 0-5)
+The output is a single PMTiles archive of Mapbox Vector Tiles (zoom 0-6)
 with three layers:
 
 * ``land``       - land polygons (``ne_110m_land`` for z0-1, ``ne_50m_land`` above)
 * ``lakes``      - large lakes (``ne_50m_lakes``), drawn over land
 * ``boundaries`` - land boundaries between countries
-  (``ne_50m_admin_0_boundary_lines_land``)
+  (``ne_50m_admin_0_boundary_lines_land``) plus the lines claimed by a party to
+  a dispute (``ne_50m_admin_0_boundary_lines_disputed_areas``). The ``kind``
+  property is ``international`` or ``disputed``, see ``BOUNDARY_KINDS``.
 
 Natural Earth is in the public domain. See README.md for the data source.
 
@@ -44,6 +46,21 @@ TILE_EXTENT = 4096
 # Extra margin around each tile, in tile pixels (of 256), so strokes do not show seams.
 BUFFER_PX = 4
 
+# Maps Natural Earth's FEATURECLA to the `kind` property of a boundary. Every line
+# that is not a settled international boundary is "disputed", whoever controls or
+# claims the area, so the map takes no side. An unknown class stops the build: it
+# must be classified here on purpose. The spelling is Natural Earth's.
+BOUNDARY_KINDS = {
+    "International boundary (verify)": "international",
+    "Disputed (please verify)": "disputed",
+    "Line of control (please verify)": "disputed",
+    "Indefinite (please verify)": "disputed",
+    "Indeterminant frontier": "disputed",
+    "Claim boundary": "disputed",
+    "Breakaway": "disputed",
+    "Elusive frontier": "disputed",
+}
+
 
 def to_mercator(coords: np.ndarray) -> np.ndarray:
     """Projects an (N, 2) array of lon/lat degrees to Web Mercator metres."""
@@ -54,11 +71,11 @@ def to_mercator(coords: np.ndarray) -> np.ndarray:
     return np.column_stack([x, y])
 
 
-def load_layer(path: Path) -> list:
-    """Loads a GeoJSON file and returns its geometries in Web Mercator."""
+def load_features(path: Path) -> list[tuple]:
+    """Loads a GeoJSON file as (geometry in Web Mercator, properties) pairs."""
     with path.open(encoding="utf-8") as f:
         data = json.load(f)
-    geoms = []
+    features = []
     for feature in data["features"]:
         geom = shape(feature["geometry"])
         if geom.is_empty:
@@ -66,8 +83,22 @@ def load_layer(path: Path) -> list:
         geom = shapely.transform(geom, to_mercator)
         if not geom.is_valid:
             geom = shapely.make_valid(geom)
-        geoms.append(geom)
-    return geoms
+        features.append((geom, feature["properties"]))
+    return features
+
+
+def load_layer(path: Path) -> list:
+    """Loads a GeoJSON file and returns its geometries in Web Mercator."""
+    return [geom for geom, _ in load_features(path)]
+
+
+def load_boundaries(paths: list[Path]) -> dict[str, list]:
+    """Loads boundary lines and groups their geometries by `kind`."""
+    by_kind = {kind: [] for kind in sorted(set(BOUNDARY_KINDS.values()))}
+    for path in paths:
+        for geom, properties in load_features(path):
+            by_kind[BOUNDARY_KINDS[properties["FEATURECLA"]]].append(geom)
+    return by_kind
 
 
 def tile_bounds(z: int, x: int, y: int) -> tuple[float, float, float, float]:
@@ -79,11 +110,22 @@ def tile_bounds(z: int, x: int, y: int) -> tuple[float, float, float, float]:
 
 
 class Layer:
-    """One source layer with a spatial index and per-zoom simplified copies."""
+    """One group of features with a spatial index and per-zoom simplified copies.
 
-    def __init__(self, name: str, dim: int, geoms_by_zoom: dict[int, list]):
+    Every feature of the group carries the same `properties`. Groups that share
+    a `name` end up in one vector-tile layer.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        dim: int,
+        geoms_by_zoom: dict[int, list],
+        properties: dict[str, str] | None = None,
+    ):
         self.name = name
         self.dim = dim
+        self.properties = properties or {}
         self.geoms_by_zoom = geoms_by_zoom
         self.trees = {z: STRtree(g) for z, g in geoms_by_zoom.items()}
 
@@ -94,7 +136,7 @@ class Layer:
             clipped = keep_dimension(shapely.clip_by_rect(geoms[idx], *clip_box.bounds), self.dim)
             if clipped is None:
                 continue
-            out.append({"geometry": clipped.wkt, "properties": {}})
+            out.append({"geometry": clipped.wkt, "properties": self.properties})
         return out
 
 
@@ -130,14 +172,26 @@ def build(src: Path, out: Path) -> None:
     land_lo = load_layer(src / "ne_110m_land.geojson")
     land_hi = load_layer(src / "ne_50m_land.geojson")
     lakes = load_layer(src / "ne_50m_lakes.geojson")
-    borders = load_layer(src / "ne_50m_admin_0_boundary_lines_land.geojson")
+    boundaries = load_boundaries(
+        [
+            src / "ne_50m_admin_0_boundary_lines_land.geojson",
+            src / "ne_50m_admin_0_boundary_lines_disputed_areas.geojson",
+        ]
+    )
 
     zooms = range(MIN_ZOOM, MAX_ZOOM + 1)
     layers = [
         Layer("land", 2, {z: simplified(land_lo if z < 2 else land_hi, z) for z in zooms}),
         Layer("lakes", 2, {z: simplified(lakes, z) for z in zooms}),
-        Layer("boundaries", 1, {z: simplified(borders, z) for z in zooms}),
     ]
+    for kind, lines in boundaries.items():
+        layers.append(
+            Layer("boundaries", 1, {z: simplified(lines, z) for z in zooms}, {"kind": kind})
+        )
+    # Vector-tile layer names with their property fields, in drawing order.
+    fields_by_name = {
+        layer.name: {field: "String" for field in layer.properties} for layer in layers
+    }
 
     tiles: list[tuple[int, bytes]] = []
     for z in zooms:
@@ -147,11 +201,14 @@ def build(src: Path, out: Path) -> None:
             for y in range(n):
                 minx, miny, maxx, maxy = tile_bounds(z, x, y)
                 clip_box = box(minx - buffer_m, miny - buffer_m, maxx + buffer_m, maxy + buffer_m)
-                payload = []
+                features_by_name = {name: [] for name in fields_by_name}
                 for layer in layers:
-                    feats = layer.features(z, clip_box)
-                    if feats:
-                        payload.append({"name": layer.name, "features": feats})
+                    features_by_name[layer.name].extend(layer.features(z, clip_box))
+                payload = [
+                    {"name": name, "features": feats}
+                    for name, feats in features_by_name.items()
+                    if feats
+                ]
                 if not payload:
                     continue
                 mvt = mapbox_vector_tile.encode(
@@ -188,8 +245,8 @@ def build(src: Path, out: Path) -> None:
                 "name": "Airline Manager basemap",
                 "attribution": "Natural Earth (public domain)",
                 "vector_layers": [
-                    {"id": layer.name, "fields": {}, "minzoom": MIN_ZOOM, "maxzoom": MAX_ZOOM}
-                    for layer in layers
+                    {"id": name, "fields": fields, "minzoom": MIN_ZOOM, "maxzoom": MAX_ZOOM}
+                    for name, fields in fields_by_name.items()
                 ],
             },
         )
