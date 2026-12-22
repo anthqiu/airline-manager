@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "airline-manager"
-version = "0.0.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -579,7 +579,7 @@ dependencies = [
 
 [[package]]
 name = "data-gen"
-version = "0.0.0"
+version = "0.4.0"
 dependencies = [
  "csv",
  "serde",
@@ -2842,7 +2842,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sim-ai"
-version = "0.0.0"
+version = "0.4.0"
 dependencies = [
  "libm",
  "rand_chacha",
@@ -2855,7 +2855,7 @@ dependencies = [
 
 [[package]]
 name = "sim-cli"
-version = "0.0.0"
+version = "0.4.0"
 dependencies = [
  "sim-ai",
  "sim-core",
@@ -2863,7 +2863,7 @@ dependencies = [
 
 [[package]]
 name = "sim-core"
-version = "0.0.0"
+version = "0.4.0"
 dependencies = [
  "csv",
  "insta",
@@ -2881,7 +2881,7 @@ dependencies = [
 
 [[package]]
 name = "sim-save"
-version = "0.0.0"
+version = "0.4.0"
 dependencies = [
  "rusqlite",
  "serde",
