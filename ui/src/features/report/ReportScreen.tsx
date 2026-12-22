@@ -11,7 +11,13 @@ import { useHistory, useReport } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { useUiStore } from '../../stores/uiStore';
-import { formatCount, formatDuration, formatMoney, formatPercentBp } from '../../utils/format';
+import {
+  formatCount,
+  formatDecimal,
+  formatDuration,
+  formatMoney,
+  formatPercentBp,
+} from '../../utils/format';
 import { useCommandLabels } from '../game/useCommandLabels';
 import { describeEvent } from './describeEvent';
 import { eventHelpTopic } from './eventHelp';
@@ -178,8 +184,8 @@ function ReportBody({ report }: { report: MonthlyReport }) {
           help="reputation"
           value={`${report.serviceScore} / ${report.brandScore}`}
           detail={t('indices', {
-            business: report.businessIndex.toFixed(2),
-            fuel: report.fuelIndex.toFixed(2),
+            business: formatDecimal(report.businessIndex, locale),
+            fuel: formatDecimal(report.fuelIndex, locale),
           })}
         />
       </div>

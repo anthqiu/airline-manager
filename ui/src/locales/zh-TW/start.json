@@ -1,0 +1,49 @@
+{
+  "tagline": "一個月一個月地經營你的航空公司。",
+  "tabs": {
+    "new": "新遊戲",
+    "load": "讀取存檔"
+  },
+  "scenario": "劇本",
+  "airlineName": "公司名稱",
+  "homeBase": "主基地",
+  "searchAirport": "按代碼、機場或城市搜尋",
+  "fixedStart": "此劇本的公司、基地和航線網路是固定的。",
+  "start": "開始遊戲",
+  "starting": "正在開始…",
+  "noSaves": "還沒有存檔。",
+  "autosave": "自動存檔",
+  "load": "讀取",
+  "delete": "刪除",
+  "confirmDelete": "確認刪除",
+  "diagnostics": {
+    "title": "診斷資訊",
+    "build": "版本 {{version}} · {{os}} / {{arch}}",
+    "run": "執行確定性檢查（{{turns}} 回合）",
+    "running": "執行中…",
+    "finalHash": "第 {{year}} 年 {{month}} 月後的狀態雜湊（{{ms}} 毫秒）：",
+    "hint": "在任何電腦和作業系統上，這個雜湊都必須完全相同。報告問題時請附上它。"
+  },
+  "rivals": {
+    "label": "AI 航空公司",
+    "count_other": "{{count}} 家",
+    "none": "無",
+    "sandbox": "不要 AI 航空公司（沙盒）",
+    "hint": "AI 航空公司各有自己的樞紐、機隊和航線，規則和你相同，根據上個月的結果調整經營。"
+  },
+  "events": {
+    "label": "隨機事件",
+    "hint": "惡劣天氣、罷工、火山灰、疫情和油價衝擊。之後可以在「經濟」頁面修改。"
+  },
+  "tour": "顯示快速導覽，概覽所有系統",
+  "scenarios": {
+    "sandbox_start": {
+      "name": "沙盒開局",
+      "description": "一家新航空公司，有現金，但沒有飛機和航線。選擇任意機場作為主基地，再租賃或購買第一架飛機。"
+    },
+    "us_east_hubs": {
+      "name": "美國樞紐網路",
+      "description": "一家大型航空公司，樞紐設在紐瓦克（歐洲）、舊金山（亞太）和休斯敦（南美）：120 條航線，204 架飛機。"
+    }
+  }
+}

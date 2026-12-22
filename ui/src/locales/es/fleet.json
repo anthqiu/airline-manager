@@ -1,0 +1,171 @@
+{
+  "title": "Flota",
+  "aircraftTitle": "Aviones",
+  "acquire": "Conseguir aviones",
+  "empty": "No hay aviones.",
+  "hint": "Los aviones arrendados se pueden devolver antes de tiempo con una penalización. Los propios se pueden vender por debajo de su valor contable. Cambiar la cabina o añadir una mejora deja el avión fuera de servicio un tiempo.",
+  "columns": {
+    "id": "Avión",
+    "type": "Tipo",
+    "config": "Configuración",
+    "ownership": "Contrato",
+    "age": "Edad",
+    "use": "Uso",
+    "maintenance": "Próxima revisión"
+  },
+  "configs": {
+    "title": "Configuraciones",
+    "available": "En servicio",
+    "coming": "Encargados o en el hangar",
+    "assigned": "Idas y vueltas semanales en rutas"
+  },
+  "owned": "Propio · valor contable {{value}}",
+  "dryLease": "Arrendado · {{rent}}/mes hasta {{end}}",
+  "ageYears": "{{years}} años",
+  "ageNew": "Nuevo",
+  "onOrder": "Llega: {{date}}",
+  "inHangar": "En el hangar hasta {{date}}",
+  "weeklyUse": "{{legs}} tramos, {{block}} por semana ({{mode}})",
+  "rotation": {
+    "auto": "automática",
+    "manual": "manual"
+  },
+  "sell": "Vender por {{proceeds}}",
+  "return": "Devolver",
+  "returnWithPenalty": "Devolver (penalización {{penalty}})",
+  "confirm": "Confirmar: {{action}}",
+  "leaseQueued": "Arrendamiento de {{type}} pendiente para este mes.",
+  "buyQueued": "Pedido de {{type}} pendiente para este mes.",
+  "pickType": "Elige un tipo para configurar su cabina y encargarlo.",
+  "mode": {
+    "label": "Cómo conseguir aviones",
+    "new": "Comprar nuevo",
+    "used": "Comprar usado",
+    "lease": "Arrendar"
+  },
+  "terms": {
+    "new_one": "Tipos aún en producción, fabricados por encargo. El avión llega el próximo mes; se paga un anticipo al encargarlo y el resto a la entrega.",
+    "new_other": "Tipos aún en producción, fabricados por encargo. El avión llega tras {{count}} meses; se paga un anticipo al encargarlo y el resto a la entrega.",
+    "used_one": "Los aviones usados cuestan su valor contable a esa edad y llegan el próximo mes. Los más viejos bajan tu puntuación de servicio.",
+    "used_other": "Los aviones usados cuestan su valor contable a esa edad y llegan tras {{count}} meses. Los más viejos bajan tu puntuación de servicio.",
+    "lease_one": "Los aviones arrendados, nuevos o usados, llegan el próximo mes y vuelan desde entonces. Los arrendamientos duran al menos {{minTerm}} meses.",
+    "lease_other": "Los aviones arrendados, nuevos o usados, llegan tras {{count}} meses. Los arrendamientos duran al menos {{minTerm}} meses."
+  },
+  "spec": {
+    "seats": "Asientos",
+    "range": "Alcance",
+    "speed": "Velocidad de crucero",
+    "turnaround": "Escala mínima en tierra",
+    "cabinClasses": "Cabina",
+    "rent": "Alquiler al mes",
+    "price": "Precio nuevo",
+    "usedPrice": "Precio a esta edad",
+    "usedPrices": "Precios de segunda mano"
+  },
+  "body": {
+    "narrow": "Fuselaje estrecho: Business, Turista Premium, Turista",
+    "wide": "Fuselaje ancho: Primera, Business, Turista Premium, Turista"
+  },
+  "minutes_one": "{{count}} minuto",
+  "minutes_other": "{{count}} minutos",
+  "termTurns": "Meses de arrendamiento",
+  "age": "Edad",
+  "cabinClass": {
+    "F": "Primera",
+    "J": "Business",
+    "W": "Tur. Prem.",
+    "Y": "Turista"
+  },
+  "legroom": {
+    "compact": "Reducido",
+    "standard": "Estándar",
+    "spacious": "Amplio"
+  },
+  "cabin": {
+    "title": "Cabina",
+    "preset": "Distribución",
+    "custom": "Distribución propia",
+    "presetOption": "{{purpose}} · {{class}} · {{seats}}",
+    "suggested": "(sugerida)",
+    "purpose": {
+      "business": "Rutas de negocios",
+      "leisure": "Rutas de ocio"
+    },
+    "legroom": "Espacio para las piernas en Turista",
+    "pitches": "Separación entre asientos: Primera {{first}}, Business {{business}}, Turista Premium {{premium}}.",
+    "endOf": "Final de {{class}}",
+    "rows": "Filas de {{class}}",
+    "economyRows": "Turista ocupa el resto: {{rows}} filas.",
+    "summary": "{{seats}} · {{total}} asientos (máximo {{max}} si todo es Turista)",
+    "fuelBurn": "Consumo de combustible",
+    "monthlyFee": "Cuotas mensuales de las mejoras",
+    "retrofitPrice": "Mejoras",
+    "modificationPrice": "Precio del cambio"
+  },
+  "retrofit": {
+    "title": "Mejoras",
+    "fitted": "instalada",
+    "efficientEngines": {
+      "name": "Motores eficientes",
+      "short": "Motores nuevos",
+      "effect": "{{fuel}} menos de combustible, {{range}} más de alcance."
+    },
+    "longRangeTank": {
+      "name": "Depósito de largo alcance",
+      "short": "Depósito extra",
+      "effect": "{{range}} más de alcance, {{fuel}} más de combustible."
+    },
+    "wifi": {
+      "name": "Internet a bordo",
+      "short": "Wi-Fi",
+      "effect": "Los pasajeros lo prefieren claramente (+{{quality}} de calidad de servicio); {{fee}} al mes."
+    }
+  },
+  "order": {
+    "cost": "Coste",
+    "retrofitsNow": "Mejoras, se pagan ahora",
+    "deposit": "Anticipo al encargar",
+    "submit": {
+      "new": "Encargar",
+      "used": "Comprar",
+      "lease": "Arrendar"
+    },
+    "startFrom": "Partir de",
+    "startSuggested": "Distribución sugerida",
+    "startConfig": "Flota: {{config}}",
+    "startPick": "Elige una configuración…"
+  },
+  "modify": {
+    "open": "Modificar",
+    "title": "Modificar #{{aircraft}} ({{type}})",
+    "current": "Ahora: {{config}}",
+    "submit": "Modificar",
+    "queued": "Modificación de #{{aircraft}} pendiente para este mes.",
+    "hint": "El cambio se aplica el próximo mes; el avión sigue volando. Las mejoras no se pueden quitar.",
+    "hintDowntime_one": "El avión pasa {{count}} mes en el hangar y no vuela ninguna de sus rutas. Las mejoras no se pueden quitar.",
+    "hintDowntime_other": "El avión pasa {{count}} meses en el hangar y no vuela ninguna de sus rutas. Las mejoras no se pueden quitar.",
+    "all": "Modificar todos",
+    "allTitle": "Modificar los {{count}} aviones: {{config}}",
+    "allHint": "Todos los aviones entregados de esta configuración reciben la cabina y las mejoras nuevas. Las rutas que los usan pasan a la configuración nueva. Precio por {{count}} aviones: {{price}}.",
+    "allQueued": "Modificación de {{count}} aviones pendiente para este mes."
+  },
+  "manufacturer": {
+    "label": "Fabricante",
+    "all": "Todos los fabricantes"
+  },
+  "check": {
+    "inCheck": "{{check}} hasta {{date}}",
+    "next": "{{check}} {{date}}",
+    "start": "Empezar {{check}} ahora",
+    "hint": "Las revisiones C son cada {{c}} meses y duran {{cDown}}; las D, cada {{d}} meses y duran {{dDown}}. Un avión en revisión paga su alquiler pero no puede volar: ten reservas o arrienda sustitutos a tiempo. Adelantar una revisión reinicia su intervalo."
+  },
+  "months_one": "{{count}} mes",
+  "months_other": "{{count}} meses",
+  "storage": {
+    "store": "Almacenar ({{cost}})",
+    "storeHint": "Estaciona el avión: deja de volar y paga almacenaje en vez de costes fijos. El alquiler o la amortización siguen; los plazos de mantenimiento se detienen.",
+    "reactivate": "Reactivar ({{cost}})",
+    "stored": "Almacenado desde {{date}}",
+    "reactivating": "Vuelve al servicio: {{date}}"
+  }
+}

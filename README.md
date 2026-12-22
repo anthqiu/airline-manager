@@ -1,5 +1,7 @@
 # Airline Manager
 
+**English** · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [Español](docs/readme/README.es.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md)
+
 **Build an airline, one month at a time.**
 
 Pick a home base anywhere in the world, lease your first aircraft and open your first route. Then grow it into a global
@@ -76,7 +78,8 @@ You can also build lounges, hotels, parking and shops at your airports, or put y
 - **US hub network:** take over a large airline with 120 routes, 204 aircraft and hubs at Newark, San Francisco and Houston.
 
 There is no end date: play for as long as you like. A quick tour introduces every system, and the `?` buttons open the
-in-game manual where you need it. The game is in English and Simplified Chinese.
+in-game manual where you need it. The game is in English, Simplified and Traditional Chinese, Spanish,
+German, French, Japanese and Korean.
 
 ## Download
 

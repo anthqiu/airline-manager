@@ -1,0 +1,68 @@
+{
+  "title": "Service",
+  "intro": "Chaque ligne utilise une formule de service. Une formule choisit un niveau pour chaque prestation : les meilleurs niveaux augmentent la note de service, qui attire des passagers, mais coûtent plus cher ou offrent des extras que vous pourriez vendre. Modifiez les formules fournies ou créez les vôtres ; les lignes suivent leur formule dès le mois prochain.",
+  "preset": "Formule",
+  "edited": "Modifiée",
+  "rename": "Renommer {{name}}",
+  "levelOf": "{{item}} dans {{preset}}",
+  "optionWithScore": "{{name}} (note {{score}})",
+  "score": "Note de service",
+  "cost": "Coût du service par passager",
+  "ancillary": "Extras vendus par passager",
+  "routes": "Lignes",
+  "defaultFor": "Par défaut pour les nouvelles lignes de cette classe",
+  "reset": "Réinitialiser",
+  "delete": "Supprimer",
+  "inUse": "Des lignes ou les réglages des nouvelles lignes utilisent cette formule.",
+  "newLabel": "Nouvelle formule",
+  "newPlaceholder": "Nom",
+  "create": "Créer",
+  "limit": "{{count}} formules sur {{max}}.",
+  "costHint": "Coûts et extras s'entendent par passager en Économique. Les classes supérieures coûtent plusieurs fois plus, et la note affichée ne tient pas compte des pénalités pour retards, annulations, refus d'embarquement et âge de la flotte.",
+  "items": {
+    "catering": "Restauration",
+    "checked_bags": "Bagages en soute",
+    "seat_selection": "Choix du siège",
+    "entertainment": "Divertissement",
+    "wifi": "Wi-Fi",
+    "ground": "Service au sol"
+  },
+  "itemHints": {
+    "catering": "Repas et boissons à bord.",
+    "checked_bags": "Bagages en soute inclus dans le tarif.",
+    "seat_selection": "Choix du siège à la réservation.",
+    "entertainment": "Divertissement en vol.",
+    "wifi": "Wi-Fi à bord.",
+    "ground": "Enregistrement, embarquement et salons."
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "Vente à bord",
+      "snack": "Collation offerte",
+      "hot_meal": "Repas chaud",
+      "fine_dining": "Gastronomie"
+    },
+    "checked_bags": {
+      "paid": "Payant",
+      "one_free": "Un gratuit",
+      "two_free": "Deux gratuits"
+    },
+    "seat_selection": {
+      "paid": "Payant",
+      "free": "Gratuit"
+    },
+    "entertainment": {
+      "none": "Aucun",
+      "streaming": "Streaming sur appareils personnels",
+      "seatback": "Écrans individuels"
+    },
+    "wifi": {
+      "paid": "Payant",
+      "free": "Gratuit"
+    },
+    "ground": {
+      "basic": "De base",
+      "priority": "Priorité et salons"
+    }
+  }
+}

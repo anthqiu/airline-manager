@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDuration, formatMoney, formatPercentBp } from './format';
+import { formatClock, formatDecimal, formatDuration, formatMoney, formatPercentBp } from './format';
 
 describe('format helpers', () => {
   it('formats cents as dollars', () => {
@@ -11,6 +11,12 @@ describe('format helpers', () => {
   it('formats basis points as percent', () => {
     expect(formatPercentBp(8350, 'en')).toBe('83.5%');
     expect(formatPercentBp(0, 'en', 0)).toBe('0%');
+  });
+
+  it('formats decimals with the separator of the language', () => {
+    expect(formatDecimal(1, 'en')).toBe('1.00');
+    expect(formatDecimal(0.987, 'de')).toBe('0,99');
+    expect(formatDecimal(5.08, 'fr', 1)).toBe('5,1');
   });
 
   it('formats durations and clock times', () => {

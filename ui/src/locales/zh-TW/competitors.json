@@ -1,0 +1,37 @@
+{
+  "title": "競爭對手",
+  "you": "你",
+  "empty": "沒有航空公司。",
+  "columns": {
+    "name": "航空公司",
+    "profile": "類型",
+    "hub": "基地",
+    "routes": "航線",
+    "aircraft": "飛機",
+    "passengers": "旅客",
+    "revenue": "收入",
+    "profit": "利潤",
+    "loadFactor": "載客率",
+    "brand": "品牌"
+  },
+  "profile": {
+    "low_cost": "低成本",
+    "full_service": "全服務",
+    "regional": "支線"
+  },
+  "forSale": {
+    "title": "掛牌出售的航空公司",
+    "hint": "破產的 AI 航空公司會掛牌 6 個月。買方支付售價，接收它的飛機（自有、租賃和在訂），恢復它原來飛的航線，並承擔它的債務。無人收購的航空公司會解散。",
+    "empty": "目前沒有航空公司出售。",
+    "hub": "基地",
+    "price": "售價",
+    "debt": "承擔債務",
+    "fleet": "飛機",
+    "routes": "恢復航線",
+    "until": "掛牌截止",
+    "buy": "收購",
+    "queued": "已加入本月調整",
+    "tooExpensive": "現金不足以支付售價。"
+  },
+  "openHint": "點選一家航空公司，檢視它的航線和機隊。"
+}

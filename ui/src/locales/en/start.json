@@ -36,5 +36,15 @@
     "label": "Random events",
     "hint": "Storms, strikes, volcanic ash, epidemics and fuel price shocks. You can change this later on the Economy screen."
   },
-  "tour": "Show the quick tour of all systems"
+  "tour": "Show the quick tour of all systems",
+  "scenarios": {
+    "sandbox_start": {
+      "name": "Sandbox start",
+      "description": "A new airline with cash, but no aircraft or routes. Choose any airport as your home base, then lease or buy your first aircraft."
+    },
+    "us_east_hubs": {
+      "name": "US East hub network",
+      "description": "A large airline with hubs at Newark (Europe), San Francisco (Asia-Pacific) and Houston (South America): 120 routes and 204 aircraft."
+    }
+  }
 }

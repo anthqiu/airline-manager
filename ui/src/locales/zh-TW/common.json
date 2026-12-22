@@ -1,0 +1,72 @@
+{
+  "appTitle": "航空公司經理",
+  "loading": "載入中…",
+  "notInTauri": "此頁面需要在桌面版程式中執行，請用「pnpm tauri dev」啟動。",
+  "attribution": "地圖與城市：Natural Earth。機場：OurAirports。均為公有領域。收入與旅遊指數：世界銀行（CC BY 4.0）。",
+  "close": "關閉",
+  "cancel": "取消",
+  "gameDate": "第 {{year}} 年 {{month}} 月",
+  "shortDate": "{{year}}年{{month}}月",
+  "servicePreset": {
+    "low_cost": "低成本",
+    "standard": "標準",
+    "premium": "高階"
+  },
+  "estimate": {
+    "caption": "下月預計",
+    "loading": "正在估算…",
+    "now": "目前",
+    "after": "調整後",
+    "passengers": "旅客",
+    "loadFactor": "載客率",
+    "revenue": "航線收入",
+    "routeProfit": "航線利潤",
+    "airlineProfit": "公司利潤"
+  },
+  "fare": {
+    "label": "各艙等票價水準",
+    "classLabel": "{{class}}票價水準",
+    "reset": "恢復為建議票價",
+    "range": "每個艙等可設為建議票價的 {{min}}–{{max}}。",
+    "hint": "艙等的票價水準作用於本航線所有市場；高艙等越貴，越多旅客改坐經濟艙，越便宜則反之。"
+  },
+  "routeClass": {
+    "regional": "區域航線",
+    "continental": "洲內航線",
+    "long_haul": "長程航線"
+  },
+  "check": {
+    "c": "C 檢",
+    "d": "D 檢"
+  },
+  "language": "語言",
+  "demandOutlook": {
+    "title": "需求展望",
+    "total": "市場需求",
+    "business": "商務旅客",
+    "hint": "每月旅客數，雙向合計，所有航空公司，按建議票價。陰影為經濟預測下的可能區間。"
+  },
+  "cabin": {
+    "first": "頭等艙",
+    "business": "商務艙",
+    "premium_economy": "豪華經濟艙",
+    "economy": "經濟艙"
+  },
+  "fareBucket": {
+    "saver": "特價",
+    "discount": "折扣",
+    "standard": "標準",
+    "flex": "靈活",
+    "cabin_discount": "折扣",
+    "cabin_full": "全價"
+  },
+  "ticketSales": {
+    "cabin": "艙等",
+    "bucket": "票價檔",
+    "sold": "票數",
+    "share": "艙等占比",
+    "averageFare": "平均票價",
+    "revenue": "收入",
+    "none": "還沒有售出機票。"
+  }
+}

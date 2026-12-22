@@ -1,0 +1,37 @@
+{
+  "title": "Competidores",
+  "you": "Tú",
+  "empty": "No hay aerolíneas.",
+  "columns": {
+    "name": "Aerolínea",
+    "profile": "Tipo",
+    "hub": "Base principal",
+    "routes": "Rutas",
+    "aircraft": "Aviones",
+    "passengers": "Pasajeros",
+    "revenue": "Ingresos",
+    "profit": "Beneficio",
+    "loadFactor": "Ocupación",
+    "brand": "Marca"
+  },
+  "profile": {
+    "low_cost": "Bajo coste",
+    "full_service": "Servicio completo",
+    "regional": "Regional"
+  },
+  "forSale": {
+    "title": "Aerolíneas en venta",
+    "hint": "Una aerolínea de la IA que quiebra queda en venta 6 meses. El comprador paga el precio, se queda con sus aviones (propios, arrendados y encargados), reabre sus rutas y asume su deuda. Las que nadie compra se disuelven.",
+    "empty": "No hay aerolíneas en venta.",
+    "hub": "Base principal",
+    "price": "Precio",
+    "debt": "Deuda asumida",
+    "fleet": "Aviones",
+    "routes": "Rutas reabiertas",
+    "until": "En venta hasta",
+    "buy": "Comprar",
+    "queued": "Pendiente este mes",
+    "tooExpensive": "No tienes efectivo suficiente para pagar el precio."
+  },
+  "openHint": "Haz clic en una aerolínea para ver sus rutas y su flota."
+}

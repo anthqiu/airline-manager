@@ -82,6 +82,7 @@
     "fareFactorHint": "Lets a faster or better aircraft sell dearer on a route it shares: Concorde at 200%, say. Business travellers pay more to save time; leisure travellers mostly pick the cheaper flights."
   },
   "onTime": "On time",
+  "onTimeValue_one": "{{rate}}, {{count}} cancelled",
   "onTimeValue_other": "{{rate}}, {{count}} cancelled",
   "ticketSales": "Tickets sold last month",
   "discount": {

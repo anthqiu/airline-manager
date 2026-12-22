@@ -1,0 +1,72 @@
+{
+  "title": "Inmuebles en aeropuertos",
+  "intro": "Construye en los aeropuertos desde los que vuelas y pon tu nombre a un estadio en una gran ciudad que sirvas. Los inmuebles se pagan al encargarlos, no ingresan nada hasta que abren y pierden valor con los años; al venderlos recuperas parte de su valor contable.",
+  "revenueLastMonth": "Ingresos por inmuebles del mes pasado",
+  "costsLastMonth": "Costes de inmuebles y patrocinio del mes pasado",
+  "kind": {
+    "lounge": "sala VIP",
+    "hotel": "hotel",
+    "retail": "concesión de aparcamiento y tiendas"
+  },
+  "kindName": {
+    "lounge": "Sala VIP",
+    "hotel": "Hotel",
+    "retail": "Aparcamiento y tiendas"
+  },
+  "effect": {
+    "lounge": "Los pasajeros de Primera y Business que salen o conectan aquí te eligen más a menudo. Tiene un coste de mantenimiento y otro por visita.",
+    "hotel": "Vende habitaciones a los visitantes de la ciudad; se llena más en temporada alta y con buena economía. Mejora un poco la notoriedad de tu marca en la ciudad.",
+    "retail": "Gana un margen por cada pasajero tuyo que sale o conecta aquí, tras un mantenimiento fijo."
+  },
+  "columns": {
+    "property": "Inmueble",
+    "status": "Estado",
+    "customers": "Clientes del mes pasado",
+    "revenue": "Ingresos",
+    "costs": "Costes",
+    "bookValue": "Valor contable",
+    "price": "Precio",
+    "buildTime": "Plazo de obra",
+    "estimatedRevenue": "Ingresos al mes (est.)",
+    "estimatedCosts": "Costes al mes (est.)",
+    "city": "Ciudad",
+    "population": "Población",
+    "fee": "Cuota al mes",
+    "awareness": "Tu notoriedad",
+    "holder": "Nombre del estadio",
+    "target": "Objetivo"
+  },
+  "open": "Abierto",
+  "opensIn_one": "Abre en {{count}} mes",
+  "opensIn_other": "Abre en {{count}} meses",
+  "months_one": "{{count}} mes",
+  "months_other": "{{count}} meses",
+  "sell": "Vender por {{amount}}",
+  "sellHint": "Al vender recuperas la parte de reventa del valor contable; un inmueble en obras devuelve parte de su precio.",
+  "owned": {
+    "title": "Tus inmuebles",
+    "empty": "No tienes inmuebles en aeropuertos."
+  },
+  "alreadyOwned": "Ya lo tienes",
+  "build": "Construir",
+  "buildTitle": "Construir en un aeropuerto",
+  "airportLabel": "Aeropuerto",
+  "airportOption": "{{code}} · {{name}} ({{passengers}} pasajeros)",
+  "airportTraffic": "El mes pasado, {{passengers}} de tus pasajeros salieron o conectaron aquí, {{premium}} de ellos en Primera o Business. Las estimaciones usan estas cifras y un mes neutro.",
+  "noAirports": "Abre primero una ruta: solo puedes construir donde vuelas.",
+  "stadiums": {
+    "title": "Derechos de nombre de estadios",
+    "hint_one": "Un contrato dura {{count}} mes y mejora la notoriedad de tu marca en esa ciudad, lo que te da pasajeros en todos los mercados que empiezan allí. Terminarlo antes cuesta el {{share}} de las cuotas pendientes.",
+    "hint_other": "Un contrato dura {{count}} meses y mejora la notoriedad de tu marca en esa ciudad, lo que te da pasajeros en todos los mercados que empiezan allí. Terminarlo antes cuesta el {{share}} de las cuotas pendientes.",
+    "empty": "Ninguna de las ciudades que sirves tiene un estadio disponible."
+  },
+  "yoursFor_one": "Tuyo, queda {{count}} mes",
+  "yoursFor_other": "Tuyo, quedan {{count}} meses",
+  "endNaming": "Terminar por {{amount}}",
+  "buyNaming": "Firmar",
+  "awareness": {
+    "title": "Notoriedad de marca",
+    "hint": "Lo bien que la gente de una ciudad conoce tu aerolínea más allá de tus vuelos. Sube hacia su objetivo en unos meses y se desvanece cuando acaba la publicidad.",
+    "empty": "Aún no hay publicidad."
+  }
+}

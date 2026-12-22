@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { AirportId } from '../../bindings/AirportId';
 import type { WorldEvent } from '../../bindings/WorldEvent';
-import { formatPercentBp } from '../../utils/format';
+import { formatDecimal, formatPercentBp } from '../../utils/format';
 
 /**
  * Name of a country in the given locale.
@@ -75,6 +75,6 @@ export function describeWorldEvent(
     cancel,
     radius: event.scope.kind === 'volcano' ? event.scope.radius_km : 0,
     cut: formatPercentBp(event.demandCutBp, locale, 0),
-    rise: (event.fuelRiseBp / 10000).toFixed(2),
+    rise: formatDecimal(event.fuelRiseBp / 10000, locale),
   });
 }

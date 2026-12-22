@@ -1,0 +1,46 @@
+{
+  "title": "VP",
+  "intro": "Contrata un VP para que dirija una parte de la aerolínea por ti. Cada mes revisa los resultados anteriores y hace cambios en su área. Lo que cambies tú en un mes manda: el VP no toca esa ruta ni ese préstamo.",
+  "payHint": "Plan de sueldo: un sueldo mensual por cada avión de tu flota. Plan de participación: el {{salaryShare}} de ese sueldo más entre el {{lowShare}} (habilidad 1) y el {{highShare}} (habilidad 5) de los ingresos del mes.",
+  "costLastMonth": "Tus VP costaron {{amount}} el mes pasado.",
+  "hired": "Habilidad {{skill}} · {{plan}}",
+  "notHired": "Sin contratar",
+  "skill": "Habilidad",
+  "skillLevel": "{{level}}",
+  "plan": "Pago",
+  "plans": {
+    "salary": "Sueldo",
+    "revenue_share": "Participación en ingresos"
+  },
+  "monthlyCost": "Unos {{amount}} al mes",
+  "hire": "Contratar",
+  "update": "Cambiar",
+  "fire": "Despedir",
+  "skillHint": "Un VP más hábil revisa más rutas cada mes, reacciona a cambios menores de la ocupación y, en la red, estudia más destinos con más frecuencia.",
+  "actions_one": "{{count}} cambio el mes pasado",
+  "actions_other": "{{count}} cambios el mes pasado",
+  "noActions": "Sin cambios el mes pasado.",
+  "roles": {
+    "pricing": {
+      "name": "Tarifas",
+      "does": "Sube el nivel de tarifa de una clase cuando su ruta va llena y lo baja cuando quedan asientos vacíos. Pone los asientos con descuento en automático y, en una ruta compartida, fija para un avión mucho más rápido (como el Concorde) tarifas superiores a las de la ruta según el tiempo que ahorra."
+    },
+    "network": {
+      "name": "Red",
+      "does": "Añade o quita idas y vueltas semanales según la ocupación, cierra las rutas que siguen perdiendo dinero y abre otras nuevas desde tu base principal con aviones libres. Da a las rutas muy estacionales frecuencias propias de verano e invierno."
+    },
+    "fleet": {
+      "name": "Flota",
+      "does": "Arrienda otro avión del tipo que más usas cuando tus rutas van llenas y puedes pagarlo, reactivando antes los almacenados. Almacena los aviones sobrantes (deja uno de cada configuración) antes de una temporada baja o una recesión."
+    },
+    "finance": {
+      "name": "Finanzas",
+      "does": "Pide préstamos para mantener una reserva de efectivo de unos meses de costes y devuelve deuda cuando el efectivo la supera con holgura."
+    },
+    "airport_business": {
+      "name": "Negocio aeroportuario",
+      "does": "Construye salas VIP donde salen muchos pasajeros de Primera y Business, hoteles en tu base principal y tus hubs, y aparcamientos y tiendas donde se amortizan en pocos años, y da nombre al estadio de una ciudad base o hub con mucho tráfico. Vende los inmuebles de los aeropuertos a los que ya no vuelas."
+    }
+  },
+  "intel": "También aporta información de mercado: rutas, flotas, tarifas y resultados de otras aerolíneas en el mapa y en la pantalla Competidores."
+}

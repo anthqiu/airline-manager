@@ -1,0 +1,76 @@
+{
+  "title": "Kurze Tour",
+  "progress": "{{number}} von {{count}}",
+  "readMore": "Mehr lesen",
+  "skip": "Tour überspringen",
+  "back": "Zurück",
+  "next": "Weiter",
+  "finish": "Losspielen",
+  "steps": {
+    "turns": {
+      "title": "Eine Runde ist ein Monat",
+      "text": "Plane, solange du willst. Deine Änderungen werden vorgemerkt und erst wirksam, wenn du auf „Monat beenden“ klickst. Dann läuft der ganze Monat ab und du bekommst einen Bericht."
+    },
+    "map": {
+      "title": "Auf der Karte beginnen die Strecken",
+      "text": "Klicke im Modus „Info“ auf einen Flughafen oder eine Strecke, um mehr zu erfahren. Klicke im Modus „Neue Strecke“ Flughäfen der Reihe nach an, um eine Strecke zu planen. Nachfrage und erwartetes Ergebnis siehst du schon vor der Eröffnung."
+    },
+    "fleet": {
+      "title": "Flugzeuge",
+      "text": "Lease Flugzeuge (Lieferzeit: {{leaseDeliveryTurns}}), kaufe gebrauchte oder bestelle neue. Auch die Kabine bestimmst du. Typ, Kabine und Nachrüstungen bilden zusammen eine Konfiguration, und Strecken werden Konfigurationen zugeteilt."
+    },
+    "routes": {
+      "title": "Eine Strecke betreiben",
+      "text": "Klicke auf eine Strecke in dieser Liste, um Umläufe, Tarife, Service und Rabattplätze einzustellen. Vor jeder Änderung siehst du das erwartete Ergebnis. Faustregel: Volle Flüge dürfen mehr kosten, leere sollten weniger kosten oder seltener fliegen."
+    },
+    "schedule": {
+      "title": "Der Flugplan entsteht von selbst",
+      "text": "Das Spiel plant die Woche jedes Flugzeugs aus deinen Umläufen. Was nicht passt, steht hier. Der Bodenzeitpuffer tauscht Flugzeit gegen Pünktlichkeit."
+    },
+    "report": {
+      "title": "Der Monatsbericht",
+      "text": "Sieh dir nach jedem Monat Gewinn, Auslastung und die schwächsten Strecken an. Die Ereignisliste warnt vor anstehenden Checks und Flügen ohne Platz."
+    },
+    "finance": {
+      "title": "Geld",
+      "text": "Hier nimmst du Kredite auf und zahlst sie zurück. Nur eine Regel beendet das Spiel: Ist dein Geld {{bankruptcyTurns}} in Folge im Minus, bist du bankrott."
+    },
+    "service": {
+      "title": "Service",
+      "text": "Pakete bündeln Mahlzeiten, Gepäck, Sitze und WLAN. Besserer Service bringt Passagiere, kostet aber Geld. Auf langen Geschäftsstrecken lohnt er sich, auf kurzen Urlaubsstrecken selten."
+    },
+    "hubs": {
+      "title": "Drehkreuze und Wellen",
+      "text": "An deiner Heimatbasis und anderen Drehkreuzen können Passagiere zwischen deinen Flügen umsteigen und Plätze füllen, die sonst leer blieben. Flugwellen bündeln Abflüge, damit mehr Anschlüsse klappen."
+    },
+    "slots": {
+      "title": "Slots an belebten Flughäfen",
+      "text": "Die {{coordinatedMaxRank}} belebtesten Flughäfen verlangen für jeden Start und jede Landung einen Slot. Neue Flüge holen sie sich automatisch, sofern welche frei sind. Nutze mindestens {{slotUseBp}} davon in jeder Saison, sonst verlierst du den Rest."
+    },
+    "upkeep": {
+      "title": "Checks, Verspätungen und Einlagerung",
+      "text": "Jedes Flugzeug steht alle {{cCheckIntervalTurns}} für einen C-Check am Boden und alle {{dCheckIntervalTurns}} für einen längeren D-Check. Ein Reserveflugzeug überbrückt Lücken und Pannen. Was du eine Weile nicht brauchst, kannst du einlagern."
+    },
+    "economy": {
+      "title": "Wirtschaft, Saisons und Ereignisse",
+      "text": "Die Nachfrage schwankt mit Wirtschaft und Jahreszeit, und Stürme, Streiks oder Epidemien können dazwischenkommen. Hier siehst du die Prognose. Tarife, Rabattplätze und Frequenzen können der Saison folgen."
+    },
+    "competitors": {
+      "title": "Konkurrenten",
+      "text": "KI-Airlines kämpfen nach denselben Regeln um dieselben Passagiere und Slots. Geht eine bankrott, kannst du sie kaufen. Spielst du ohne sie, zeigt diese Liste nur dich."
+    },
+    "property": {
+      "title": "Immobilien",
+      "text": "Sobald du gut verdienst, investiere an deinen Flughäfen: Lounges locken Premiumpassagiere, Hotels und Läden bringen Einnahmen, und ein Stadionname macht dich in einer Stadt bekannt."
+    },
+    "vps": {
+      "title": "Lass andere arbeiten",
+      "text": "Stelle VPs ein, die sich um Preise, Streckennetz, Flotte, Finanzen oder das Flughafengeschäft kümmern. Was du in einem Monat selbst änderst, rühren sie nicht an. Der VP für das Streckennetz zeigt dir auch, was die Konkurrenz macht."
+    },
+    "finish": {
+      "title": "Du bist dran",
+      "text": "Deine Airline läuft bereits. Beende einen Monat, öffne den Bericht und verbessere zuerst die schwächsten Strecken. Achte auf die ?-Knöpfe: Zeige darauf für eine kurze Antwort, klicke für das Handbuch.",
+      "textNewAirline": "Du hast Geld, aber keine Flugzeuge. Lease eines auf der Seite „Flotte“, beende den Monat und eröffne dann deine erste Strecke ab der Heimatbasis. Achte auf die ?-Knöpfe: Zeige darauf für eine kurze Antwort, klicke für das Handbuch."
+    }
+  }
+}

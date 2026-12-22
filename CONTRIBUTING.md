@@ -6,7 +6,8 @@ This guide explains how the game is built and how to change it. For what the gam
 Every contribution also follows [AGENTS.md](AGENTS.md). It is the full rule book for people and AI coding agents:
 architecture rules, naming, comments, testing and Git. The rules that matter most:
 
-- Everything in the repository is written in **English**, except the translated strings in locale files.
+- Everything in the repository is written in **English**, except the translated strings in locale files
+  and the translated READMEs.
 - **No game logic in the front end.** Rules and formulas live in Rust.
 - Simulation code is **deterministic**: the same save, seed and commands give the same result on every platform.
 - **Tunable numbers live in `data/`**, not in code.
@@ -132,7 +133,7 @@ data/              Base game data (CSV and TOML) and scenarios
 tools/data-gen/    Builds airports.csv and cities.csv from public sources
 tools/basemap/     Builds the offline world map
 tools/icon/        Draws the app icon
-docs/              Developer notes, and the README's screenshots in docs/images
+docs/              Developer notes, translated READMEs in docs/readme and screenshots in docs/images
 ```
 
 ## Common changes
@@ -162,8 +163,12 @@ hook to `ui/src/hooks/gameQueries.ts`.
 
 ### Change text or translate
 
-Texts live in `ui/src/locales/<language>/<namespace>.json`. English and Simplified Chinese must have the same keys.
-A new language also needs an entry in `LANGUAGES` in `ui/src/i18n.ts`.
+Texts live in `ui/src/locales/<language>/<namespace>.json`. Every language must have the same keys
+and placeholders; `ui/src/locales/locales.test.ts` checks this. Plural keys differ by language: English, Spanish, German
+and French have `_one` and `_other`, while Chinese, Japanese and Korean only have `_other`.
+
+A new language also needs an entry in `LANGUAGES` in `ui/src/i18n.ts`, a font in `ui/src/styles.css` if it uses another
+script, and a README in `docs/readme`. When you change `README.md`, update the translated READMEs too.
 
 ### Add or change a game system
 

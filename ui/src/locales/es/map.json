@@ -1,0 +1,50 @@
+{
+  "title": "Nueva ruta",
+  "pickFirst": "Haz clic en los aeropuertos en orden, o búscalos, para planificar una ruta que pase por ellos. Los puntos más grandes son aeropuertos con más tráfico; tu base principal tiene un anillo verde.",
+  "pickSecond": "{{code}} · {{name}} seleccionado. Haz clic en el siguiente aeropuerto de la ruta.",
+  "clearPick": "Borrar selección",
+  "market": {
+    "distance": "Distancia volada en un sentido",
+    "demandOut": "Demanda de ida (al mes)",
+    "demandBack": "Demanda de vuelta (al mes)",
+    "businessShare": "Viajeros de negocios",
+    "suggestedFare": "Tarifa base sugerida",
+    "demandHint": "La demanda cuenta todos los pasajeros de cada mercado este mes, con la tarifa sugerida.",
+    "showRoute": "Mostrar tu ruta",
+    "market": "Mercado"
+  },
+  "open": {
+    "title": "Abrir una ruta",
+    "submit": "Abrir ruta",
+    "hint": "La ruta se abre al terminar el mes. Entonces se cobra la campaña de lanzamiento.",
+    "queued": "{{route}} se abrirá al terminar el mes.",
+    "service": "Servicio ({{class}})",
+    "aircraft": "Aviones"
+  },
+  "search": "Buscar un aeropuerto: código, nombre o ciudad",
+  "legend": {
+    "title": "Leyenda",
+    "network": "En tu red",
+    "profit": "La ruta tuvo beneficio el mes pasado",
+    "loss": "La ruta perdió dinero el mes pasado",
+    "none": "Ruta aún sin vuelos",
+    "width": "Las líneas más gruesas vuelan más a menudo",
+    "worldTop": "Aeropuerto entre los 100 primeros del mundo",
+    "worldMajor": "Aeropuerto entre los 300 primeros del mundo",
+    "other": "Otro aeropuerto",
+    "rivals": "Ruta de otra aerolínea"
+  },
+  "plan": {
+    "addStop": "Haz clic en otro aeropuerto para añadir una escala (hasta {{max}} aeropuertos). La ruta pasa por las escalas a la ida y vuelve por el mismo camino; cada par de escalas es un mercado.",
+    "fullStops": "La ruta tiene el máximo de escalas permitido ({{max}} aeropuertos).",
+    "removeStop": "Quitar {{code}}"
+  },
+  "showRivals": "Mostrar rutas de otras aerolíneas",
+  "mode": {
+    "label": "Modo del mapa",
+    "info": "Información",
+    "plan": "Nueva ruta",
+    "infoTitle": "Información del mapa",
+    "infoHint": "Haz clic en un aeropuerto para ver todo sobre él, o en una ruta para ver sus resultados y su competencia. Activa las rutas de otras aerolíneas para poder hacer clic también en ellas."
+  }
+}

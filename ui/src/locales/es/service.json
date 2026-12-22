@@ -1,0 +1,68 @@
+{
+  "title": "Servicio",
+  "intro": "Cada ruta usa un paquete de servicio. Un paquete elige un nivel para cada elemento: los mejores niveles suben la puntuación de servicio, que atrae pasajeros, pero cuestan más o regalan extras que podrías vender. Cambia los paquetes incluidos o crea los tuyos; las rutas que usan un paquete cambian con él desde el próximo mes.",
+  "preset": "Paquete",
+  "edited": "Modificado",
+  "rename": "Cambiar el nombre de {{name}}",
+  "levelOf": "{{item}} en {{preset}}",
+  "optionWithScore": "{{name}} (puntuación {{score}})",
+  "score": "Puntuación de servicio",
+  "cost": "Coste de servicio por pasajero",
+  "ancillary": "Extras vendidos por pasajero",
+  "routes": "Rutas",
+  "defaultFor": "Predeterminado para rutas nuevas de esta clase",
+  "reset": "Restablecer",
+  "delete": "Eliminar",
+  "inUse": "Hay rutas o valores para rutas nuevas que usan este paquete.",
+  "newLabel": "Nuevo paquete",
+  "newPlaceholder": "Nombre",
+  "create": "Crear",
+  "limit": "{{count}} de {{max}} paquetes.",
+  "costHint": "Los costes y extras son por pasajero de Turista. Atender las clases superiores cuesta varias veces más, y la puntuación mostrada no incluye las penalizaciones por retrasos, cancelaciones, embarques denegados y edad de la flota.",
+  "items": {
+    "catering": "Comida",
+    "checked_bags": "Equipaje facturado",
+    "seat_selection": "Elección de asiento",
+    "entertainment": "Entretenimiento",
+    "wifi": "Wi-Fi",
+    "ground": "Servicio en tierra"
+  },
+  "itemHints": {
+    "catering": "Comida y bebida a bordo.",
+    "checked_bags": "Equipaje facturado incluido en la tarifa.",
+    "seat_selection": "Elegir asiento al reservar.",
+    "entertainment": "Entretenimiento a bordo.",
+    "wifi": "Wi-Fi a bordo.",
+    "ground": "Facturación, embarque y salas VIP."
+  },
+  "levels": {
+    "catering": {
+      "buy_on_board": "Venta a bordo",
+      "snack": "Aperitivo gratis",
+      "hot_meal": "Comida caliente",
+      "fine_dining": "Alta cocina"
+    },
+    "checked_bags": {
+      "paid": "De pago",
+      "one_free": "Una pieza gratis",
+      "two_free": "Dos piezas gratis"
+    },
+    "seat_selection": {
+      "paid": "De pago",
+      "free": "Gratis"
+    },
+    "entertainment": {
+      "none": "Ninguno",
+      "streaming": "Streaming en dispositivos propios",
+      "seatback": "Pantallas en los asientos"
+    },
+    "wifi": {
+      "paid": "De pago",
+      "free": "Gratis"
+    },
+    "ground": {
+      "basic": "Básico",
+      "priority": "Prioridad y salas VIP"
+    }
+  }
+}

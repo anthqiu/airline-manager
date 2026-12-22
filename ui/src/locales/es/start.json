@@ -1,0 +1,50 @@
+{
+  "tagline": "Crea una aerolínea, mes a mes.",
+  "tabs": {
+    "new": "Nueva partida",
+    "load": "Cargar partida"
+  },
+  "scenario": "Escenario",
+  "airlineName": "Nombre de la aerolínea",
+  "homeBase": "Base principal",
+  "searchAirport": "Buscar por código, aeropuerto o ciudad",
+  "fixedStart": "Este escenario empieza con una aerolínea, una base y una red fijas.",
+  "start": "Empezar partida",
+  "starting": "Empezando…",
+  "noSaves": "Aún no hay partidas guardadas.",
+  "autosave": "Guardado automático",
+  "load": "Cargar",
+  "delete": "Eliminar",
+  "confirmDelete": "Eliminar para siempre",
+  "diagnostics": {
+    "title": "Diagnóstico",
+    "build": "Versión {{version}} · {{os}} / {{arch}}",
+    "run": "Ejecutar prueba de determinismo ({{turns}} turnos)",
+    "running": "Ejecutando…",
+    "finalHash": "Hash del estado tras el año {{year}}, mes {{month}} ({{ms}} ms):",
+    "hint": "El hash debe ser idéntico en todos los ordenadores y sistemas operativos. Inclúyelo cuando informes de un error."
+  },
+  "rivals": {
+    "label": "Aerolíneas de la IA",
+    "count_one": "{{count}} aerolínea",
+    "count_other": "{{count}} aerolíneas",
+    "none": "Ninguna",
+    "sandbox": "Sin aerolíneas de la IA (modo libre)",
+    "hint": "Las aerolíneas de la IA empiezan con sus propios hubs, flotas y rutas, siguen las mismas reglas que tú y reaccionan a los resultados del mes anterior."
+  },
+  "events": {
+    "label": "Sucesos aleatorios",
+    "hint": "Tormentas, huelgas, ceniza volcánica, epidemias y crisis del petróleo. Puedes cambiarlo más tarde en la pantalla Economía."
+  },
+  "tour": "Mostrar el recorrido rápido por todos los sistemas",
+  "scenarios": {
+    "sandbox_start": {
+      "name": "Modo libre",
+      "description": "Una aerolínea nueva con efectivo, pero sin aviones ni rutas. Elige cualquier aeropuerto como base principal y arrienda o compra tu primer avión."
+    },
+    "us_east_hubs": {
+      "name": "Red de hubs en EE. UU.",
+      "description": "Una gran aerolínea con hubs en Newark (Europa), San Francisco (Asia-Pacífico) y Houston (Sudamérica): 120 rutas y 204 aviones."
+    }
+  }
+}

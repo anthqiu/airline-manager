@@ -1,0 +1,118 @@
+{
+  "title": "Lignes",
+  "openOnMap": "Planifier une nouvelle ligne sur la carte",
+  "empty": "Pas encore de ligne. Choisissez au moins deux aéroports sur la carte pour en ouvrir une.",
+  "lastMonthHint": "Passagers, remplissage et bénéfice sont ceux du mois dernier.",
+  "columns": {
+    "route": "Ligne",
+    "distance": "Distance",
+    "type": "Avions",
+    "frequency": "A/R par sem.",
+    "fare": "Tarif Éco",
+    "passengers": "Passagers",
+    "loadFactor": "Remplissage",
+    "profit": "Bénéfice",
+    "service": "Service"
+  },
+  "rampingUp": "Nouveau",
+  "rampingUpHint": "La demande progresse encore sur cette nouvelle ligne.",
+  "underScheduledHint": "Tous les allers-retours ne tiennent pas sur vos avions : programmés / souhaités.",
+  "summary": "{{distance}} km par trajet ({{legs}} km)",
+  "averageFare": "Tarif moyen payé",
+  "routeDemand": "Demande captée / marché",
+  "deniedBoardings": "Refus d'embarquement",
+  "settings": "Réglages",
+  "overbooking": "Surréservation",
+  "overbookingHint": "Billets vendus en plus pour compenser les absents. En excès, ils entraînent des refus d'embarquement et des indemnisations.",
+  "apply": "Appliquer",
+  "history": "Historique",
+  "chart": {
+    "revenue": "Recettes",
+    "profit": "Bénéfice"
+  },
+  "closeConfirm": "Fermer cette ligne à la fin du mois ?",
+  "closeRoute": "Fermer la ligne",
+  "service": "Service ({{class}})",
+  "aircraft": "Avions",
+  "underScheduled": "Tous les allers-retours ne tiennent pas sur vos avions (programmés/souhaités) : {{trips}}.",
+  "markets": {
+    "title": "Marchés",
+    "market": "Marché",
+    "baseFare": "Tarif de base Économique",
+    "premiumFares": "Tarifs des classes supérieures",
+    "passengers": "Passagers / demande",
+    "buckets": "Tarifs Économique : {{fares}}",
+    "hint": "Chaque paire d'escales est un marché, dans les deux sens. Passagers et demande sont ceux du mois dernier.",
+    "carriers": "Compagnies sur ce marché (part de la demande · passagers)",
+    "intelHint": "Les parts de passagers des autres compagnies demandent des informations de marché (voir VP)."
+  },
+  "segments": {
+    "title": "Tronçons du mois dernier",
+    "segment": "Tronçon",
+    "seats": "Sièges",
+    "boarded": "Passagers à bord"
+  },
+  "assignments": {
+    "empty": "Aucun avion n'exploite encore cette ligne.",
+    "inService_one": "{{count}} en service",
+    "inService_other": "{{count}} en service",
+    "block": "Temps bloc {{block}}",
+    "perAircraft": "Un avion effectue environ {{trips}} allers-retours par semaine",
+    "spare": "Du temps pour environ {{trips}} allers-retours de plus par semaine",
+    "trips": "Allers-retours par semaine",
+    "remove": "Retirer",
+    "pick": "Configuration d'avion",
+    "placeholder": "Choisir une flotte…",
+    "option": "{{config}} ({{available}} en service · {{spare}} de plus par semaine)",
+    "optionDisabled": {
+      "outOfRange": "{{config}} (autonomie insuffisante)",
+      "noAircraft": "{{config}} (aucun disponible ce mois-ci)",
+      "busy": "{{config}} ({{available}} en service · pleinement utilisés)"
+    },
+    "add": "Ajouter",
+    "noOptions": "Aucun avion de votre flotte ne peut exploiter cette ligne : louez ou achetez-en un dont l'autonomie couvre le plus long tronçon.",
+    "noneFree": "Aucune flotte ayant l'autonomie nécessaire n'a de temps libre : louez ou achetez d'autres avions, ou retirez-en d'autres lignes.",
+    "seasonal": "Fréquence différente en été et en hiver",
+    "seasonalHint": "La fréquence change au début de chaque saison de créneaux. Les créneaux sont conservés pour la saison la plus chargée : un hiver plus calme n'en fait perdre aucun.",
+    "seasonTrips": {
+      "summer": "Allers-retours par semaine, saison d'été",
+      "winter": "Allers-retours par semaine, saison d'hiver"
+    },
+    "fareFactor": "Tarifs sur cet avion (% des tarifs de la ligne)",
+    "fareFactorHint": "Permet à un avion plus rapide ou meilleur de se vendre plus cher sur une ligne partagée : le Concorde à 200 %, par exemple. Les voyageurs d'affaires paient plus pour gagner du temps ; ceux de loisirs prennent surtout les vols moins chers."
+  },
+  "onTime": "Ponctualité",
+  "onTimeValue_one": "{{rate}}, {{count}} annulé",
+  "onTimeValue_other": "{{rate}}, {{count}} annulés",
+  "ticketSales": "Billets vendus le mois dernier",
+  "discount": {
+    "title": "Sièges à tarif réduit",
+    "mode": {
+      "auto": "Automatique (suit la saison et l'économie)",
+      "manual": "Part fixe",
+      "seasonal": "Par saison (basse / moyenne / haute)"
+    },
+    "share": "Part des sièges à tarif réduit",
+    "season": {
+      "low": "Basse saison",
+      "mid": "Moyenne saison",
+      "peak": "Haute saison"
+    },
+    "now": "Mois prochain : facteur de demande {{factor}} ({{season}})",
+    "nowShare": ", sièges à tarif réduit {{share}}.",
+    "hint": {
+      "auto": "Vend plus de sièges à tarif réduit quand la demande est faible, et moins en haute saison et pendant les booms.",
+      "manual": "La part des sièges ouverte aux tarifs bas : Mini et Réduit en Économique, et le tarif réduit en Affaires et Premium Éco. Le reste est gardé pour les ventes tardives, plus chères.",
+      "seasonal": "Choisissez une part pour les mois de basse, moyenne et haute saison ; le mois est classé selon le facteur de demande."
+    }
+  },
+  "fareGroups": {
+    "title": "Ventes par facteur tarifaire (mois dernier)",
+    "factor": "Facteur tarifaire",
+    "departures": "Départs",
+    "seats": "Sièges",
+    "boarded": "Passagers",
+    "loadFactor": "Remplissage",
+    "revenue": "Recettes des billets"
+  }
+}

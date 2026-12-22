@@ -37,6 +37,18 @@ export function formatCount(value: number, locale: string): string {
 }
 
 /**
+ * Formats a number with a fixed number of decimals, e.g. an index around 1.00.
+ *
+ * @param digits - Fraction digits to show.
+ */
+export function formatDecimal(value: number, locale: string, digits = 2): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+/**
  * Formats a duration in minutes as hours and minutes, e.g. "2:05".
  *
  * @param minutes - Non-negative duration.

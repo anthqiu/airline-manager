@@ -17,6 +17,7 @@ this repository MUST be written in English.**
   everything written into the repository may not.
 - The only exceptions are:
   - Player-facing translated strings inside locale files (e.g. `ui/src/locales/zh-CN/*.json`).
+  - Translated READMEs (`docs/readme/README.<language>.md`).
   - Proper names in data files that are genuinely non-English (city names, etc.).
 - Do not leave Chinese TODOs, comments or variable names "to translate later".
   If you are given Chinese text to put into code, translate it.
@@ -253,7 +254,8 @@ export function formatMoney(cents: bigint, locale: string): string { /* ... */ }
   No `unwrap()`/`expect()` in non-test simulation code; return `Result` with a typed error (`thiserror`).
 - TypeScript: `strict` mode, ESLint + Prettier, no `any` without a comment explaining why.
   `tsc -b`, `lint` and `format:check` must pass in `ui/`.
-- UI text: every string comes from the locale files, with the same keys in `en` and `zh-CN`.
+- UI text: every string comes from the locale files, with the same keys in every
+  language in `LANGUAGES` (`ui/src/i18n.ts`). Plural forms follow each language's own rules.
 - In-game help: a new or changed system needs its manual topic updated (`manual.json`,
   `manualTopics.ts`), a tour step if it is a major one, and an entry in `errorHelp.ts` for each
   new command error. Quote rule figures through `ManualFacts`, never as typed numbers.
