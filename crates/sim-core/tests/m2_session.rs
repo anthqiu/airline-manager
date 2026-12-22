@@ -5,7 +5,8 @@
 //! * Buying and selling aircraft, including the cash bookkeeping invariant
 //!   with capital flows.
 //! * Quick estimates leave the session unchanged and react to fares.
-//! * The screen queries on a custom sandbox start.
+//! * The screen queries on a custom start with a small leased fleet.
+//! * The shipped sandbox start: no aircraft, and playable from there.
 //! * Reports and command errors survive a JSON round trip (saves store them).
 
 // Shared helpers outside #[test] functions also panic on bad test fixtures.
@@ -32,6 +33,7 @@ const SOURCES: DataSources<'static> = DataSources {
     rules_toml: include_str!("../../../data/rules.toml"),
 };
 const M1_TOML: &str = include_str!("fixtures/europe_test.toml");
+const LEASED_START_TOML: &str = include_str!("fixtures/leased_start_test.toml");
 const SANDBOX_TOML: &str = include_str!("../../../data/scenarios/sandbox_start.toml");
 
 fn data() -> &'static GameData {
@@ -530,6 +532,55 @@ fn sandbox_start_takes_the_players_choices() {
 }
 
 #[test]
+fn sandbox_start_has_no_aircraft_until_the_player_leases_one() {
+    let data = data();
+    let choices = StartChoices {
+        airline_name: None,
+        home_base: Some(airport("SIN")),
+        ai_airlines: Some(0),
+        random_events: Some(sim_core::events::EventFrequency::Off),
+    };
+    let world = sandbox().build_world_with(data, 5, &choices).unwrap();
+    assert!(world.aircraft.is_empty());
+    let mut session = Session::new(world, PLAYER, Vec::new());
+
+    // Every fleet screen works with nothing to show.
+    let stops = [airport("SIN"), airport("KUL")];
+    let market = query::market_info(session.preview(), data, PLAYER, &stops).unwrap();
+    assert!(market.problem.is_none() && market.configs.is_empty());
+    assert!(query::fleet(session.preview(), data, PLAYER).is_empty());
+    assert!(query::fleet_configs(session.preview(), data, PLAYER).is_empty());
+    assert!(query::schedule(session.preview(), data, PLAYER).aircraft.is_empty());
+
+    let lease = Command::LeaseAircraft {
+        airline: PLAYER,
+        aircraft_type: type_id("A19N"),
+        term_turns: 24,
+        age_years: 0,
+        cabin: None,
+        retrofits: Retrofits::default(),
+    };
+    session.submit(data, lease).unwrap();
+    session.end_turn(data, &NoAi, &mut |_| {});
+
+    // Delivered after a month, the aircraft can open the first route.
+    let market = query::market_info(session.preview(), data, PLAYER, &stops).unwrap();
+    assert_eq!(market.configs.len(), 1);
+    assert_eq!(market.configs[0].available, 1);
+    let open = Command::OpenRoute {
+        airline: PLAYER,
+        stops: stops.to_vec(),
+        assignments: vec![RouteAssignment::new(market.configs[0].config.config, 7)],
+        fare_levels_bp: None,
+        service_preset: None,
+    };
+    session.submit(data, open).unwrap();
+    session.end_turn(data, &NoAi, &mut |_| {});
+    let report = query::monthly_report(session.world(), data, PLAYER, session.reports().last().unwrap()).unwrap();
+    assert!(report.passengers > 0);
+}
+
+#[test]
 fn queries_describe_a_new_network() {
     let data = data();
     let choices = StartChoices {
@@ -538,7 +589,8 @@ fn queries_describe_a_new_network() {
         ai_airlines: None,
         random_events: Some(sim_core::events::EventFrequency::Off),
     };
-    let world = sandbox().build_world_with(data, 5, &choices).unwrap();
+    let scenario = Scenario::from_toml("leased_start_test.toml", LEASED_START_TOML).unwrap();
+    let world = scenario.build_world_with(data, 5, &choices).unwrap();
     let mut session = Session::new(world, PLAYER, Vec::new());
 
     let market = query::market_info(session.preview(), data, PLAYER, &[airport("SIN"), airport("KUL")]).unwrap();
