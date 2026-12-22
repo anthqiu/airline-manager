@@ -106,9 +106,14 @@ pub fn create_main_window(app: &App) -> tauri::Result<ShellInfo> {
             }
         });
 
+    // A transparent window still has a GDI redirection bitmap underneath the
+    // web view. It can keep white pixels at an earlier window size, which hide
+    // Mica there and stay as a pale rectangle when the window grows. The web
+    // view does not draw through that bitmap, so create the window without it.
     #[cfg(target_os = "windows")]
     let builder = builder
         .transparent(true)
+        .no_redirection_bitmap(true)
         .browser_accelerator_keys(false)
         .scroll_bar_style(tauri::webview::ScrollBarStyle::FluentOverlay);
 
