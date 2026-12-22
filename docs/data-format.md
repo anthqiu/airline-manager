@@ -181,14 +181,9 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The current format version is 9 (version 4 added C and D checks and the
-turnaround buffer, version 5 AI airlines and airline sale listings, version 6
-airport slots, version 7 hubs and connections, version 8 itemised service presets, which
-saves store by numeric ID (the old names `low_cost`, `standard`, `premium`
-still read), version 9 VPs; all only add fields with
-defaults, so versions 3 to 8 load
-unchanged, and an older world gets the slots its schedule flies on load); version 2 saves (cabins, retrofits and multi-stop routes) are upgraded on load
-by giving every class the route's old fare level, and version 1 saves are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
+hash. The current format version is 10, which records the city codes behind the
+world's city IDs so that saves survive a changed city list. Older versions come
+from 0.3 and earlier builds and are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.
 
 ## Map basemap

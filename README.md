@@ -2,27 +2,30 @@
 
 An open-source, single-player, turn-based airline management simulation for desktop.
 
-> **Status:** pre-alpha (0.3). Milestone M3 is in progress: the desktop app is a playable prototype with AI rival
-> airlines. Start a sandbox airline at any airport or take over a large three-hub US network, open routes on the world map,
-> lease or buy aircraft, set fares and service presets, manage slots and hubs, end the month and read the monthly
-> report. A quick tour introduces every system, and the in-game manual (the `?` buttons) explains the details. Saves are stored in the app data folder.
+> **Status:** alpha (0.4). The desktop app is playable, with AI rival airlines, an economy with
+> seasons and random events, and VPs that can run parts of the airline for you. Start a sandbox airline at any airport or
+> take over a large three-hub US network. A quick tour introduces every system, and the in-game manual (the `?` buttons)
+> explains the details. Expect rough edges and balance changes; saves may stop loading between alpha versions.
+> Saves are stored in the app data folder.
 
 ## About the game
 
-- **Turn-based:** one turn is one month. Plan, then press *End Turn* to let the simulation run the month.
+- **Turn-based:** one turn is one month. Plan, then press *End month* to let the simulation run the month.
 - **Sandbox:** inspired by Cities: Skylines and NIMBY Rails. The in-game calendar starts at Year 1 and the economy is
-  simulated internally, with no tie to real-world dates, prices or news. Play is endless by default; challenge scenarios are optional.
+  simulated internally, with no tie to real-world dates, prices or news. Play is endless by default; challenge scenarios are planned.
 - **What you manage:**
   - Airports and slots (slot seasons with use-it-or-lose-it rules), bases and hubs
-  - Fleet: buy, lease, refit, retire; C/D checks
+  - Fleet: buy, lease, refit, store, retire; C/D checks
   - Route planning and network design
   - Weekly aircraft scheduling, connecting passengers at hubs and flight waves (banks)
   - Service: items (catering, bags, seats, entertainment, Wi-Fi, ground) combined into editable presets
-  - Fares and revenue management (fare ladders, seat protection, overbooking)
+  - Fares and revenue management (fare ladders, discount seats, overbooking)
+  - Airport property (lounges, hotels, parking and retail) and stadium naming rights
+- **Economy:** world and regional business cycles, seasons that differ by city, and optional random events.
 - **World:** a global map with real geography. Airlines are fictional; aircraft types are real passenger aircraft with approximate figures. Manufacturer and model names are trademarks of their owners and are used only to identify the aircraft.
 - **Competition:** AI airlines with different strategies (low-cost, full-service, regional).
-- **Automation (planned):** each system can be handed to an AI "VP" so you can focus on what you enjoy.
-- **Modding:** data-only mods (CSV/TOML) for cities, airports, aircraft types, rules and scenarios.
+- **Automation:** hire VPs to run pricing, the network, the fleet, finance or airport business, so you can focus on what you enjoy.
+- **Modding (planned):** data-only mods (CSV/TOML) for cities, airports, aircraft types, rules and scenarios.
 
 ## Platforms
 
@@ -55,6 +58,7 @@ The design documents are currently written in Chinese.
 
 ```
 crates/sim-core   Simulation: world state, commands, monthly turn pipeline
+crates/sim-ai     AI airlines and the player's VPs
 crates/sim-save   Save files (.airsave: SQLite + zstd)
 crates/sim-cli    Headless runner for balance and determinism tests
 src-tauri/        Tauri desktop app (commands and queries for the UI)
@@ -63,8 +67,6 @@ data/             Base game data (CSV + TOML)
 tools/            Data and map build scripts
 docs/             Developer documentation
 ```
-
-Planned: `crates/sim-ai` (AI airlines and automation).
 
 ## Building
 
@@ -79,7 +81,7 @@ pnpm install
 pnpm tauri dev                       # run the app with hot reload
 pnpm tauri build                     # build installers for this OS
 cargo test --workspace               # Rust tests
-cargo run -p sim-cli -- run --check  # play the M1 scenario for 60 turns and check the results
+cargo run -p sim-cli -- run --check  # play the US hub scenario for 60 turns and check the results
 pnpm --dir ui test                   # UI tests
 pnpm bindings                        # regenerate ui/src/bindings from Rust types
 ```
