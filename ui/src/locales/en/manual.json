@@ -150,7 +150,7 @@
         "- Between flights an aircraft needs its type's minimum turnaround plus your turnaround buffer.",
         "- An aircraft works from one airport and flies complete round trips from it. It cannot serve two routes that start at different airports.",
         "- Only aircraft of exactly the configuration you assigned can fly the trips.",
-        "- A route's round trips are spread evenly over the week.",
+        "- A route's round trips are spread evenly over the week. One that finds no free aircraft on its day moves to a later day of the same week.",
         "The turnaround buffer, up to {{maxBufferMinutes}} minutes, absorbs delays but leaves time for fewer flights."
       ]
     },
