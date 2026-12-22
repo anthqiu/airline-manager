@@ -74,6 +74,10 @@ export function describeCommand(
             type: labels.aircraftType(command.config.aircraftType),
             factor: formatPercentBp(command.fare_factor_bp, locale, 0),
           });
+    case 'set_random_events':
+      return t('game:commands.set_random_events', {
+        frequency: t(`economy:events.frequencyOption.${command.frequency}`),
+      });
     case 'set_protection':
       return t('game:commands.set_protection', {
         route: labels.route(command.route),

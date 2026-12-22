@@ -7,6 +7,7 @@ import type { AirportId } from "./AirportId";
 import type { CabinLayout } from "./CabinLayout";
 import type { CheckKind } from "./CheckKind";
 import type { DiscountMode } from "./DiscountMode";
+import type { EventFrequency } from "./EventFrequency";
 import type { Retrofits } from "./Retrofits";
 import type { RotationLeg } from "./RotationLeg";
 import type { RouteAssignment } from "./RouteAssignment";
@@ -164,7 +165,15 @@ config: AircraftConfig,
 /**
  * The factor; `None` sells at the route's fares. Unit: basis points.
  */
-fare_factor_bp: number | null, } | { "type": "store_aircraft", 
+fare_factor_bp: number | null, } | { "type": "set_random_events", 
+/**
+ * The airline asking: only the player may change world settings.
+ */
+airline: AirlineId, 
+/**
+ * The new setting.
+ */
+frequency: EventFrequency, } | { "type": "store_aircraft", 
 /**
  * The aircraft; delivered and not in the hangar.
  */

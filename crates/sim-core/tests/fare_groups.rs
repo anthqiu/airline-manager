@@ -44,6 +44,7 @@ fn heathrow_with_concorde() -> World {
         airline_name: None,
         home_base: Some(airport("LHR")),
         ai_airlines: None,
+        random_events: Some(sim_core::events::EventFrequency::Off),
     };
     let mut world = scenario.build_world_with(data(), 11, &choices).unwrap();
     let lease = Command::LeaseAircraft {

@@ -834,3 +834,101 @@ world_top_rank = 100
 # Airports ranked at or above this (and below world_top_rank) are tier "world_major".
 # Range: >= world_top_rank.
 world_major_rank = 300
+
+# ---------------------------------------------------------------------------
+# Random events (turn stage 3, see crates/sim-core/src/events.rs). Weather,
+# strikes and volcanic ash close airports for some days: each leg touching
+# a closed airport on those days is cancelled with the event's chance.
+# Epidemics cut travel demand and fade; a fuel shock lifts the fuel index.
+# All values are design assumptions.
+# ---------------------------------------------------------------------------
+[events]
+# Multiplier on every chance for the Rare, Normal and Frequent settings
+# (Off stops new events). Range: 0.0..=5.0.
+frequency_scale = [0.5, 1.0, 2.0]
+# Care and rebooking per passenger of a flight an event cancelled (no
+# compensation is due for extraordinary circumstances). Unit: cents.
+cancellation_cents_per_passenger = 8000
+# Severe weather: chance per month for each airport on an open route, and
+# multiplier in its storm season. Winter storms (December to February in
+# the airport's hemisphere) at latitudes of at least winter_min_lat_deg;
+# typhoons and hurricanes (August to October) up to tropics_max_lat_deg.
+# Range: multiplier 1.0..=10.0, latitudes 0..=90 with tropics <= winter.
+weather_season_multiplier = 3.0
+weather_winter_min_lat_deg = 35.0
+weather_tropics_max_lat_deg = 30.0
+# Radius of airspace a volcanic eruption closes [min, max]. Unit: km.
+# Range: up to 3000.
+ash_radius_km = [300, 1200]
+# Airport closures, each with a chance per month (range 0.0..=0.1), closed
+# days [min, max] (range 1..=28; cut at the end of the month), and the share
+# of legs cancelled on those days [min, max] (range 0.0..=1.0).
+#   weather  chance for each airport on an open route (times the season multiplier)
+#   strike   air traffic control or airport strike: chance for each country
+#            with an airport on an open route
+#   ash      chance that one of the volcanoes below erupts
+weather = { chance = 0.01, days = [1, 3], cancel_share = [0.3, 0.8] }
+strike = { chance = 0.004, days = [1, 3], cancel_share = [0.2, 0.6] }
+ash = { chance = 0.01, days = [2, 7], cancel_share = [0.8, 1.0] }
+# Epidemics (one region) and pandemics (the world): chance per month while
+# none is in progress (range 0.0..=0.05), share of travel demand cut when
+# it starts [min, max], and the share of the cut lifted each month
+# (range 0.01..=1.0).
+epidemic = { chance = 0.004, depth = [0.1, 0.35], recovery = 0.15 }
+pandemic = { chance = 0.0008, depth = [0.4, 0.7], recovery = 0.06 }
+# An epidemic ends once its cut falls below this. Unit: basis points.
+epidemic_end_below_bp = 100
+# Fuel shocks: chance per month (range 0.0..=0.05) and the rise of the fuel
+# index [min, max] (range 0.0..=2.0); the index's mean reversion brings it back.
+fuel_shock_chance = 0.006
+fuel_shock_rise = [0.2, 0.5]
+
+# Volcanoes that can erupt: name and position (public geographic facts).
+[[events.volcanoes]]
+name = "Eyjafjallajökull"
+lat_deg = 63.63
+lon_deg = -19.62
+[[events.volcanoes]]
+name = "Etna"
+lat_deg = 37.75
+lon_deg = 14.99
+[[events.volcanoes]]
+name = "Merapi"
+lat_deg = -7.54
+lon_deg = 110.44
+[[events.volcanoes]]
+name = "Agung"
+lat_deg = -8.34
+lon_deg = 115.51
+[[events.volcanoes]]
+name = "Sakurajima"
+lat_deg = 31.59
+lon_deg = 130.66
+[[events.volcanoes]]
+name = "Pinatubo"
+lat_deg = 15.14
+lon_deg = 120.35
+[[events.volcanoes]]
+name = "Popocatépetl"
+lat_deg = 19.02
+lon_deg = -98.62
+[[events.volcanoes]]
+name = "Mount St. Helens"
+lat_deg = 46.19
+lon_deg = -122.19
+[[events.volcanoes]]
+name = "Augustine"
+lat_deg = 59.36
+lon_deg = -153.43
+[[events.volcanoes]]
+name = "Klyuchevskaya Sopka"
+lat_deg = 56.06
+lon_deg = 160.64
+[[events.volcanoes]]
+name = "Calbuco"
+lat_deg = -41.33
+lon_deg = -72.61
+[[events.volcanoes]]
+name = "Ruapehu"
+lat_deg = -39.28
+lon_deg = 175.57

@@ -40,6 +40,9 @@ pub struct Scenario {
     /// Strength of economic swings.
     #[serde(default)]
     pub volatility: Volatility,
+    /// How often random events happen.
+    #[serde(default)]
+    pub random_events: crate::events::EventFrequency,
     /// Whether the airline can go bankrupt.
     pub bankruptcy_enabled: bool,
     /// Whether a new game may replace the home base and the airline name.
@@ -311,6 +314,9 @@ pub struct StartChoices {
     /// in every scenario.
     #[serde(default)]
     pub ai_airlines: Option<u8>,
+    /// How often random events happen; `None` keeps the scenario's.
+    #[serde(default)]
+    pub random_events: Option<crate::events::EventFrequency>,
 }
 
 /// The player's airline; AI airlines take the IDs after it.
@@ -385,8 +391,10 @@ impl Scenario {
                 volatility: self.volatility,
                 bankruptcy_enabled: self.bankruptcy_enabled,
                 demand_growth_per_year: rules.demand.growth_per_year,
+                random_events: choices.random_events.unwrap_or(self.random_events),
             },
             economy: EconomyState::default(),
+            events: Vec::new(),
             airlines: vec![Airline {
                 id: PLAYER,
                 name,

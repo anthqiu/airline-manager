@@ -53,5 +53,33 @@
   "tipPeak": "旺季：提高票价，为晚订的高价票多保护座位；时刻允许的话增加班次。",
   "tipTrough": "淡季：降价填座，削减薄弱航线的班次，把 C 检和 D 检安排在这几个月。",
   "tipCycle": "经济周期：景气时订购和租赁飞机要谨慎，因为交付较晚；衰退时到期退租、退役老旧飞机。",
-  "seasonAxis": "需求系数（1.00 = 全年平均月份）"
+  "seasonAxis": "需求系数（1.00 = 全年平均月份）",
+  "leisureCurvePicker": "休闲需求曲线",
+  "events": {
+    "title": "随机事件",
+    "hint": "恶劣天气、罢工和火山灰会让机场关闭几天。因此取消的航班只需承担旅客安置和改签费用，不用赔偿，也不影响声誉。疫情会压低出行需求，并在几个月内逐步恢复；油价冲击会推高燃油价格。",
+    "frequency": "发生频率",
+    "frequencyHint": "修改从下个月起生效。",
+    "frequencyOption": {
+      "off": "关闭",
+      "rare": "较少",
+      "normal": "正常",
+      "frequent": "频繁"
+    },
+    "none": "上个月没有发生事件。",
+    "yourAirports_one": "涉及你的 {{count}} 个机场",
+    "yourAirports_other": "涉及你的 {{count}} 个机场",
+    "ongoing": "持续中",
+    "worldwide": "全球",
+    "day": "{{day}} 日",
+    "days": "{{from}}–{{to}} 日",
+    "kind": {
+      "weather": "{{place}} 于 {{days}}遭遇恶劣天气：{{cancel}} 的航班取消",
+      "strike": "{{place}} 于 {{days}}发生空管罢工：{{cancel}} 的航班取消",
+      "volcanic_ash": "{{place}} 火山喷发：{{days}}周边 {{radius}} 公里内机场关闭，{{cancel}} 的航班取消",
+      "epidemic": "{{place}} 爆发疫情：出行需求下降 {{cut}}",
+      "pandemic": "全球大流行：全球出行需求下降 {{cut}}",
+      "fuel_shock": "油价冲击：燃油价格指数上涨 {{rise}}"
+    }
+  }
 }

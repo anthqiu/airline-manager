@@ -137,6 +137,9 @@ pub struct AirlineReport {
     /// Legs cancelled.
     #[serde(default)]
     pub flights_cancelled: u32,
+    /// Legs random events cancelled (part of `flights_cancelled`).
+    #[serde(default)]
+    pub flights_cancelled_by_events: u32,
     /// Technical failures, covered by a spare aircraft or not.
     #[serde(default)]
     pub technical_failures: u32,
@@ -386,6 +389,11 @@ pub enum TurnEvent {
     AircraftReactivated {
         /// The aircraft.
         aircraft: AircraftId,
+    },
+    /// A random event started (see [`crate::events`]).
+    EventStarted {
+        /// The event.
+        event: crate::events::WorldEvent,
     },
     /// A slot season began and an airline's seasonal schedules switched to it.
     SeasonalSchedulesApplied {

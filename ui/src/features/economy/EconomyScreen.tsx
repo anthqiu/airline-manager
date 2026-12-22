@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EconomyPhase } from '../../bindings/EconomyPhase';
+import type { EventFrequency } from '../../bindings/EventFrequency';
 import type { IndexOutlook } from '../../bindings/IndexOutlook';
 import { EChart } from '../../components/EChart';
 import { StatCard } from '../../components/StatCard';
 import { type ForecastSeries, forecastOption } from '../../components/chartOptions';
-import { useEconomyOutlook } from '../../hooks/gameQueries';
+import { useEconomyOutlook, useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { formatCount } from '../../utils/format';
+import { useCommandLabels } from '../game/useCommandLabels';
 import { SeasonChart } from './SeasonChart';
+import { describeWorldEvent } from './describeWorldEvent';
+import { EVENT_FREQUENCIES } from './eventFrequencies';
 
 /** Past months shown in the index charts. */
 const HISTORY_MONTHS = 60;
@@ -50,12 +54,15 @@ function toSeries(name: string, outlook: IndexOutlook): ForecastSeries {
 /**
  * The economy screen: the world business cycle and fuel price with their
  * history and forecast, each economic region, and the season curves that
- * shape demand through the year, with tips on matching capacity to them.
+ * shape demand through the year, with tips on matching capacity to them,
+ * and the random events of the last month with their setting.
  */
 export function EconomyScreen() {
   const { t } = useTranslation('economy');
   const locale = useLocale();
   const outlook = useEconomyOutlook();
+  const submit = useSubmitCommand();
+  const labels = useCommandLabels();
   const [curve, setCurve] = useState<string | null>(null);
 
   const charts = useMemo(() => {
@@ -185,7 +192,7 @@ export function EconomyScreen() {
         <h2>{t('seasons')}</h2>
         <p className="hint">{t('seasonsHint')}</p>
         <label className="field">
-          <span>{t('leisureCurve')}</span>
+          <span>{t('leisureCurvePicker')}</span>
           <select value={selectedCurve ?? ''} onChange={(event) => setCurve(event.target.value)}>
             {leisureCurves.map((c) => (
               <option key={c.name} value={c.name}>
@@ -204,6 +211,49 @@ export function EconomyScreen() {
           <li>{t('tipTrough')}</li>
           <li>{t('tipCycle')}</li>
         </ul>
+      </section>
+
+      <section>
+        <h2>{t('events.title')}</h2>
+        <p className="hint">{t('events.hint')}</p>
+        <label className="field">
+          <span>{t('events.frequency')}</span>
+          <select
+            value={o.randomEvents}
+            disabled={submit.isPending}
+            onChange={(event) =>
+              submit.mutate({
+                type: 'set_random_events',
+                airline: o.player,
+                frequency: event.target.value as EventFrequency,
+              })
+            }
+          >
+            {EVENT_FREQUENCIES.map((f) => (
+              <option key={f} value={f}>
+                {t(`events.frequencyOption.${f}`)}
+              </option>
+            ))}
+          </select>
+          <span className="hint">{t('events.frequencyHint')}</span>
+        </label>
+        {o.events.length === 0 ? (
+          <p className="hint">{t('events.none')}</p>
+        ) : (
+          <ul className="event-list">
+            {o.events.map((view, index) => (
+              <li key={index}>
+                {describeWorldEvent(view.event, t, labels.airport, locale)}
+                {view.event.demandCutBp > 0 && <span className="chip">{t('events.ongoing')}</span>}
+                {view.playerAirports > 0 && (
+                  <span className="chip tone-warning">
+                    {t('events.yourAirports', { count: view.playerAirports })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </section>
   );

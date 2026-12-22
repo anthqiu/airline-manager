@@ -38,8 +38,9 @@ use std::collections::BTreeMap;
 
 use rand_chacha::ChaCha8Rng;
 
+use crate::events::Disruptions;
 use crate::game_data::GameData;
-use crate::ids::{AircraftTypeId, RouteId};
+use crate::ids::{AircraftTypeId, AirportId, RouteId};
 use crate::importance::AirportTier;
 use crate::rng::{standard_normal, unit_f64};
 use crate::rules::OperationsRules;
@@ -61,6 +62,8 @@ pub struct LegStats {
     pub technical_failures: u32,
     /// Technical failures a spare aircraft covered.
     pub spare_swaps: u32,
+    /// Legs a random event cancelled (part of `cancelled`).
+    pub event_cancelled: u32,
 }
 
 impl LegStats {
@@ -72,6 +75,7 @@ impl LegStats {
         self.excess_delay_minutes += other.excess_delay_minutes;
         self.technical_failures += other.technical_failures;
         self.spare_swaps += other.spare_swaps;
+        self.event_cancelled += other.event_cancelled;
     }
 
     /// Legs scheduled: flown plus cancelled.
@@ -92,6 +96,23 @@ impl LegStats {
         (u64::from(self.cancelled) * 10000)
             .checked_div(u64::from(self.scheduled()))
             .unwrap_or(0) as u32
+    }
+
+    /// Share of scheduled legs the airline itself cancelled, in basis
+    /// points: legs random events cancelled count neither here nor in the
+    /// total, since passengers do not blame the airline for them.
+    pub fn own_cancelled_bp(&self) -> u32 {
+        (u64::from(self.cancelled - self.event_cancelled) * 10000)
+            .checked_div(u64::from(self.scheduled() - self.event_cancelled))
+            .unwrap_or(0) as u32
+    }
+
+    /// Share of the legs not cancelled by random events that flew on time,
+    /// in basis points; 10000 when there were none.
+    pub fn own_on_time_bp(&self) -> u32 {
+        (u64::from(self.on_time) * 10000)
+            .checked_div(u64::from(self.scheduled() - self.event_cancelled))
+            .map_or(10000, |v| v as u32)
     }
 }
 
@@ -114,6 +135,8 @@ struct Occurrence {
     from_offset: i32,
     to_offset: i32,
     congestion: f64,
+    from: AirportId,
+    to: AirportId,
 }
 
 /// Simulates the month's flying of every operating airline.
@@ -121,11 +144,18 @@ struct Occurrence {
 /// # Arguments
 /// * `world` - The world after stage 5: rotations are this month's.
 /// * `days` - Days in the month.
+/// * `disruptions` - Airports random events close this month.
 /// * `rng` - The operations stream.
 ///
 /// # Determinism
 /// See the module docs.
-pub fn simulate_month(world: &World, data: &GameData, days: u32, rng: &mut ChaCha8Rng) -> MonthOperations {
+pub fn simulate_month(
+    world: &World,
+    data: &GameData,
+    days: u32,
+    disruptions: &Disruptions,
+    rng: &mut ChaCha8Rng,
+) -> MonthOperations {
     let rules = &data.rules.operations;
     let ops = &data.rules.ops;
     let month_minutes = days as i32 * MINUTES_PER_DAY;
@@ -177,6 +207,8 @@ pub fn simulate_month(world: &World, data: &GameData, days: u32, rng: &mut ChaCh
                         from_offset: utc_offset_minutes(from),
                         to_offset: utc_offset_minutes(to),
                         congestion: congestion(data.airport_importance[from.id.index()].tier, rules),
+                        from: from.id,
+                        to: to.id,
                     });
                 }
             }
@@ -184,6 +216,18 @@ pub fn simulate_month(world: &World, data: &GameData, days: u32, rng: &mut ChaCh
             let mut carried = 0i32;
             for (i, leg) in legs.iter().enumerate() {
                 let mut stats = LegStats::default();
+                // A closed airport cancels the leg before anything else; the
+                // draw happens only under a closure, so months without events
+                // use the stream as before.
+                let closed = disruptions.cancel_chance(leg.from, leg.to, leg.departure);
+                if closed > 0.0 && unit_f64(rng) < closed {
+                    stats.cancelled = 1;
+                    stats.event_cancelled = 1;
+                    carried = 0;
+                    result.segments.entry((leg.route, leg.segment)).or_default().add(&stats);
+                    result.airlines[airline.id.index()].add(&stats);
+                    continue;
+                }
                 let mut delay = carried;
                 if unit_f64(rng) < rules.primary_delay_probability * leg.congestion {
                     let minutes = rules.primary_delay_median_minutes

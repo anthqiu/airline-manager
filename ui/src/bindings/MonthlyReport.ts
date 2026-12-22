@@ -84,6 +84,10 @@ onTimeBp: number,
  */
 flightsCancelled: number, 
 /**
+ * Legs random events cancelled (part of `flights_cancelled`).
+ */
+flightsCancelledByEvents: number, 
+/**
  * Technical failures.
  */
 technicalFailures: number, 

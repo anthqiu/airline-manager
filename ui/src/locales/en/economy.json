@@ -53,5 +53,33 @@
   "tipPeak": "Peak months: raise fares and protect more seats for late, higher fares; add frequencies where slots allow.",
   "tipTrough": "Low months: lower fares to fill seats, cut frequencies on thin routes and plan C and D checks for these months.",
   "tipCycle": "Business cycle: order and lease aircraft in good times with care, since deliveries arrive later; in a recession return leases at their end and retire old aircraft.",
-  "seasonAxis": "Demand factor (1.00 = average month)"
+  "seasonAxis": "Demand factor (1.00 = average month)",
+  "leisureCurvePicker": "Leisure curve",
+  "events": {
+    "title": "Random events",
+    "hint": "Storms, strikes and volcanic ash close airports for a few days. Flights they cancel cost care and rebooking, but not compensation, and do not hurt your reputation. Epidemics cut travel demand and fade over the months; fuel shocks lift the fuel price.",
+    "frequency": "How often",
+    "frequencyHint": "A change applies from next month.",
+    "frequencyOption": {
+      "off": "Off",
+      "rare": "Rare",
+      "normal": "Normal",
+      "frequent": "Frequent"
+    },
+    "none": "No events last month.",
+    "yourAirports_one": "{{count}} of your airports",
+    "yourAirports_other": "{{count}} of your airports",
+    "ongoing": "Ongoing",
+    "worldwide": "Worldwide",
+    "day": "day {{day}}",
+    "days": "days {{from}}–{{to}}",
+    "kind": {
+      "weather": "Severe weather at {{place}} on {{days}}: {{cancel}} of flights cancelled",
+      "strike": "Air traffic control strike in {{place}} on {{days}}: {{cancel}} of flights cancelled",
+      "volcanic_ash": "{{place}} erupted: ash closed airports within {{radius}} km on {{days}}, {{cancel}} of flights cancelled",
+      "epidemic": "Epidemic in {{place}}: travel demand down {{cut}}",
+      "pandemic": "Pandemic: travel demand down {{cut}} worldwide",
+      "fuel_shock": "Fuel price shock: the fuel price index rose by {{rise}}"
+    }
+  }
 }

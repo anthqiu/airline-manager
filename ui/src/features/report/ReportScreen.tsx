@@ -150,8 +150,9 @@ function ReportBody({ report }: { report: MonthlyReport }) {
         <StatCard
           label={t('onTime')}
           value={formatPercentBp(report.onTimeBp, locale)}
-          detail={t('onTimeDetail', {
+          detail={t(report.flightsCancelledByEvents > 0 ? 'onTimeDetailEvents' : 'onTimeDetail', {
             count: report.flightsCancelled,
+            events: report.flightsCancelledByEvents,
             failures: report.technicalFailures,
           })}
           tone={report.onTimeBp < 7000 ? 'negative' : undefined}

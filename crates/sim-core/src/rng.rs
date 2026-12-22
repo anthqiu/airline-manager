@@ -31,6 +31,9 @@ pub enum Stage {
     Booking = 7,
     /// Delays, technical failures and cancellations (stage 8).
     Operations = 8,
+    /// Random events (stage 3), on their own stream so the economy draws
+    /// the same numbers whether events are on or off.
+    Events = 13,
 }
 
 /// Creates the random stream for one stage of one month.

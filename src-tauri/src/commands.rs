@@ -690,6 +690,7 @@ pub fn get_economy_outlook(state: State<'_, AppState>) -> Result<EconomyOutlook,
             game.session.world(),
             &data.game,
             game.session.reports(),
+            game.session.player(),
         ))
     })
 }

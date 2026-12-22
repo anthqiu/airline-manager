@@ -455,6 +455,10 @@ pub(crate) fn run_month(
     world
         .economy
         .step(turn, volatility, &rules.economy, &mut environment_rng);
+    let mut events_rng = stage_rng(world.seed, date.year, date.month, Stage::Events);
+    for event in crate::events::step_events(world, data, &mut events_rng) {
+        events.push(TurnEvent::EventStarted { event });
+    }
 
     // Stage 4: fleet changes.
     progress(TurnStage::FleetChanges);
@@ -960,7 +964,8 @@ pub(crate) fn run_month(
     // Stage 8: operations.
     progress(TurnStage::Operations);
     let mut operations_rng = stage_rng(world.seed, date.year, date.month, Stage::Operations);
-    let operations = simulate_month(world, data, days, &mut operations_rng);
+    let disruptions = crate::events::Disruptions::of(world, data);
+    let operations = simulate_month(world, data, days, &disruptions, &mut operations_rng);
 
     // Stage 9: finance.
     progress(TurnStage::Finance);
@@ -1195,10 +1200,10 @@ pub(crate) fn run_month(
         let ops = &operations.airlines[a];
         let (late_penalty, cancellation_penalty) = if ops.scheduled() > 0 {
             let rules = &rules.service_score;
-            let on_time_percent = f64::from(ops.on_time_bp()) / 100.0;
+            let on_time_percent = f64::from(ops.own_on_time_bp()) / 100.0;
             (
                 (rules.on_time_target_percent - on_time_percent).max(0.0) * f64::from(rules.late_penalty_per_percent),
-                f64::from(ops.cancelled_bp()) / 100.0 * f64::from(rules.cancellation_penalty_per_percent),
+                f64::from(ops.own_cancelled_bp()) / 100.0 * f64::from(rules.cancellation_penalty_per_percent),
             )
         } else {
             (0.0, 0.0)
@@ -1287,6 +1292,7 @@ pub(crate) fn run_month(
                 flights_scheduled: operations.airlines[a].scheduled(),
                 flights_on_time: operations.airlines[a].on_time,
                 flights_cancelled: operations.airlines[a].cancelled,
+                flights_cancelled_by_events: operations.airlines[a].event_cancelled,
                 technical_failures: operations.airlines[a].technical_failures,
                 spare_swaps: operations.airlines[a].spare_swaps,
             }
@@ -1894,7 +1900,9 @@ fn disruption_ledger(ops: &LegStats, departures: u32, seats: u32, boarded: u32, 
     let o = &rules.operations;
     let per_departure = |total: u32| -> f64 { f64::from(total) / f64::from(departures.max(1)) };
     let delay = ops.excess_delay_minutes as f64 * per_departure(seats) * o.delay_cents_per_seat_minute as f64;
-    let cancellations = f64::from(ops.cancelled) * per_departure(boarded) * o.cancellation_cents_per_passenger as f64;
+    let own = f64::from(ops.cancelled - ops.event_cancelled) * o.cancellation_cents_per_passenger as f64;
+    let by_events = f64::from(ops.event_cancelled) * rules.events.cancellation_cents_per_passenger as f64;
+    let cancellations = (own + by_events) * per_departure(boarded);
     Ledger {
         disruption_cents: (delay + cancellations).round() as i64,
         ..Ledger::default()

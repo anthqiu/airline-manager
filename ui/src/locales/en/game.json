@@ -104,6 +104,7 @@
     "store_aircraft": "Store aircraft #{{aircraft}}",
     "reactivate_aircraft": "Reactivate aircraft #{{aircraft}}",
     "set_fare_factor": "{{route}}: {{type}} fares at {{factor}} of the route's",
-    "clear_fare_factor": "{{route}}: {{type}} at the route's fares"
+    "clear_fare_factor": "{{route}}: {{type}} at the route's fares",
+    "set_random_events": "Random events: {{frequency}}"
   }
 }

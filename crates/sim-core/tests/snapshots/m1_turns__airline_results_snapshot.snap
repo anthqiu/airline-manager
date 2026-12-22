@@ -32,14 +32,14 @@ expression: picked
           "aircraft_sale_loss_cents": 0,
           "modification_cents": 0,
           "checks_cents": 0,
-          "disruption_cents": 52447660,
+          "disruption_cents": 62534486,
           "management_cents": 0,
           "storage_cents": 0
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
         "aircraft_sales_cents": 0,
-        "cash_cents": 5641524601,
+        "cash_cents": 5631437775,
         "debt_cents": 0,
         "passengers": 191458,
         "connecting_passengers": 3696,
@@ -51,16 +51,38 @@ expression: picked
         "denied_boardings": 224,
         "active_aircraft": 10,
         "utilization_minutes_per_day": 524,
-        "service_score": 580,
-        "brand_score": 590,
+        "service_score": 582,
+        "brand_score": 591,
         "flights_scheduled": 1838,
-        "flights_on_time": 1514,
-        "flights_cancelled": 9,
-        "technical_failures": 9,
+        "flights_on_time": 1515,
+        "flights_cancelled": 16,
+        "flights_cancelled_by_events": 8,
+        "technical_failures": 8,
         "spare_swaps": 0
       }
     ],
     [
+      {
+        "kind": "event_started",
+        "event": {
+          "kind": "weather",
+          "scope": {
+            "kind": "airport",
+            "airport": 463
+          },
+          "started": {
+            "year": 1,
+            "month": 1
+          },
+          "disruption": {
+            "firstDay": 20,
+            "days": 3,
+            "cancelBp": 3983
+          },
+          "demandCutBp": 0,
+          "fuelRiseBp": 0
+        }
+      },
       {
         "kind": "check_announced",
         "aircraft": 2,
@@ -110,14 +132,14 @@ expression: picked
           "aircraft_sale_loss_cents": 0,
           "modification_cents": 0,
           "checks_cents": 0,
-          "disruption_cents": 47372044,
+          "disruption_cents": 87116157,
           "management_cents": 0,
           "storage_cents": 0
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
         "aircraft_sales_cents": 0,
-        "cash_cents": 13086081022,
+        "cash_cents": 13035119542,
         "debt_cents": 0,
         "passengers": 193286,
         "connecting_passengers": 3976,
@@ -129,16 +151,60 @@ expression: picked
         "denied_boardings": 225,
         "active_aircraft": 10,
         "utilization_minutes_per_day": 524,
-        "service_score": 582,
-        "brand_score": 583,
+        "service_score": 585,
+        "brand_score": 584,
         "flights_scheduled": 1838,
-        "flights_on_time": 1514,
-        "flights_cancelled": 5,
+        "flights_on_time": 1491,
+        "flights_cancelled": 51,
+        "flights_cancelled_by_events": 46,
         "technical_failures": 5,
         "spare_swaps": 0
       }
     ],
-    []
+    [
+      {
+        "kind": "event_started",
+        "event": {
+          "kind": "weather",
+          "scope": {
+            "kind": "airport",
+            "airport": 238
+          },
+          "started": {
+            "year": 1,
+            "month": 12
+          },
+          "disruption": {
+            "firstDay": 1,
+            "days": 1,
+            "cancelBp": 7203
+          },
+          "demandCutBp": 0,
+          "fuelRiseBp": 0
+        }
+      },
+      {
+        "kind": "event_started",
+        "event": {
+          "kind": "weather",
+          "scope": {
+            "kind": "airport",
+            "airport": 1590
+          },
+          "started": {
+            "year": 1,
+            "month": 12
+          },
+          "disruption": {
+            "firstDay": 25,
+            "days": 2,
+            "cancelBp": 6818
+          },
+          "demandCutBp": 0,
+          "fuelRiseBp": 0
+        }
+      }
+    ]
   ],
   [
     {
@@ -149,17 +215,17 @@ expression: picked
       {
         "airline": 0,
         "ledger": {
-          "ticket_revenue_cents": 3900152170,
-          "ancillary_revenue_cents": 165707100,
-          "fuel_cents": 658439726,
-          "airport_fees_cents": 936384000,
+          "ticket_revenue_cents": 3904630348,
+          "ancillary_revenue_cents": 165805200,
+          "fuel_cents": 658757442,
+          "airport_fees_cents": 936880100,
           "navigation_cents": 118369364,
-          "handling_cents": 97580100,
+          "handling_cents": 97616400,
           "crew_cents": 156103102,
           "maintenance_cents": 166917200,
-          "service_cents": 219181950,
-          "distribution_cents": 780030435,
-          "compensation_cents": 5025000,
+          "service_cents": 219316500,
+          "distribution_cents": 780926070,
+          "compensation_cents": 4975000,
           "aircraft_rent_cents": 229115000,
           "depreciation_cents": 60600000,
           "overhead_cents": 53000000,
@@ -169,35 +235,78 @@ expression: picked
           "aircraft_sale_loss_cents": 0,
           "modification_cents": 0,
           "checks_cents": 84400000,
-          "disruption_cents": 78887809,
+          "disruption_cents": 81179998,
           "management_cents": 0,
           "storage_cents": 0
         },
         "net_borrowing_cents": 0,
         "aircraft_purchases_cents": 0,
         "aircraft_sales_cents": 0,
-        "cash_cents": 13558506606,
+        "cash_cents": 13507998914,
         "debt_cents": 0,
-        "passengers": 195906,
-        "connecting_passengers": 6876,
+        "passengers": 196126,
+        "connecting_passengers": 6777,
         "departures": 1894,
         "block_minutes": 169764,
         "seat_km": 245015528,
-        "passenger_km": 194732981,
-        "load_factor_bp": 7947,
-        "denied_boardings": 201,
+        "passenger_km": 194849141,
+        "load_factor_bp": 7952,
+        "denied_boardings": 199,
         "active_aircraft": 11,
         "utilization_minutes_per_day": 497,
-        "service_score": 572,
+        "service_score": 570,
         "brand_score": 583,
         "flights_scheduled": 1897,
-        "flights_on_time": 1531,
-        "flights_cancelled": 13,
+        "flights_on_time": 1519,
+        "flights_cancelled": 17,
+        "flights_cancelled_by_events": 4,
         "technical_failures": 7,
         "spare_swaps": 0
       }
     ],
     [
+      {
+        "kind": "event_started",
+        "event": {
+          "kind": "weather",
+          "scope": {
+            "kind": "airport",
+            "airport": 733
+          },
+          "started": {
+            "year": 2,
+            "month": 1
+          },
+          "disruption": {
+            "firstDay": 7,
+            "days": 3,
+            "cancelBp": 3715
+          },
+          "demandCutBp": 0,
+          "fuelRiseBp": 0
+        }
+      },
+      {
+        "kind": "event_started",
+        "event": {
+          "kind": "weather",
+          "scope": {
+            "kind": "airport",
+            "airport": 1044
+          },
+          "started": {
+            "year": 2,
+            "month": 1
+          },
+          "disruption": {
+            "firstDay": 24,
+            "days": 2,
+            "cancelBp": 3404
+          },
+          "demandCutBp": 0,
+          "fuelRiseBp": 0
+        }
+      },
       {
         "kind": "check_started",
         "aircraft": 0,

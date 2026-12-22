@@ -6,6 +6,7 @@ import type { CheckKind } from "./CheckKind";
 import type { GameDate } from "./GameDate";
 import type { RouteId } from "./RouteId";
 import type { SeasonKind } from "./SeasonKind";
+import type { WorldEvent } from "./WorldEvent";
 
 /**
  * A notable event in the month.
@@ -30,7 +31,11 @@ aircraft: AircraftId, } | { "kind": "aircraft_reactivated",
 /**
  * The aircraft.
  */
-aircraft: AircraftId, } | { "kind": "seasonal_schedules_applied", 
+aircraft: AircraftId, } | { "kind": "event_started", 
+/**
+ * The event.
+ */
+event: WorldEvent, } | { "kind": "seasonal_schedules_applied", 
 /**
  * The airline.
  */

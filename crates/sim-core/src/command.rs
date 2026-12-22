@@ -164,6 +164,14 @@ pub enum Command {
         /// The factor; `None` sells at the route's fares. Unit: basis points.
         fare_factor_bp: Option<u16>,
     },
+    /// Changes how often random events happen (a sandbox setting), from the
+    /// next month's draw.
+    SetRandomEvents {
+        /// The airline asking: only the player may change world settings.
+        airline: AirlineId,
+        /// The new setting.
+        frequency: crate::events::EventFrequency,
+    },
     /// Parks an active aircraft in storage (a quiet season, a recession). It
     /// stops flying and pays storage instead of overhead; rent or
     /// depreciation go on and its check clocks stop. Pays
@@ -709,6 +717,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::SaveServicePreset { airline, .. }
         | Command::DeleteServicePreset { airline, .. }
         | Command::HireVp { airline, .. }
+        | Command::SetRandomEvents { airline, .. }
         | Command::FireVp { airline, .. }
         | Command::ReturnSlots { airline, .. }
         | Command::Repay { airline, .. } => Some(*airline),
@@ -1180,6 +1189,12 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             let assignments = in_season(assignments, season_of(world.date, data).kind);
             open_route_mut(world, *route)?.assignments = assignments;
             reset_stale_rotations(world);
+        }
+        Command::SetRandomEvents { airline, frequency } => {
+            if world.airline(*airline).is_none_or(|a| a.is_ai()) {
+                return Err(CommandError::UnknownAirline(*airline));
+            }
+            world.settings.random_events = *frequency;
         }
         Command::SetFareFactor {
             route,

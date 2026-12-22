@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { TurnEvent } from '../../bindings/TurnEvent';
 import { formatMoney } from '../../utils/format';
+import { describeWorldEvent } from '../economy/describeWorldEvent';
 import type { CommandLabels } from '../game/describeCommand';
 
 /**
@@ -86,6 +87,8 @@ export function describeEvent(
         airport: labels.airport(event.airport),
         count: event.weekly_movements,
       });
+    case 'event_started':
+      return describeWorldEvent(event.event, t, labels.airport, locale);
     case 'slots_allocated':
       return t('report:events.slots_allocated', {
         airport: labels.airport(event.airport),
