@@ -70,7 +70,7 @@
       "title": "Vues de la carte",
       "summary": "Repérez les aéroports actifs, les manques d'offre et chaque vol en cours.",
       "body": [
-        "Le sélecteur en haut de la carte choisit ce qu'elle montre.",
+        "Les boutons en bas à droite de la carte choisissent ce qu'elle montre.",
         "- Aéroports : la couleur d'un point indique l'activité, sa taille la demande. Cliquez sur un aéroport pour tracer des traits vers ses plus grands marchés. Un trait gris épais signale une forte demande sans vol direct, le rouge un manque de sièges.",
         "- Lignes : votre réseau, coloré selon le résultat du mois dernier.",
         "- Vols en direct : les avions suivent le programme de la semaine. Faites glisser la frise ou changez sa vitesse, cliquez sur un avion pour voir sa trajectoire et sur un aéroport pour ses départs et arrivées.",

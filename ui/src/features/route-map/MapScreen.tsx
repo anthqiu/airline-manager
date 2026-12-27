@@ -213,18 +213,6 @@ export function MapScreen({ overview }: MapScreenProps) {
         describeFlight={describeFlight}
         onError={setMapError}
       />
-      <div className="segmented map-layers" role="group" aria-label={t('layer.label')}>
-        {MAP_LAYERS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={layer === option}
-            onClick={() => setLayer(option)}
-          >
-            {t(`layer.${option}`)}
-          </button>
-        ))}
-      </div>
       <aside className="panel map-panel" data-tour="map-panel">
         {!isFlights && (
           <div className="segmented map-mode" role="group" aria-label={t('mode.label')}>
@@ -326,6 +314,18 @@ export function MapScreen({ overview }: MapScreenProps) {
         )}
       </aside>
       <div className="map-corner">
+        <div className="segmented map-layers" role="group" aria-label={t('layer.label')}>
+          {MAP_LAYERS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={layer === option}
+              onClick={() => setLayer(option)}
+            >
+              {t(`layer.${option}`)}
+            </button>
+          ))}
+        </div>
         {layer !== 'airports' && (
           <label className="map-rivals-toggle">
             <input

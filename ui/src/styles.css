@@ -1690,7 +1690,7 @@ html.has-overlay-title-bar .top-bar {
   gap: 6px;
 }
 
-/* Bottom-right corner of the map: the competitor toggle above the legend. */
+/* Bottom-right corner of the map: the view buttons and the competitor toggle above the legend. */
 .map-corner {
   position: absolute;
   right: 12px;
@@ -1941,17 +1941,18 @@ html.has-overlay-title-bar .top-bar {
 
 /* ---------- Map views: airports, routes, live flights ---------- */
 
-/* What the map shows; centred in the space right of the side panel. */
+/* What the map shows: a column of buttons above the other corner controls. */
 .map-layers {
-  position: absolute;
-  top: 12px;
-  left: calc(50% + 176px);
-  transform: translateX(-50%);
+  box-sizing: border-box;
+  flex-direction: column;
+  /* The same width in every view, although the legends differ. */
+  align-self: flex-end;
+  min-width: 136px;
   margin: 0;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: rgba(13, 17, 23, 0.88);
+  border-radius: 6px;
+  background: rgba(13, 17, 23, 0.85);
 }
 
 .legend-scale {

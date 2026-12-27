@@ -70,7 +70,7 @@
       "title": "Kartenansichten",
       "summary": "Sieh volle Flughäfen, Lücken im Angebot und jeden Flug in der Luft.",
       "body": [
-        "Mit dem Umschalter oben auf der Karte wählst du, was sie zeigt.",
+        "Mit den Schaltflächen unten rechts auf der Karte wählst du, was sie zeigt.",
         "- Flughäfen: Die Farbe eines Punkts zeigt, wie viel los ist, die Größe, wie stark die Nachfrage ist. Klicke auf einen Flughafen, um Linien zu seinen größten Märkten zu sehen. Eine dicke graue Linie steht für starke Nachfrage ohne Direktflug, Rot für zu wenige Plätze.",
         "- Strecken: dein Netz, gefärbt nach dem Ergebnis des letzten Monats.",
         "- Live-Flüge: Flugzeuge bewegen sich nach dem Wochenplan. Zieh an der Zeitleiste oder ändere ihr Tempo, klicke auf ein Flugzeug für seine Flugspur und auf einen Flughafen für Abflüge und Ankünfte.",
