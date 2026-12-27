@@ -13,7 +13,7 @@
     },
     "map": {
       "title": "Auf der Karte beginnen die Strecken",
-      "text": "Klicke im Modus „Info“ auf einen Flughafen oder eine Strecke, um mehr zu erfahren. Klicke im Modus „Neue Strecke“ Flughäfen der Reihe nach an, um eine Strecke zu planen. Nachfrage und erwartetes Ergebnis siehst du schon vor der Eröffnung."
+      "text": "Klicke im Modus „Info“ auf einen Flughafen oder eine Strecke, um mehr zu erfahren. Klicke im Modus „Neue Strecke“ Flughäfen der Reihe nach an, um eine Strecke zu planen. Nachfrage und erwartetes Ergebnis siehst du schon vor der Eröffnung. Der Umschalter oben zeigt Flughäfen, Strecken oder Live-Flüge."
     },
     "fleet": {
       "title": "Flugzeuge",

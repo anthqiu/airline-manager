@@ -13,7 +13,7 @@
     },
     "map": {
       "title": "Les lignes naissent sur la carte",
-      "text": "En mode Infos, cliquez sur un aéroport ou une ligne pour en savoir plus. En mode Nouvelle ligne, cliquez sur les aéroports dans l'ordre pour planifier une ligne. Vous voyez la demande et le résultat attendu avant de l'ouvrir."
+      "text": "En mode Infos, cliquez sur un aéroport ou une ligne pour en savoir plus. En mode Nouvelle ligne, cliquez sur les aéroports dans l'ordre pour planifier une ligne. Vous voyez la demande et le résultat attendu avant de l'ouvrir. Le sélecteur du haut affiche les aéroports, les lignes ou les vols en direct."
     },
     "fleet": {
       "title": "Avions",

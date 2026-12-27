@@ -1,5 +1,7 @@
 import type { FeatureCollection, MultiLineString, Point } from 'geojson';
 import type { AirportInfo } from '../../bindings/AirportInfo';
+import type { AirportLinks } from '../../bindings/AirportLinks';
+import type { AirportTrafficMap } from '../../bindings/AirportTrafficMap';
 import type { AirportTier } from '../../bindings/AirportTier';
 import type { RouteNetwork } from '../../bindings/RouteNetwork';
 import {
@@ -8,6 +10,7 @@ import {
   type RouteStyleInput,
   profitState,
 } from './routeStyle';
+import { SUPPLY_COLORS, linkWidthPx } from './trafficStyle';
 
 /** Properties of a route feature on the map. */
 export type RouteFeatureProperties = {
@@ -37,6 +40,10 @@ export type AirportFeatureProperties = {
   cityName: string;
   /** Importance tier; sets the dot size and colour. */
   tier: AirportTier;
+  /** Busy level from the core, 0 without traffic data; sets the colour in the airport view. */
+  busyLevel: number;
+  /** Demand level from the core, 0 without traffic data; sets the size in the airport view. */
+  demandLevel: number;
 };
 
 /**
@@ -116,11 +123,14 @@ export function rivalNetworkToGeoJson(
  * player cannot pick them.
  *
  * @param airports - Every airport, as listed by the core.
+ * @param traffic - Traffic of the airports, for the airport view.
  * @returns One point feature per airport that serves a city.
  */
 export function airportsToGeoJson(
   airports: AirportInfo[],
+  traffic: AirportTrafficMap | null = null,
 ): FeatureCollection<Point, AirportFeatureProperties> {
+  const trafficById = new Map((traffic?.airports ?? []).map((a) => [a.airport, a]));
   return {
     type: 'FeatureCollection',
     features: airports
@@ -135,7 +145,41 @@ export function airportsToGeoJson(
           name: airport.name,
           cityName: airport.cityName ?? '',
           tier: airport.tier,
+          busyLevel: trafficById.get(airport.id)?.busyLevel ?? 0,
+          demandLevel: trafficById.get(airport.id)?.demandLevel ?? 0,
         },
       })),
+  };
+}
+
+/** Properties of a link between the selected airport and another one. */
+export type LinkFeatureProperties = {
+  /** Line colour, by supply. */
+  color: string;
+  /** Line width, by demand. Unit: CSS pixels. */
+  widthPx: number;
+};
+
+/**
+ * Converts the links of the selected airport into GeoJSON lines.
+ *
+ * @param links - Links from the core, or `null` for none.
+ * @returns One line feature per link, whose ID is the other airport's,
+ *   weakest demand first so that strong links are drawn on top.
+ */
+export function airportLinksToGeoJson(
+  links: AirportLinks | null,
+): FeatureCollection<MultiLineString, LinkFeatureProperties> {
+  return {
+    type: 'FeatureCollection',
+    features: [...(links?.links ?? [])].reverse().map((link) => ({
+      type: 'Feature',
+      id: link.airport,
+      geometry: { type: 'MultiLineString', coordinates: link.pathParts },
+      properties: {
+        color: SUPPLY_COLORS[link.supply],
+        widthPx: linkWidthPx(link.demandLevel),
+      },
+    })),
   };
 }

@@ -2,6 +2,9 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type { AirlineId } from '../bindings/AirlineId';
 import type { AirportDetail } from '../bindings/AirportDetail';
+import type { AirportLinks } from '../bindings/AirportLinks';
+import type { AirportTrafficMap } from '../bindings/AirportTrafficMap';
+import type { FlightSchedule } from '../bindings/FlightSchedule';
 import type { EconomyOutlook } from '../bindings/EconomyOutlook';
 import type { CompetitorDetail } from '../bindings/CompetitorDetail';
 import type { RouteInfo } from '../bindings/RouteInfo';
@@ -90,6 +93,24 @@ export const coreApi = {
   /** @returns The other airlines' open routes for the map (empty before a game starts). */
   getRivalNetwork(): Promise<RouteNetwork> {
     return invoke<RouteNetwork>('get_rival_network');
+  },
+
+  /** @returns How busy every airport is and how strong its demand. */
+  getAirportTraffic(): Promise<AirportTrafficMap> {
+    return invoke('get_airport_traffic');
+  },
+
+  /** @returns Supply and demand between an airport and other cities, most demand first. */
+  getAirportLinks(airport: AirportId): Promise<AirportLinks> {
+    return invoke('get_airport_links', { airport });
+  },
+
+  /**
+   * @param withRivals - Whether to include the other airlines' flights.
+   * @returns Every scheduled flight of the week with its path.
+   */
+  getFlightSchedule(withRivals: boolean): Promise<FlightSchedule> {
+    return invoke('get_flight_schedule', { withRivals });
   },
 
   /** @returns Every airline in the game, the player's first, with listings of failed ones. */

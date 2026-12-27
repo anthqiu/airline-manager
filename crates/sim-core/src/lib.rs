@@ -59,6 +59,7 @@ pub mod seasonality;
 pub mod service;
 pub mod session;
 pub mod slots;
+pub mod traffic;
 pub mod turn;
 pub mod used_market;
 pub mod view;

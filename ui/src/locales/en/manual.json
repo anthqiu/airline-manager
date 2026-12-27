@@ -66,6 +66,17 @@
         "- Events lists what needs attention, such as checks coming up or round trips that did not fit."
       ]
     },
+    "map_views": {
+      "title": "Map views",
+      "summary": "See busy airports, gaps in supply, and every flight in the air.",
+      "body": [
+        "The switch at the top of the map chooses what it shows.",
+        "- Airports: dot colour is how busy an airport is, dot size how strong its demand. Click an airport to draw lines to its biggest markets. A thick grey line is strong demand that nobody flies to directly, and red means there are too few seats.",
+        "- Routes: your network, coloured by last month's result.",
+        "- Live flights: aircraft move along the weekly schedule. Drag the time bar or change its speed, click an aircraft to see its track, and click an airport for its departures and arrivals.",
+        "Live flights show the plan, not delays or cancellations, and times are UTC. You can plan a new route in the Airports and Routes views."
+      ]
+    },
     "routes": {
       "title": "Routes and stops",
       "summary": "A route is a list of airports flown out and back.",

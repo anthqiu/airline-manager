@@ -865,6 +865,26 @@ world_top_rank = 100
 # Range: >= world_top_rank.
 world_major_rank = 300
 
+# Levels of the map's airport view and of the links from a selected airport
+# (crates/sim-core/src/traffic.rs). Each list holds the lowest value of level
+# 1, 2, 3 and so on. Range: ascending, five values.
+[map.traffic]
+# Take-offs and landings of all airlines at an airport. Unit: per week.
+busy_weekly_movements = [1, 50, 200, 500, 1200]
+# An airport's estimated part of its city's demand, all markets. Unit:
+# passengers per month.
+airport_monthly_demand = [20000, 100000, 300000, 1000000, 3000000]
+# Demand between two cities, both directions. Unit: passengers per month.
+link_monthly_demand = [2000, 10000, 30000, 80000, 200000]
+# Biggest markets linked to a selected airport; cities with a flight from it
+# are always linked. Range: 1..=500.
+max_links = 60
+# Seats over demand below which a market is short of seats. Unit: basis points.
+# Range: 0..=ample_supply_above_bp.
+short_supply_below_bp = 5000
+# Seats over demand above which a market has ample seats. Unit: basis points.
+ample_supply_above_bp = 11000
+
 # ---------------------------------------------------------------------------
 # Random events (turn stage 3, see crates/sim-core/src/events.rs). Weather,
 # strikes and volcanic ash close airports for some days: each leg touching

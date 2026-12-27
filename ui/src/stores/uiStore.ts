@@ -34,6 +34,12 @@ export type GameScreen =
  */
 export type MapMode = 'info' | 'plan';
 
+/**
+ * What the map shows: `airports` their traffic and demand, `routes` the route
+ * network, `flights` the aircraft in the air by the weekly schedule.
+ */
+export type MapLayer = 'airports' | 'routes' | 'flights';
+
 /** The map camera, kept so the map returns to it after another screen. */
 export type MapView = {
   /** Longitude and latitude of the centre, in degrees. */
@@ -88,6 +94,14 @@ export type UiState = {
   isShowingRivals: boolean;
   /** What a click on the map does. */
   mapMode: MapMode;
+  /** What the map shows. */
+  mapLayer: MapLayer;
+  /** Switches what the map shows; live flights cannot be planned on, so they clear the pick. */
+  setMapLayer: (layer: MapLayer) => void;
+  /** Whether live flights include other airlines'. */
+  isShowingRivalFlights: boolean;
+  /** Shows or hides other airlines' live flights. */
+  setShowingRivalFlights: (isShowing: boolean) => void;
   /** The map camera as last left, or `null` before the map was moved. */
   mapView: MapView | null;
   /** Remembers the map camera. */
@@ -158,6 +172,11 @@ export const useUiStore = create<UiState>()((set) => ({
   },
   isShowingRivals: false,
   mapMode: 'info',
+  mapLayer: 'routes',
+  setMapLayer: (mapLayer) =>
+    set(mapLayer === 'flights' ? { mapLayer, mapMode: 'info', pickedAirports: [] } : { mapLayer }),
+  isShowingRivalFlights: true,
+  setShowingRivalFlights: (isShowingRivalFlights) => set({ isShowingRivalFlights }),
   mapView: null,
   setMapView: (mapView) => set({ mapView }),
   fareView: 'level',

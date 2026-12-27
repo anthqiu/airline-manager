@@ -32,7 +32,14 @@
     "worldTop": "世界前 100 机场",
     "worldMajor": "世界前 300 机场",
     "other": "其它机场",
-    "rivals": "其他航司的航线"
+    "rivals": "其他航司的航线",
+    "busy": "每周起降架次",
+    "demand": "每月需求（估计）",
+    "links": "连线：座位与需求",
+    "linkWidth": "线越粗，需求越大",
+    "ownFlight": "你的航班",
+    "rivalFlight": "其他航司的航班",
+    "track": "所选航班的航迹"
   },
   "plan": {
     "addStop": "再点击一个机场可添加经停（最多 {{max}} 个机场）。航线按经停顺序去程、原路返回；任意两站之间都是一个市场。",
@@ -46,5 +53,63 @@
     "plan": "新建航线",
     "infoTitle": "地图信息",
     "infoHint": "点击机场查看它的全部信息，点击航线查看经营和竞争情况。勾选显示其他航司的航线后，也可以点击它们的航线。"
-  }
+  },
+  "layer": {
+    "label": "地图视图",
+    "airports": "机场",
+    "routes": "航线",
+    "flights": "实时航班"
+  },
+  "traffic": {
+    "title": "机场概况",
+    "hint": "圆点颜色表示机场繁忙程度，大小表示需求强度。点击一个机场，查看它与其他城市之间的供给和需求。",
+    "tooltip": "每周起降 {{movements}} 架次 · 城市需求每月 {{demand}} 人"
+  },
+  "supply": {
+    "unserved": "没有直飞航班",
+    "short": "座位不足",
+    "balanced": "供需平衡",
+    "ample": "座位充足"
+  },
+  "links": {
+    "title": "各城市供需",
+    "hint": "百分比为两城之间直飞座位数与需求之比，含双向、所有航司和机场。",
+    "none": "这个机场与其他城市之间没有市场。",
+    "line": "每月需求 {{demand}} · 座位 {{seats}}",
+    "flights": "本机场每周 {{flights}} 班，其中你的 {{own}} 班",
+    "tooltip": "{{from}} – {{to}} · 每月需求 {{demand}} · 座位 {{seats}} · {{supply}}",
+    "showAll": "显示全部 {{total}} 个",
+    "showLess": "收起"
+  },
+  "flights": {
+    "title": "实时航班",
+    "hint": "飞机按每周时刻表显示位置，不计延误。点击飞机查看航迹，点击机场查看进出港航班。",
+    "timeline": "航班时间轴",
+    "play": "播放",
+    "pause": "暂停",
+    "speed": "播放速度",
+    "speedHint": "每秒播放时刻表的 {{minutes}} 分钟",
+    "time": "时间",
+    "airborne": "空中飞机：{{flights}}",
+    "departs": "出发",
+    "arrives": "到达",
+    "progress": "飞行进度",
+    "progressLine": "已飞 {{percent}} · {{remaining}} 后降落",
+    "notAirborne": "此时不在空中。",
+    "aircraft": "飞机",
+    "seats": "座位",
+    "distance": "距离",
+    "blockTime": "轮挡时间",
+    "typeHidden": "聘请负责关注竞争对手的副总裁后，可查看其他航司的机型。",
+    "showRoute": "查看航线",
+    "board": "进出港航班",
+    "departures": "出发",
+    "arrivals": "到达",
+    "to": "目的地",
+    "from": "始发地",
+    "airline": "航司",
+    "inAir": "空中",
+    "noFlights": "这里没有计划航班。"
+  },
+  "showRivalFlights": "显示其他航司航班"
 }

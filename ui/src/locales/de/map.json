@@ -32,7 +32,14 @@
     "worldTop": "Flughafen der weltweiten Top 100",
     "worldMajor": "Flughafen der weltweiten Top 300",
     "other": "Anderer Flughafen",
-    "rivals": "Strecke einer anderen Airline"
+    "rivals": "Strecke einer anderen Airline",
+    "busy": "Starts und Landungen / Woche",
+    "demand": "Nachfrage / Monat (geschätzt)",
+    "links": "Linien: Plätze und Nachfrage",
+    "linkWidth": "Dickere Linien haben mehr Nachfrage",
+    "ownFlight": "Dein Flug",
+    "rivalFlight": "Flug einer anderen Airline",
+    "track": "Flugspur des gewählten Flugs"
   },
   "plan": {
     "addStop": "Klicke auf einen weiteren Flughafen, um einen Stopp hinzuzufügen (bis zu {{max}} Flughäfen). Die Strecke führt über alle Stopps hin und genauso zurück. Jedes Paar von Stopps ist ein Markt.",
@@ -46,5 +53,63 @@
     "plan": "Neue Strecke",
     "infoTitle": "Karteninfo",
     "infoHint": "Klicke auf einen Flughafen, um alles über ihn zu sehen, oder auf eine Strecke für Ergebnisse und Konkurrenz. Blende die Strecken anderer Airlines ein, um auch diese anzuklicken."
-  }
+  },
+  "layer": {
+    "label": "Kartenansicht",
+    "airports": "Flughäfen",
+    "routes": "Strecken",
+    "flights": "Live-Flüge"
+  },
+  "traffic": {
+    "title": "Flughäfen",
+    "hint": "Die Farbe eines Punkts zeigt, wie viel am Flughafen los ist, die Größe, wie stark die Nachfrage ist. Klicke auf einen Flughafen, um Angebot und Nachfrage zu anderen Städten zu sehen.",
+    "tooltip": "{{movements}} Starts und Landungen / Woche · Nachfrage der Stadt {{demand}} / Monat"
+  },
+  "supply": {
+    "unserved": "Keine Direktflüge",
+    "short": "Zu wenige Plätze",
+    "balanced": "Ausgeglichen",
+    "ample": "Reichlich Plätze"
+  },
+  "links": {
+    "title": "Angebot und Nachfrage nach Stadt",
+    "hint": "Die Prozentwerte sind Direktflug-Plätze im Verhältnis zur Nachfrage zwischen den beiden Städten, hin und zurück, alle Airlines und Flughäfen.",
+    "none": "Dieser Flughafen hat keinen Markt zu einer anderen Stadt.",
+    "line": "Nachfrage {{demand}} · Plätze {{seats}} / Monat",
+    "flights": "{{flights}} Flüge / Woche ab hier, davon {{own}} von dir",
+    "tooltip": "{{from}} – {{to}} · Nachfrage {{demand}} · Plätze {{seats}} / Monat · {{supply}}",
+    "showAll": "Alle {{total}} zeigen",
+    "showLess": "Weniger zeigen"
+  },
+  "flights": {
+    "title": "Live-Flüge",
+    "hint": "Die Flugzeuge sind dort, wo sie laut Wochenplan sein sollen, ohne Verspätungen. Klicke auf ein Flugzeug für seine Flugspur oder auf einen Flughafen für Abflüge und Ankünfte.",
+    "timeline": "Zeitleiste der Flüge",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "speed": "Abspieltempo",
+    "speedHint": "{{minutes}} min des Flugplans pro Sekunde",
+    "time": "Zeit",
+    "airborne": "In der Luft: {{flights}}",
+    "departs": "Abflug",
+    "arrives": "Ankunft",
+    "progress": "Fortschritt des Flugs",
+    "progressLine": "{{percent}} geflogen · Landung in {{remaining}}",
+    "notAirborne": "Zu dieser Zeit nicht in der Luft.",
+    "aircraft": "Flugzeug",
+    "seats": "Plätze",
+    "distance": "Entfernung",
+    "blockTime": "Blockzeit",
+    "typeHidden": "Stelle den VP ein, der die Konkurrenz beobachtet, um die Flugzeuge anderer Airlines zu sehen.",
+    "showRoute": "Strecke zeigen",
+    "board": "Abflüge und Ankünfte",
+    "departures": "Abflüge",
+    "arrivals": "Ankünfte",
+    "to": "Nach",
+    "from": "Von",
+    "airline": "Airline",
+    "inAir": "in der Luft",
+    "noFlights": "Hier sind keine Flüge geplant."
+  },
+  "showRivalFlights": "Flüge anderer Airlines zeigen"
 }

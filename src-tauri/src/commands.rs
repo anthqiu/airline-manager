@@ -27,6 +27,7 @@ use sim_core::scenario::{PLAYER, StartChoices};
 use sim_core::service::{ServiceOverview, service_overview};
 use sim_core::session::{PendingCommand, Session};
 use sim_core::slots::{SlotOverview, slot_overview};
+use sim_core::traffic::{self, AirportLinks, AirportTrafficMap, FlightSchedule};
 use sim_core::turn::{AiTurn, TurnStage, advance_month_with_ai};
 use sim_core::used_market::{UsedMarketFilter, UsedMarketPage, UsedMarketSort, used_market};
 use sim_core::view::{RouteNetwork, rival_network, route_network};
@@ -344,6 +345,48 @@ pub fn get_airport_detail(airport: AirportId, state: State<'_, AppState>) -> Res
         let s = &game.session;
         intel::airport_detail(s.preview(), &data.game, s.player(), airport, s.reports().last())
             .ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns how busy every airport is and how strong its demand, for the map.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_airport_traffic(state: State<'_, AppState>) -> Result<AirportTrafficMap, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        Ok(traffic::airport_traffic(s.preview(), &data.game, s.player()))
+    })
+}
+
+/// Returns supply and demand between an airport and other cities, for the map.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress; [`AppError::NotFound`]
+/// if the airport does not exist.
+#[tauri::command]
+pub fn get_airport_links(airport: AirportId, state: State<'_, AppState>) -> Result<AirportLinks, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        traffic::airport_links(s.preview(), &data.game, s.player(), airport).ok_or(AppError::NotFound)
+    })
+}
+
+/// Returns every scheduled flight of the week, for the map's live flights.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_flight_schedule(with_rivals: bool, state: State<'_, AppState>) -> Result<FlightSchedule, AppError> {
+    with_game(&state, |data, game| {
+        let s = &game.session;
+        Ok(traffic::flight_schedule(
+            s.preview(),
+            &data.game,
+            s.player(),
+            with_rivals,
+        ))
     })
 }
 
