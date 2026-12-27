@@ -177,13 +177,15 @@
       ]
     },
     "waves": {
-      "title": "Flight waves",
-      "summary": "Waves group departures so that more passengers can connect.",
+      "title": "Departure timing",
+      "summary": "A timetable style per hub gives every flight a suitable time.",
       "body": [
-        "Without waves, aircraft leave as soon as they are ready. With waves, departures from the hub gather at a few times a day, so arrivals from one wave can connect to the next. A hub can have up to {{maxWaves}} waves a day.",
-        "- More waves suit hubs with many short routes. Hubs with mostly long routes need few or none.",
-        "- Aircraft may wait for their wave, so each one flies less.",
-        "Change the number, end a month, then compare connecting passengers with hours per aircraft. If round trips no longer fit, use fewer waves or add an aircraft."
+        "Each hub has a timetable style, set on the Hubs screen. The planner does the rest: it sorts every flight by its route and finds it a time.",
+        "- Business routes leave in the morning and after work, holiday routes in between. Long-haul flights to the west leave around midday, others in the evening.",
+        "- Connecting waves bring the most flights together for passengers who change. Business peaks follow the working day. Long-haul gateway feeds the long flights.",
+        "- “As soon as ready” ignores all of this. Aircraft never wait, but few passengers connect.",
+        "- Flights queue for the runway: at the busiest airports you get at most {{departuresPerSlot}} departures every {{departureSlotMinutes}} minutes.",
+        "Aircraft may wait for a good time. If that would leave flights out, they go outside these times instead. The chart on the Hubs screen shows the result at once."
       ]
     },
     "slots": {
@@ -354,7 +356,7 @@
         "- Wrong configuration: only the exact configuration assigned to the route counts. Another cabin or retrofit is a different configuration.",
         "- Different base: an aircraft works from one airport only, the first airport of its routes. A route that starts elsewhere needs its own aircraft.",
         "- Night closure: on long routes an aircraft may have to wait for the airport to open at {{airportOpenClockMinute}}, so it flies fewer trips than its flying time suggests.",
-        "- Turnaround buffer or waves: both leave less time for flying. Lower the buffer on the Schedule screen or the waves on the Hubs screen.",
+        "- Turnaround buffer: it leaves less time for flying. Lower it on the Schedule screen.",
         "Then either fly fewer round trips, move an aircraft from a weaker route, or lease one more. A leased used aircraft arrives {{usedLeaseDeliveryTurns}}, a new one {{newDeliveryTurns}}. The line “Time for about … more round trips a week” under a configuration shows what fits now."
       ]
     },

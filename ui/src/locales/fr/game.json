@@ -90,7 +90,7 @@
     "return_slots": "Rendre {{count}} créneaux hebdomadaires à {{airport}}",
     "add_hub": "Faire de {{airport}} un hub",
     "remove_hub": "Ne plus utiliser {{airport}} comme hub",
-    "set_hub_waves": "{{airport}} : {{count}} vagues de vols par jour",
+    "set_hub_schedule": "{{airport}} : horaires de départ « {{schedule}} »",
     "new_service_preset": "Nouvelle formule de service « {{name}} »",
     "edit_service_preset": "Modifier la formule de service {{preset}}",
     "delete_service_preset": "Supprimer la formule de service {{preset}}",

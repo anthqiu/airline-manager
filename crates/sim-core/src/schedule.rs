@@ -27,7 +27,12 @@
 //!
 //! Times are minutes from Monday 00:00 UTC. Local time is approximated by the
 //! airport's solar offset, `round(longitude / 15)` hours ([`utc_offset_minutes`]),
-//! until airports carry real time zones. Slots arrive in a later milestone.
+//! until airports carry real time zones.
+//!
+//! Automatic rotations also follow the schedule of the hub they leave from
+//! ([`crate::hub_schedule`]): each round trip aims for a departure window that
+//! suits it, and departures queue so that no airline sends more flights off
+//! an airport at once than `ops.departures_per_slot`.
 //!
 //! [`Command::SetRotation`]: crate::command::Command::SetRotation
 
@@ -40,9 +45,12 @@ use crate::aircraft_type::AircraftType;
 use crate::airport::Airport;
 use crate::cabin::AircraftConfig;
 use crate::game_data::GameData;
+use crate::hub_schedule::{
+    DepartureSlots, FlightKind, KindWindow, WindowShares, departures_per_slot, next_in_window, windows_for,
+};
 use crate::ids::{AircraftId, AirlineId, AirportId, RouteId};
-use crate::rules::{HubRules, OpsRules};
-use crate::world::{Aircraft, Route, World};
+use crate::rules::OpsRules;
+use crate::world::{Aircraft, Route, RouteClass, World};
 
 /// Minutes in a week; rotations repeat with this period.
 pub const MINUTES_PER_WEEK: i32 = DAYS_PER_WEEK * MINUTES_PER_DAY;
@@ -52,6 +60,11 @@ const DAYS_PER_WEEK: i32 = 7;
 
 /// Minutes in a day.
 pub const MINUTES_PER_DAY: i32 = 1440;
+
+/// How far past its departure window a flight may leave, in the order the
+/// planner tries them (see [`place_with_windows`]). Unit: minutes; `None`
+/// ignores the windows. Steps of the search, not a rule of the game.
+const WINDOW_OVERRUNS: [Option<i32>; 4] = [Some(0), Some(60), Some(120), None];
 
 /// Which way a leg flies along its route.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -326,8 +339,39 @@ struct Trip {
     route: Option<RouteId>,
     origin: AirportId,
     legs: Vec<TripLeg>,
-    /// Daily departure waves at the origin (0 = depart as early as possible).
-    waves: u8,
+    /// What decides its departure window.
+    kind: FlightKind,
+    /// The windows its hub's schedule gives the kind; empty = depart as early as possible.
+    windows: Vec<KindWindow>,
+}
+
+/// Departure time of every leg of a round trip and the arrival of the last.
+type TripTimes = (Vec<i32>, i32);
+
+/// An aircraft that could fly a round trip.
+struct Candidate {
+    /// Lower is better.
+    rank: (i32, bool, i32),
+    /// Index in the fleet.
+    index: usize,
+    times: TripTimes,
+}
+
+/// What stays the same while one configuration's round trips are placed.
+#[derive(Clone, Copy)]
+struct Limits<'a> {
+    /// Minimum turnaround of the type plus the airline's buffer. Unit: minutes.
+    turnaround: i32,
+    ops: &'a OpsRules,
+}
+
+impl<'a> Limits<'a> {
+    fn new(aircraft_type: &AircraftType, buffer_minutes: u16, ops: &'a OpsRules) -> Limits<'a> {
+        Limits {
+            turnaround: aircraft_type.min_turnaround_minutes as i32 + i32::from(buffer_minutes),
+            ops,
+        }
+    }
 }
 
 /// One configuration's automatic aircraft and the round trips they must fly.
@@ -338,10 +382,21 @@ struct ConfigWorkload {
     tasks: Vec<Task>,
 }
 
-/// One leg of a round trip being placed: block time and the UTC offsets of
-/// the airports it flies from and to.
+/// What an airline's round trips share while its week is planned, across
+/// all its configurations.
+#[derive(Clone)]
+struct Timing {
+    slots: DepartureSlots,
+    shares: WindowShares,
+}
+
+/// One leg of a round trip being placed: block time, where it leaves from
+/// and the UTC offsets of the airports it flies from and to.
 #[derive(Debug, Clone, Copy)]
 struct TripLeg {
+    from: AirportId,
+    /// Most departures per slot at `from`.
+    slot_limit: u8,
     block: i32,
     from_offset: i32,
     to_offset: i32,
@@ -352,27 +407,34 @@ struct TripLeg {
 /// cannot start by `latest_departure`.
 ///
 /// Each leg departs as soon as the aircraft is turned around and the
-/// departure airport is open, moved later if it would land in the arrival
-/// airport's curfew; the aircraft may wait overnight at a stop.
+/// departure airport is open and has a free departure slot, moved later if
+/// it would land in the arrival airport's curfew; the aircraft may wait
+/// overnight at a stop.
 fn earliest_trip(
     earliest: i32,
     latest_departure: i32,
     legs: &[TripLeg],
     turnaround: i32,
+    slots: &DepartureSlots,
     ops: &OpsRules,
-) -> Option<(Vec<i32>, i32)> {
+) -> Option<TripTimes> {
     let mut departures = Vec::with_capacity(legs.len());
     let mut ready = earliest;
     for (index, leg) in legs.iter().enumerate() {
         let mut departure = ready;
         let mut placed = false;
-        // Each pass moves the departure forward to satisfy one curfew; a few passes settle it.
+        // Each pass moves the departure forward to satisfy a curfew or a full slot; a few passes settle it.
         for _ in 0..8 {
             departure = next_open(departure, leg.from_offset, ops);
             if index == 0 && departure > latest_departure {
                 return None;
             }
             let arrival = departure + leg.block;
+            let queued = slots.next_free(leg.from, departure, leg.slot_limit);
+            if queued > departure {
+                departure = queued;
+                continue;
+            }
             if is_open(arrival, leg.to_offset, ops) {
                 placed = true;
                 break;
@@ -407,6 +469,8 @@ pub fn weekly_round_trip_capacity(blocks: &[u32], turnaround: u32, ops: &OpsRule
     let legs: Vec<TripLeg> = blocks
         .iter()
         .map(|&b| TripLeg {
+            from: AirportId(0),
+            slot_limit: u8::MAX,
             block: b as i32,
             from_offset: 0,
             to_offset: 0,
@@ -416,6 +480,7 @@ pub fn weekly_round_trip_capacity(blocks: &[u32], turnaround: u32, ops: &OpsRule
         return 0;
     }
     let turnaround = turnaround as i32;
+    let slots = DepartureSlots::default();
     let mut free_at = i32::MIN;
     let mut first: Option<i32> = None;
     let mut count = 0;
@@ -423,7 +488,7 @@ pub fn weekly_round_trip_capacity(blocks: &[u32], turnaround: u32, ops: &OpsRule
         let day_start = day * MINUTES_PER_DAY;
         let latest_departure = day_start + ops.airport_close_minute as i32;
         while let Some((departures, arrival)) =
-            earliest_trip(free_at.max(day_start), latest_departure, &legs, turnaround, ops)
+            earliest_trip(free_at.max(day_start), latest_departure, &legs, turnaround, &slots, ops)
         {
             if arrival + turnaround > first.unwrap_or(departures[0]) + MINUTES_PER_WEEK {
                 return count;
@@ -465,6 +530,8 @@ fn trip_legs(stops: &[AirportId], leg_km: &[u32], aircraft_type: &AircraftType, 
                 (2 * n - segment, 2 * n - segment - 1)
             };
             TripLeg {
+                from: stops[from],
+                slot_limit: departures_per_slot(stops[from], data),
                 block: block_minutes(leg_km[from.min(to)], aircraft_type, taxi) as i32,
                 from_offset: utc_offset_minutes(data.airport(stops[from])),
                 to_offset: utc_offset_minutes(data.airport(stops[to])),
@@ -473,41 +540,35 @@ fn trip_legs(stops: &[AirportId], leg_km: &[u32], aircraft_type: &AircraftType, 
         .collect()
 }
 
-/// The departure time of a round trip from a hub with flight waves: the
-/// first wave at or after `earliest`, if one leaves by `latest_departure`;
-/// otherwise (or without waves) `earliest` itself.
-///
-/// # Arguments
-/// * `day_start` - Local midnight of the task's day at the hub, in UTC
-///   minutes from Monday 00:00.
-/// * `waves` - Waves a day; evenly spaced from `hubs.first_wave_minute` to
-///   `hubs.last_wave_minute` local time.
-fn next_wave(earliest: i32, day_start: i32, latest_departure: i32, waves: u8, hubs: &HubRules) -> i32 {
-    if waves == 0 {
-        return earliest;
+/// The round trip pattern of a route, or of one being probed, flown from its
+/// first airport under that airport's schedule.
+fn trip_over(
+    world: &World,
+    data: &GameData,
+    airline: AirlineId,
+    route: Option<RouteId>,
+    (stops, leg_km): (&[AirportId], &[u32]),
+    aircraft_type: &AircraftType,
+) -> Trip {
+    let legs = trip_legs(stops, leg_km, aircraft_type, data);
+    let hubs = &data.rules.hubs;
+    let origin = stops[0];
+    let destination = stops[stops.len() - 1];
+    let class = RouteClass::of(leg_km.iter().sum(), &data.rules.service.route_class);
+    let zone_change = utc_offset_minutes(data.airport(destination)) - utc_offset_minutes(data.airport(origin));
+    let city = data.airport_city[destination.index()].map(|c| data.city(c));
+    let kind = FlightKind::of(class, zone_change, city, hubs);
+    let schedule = world
+        .airline(airline)
+        .map(|a| a.hub_schedule_at(origin))
+        .unwrap_or_default();
+    Trip {
+        route,
+        origin,
+        legs,
+        kind,
+        windows: windows_for(schedule, kind, hubs),
     }
-    let days_ahead = (earliest - day_start).div_euclid(MINUTES_PER_DAY).max(0);
-    for day in days_ahead..=days_ahead + 1 {
-        for k in 0..u32::from(waves) {
-            let wave = day_start + day * MINUTES_PER_DAY + wave_minute(k, waves, hubs);
-            if wave >= earliest {
-                return if wave <= latest_departure { wave } else { earliest };
-            }
-        }
-    }
-    earliest
-}
-
-/// Local departure time of wave `k` (from 0) of `waves` a day. Unit:
-/// minutes after midnight.
-fn wave_minute(k: u32, waves: u8, hubs: &HubRules) -> i32 {
-    let (first, last) = (i32::from(hubs.first_wave_minute), i32::from(hubs.last_wave_minute));
-    let step = if waves > 1 {
-        (last - first) / (i32::from(waves) - 1)
-    } else {
-        0
-    };
-    first + k as i32 * step
 }
 
 /// Block plus turnaround time of one round trip. Unit: minutes.
@@ -557,16 +618,12 @@ fn airline_workload(world: &World, data: &GameData, airline: AirlineId) -> BTree
             let flown = manual.get(&(route.id, assignment.config)).copied().unwrap_or(0);
             let remaining = u32::from(assignment.weekly_round_trips).saturating_sub(flown);
             let aircraft_type = data.aircraft_type(assignment.config.aircraft_type);
-            let legs = trip_legs(&route.stops, &route.leg_km, aircraft_type, data);
-            let duration = trip_duration(&legs, aircraft_type.min_turnaround_minutes);
+            let pattern = (&route.stops[..], &route.leg_km[..]);
+            let planned = trip_over(world, data, airline, Some(route.id), pattern, aircraft_type);
+            let duration = trip_duration(&planned.legs, aircraft_type.min_turnaround_minutes);
             let config = workload.entry(assignment.config).or_default();
             let trip = config.trips.len();
-            config.trips.push(Trip {
-                route: Some(route.id),
-                origin: route.origin(),
-                legs,
-                waves: world.airline(airline).map_or(0, |a| a.waves_at(route.origin())),
-            });
+            config.trips.push(planned);
             config.tasks.extend(spread_tasks(trip, remaining, duration));
         }
     }
@@ -583,6 +640,10 @@ fn airline_workload(world: &World, data: &GameData, airline: AirlineId) -> BTree
 /// this, routes with one weekly round trip, which are all due on Monday,
 /// could not share an aircraft that is away for several days.
 ///
+/// # Arguments
+/// * `overrun` - How long after a departure window an aircraft may still
+///   leave instead of waiting for the next one (minutes); `None` ignores the windows.
+///
 /// # Returns
 /// How many round trips of each trip (by index) fit no aircraft on any day
 /// from the one they are due.
@@ -590,10 +651,9 @@ fn place_tasks(
     fleet: &mut [Planned],
     trips: &[Trip],
     tasks: &mut [Task],
-    aircraft_type: &AircraftType,
-    buffer_minutes: u16,
-    ops: &OpsRules,
-    hubs: &HubRules,
+    limits: Limits,
+    timing: &mut Timing,
+    overrun: Option<i32>,
 ) -> Vec<u32> {
     tasks.sort_by(|a, b| {
         a.day
@@ -602,9 +662,8 @@ fn place_tasks(
             .then(trips[a.trip].route.cmp(&trips[b.trip].route))
             .then(a.trip.cmp(&b.trip))
     });
-    let turnaround = aircraft_type.min_turnaround_minutes as i32 + i32::from(buffer_minutes);
+    let Limits { turnaround, ops } = limits;
     let mut unscheduled = vec![0; trips.len()];
-    let mut waves_taken: BTreeMap<AirportId, u32> = BTreeMap::new();
     // Round trips that did not fit on an earlier day, longest waiting first.
     let mut late: Vec<Task> = Vec::new();
     for day in 0..DAYS_PER_WEEK {
@@ -616,45 +675,56 @@ fn place_tasks(
             // The day, in the origin's local time.
             let day_start = day * MINUTES_PER_DAY - legs[0].from_offset;
             let latest_departure = day_start + ops.airport_close_minute as i32;
-            // Round trips from a hub with waves take the waves in turn, so the
-            // aircraft coming back from one wave feed the departures of the next.
-            let wave_floor = if trip.waves > 0 {
-                let taken = waves_taken.get(&trip.origin).copied().unwrap_or(0);
-                day_start + wave_minute(taken % u32::from(trip.waves), trip.waves, hubs)
-            } else {
-                day_start
-            };
-            // A late wave can be impossible for a route (it would land in the
-            // destination's curfew); the trip then takes any earlier wave.
-            let floors = [wave_floor, day_start];
-            let mut best: Option<(i32, usize, (Vec<i32>, i32))> = None;
-            for &floor in &floors[..if wave_floor > day_start { 2 } else { 1 }] {
+            // Round trips from a hub with windows share them out, so the
+            // aircraft coming back from one window feed the departures of the next.
+            let trip_windows = overrun.map_or(&[][..], |_| &trip.windows[..]);
+            let overrun = overrun.unwrap_or(0);
+            let window = timing.shares.next(trip.origin, trip.kind, trip_windows);
+            let window_floor = day_start + window.map_or(0, |w| trip_windows[w].start);
+            // A late window can be impossible for a route (it would land in the
+            // destination's curfew); the trip then takes the day's first
+            // window it can, and at last any time at all.
+            let attempts = [
+                (window_floor, trip_windows),
+                (day_start, trip_windows),
+                (day_start, &[]),
+            ];
+            // Any departure inside the aimed window is as good as another.
+            let aimed_until = window.map_or(i32::MIN, |w| day_start + trip_windows[w].end);
+            let mut best: Option<Candidate> = None;
+            for (attempt, (floor, windows)) in attempts[..if window.is_some() { 3 } else { 1 }].iter().enumerate() {
+                // Many aircraft are free from the same moment and would fly the same times.
+                let mut last: Option<(i32, Option<TripTimes>)> = None;
                 for (index, planned) in fleet.iter().enumerate() {
                     if planned.station.is_some_and(|s| s != trip.origin) {
                         continue;
                     }
-                    let earliest = next_wave(
-                        planned.free_at.max(floor),
-                        day_start,
-                        latest_departure,
-                        trip.waves,
-                        hubs,
-                    );
-                    let Some(times) = earliest_trip(earliest, latest_departure, legs, turnaround, ops) else {
+                    let ready = planned.free_at.max(*floor);
+                    let earliest = next_in_window(ready, day_start, latest_departure, windows, overrun);
+                    if last.as_ref().is_none_or(|(moment, _)| *moment != earliest) {
+                        let times = earliest_trip(earliest, latest_departure, legs, turnaround, &timing.slots, ops);
+                        last = Some((earliest, times));
+                    }
+                    let Some(times) = last.as_ref().and_then(|(_, times)| times.as_ref()) else {
                         continue;
                     };
                     let first = planned.first_departure.unwrap_or(times.0[0]);
                     if times.1 + turnaround > first + MINUTES_PER_WEEK {
                         continue;
                     }
-                    // Earliest departure wins; on a tie, an aircraft already
-                    // based at the station, then the lowest ID.
-                    let rank = (times.0[0], planned.station.is_none() as usize);
-                    if best
-                        .as_ref()
-                        .is_none_or(|(t, i, _)| rank < (*t, fleet[*i].station.is_none() as usize))
-                    {
-                        best = Some((times.0[0], index, times));
+                    // Earliest departure after the aimed window wins; on a
+                    // tie, an aircraft already based at the station, which
+                    // keeps the others free for other hubs, then the
+                    // earliest departure, then the lowest ID.
+                    let departure = times.0[0];
+                    let good_until = if attempt == 0 { aimed_until } else { i32::MIN };
+                    let rank = (departure.max(good_until), planned.station.is_none(), departure);
+                    if best.as_ref().is_none_or(|b| rank < b.rank) {
+                        best = Some(Candidate {
+                            rank,
+                            index,
+                            times: times.clone(),
+                        });
                     }
                 }
                 if best.is_some() {
@@ -662,9 +732,16 @@ fn place_tasks(
                 }
             }
             match best {
-                Some((_, index, (departures, arrival))) => {
-                    if trip.waves > 0 {
-                        *waves_taken.entry(trip.origin).or_insert(0) += 1;
+                Some(Candidate {
+                    index,
+                    times: (departures, arrival),
+                    ..
+                }) => {
+                    if let Some(window) = window {
+                        timing.shares.take(trip.origin, trip.kind, window);
+                    }
+                    for (leg, &departure) in legs.iter().zip(&departures) {
+                        timing.slots.take(leg.from, departure);
                     }
                     let planned = &mut fleet[index];
                     planned.station = Some(trip.origin);
@@ -692,6 +769,64 @@ fn place_tasks(
     unscheduled
 }
 
+/// [`place_tasks`] with as much waiting for departure windows as the fleet
+/// can afford: when round trips are left over, the week is planned again
+/// with more and more freedom to leave outside the windows, so that a hub's
+/// schedule does not cost the airline flights its aircraft could fly.
+///
+/// # Returns
+/// Like [`place_tasks`], for the first plan with the fewest trips left over;
+/// `fleet` and `timing` are left as that plan has them.
+fn place_with_windows(
+    fleet: &mut Vec<Planned>,
+    trips: &[Trip],
+    tasks: &mut [Task],
+    limits: Limits,
+    timing: &mut Timing,
+) -> Vec<u32> {
+    let mut best: Option<(u32, Vec<Planned>, Timing, Vec<u32>)> = None;
+    for overrun in WINDOW_OVERRUNS {
+        let (mut tried, mut times) = (fleet.clone(), timing.clone());
+        let left = place_tasks(&mut tried, trips, tasks, limits, &mut times, overrun);
+        let count = left.iter().sum();
+        if best.as_ref().is_none_or(|(fewest, ..)| count < *fewest) {
+            best = Some((count, tried, times, left));
+        }
+        if count == 0 || trips.iter().all(|t| t.windows.is_empty()) {
+            break;
+        }
+    }
+    let Some((_, planned, times, left)) = best else {
+        return vec![0; trips.len()];
+    };
+    *fleet = planned;
+    *timing = times;
+    left
+}
+
+/// Departure slots filled by the airline's manual rotations, which are
+/// planned around, and window shares not yet given out.
+fn start_timing(world: &World, data: &GameData, airline: AirlineId) -> Timing {
+    let mut slots = DepartureSlots::new(data.airports.len(), &data.rules.ops);
+    for aircraft in world.available_aircraft(airline) {
+        if aircraft.rotation_mode != RotationMode::Manual {
+            continue;
+        }
+        for leg in &aircraft.rotation {
+            if let Some(route) = world.route(leg.route)
+                && usize::from(leg.segment) < route.segment_count()
+            {
+                let (from, _) = route.segment_airports(usize::from(leg.segment));
+                slots.take(from, i32::from(leg.departure_minute));
+            }
+        }
+    }
+    Timing {
+        slots,
+        shares: WindowShares::default(),
+    }
+}
+
 /// The airline's turnaround buffer, 0 for an unknown airline.
 fn airline_buffer(world: &World, airline: AirlineId) -> u16 {
     world.airline(airline).map_or(0, |a| a.turnaround_buffer_minutes)
@@ -716,18 +851,12 @@ fn airline_buffer(world: &World, airline: AirlineId) -> u16 {
 pub fn plan_airline(world: &World, data: &GameData, airline: AirlineId) -> AirlinePlan {
     let ops = &data.rules.ops;
     let buffer = airline_buffer(world, airline);
+    let mut timing = start_timing(world, data, airline);
     let mut plan = AirlinePlan::default();
     for (config, mut work) in airline_workload(world, data, airline) {
         let aircraft_type = data.aircraft_type(config.aircraft_type);
-        let unscheduled = place_tasks(
-            &mut work.fleet,
-            &work.trips,
-            &mut work.tasks,
-            aircraft_type,
-            buffer,
-            ops,
-            &data.rules.hubs,
-        );
+        let limits = Limits::new(aircraft_type, buffer, ops);
+        let unscheduled = place_with_windows(&mut work.fleet, &work.trips, &mut work.tasks, limits, &mut timing);
         for (trip, count) in work.trips.iter().zip(unscheduled) {
             if let (Some(route), true) = (trip.route, count > 0) {
                 *plan.unscheduled.entry(route).or_default() += count;
@@ -773,64 +902,47 @@ pub fn spare_round_trips(
     if stops.len() < 2 || leg_km.len() + 1 != stops.len() {
         return vec![0; configs.len()];
     }
-    let mut workload = airline_workload(world, data, airline);
     let buffer = airline_buffer(world, airline);
-    configs
-        .iter()
-        .map(|&(config, limit)| match workload.remove(&config) {
-            Some(work) if !work.fleet.is_empty() && limit > 0 => {
-                let waves = world.airline(airline).map_or(0, |a| a.waves_at(stops[0]));
-                spare_for_config(work, data, config, (buffer, waves), stops, leg_km, limit)
+    let mut timing = start_timing(world, data, airline);
+    let mut spare = vec![0; configs.len()];
+    // In the planner's order: earlier configurations take departure slots first.
+    for (config, mut work) in airline_workload(world, data, airline) {
+        let aircraft_type = data.aircraft_type(config.aircraft_type);
+        let limits = Limits::new(aircraft_type, buffer, &data.rules.ops);
+        for (answer, &(_, limit)) in spare.iter_mut().zip(configs).filter(|(_, (c, _))| *c == config) {
+            if !work.fleet.is_empty() && limit > 0 {
+                let probe = trip_over(world, data, airline, None, (stops, leg_km), aircraft_type);
+                let duration = trip_duration(&probe.legs, aircraft_type.min_turnaround_minutes);
+                *answer = spare_for_config(&mut work, &timing, limits, probe, duration, limit);
             }
-            _ => 0,
-        })
-        .collect()
+        }
+        place_with_windows(&mut work.fleet, &work.trips, &mut work.tasks, limits, &mut timing);
+    }
+    spare
 }
 
-/// [`spare_round_trips`] for one configuration's workload.
+/// [`spare_round_trips`] for one configuration's workload, which is left as it was.
 fn spare_for_config(
-    work: ConfigWorkload,
-    data: &GameData,
-    config: AircraftConfig,
-    (buffer, waves): (u16, u8),
-    stops: &[AirportId],
-    leg_km: &[u32],
+    work: &mut ConfigWorkload,
+    timing: &Timing,
+    limits: Limits,
+    probe: Trip,
+    duration: i32,
     limit: u32,
 ) -> u32 {
-    let ops = &data.rules.ops;
-    let aircraft_type = data.aircraft_type(config.aircraft_type);
-    let ConfigWorkload {
-        fleet,
-        mut trips,
-        tasks,
-    } = work;
-    let probe = trips.len();
-    let legs = trip_legs(stops, leg_km, aircraft_type, data);
-    let duration = trip_duration(&legs, aircraft_type.min_turnaround_minutes);
-    trips.push(Trip {
-        route: None,
-        origin: stops[0],
-        legs,
-        waves,
-    });
+    let index = work.trips.len();
+    work.trips.push(probe);
     let unscheduled_with = |extra: u32| -> u32 {
-        let mut fleet = fleet.clone();
-        let mut tasks: Vec<Task> = tasks
+        let mut fleet = work.fleet.clone();
+        let mut tasks: Vec<Task> = work
+            .tasks
             .iter()
             .copied()
-            .chain(spread_tasks(probe, extra, duration))
+            .chain(spread_tasks(index, extra, duration))
             .collect();
-        place_tasks(
-            &mut fleet,
-            &trips,
-            &mut tasks,
-            aircraft_type,
-            buffer,
-            ops,
-            &data.rules.hubs,
-        )
-        .iter()
-        .sum()
+        place_with_windows(&mut fleet, &work.trips, &mut tasks, limits, &mut timing.clone())
+            .iter()
+            .sum()
     };
     let baseline = unscheduled_with(0);
     let fits = |extra: u32| unscheduled_with(extra) <= baseline;
@@ -854,6 +966,7 @@ fn spare_for_config(
             high = mid;
         }
     }
+    work.trips.pop();
     low
 }
 
@@ -867,11 +980,15 @@ mod tests {
             taxi_minutes: 20,
             airport_open_minute: 360,
             airport_close_minute: 1380,
+            departure_slot_minutes: 5,
+            departures_per_slot: [3, 2, 1],
         }
     }
 
     fn leg(block: i32) -> TripLeg {
         TripLeg {
+            from: AirportId(0),
+            slot_limit: u8::MAX,
             block,
             from_offset: 0,
             to_offset: 0,
@@ -899,7 +1016,8 @@ mod tests {
     fn round_trip_waits_overnight_when_the_return_would_land_in_the_curfew() {
         let ops = ops();
         // Depart 20:00, 3 h legs, 1 h turnaround: the return would land at 03:00.
-        let (departures, arrival) = earliest_trip(1200, 1380, &[leg(180), leg(180)], 60, &ops).unwrap_or_default();
+        let (departures, arrival) =
+            earliest_trip(1200, 1380, &[leg(180), leg(180)], 60, &DepartureSlots::default(), &ops).unwrap_or_default();
         assert_eq!(departures[0], 1200);
         assert!(is_open(departures[1], 0, &ops) && is_open(arrival, 0, &ops));
         assert!(departures[1] >= 1200 + 180 + 60);
@@ -909,13 +1027,23 @@ mod tests {
 
     #[test]
     fn round_trip_that_cannot_depart_in_time_is_none() {
-        assert_eq!(earliest_trip(1390, 1380, &[leg(60), leg(60)], 30, &ops()), None);
+        assert_eq!(
+            earliest_trip(1390, 1380, &[leg(60), leg(60)], 30, &DepartureSlots::default(), &ops()),
+            None
+        );
     }
 
     #[test]
     fn a_trip_with_a_stop_turns_around_at_every_stop() {
-        let (departures, arrival) =
-            earliest_trip(360, 1380, &[leg(60), leg(90), leg(90), leg(60)], 30, &ops()).unwrap_or_default();
+        let (departures, arrival) = earliest_trip(
+            360,
+            1380,
+            &[leg(60), leg(90), leg(90), leg(60)],
+            30,
+            &DepartureSlots::default(),
+            &ops(),
+        )
+        .unwrap_or_default();
         assert_eq!(departures, vec![360, 450, 570, 690]);
         assert_eq!(arrival, 750);
     }
@@ -939,7 +1067,8 @@ mod tests {
                 route: Some(RouteId(id as u32)),
                 origin: AirportId(0),
                 legs: legs.clone(),
-                waves: 0,
+                kind: FlightKind::Business,
+                windows: Vec::new(),
             })
             .collect();
         let mut tasks: Vec<Task> = trips
@@ -949,17 +1078,13 @@ mod tests {
                 spread_tasks(index, 1, trip_duration(&trip.legs, narrowbody.min_turnaround_minutes))
             })
             .collect();
-        let hubs = HubRules {
-            min_connection_minutes: 60,
-            max_connection_minutes: 360,
-            max_circuity: 1.5,
-            max_extra_hubs: 3,
-            monthly_cost_cents: 0,
-            max_waves: 6,
-            first_wave_minute: 420,
-            last_wave_minute: 1200,
+        let ops = ops();
+        let mut timing = Timing {
+            slots: DepartureSlots::new(1, &ops),
+            shares: WindowShares::default(),
         };
-        let unscheduled = place_tasks(&mut fleet, &trips, &mut tasks, &narrowbody, 0, &ops(), &hubs);
+        let limits = Limits::new(&narrowbody, 0, &ops);
+        let unscheduled = place_tasks(&mut fleet, &trips, &mut tasks, limits, &mut timing, None);
         (fleet, unscheduled)
     }
 

@@ -12,6 +12,7 @@ use crate::cabin::{AircraftConfig, CabinLayout, Retrofits};
 use crate::calendar::GameDate;
 use crate::economy::{EconomyState, Volatility};
 use crate::hash::StateHash;
+use crate::hub_schedule::HubSchedule;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId, ServicePresetId};
 use crate::maintenance::CheckKind;
 use crate::revenue::DiscountMode;
@@ -149,10 +150,10 @@ pub struct Airline {
     /// Hubs besides the home base where passengers connect, in the order named.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hubs: Vec<AirportId>,
-    /// Flight waves of the hubs that use them, by airport; hubs not listed
-    /// schedule without waves.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub hub_waves: Vec<HubWaves>,
+    /// Schedules of the hubs that time their departures, by airport; hubs
+    /// not listed use [`HubSchedule::Rolling`].
+    #[serde(default, alias = "hub_waves", skip_serializing_if = "Vec::is_empty")]
+    pub hub_schedules: Vec<HubTiming>,
     /// Service presets the airline edited or made, in ID order; built-in
     /// presets it did not edit come from the rules (see [`crate::service`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -172,14 +173,15 @@ pub struct Airline {
     pub awareness: Vec<crate::property::CityAwareness>,
 }
 
-/// How many daily departure waves the planner times flights from a hub into
-/// (gameplay design doc, "Scheduling": flight waves).
+/// How the planner times flights from a hub (gameplay design doc,
+/// "Scheduling": flight waves).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct HubWaves {
+pub struct HubTiming {
     /// The hub.
     pub airport: AirportId,
-    /// Waves a day, 1..=`hubs.max_waves`.
-    pub waves: u8,
+    /// Its schedule. Save formats before 12 stored a number of waves here.
+    #[serde(alias = "waves")]
+    pub schedule: HubSchedule,
 }
 
 /// A bankrupt AI airline listed for sale (gameplay design doc, M3 decision:
@@ -225,15 +227,15 @@ impl Airline {
         self.home_base == airport || self.hubs.contains(&airport)
     }
 
-    /// Daily departure waves at a hub; 0 when it has none or is no hub.
-    pub fn waves_at(&self, airport: AirportId) -> u8 {
+    /// The schedule of a hub; [`HubSchedule::Rolling`] for other airports.
+    pub fn hub_schedule_at(&self, airport: AirportId) -> HubSchedule {
         if !self.is_hub(airport) {
-            return 0;
+            return HubSchedule::Rolling;
         }
-        self.hub_waves
+        self.hub_schedules
             .iter()
-            .find(|w| w.airport == airport)
-            .map_or(0, |w| w.waves)
+            .find(|h| h.airport == airport)
+            .map_or(HubSchedule::Rolling, |h| h.schedule)
     }
 }
 

@@ -15,7 +15,8 @@
     "wait": "Espera media",
     "demand": "Demanda",
     "passengers": "Pasajeros",
-    "waves": "Oleadas"
+    "schedule": "Horario de salidas",
+    "departures": "Salidas por hora"
   },
   "add": {
     "label": "Nuevo hub",
@@ -27,17 +28,26 @@
     "title": "Conexiones con más pasajeros del mes pasado",
     "empty": "No hubo pasajeros en conexión el mes pasado."
   },
-  "noWaves": "Ninguna",
-  "waveCount": "{{count}} al día",
-  "wavesLabel": "Oleadas de vuelos en {{airport}}",
-  "wavesHint": "Las oleadas agrupan las salidas de un hub en unos pocos momentos del día, de modo que los vuelos que vuelven de una enlazan con la siguiente. Hay más conexiones, pero los aviones pueden tener que esperar a la próxima oleada.",
-  "wavesGuide": {
-    "title": "¿Cuántas oleadas?",
-    "rule": "Un vuelo solo enlaza si la siguiente salida es entre {{min}} y {{max}} después de aterrizar. Elige un número de oleadas cuyo intervalo encaje con una ida y vuelta típica desde este hub (tiempo de vuelo en ambos sentidos más las escalas en tierra), para que los aviones vuelvan justo antes de la siguiente.",
-    "none": "Ninguna: los aviones salen en cuanto están listos. Lo mejor si aquí conectan pocos pasajeros o si importa más mantener ocupados los aviones.",
-    "few": "1 o 2: las oleadas están muy separadas, así que la mayoría de las llegadas pierden el enlace y los aviones de corta distancia se quedan esperando. Solo para hubs de larga distancia donde cada avión hace una ida y vuelta al día.",
-    "three": "3: un buen valor para una red mixta de rutas cortas y medias. Los rivales de servicio completo usan 3.",
-    "four": "4: oleadas muy seguidas, para hubs con muchas rutas cortas cuyas idas y vueltas caben entre dos oleadas.",
-    "check": "Tras un mes, compara los pasajeros en conexión de aquí con el uso de los aviones en el informe mensual. Si el uso baja más de lo que suben las conexiones, usa menos oleadas."
+  "schedules": {
+    "rolling": "En cuanto estén listos",
+    "business": "Horas punta de negocios",
+    "connecting": "Oleadas de conexión",
+    "gateway": "Puerta de larga distancia"
+  },
+  "scheduleLabel": "Horario de salidas en {{airport}}",
+  "scheduleHint": "Elige un estilo de horario para cada hub. El planificador busca una hora adecuada para cada vuelo: las rutas de negocios por la mañana y al salir del trabajo, las de vacaciones entre medias y los vuelos de larga distancia hacia el mediodía o por la tarde-noche.",
+  "scheduleGuide": {
+    "title": "¿Qué estilo conviene a este hub?",
+    "rolling": "En cuanto estén listos: los aviones nunca esperan, así que salen al amanecer y se amontonan. Pocas conexiones. Lo mejor para aeropuertos donde casi nadie conecta.",
+    "business": "Horas punta de negocios: la mayoría de los vuelos sale temprano y al acabar la jornada, y los de vacaciones hacia el mediodía. Para hubs cercanos a grandes ciudades de negocios.",
+    "connecting": "Oleadas de conexión: cuatro oleadas repartidas por el día, de modo que los vuelos que vuelven de una enlazan con la siguiente. Para hubs con muchas rutas cortas.",
+    "gateway": "Puerta de larga distancia: los vuelos cortos salen temprano, después del mediodía y por la noche, y vuelven a tiempo para alimentar los de larga distancia.",
+    "longHaul": "En todos los estilos menos el primero, los vuelos de larga distancia hacia el oeste salen hacia el mediodía y los demás por la tarde-noche, para aterrizar a buena hora.",
+    "check": "Si faltan aviones, los vuelos salen fuera de estas horas en lugar de quedarse sin programar."
+  },
+  "departures": {
+    "bar_one": "{{hour}}: {{count}} salida por semana",
+    "bar_other": "{{hour}}: {{count}} salidas por semana",
+    "chart": "{{airport}}: salidas por semana según la hora local, con el máximo a las {{hour}} ({{count}})"
   }
 }

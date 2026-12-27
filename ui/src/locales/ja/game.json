@@ -89,7 +89,7 @@
     "return_slots": "{{airport}}：発着枠を週{{count}}枠返却",
     "add_hub": "{{airport}}をハブに指定",
     "remove_hub": "{{airport}}のハブ指定を解除",
-    "set_hub_waves": "{{airport}}：1日{{count}}ウェーブ",
+    "set_hub_schedule": "{{airport}}：出発時間帯を「{{schedule}}」に変更",
     "new_service_preset": "新しいサービスプリセット「{{name}}」",
     "edit_service_preset": "サービスプリセット{{preset}}を変更",
     "delete_service_preset": "サービスプリセット{{preset}}を削除",

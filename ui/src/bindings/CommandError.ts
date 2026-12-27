@@ -99,11 +99,7 @@ free: number, } } | { "kind": "too_many_hubs", "detail": {
 /**
  * Most hubs besides the home base.
  */
-max: number, } } | { "kind": "not_a_hub", "detail": AirportId } | { "kind": "too_many_waves", "detail": { 
-/**
- * Most waves a day.
- */
-max: number, } } | { "kind": "home_base_hub" } | { "kind": "unknown_service_preset", "detail": ServicePresetId } | { "kind": "unknown_service_level", "detail": string } | { "kind": "too_many_service_presets", "detail": { 
+max: number, } } | { "kind": "not_a_hub", "detail": AirportId } | { "kind": "home_base_hub" } | { "kind": "unknown_service_preset", "detail": ServicePresetId } | { "kind": "unknown_service_level", "detail": string } | { "kind": "too_many_service_presets", "detail": { 
 /**
  * Most presets, built-in ones included.
  */

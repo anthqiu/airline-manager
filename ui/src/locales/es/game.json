@@ -90,7 +90,7 @@
     "return_slots": "Devolver {{count}} slots semanales en {{airport}}",
     "add_hub": "Convertir {{airport}} en hub",
     "remove_hub": "Dejar de usar {{airport}} como hub",
-    "set_hub_waves": "{{airport}}: {{count}} oleadas de vuelos al día",
+    "set_hub_schedule": "{{airport}}: horario de salidas «{{schedule}}»",
     "new_service_preset": "Nuevo paquete de servicio «{{name}}»",
     "edit_service_preset": "Cambiar el paquete de servicio {{preset}}",
     "delete_service_preset": "Eliminar el paquete de servicio {{preset}}",

@@ -11,10 +11,6 @@ export type HubOverview = {
  */
 maxExtraHubs: number, 
 /**
- * Most daily departure waves at a hub.
- */
-maxWaves: number, 
-/**
  * Monthly cost of each hub besides the home base. Unit: cents.
  */
 monthlyCostCents: number, 

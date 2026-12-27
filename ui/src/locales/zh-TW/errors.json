@@ -61,7 +61,6 @@
     "too_many_hubs": "除主基地外最多只能設 {{max}} 個樞紐。",
     "home_base_hub": "主基地始終是樞紐。",
     "not_a_hub": "這個機場不是你的樞紐。",
-    "too_many_waves": "一個樞紐每天最多 {{max}} 個航班波。",
     "unknown_service_preset": "沒有這個服務方案。",
     "unknown_service_level": "未知的服務單項或檔位：{{value}}。",
     "too_many_service_presets": "最多只能有 {{max}} 個服務方案。",

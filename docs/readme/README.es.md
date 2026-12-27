@@ -66,7 +66,7 @@ Contrata vicepresidentes para que lleven las tarifas, la red, la flota, las fina
 
 - **Modo libre:** funda tu propia aerolínea en cualquier aeropuerto, con dinero pero sin aviones.
 - **Red de hubs en EE. UU.:** toma el mando de una gran aerolínea con 120 rutas, 204 aviones y hubs en Newark, San Francisco y Houston.
-- **Red global de EE. UU.:** dirige una de las mayores aerolíneas del mundo, con 589 rutas, 1024 aviones y ocho hubs de Newark a Guam.
+- **Red global de EE. UU.:** dirige una de las mayores aerolíneas del mundo, con 589 rutas, 1031 aviones y ocho hubs de Newark a Guam.
 
 No hay fecha de fin: juega todo el tiempo que quieras. Una visita rápida presenta cada sistema, y los botones `?` abren el manual del juego donde lo necesites. El juego está en español, inglés, alemán, francés, japonés, coreano y chino simplificado y tradicional.
 

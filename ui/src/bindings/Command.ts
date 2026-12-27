@@ -9,6 +9,7 @@ import type { CheckKind } from "./CheckKind";
 import type { CityId } from "./CityId";
 import type { DiscountMode } from "./DiscountMode";
 import type { EventFrequency } from "./EventFrequency";
+import type { HubSchedule } from "./HubSchedule";
 import type { PropertyKind } from "./PropertyKind";
 import type { Retrofits } from "./Retrofits";
 import type { RotationLeg } from "./RotationLeg";
@@ -340,7 +341,7 @@ airport: AirportId,
 /**
  * Whether it is a hub from now on.
  */
-is_hub: boolean, } | { "type": "set_hub_waves", 
+is_hub: boolean, } | { "type": "set_hub_schedule", 
 /**
  * The airline.
  */
@@ -350,9 +351,9 @@ airline: AirlineId,
  */
 airport: AirportId, 
 /**
- * Waves a day, `0..=hubs.max_waves`.
+ * The schedule.
  */
-waves: number, } | { "type": "save_service_preset", 
+schedule: HubSchedule, } | { "type": "save_service_preset", 
 /**
  * The airline.
  */

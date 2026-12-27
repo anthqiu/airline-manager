@@ -17,8 +17,11 @@
 
 use std::collections::BTreeMap;
 
+use crate::hub_schedule::HubSchedule;
 use crate::ids::AirportId;
+use crate::query::current_rotations;
 use crate::rules::HubRules;
+use crate::schedule::{MINUTES_PER_DAY, utc_offset_minutes};
 
 /// Minutes in a week, the period of every rotation.
 const WEEK_MINUTES: i32 = 7 * 24 * 60;
@@ -169,8 +172,11 @@ pub struct HubRow {
     pub city: String,
     /// Whether it is the home base (always a hub, no extra cost).
     pub is_home_base: bool,
-    /// Daily departure waves (0 = none; always 0 for airports that are not hubs).
-    pub waves: u8,
+    /// How its departures are timed (rolling for airports that are not hubs).
+    pub schedule: HubSchedule,
+    /// The airline's departures a week by local hour (index 0 = 00:00-00:59),
+    /// as they are planned now; empty for airports that are not hubs.
+    pub departures_by_hour: Vec<u32>,
     /// Open routes of the airline that stop there.
     pub routes: u32,
     /// Passengers who connected there last month.
@@ -207,8 +213,6 @@ pub struct ItineraryRow {
 pub struct HubOverview {
     /// Most hubs besides the home base.
     pub max_extra_hubs: u8,
-    /// Most daily departure waves at a hub.
-    pub max_waves: u8,
     /// Monthly cost of each hub besides the home base. Unit: cents.
     pub monthly_cost_cents: i64,
     /// Connection window. Unit: minutes.
@@ -219,6 +223,32 @@ pub struct HubOverview {
     pub candidates: Vec<HubRow>,
     /// Last month's busiest itineraries, most passengers first (at most 25).
     pub top_itineraries: Vec<ItineraryRow>,
+}
+
+/// Planned weekly departures at each of an airline's hubs by local hour of the day.
+fn departures_by_hour(
+    world: &crate::world::World,
+    data: &crate::game_data::GameData,
+    airline: &crate::world::Airline,
+) -> BTreeMap<AirportId, Vec<u32>> {
+    let mut hours: BTreeMap<AirportId, Vec<u32>> = std::iter::once(airline.home_base)
+        .chain(airline.hubs.iter().copied())
+        .map(|hub| (hub, vec![0; 24]))
+        .collect();
+    for (_, legs) in current_rotations(world, data, airline.id) {
+        for leg in legs {
+            let segment = usize::from(leg.segment);
+            let Some(route) = world.route(leg.route).filter(|r| segment < r.segment_count()) else {
+                continue;
+            };
+            let (from, _) = route.segment_airports(segment);
+            if let Some(counts) = hours.get_mut(&from) {
+                let local = i32::from(leg.departure_minute) + utc_offset_minutes(data.airport(from));
+                counts[(local.rem_euclid(MINUTES_PER_DAY) / 60) as usize] += 1;
+            }
+        }
+    }
+    hours
 }
 
 /// The hub screen for one airline.
@@ -236,7 +266,6 @@ pub fn hub_overview(
     let Some(airline) = world.airline(viewer) else {
         return HubOverview {
             max_extra_hubs: rules.max_extra_hubs,
-            max_waves: rules.max_waves,
             monthly_cost_cents: rules.monthly_cost_cents,
             connection_minutes: [rules.min_connection_minutes, rules.max_connection_minutes],
             hubs: Vec::new(),
@@ -253,6 +282,7 @@ pub fn hub_overview(
             *route_count.entry(stop).or_default() += 1;
         }
     }
+    let departures = departures_by_hour(world, data, airline);
     let row = |airport: AirportId| {
         let a = data.airport(airport);
         let through: Vec<_> = mine.iter().filter(|c| c.hub == airport).collect();
@@ -262,7 +292,8 @@ pub fn hub_overview(
             city: data.airport_city[airport.index()]
                 .map_or_else(|| a.municipality.clone(), |c| data.city(c).name.clone()),
             is_home_base: airline.home_base == airport,
-            waves: airline.waves_at(airport),
+            schedule: airline.hub_schedule_at(airport),
+            departures_by_hour: departures.get(&airport).cloned().unwrap_or_default(),
             routes: route_count.get(&airport).copied().unwrap_or(0),
             connecting_passengers: through.iter().map(|c| c.passengers).sum(),
             itineraries: through.len() as u32,
@@ -297,7 +328,6 @@ pub fn hub_overview(
         .collect();
     HubOverview {
         max_extra_hubs: rules.max_extra_hubs,
-        max_waves: rules.max_waves,
         monthly_cost_cents: rules.monthly_cost_cents,
         connection_minutes: [rules.min_connection_minutes, rules.max_connection_minutes],
         hubs,
@@ -309,17 +339,7 @@ pub fn hub_overview(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const RULES: HubRules = HubRules {
-        min_connection_minutes: 45,
-        max_connection_minutes: 360,
-        max_circuity: 1.4,
-        max_extra_hubs: 4,
-        monthly_cost_cents: 0,
-        max_waves: 4,
-        first_wave_minute: 420,
-        last_wave_minute: 1140,
-    };
+    use crate::rules::tests::hub_rules;
 
     fn leg(route_index: usize, from: u32, to: u32, departure_minute: u16) -> WeeklyLeg {
         WeeklyLeg {
@@ -334,7 +354,7 @@ mod tests {
     }
 
     fn links(legs: &[WeeklyLeg]) -> Vec<Link> {
-        find_links(legs, |a| a == AirportId(1), |_, _, _, _| true, &RULES)
+        find_links(legs, |a| a == AirportId(1), |_, _, _, _| true, &hub_rules())
     }
 
     #[test]

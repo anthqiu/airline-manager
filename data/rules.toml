@@ -216,6 +216,14 @@ taxi_minutes = 20
 # Unit: minutes after local midnight. Range: 0 <= open < close <= 1440.
 airport_open_minute = 360
 airport_close_minute = 1380
+# Runway queue: the week is cut into slots of departure_slot_minutes, and the
+# planner gives an airline at most departures_per_slot departures from one
+# airport in each, by map tier: world top, world major, other. For scale:
+# Heathrow plans at most 5 departures per 5 minutes for all airlines together.
+# Rotations the player sets by hand are not limited but fill slots.
+# Unit: minutes, a divisor of 60; departures, >= 1.
+departure_slot_minutes = 5
+departures_per_slot = [3, 2, 1]
 
 # ---------------------------------------------------------------------------
 # Operations: delays, technical failures and cancellations (turn stage 8).
@@ -705,15 +713,61 @@ max_circuity = 1.4
 max_extra_hubs = 7
 # Fixed cost of each hub besides the home base (staff, lounge, transfer desk). Unit: cents per month. Range: >= 0.
 monthly_cost_cents = 50000000
-# Most daily departure waves a hub can use. With waves, the planner holds each
-# round trip from the hub until the next wave (if one is left that day), so
-# arrivals from earlier waves can connect: more connections, lower
-# utilization. Range: 0..=12.
-max_waves = 4
-# Local time of the first and the last wave; waves in between are evenly
-# spaced (one wave departs at the first). Unit: minutes after midnight. Range: 0..1440.
-first_wave_minute = 420
-last_wave_minute = 1140
+# A regional or continental route counts as a holiday (leisure) route when its
+# destination's tourism index is at least this multiple of its business index,
+# and its business index is not above the limit (large business centres are
+# never holiday routes). Other routes are business routes. Range: >= 0.
+leisure_min_tourism_ratio = 0.9
+leisure_max_business_index = 1.3
+
+# When long-haul flights leave a hub whose schedule is not "rolling". A flight
+# is westbound when local time at the destination is at least
+# westbound_min_zone_minutes behind the hub, counted the short way round the
+# globe; it leaves around midday. All others fly overnight and leave in the
+# evening. Flights are shared out evenly over the windows, which are [first,
+# last] departure, in order. Unit: minutes, windows in local minutes after
+# midnight. Range: 0..1440.
+[hubs.long_haul]
+westbound_min_zone_minutes = 180
+westbound_windows = [[600, 659], [660, 719], [720, 840]]
+overnight_windows = [[1020, 1079], [1080, 1139], [1140, 1199], [1200, 1320]]
+
+# Departure windows of regional and continental round trips under each hub
+# schedule the player can pick (crates/sim-core/src/hub_schedule.rs). Under
+# "rolling", which has no windows, aircraft leave as soon as they are ready.
+#   start_minute, end_minute  First and last departure, local time. Unit:
+#                             minutes after midnight. Range: 0..1440, in order.
+#   business, leisure         Share of the business and the holiday round
+#                             trips that aim for the window, relative to the
+#                             other windows (0 = none). Range: 0..=255.
+# An aircraft that comes back inside a window leaves again at once; one that
+# comes back between windows waits for the next.
+[hubs.schedules]
+# Peaks before and after the working day; holiday flights fill the day.
+business = [
+    { start_minute = 390, end_minute = 434, business = 4, leisure = 1 },
+    { start_minute = 435, end_minute = 479, business = 4, leisure = 1 },
+    { start_minute = 480, end_minute = 540, business = 3, leisure = 1 },
+    { start_minute = 630, end_minute = 719, business = 1, leisure = 3 },
+    { start_minute = 720, end_minute = 840, business = 1, leisure = 3 },
+    { start_minute = 960, end_minute = 1019, business = 3, leisure = 1 },
+    { start_minute = 1020, end_minute = 1079, business = 4, leisure = 1 },
+    { start_minute = 1080, end_minute = 1170, business = 4, leisure = 1 },
+]
+# Even waves that a short round trip fits between.
+connecting = [
+    { start_minute = 420, end_minute = 510, business = 1, leisure = 1 },
+    { start_minute = 660, end_minute = 750, business = 1, leisure = 1 },
+    { start_minute = 900, end_minute = 990, business = 1, leisure = 1 },
+    { start_minute = 1140, end_minute = 1230, business = 1, leisure = 1 },
+]
+# Out early so that aircraft are back for the midday long-haul departures, and
+# again when the long-haul arrivals are in, back for the evening ones.
+gateway = [
+    { start_minute = 390, end_minute = 510, business = 3, leisure = 3 },
+    { start_minute = 780, end_minute = 930, business = 3, leisure = 3 },
+    { start_minute = 1140, end_minute = 1260, business = 2, leisure = 2 },
+]
 
 # ---------------------------------------------------------------------------
 # VPs: AI managers the player hires to run pricing, network, fleet or

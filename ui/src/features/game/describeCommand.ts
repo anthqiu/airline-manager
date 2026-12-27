@@ -193,10 +193,10 @@ export function describeCommand(
       return t(command.is_hub ? 'game:commands.add_hub' : 'game:commands.remove_hub', {
         airport: labels.airport(command.airport),
       });
-    case 'set_hub_waves':
-      return t('game:commands.set_hub_waves', {
+    case 'set_hub_schedule':
+      return t('game:commands.set_hub_schedule', {
         airport: labels.airport(command.airport),
-        count: command.waves,
+        schedule: t(`hubs:schedules.${command.schedule}`),
       });
     case 'return_slots':
       return t('game:commands.return_slots', {

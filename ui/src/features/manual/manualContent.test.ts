@@ -84,7 +84,7 @@ describe('manualValues', () => {
       newDeliveryTurns: 3,
       airportOpenClockMinute: 360,
       stadiumMinPopulationThousands: 1500,
-      maxWaves: 4,
+      maxExtraHubs: 4,
     } as ManualFacts;
     expect(manualValues(facts, i18n.getFixedT('en'), 'en')).toEqual({
       slotUseBp: '80%',
@@ -94,7 +94,7 @@ describe('manualValues', () => {
       newDeliveryTurns: 'in 3 months',
       airportOpenClockMinute: '06:00',
       stadiumMinPopulationThousands: '1,500,000',
-      maxWaves: '4',
+      maxExtraHubs: '4',
     });
   });
 });

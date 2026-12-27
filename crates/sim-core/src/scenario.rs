@@ -18,6 +18,7 @@ use crate::economy::{EconomyState, Volatility};
 use crate::error::DataError;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
+use crate::hub_schedule::HubSchedule;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, RouteId, ServicePresetId};
 use crate::maintenance::initial_check_turns;
 use crate::property::{Property, PropertyKind, build_cost_cents, monthly_depreciation_cents, serves_airport};
@@ -63,7 +64,7 @@ pub struct Scenario {
     #[serde(default)]
     pub fleet: Vec<ScenarioFleetEntry>,
     /// Hubs of the starting network, the home base included if it has
-    /// waves. May be omitted.
+    /// a schedule. May be omitted.
     #[serde(default)]
     pub hubs: Vec<ScenarioHub>,
     /// Airport property the airline owns at the start. May be omitted.
@@ -111,11 +112,11 @@ pub enum ScenarioOwnership {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioHub {
-    /// IATA code. The home base is always a hub; list it only to give it waves.
+    /// IATA code. The home base is always a hub; list it only to give it a schedule.
     pub airport: String,
-    /// Daily departure waves, `0..=hubs.max_waves` (0 = none).
+    /// How its departures are timed.
     #[serde(default)]
-    pub waves: u8,
+    pub schedule: HubSchedule,
 }
 
 /// Airport property owned, and already open, when the game starts.
@@ -493,7 +494,7 @@ impl Scenario {
                 sale: None,
                 dissolved: false,
                 hubs: Vec::new(),
-                hub_waves: Vec::new(),
+                hub_schedules: Vec::new(),
                 service_presets: Vec::new(),
                 vps: Vec::new(),
                 properties: Vec::new(),
@@ -545,7 +546,7 @@ impl Scenario {
                 });
             }
         }
-        // Hubs first: their waves decide how many aircraft the routes need.
+        // Hubs first: their schedules decide how many aircraft the routes need.
         self.name_hubs(&mut world, data)?;
         let mut openings = Vec::with_capacity(self.routes.len());
         for route in &self.routes {
@@ -730,7 +731,7 @@ impl Scenario {
         Ok(commands)
     }
 
-    /// Names the starting hubs and sets their waves.
+    /// Names the starting hubs and sets their schedules.
     fn name_hubs(&self, world: &mut World, data: &GameData) -> Result<(), ScenarioError> {
         for hub in &self.hubs {
             let id = airport(data, &hub.airport)?;
@@ -742,10 +743,10 @@ impl Scenario {
                 };
                 apply(world, data, &command).map_err(|error| invalid(&hub.airport, error))?;
             }
-            let command = Command::SetHubWaves {
+            let command = Command::SetHubSchedule {
                 airline: PLAYER,
                 airport: id,
-                waves: hub.waves,
+                schedule: hub.schedule,
             };
             apply(world, data, &command).map_err(|error| invalid(&hub.airport, error))?;
         }

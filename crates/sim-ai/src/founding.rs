@@ -13,11 +13,12 @@ use sim_core::cabin::{AircraftConfig, Retrofits, preset_layout, suggested_preset
 use sim_core::command::{Command, apply};
 use sim_core::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use sim_core::game_data::GameData;
+use sim_core::hub_schedule::HubSchedule;
 use sim_core::ids::{AircraftId, AirlineId, AirportId, CityId};
 use sim_core::maintenance::initial_check_turns;
 use sim_core::rng::{Stage, below, stage_rng, unit_f64};
 use sim_core::schedule::RotationMode;
-use sim_core::world::{Aircraft, AircraftStatus, Airline, HubWaves, Ownership, RouteAssignment, World};
+use sim_core::world::{Aircraft, AircraftStatus, Airline, HubTiming, Ownership, RouteAssignment, World};
 
 use crate::network::{RoutePlan, destinations, size_route};
 use crate::profile::{AiConfig, AiProfile};
@@ -211,10 +212,10 @@ fn found_airline(
         sale: None,
         dissolved: false,
         hubs: Vec::new(),
-        hub_waves: if p.hub_waves > 0 {
-            vec![HubWaves {
+        hub_schedules: if p.hub_schedule != HubSchedule::Rolling {
+            vec![HubTiming {
                 airport: hub,
-                waves: p.hub_waves,
+                schedule: p.hub_schedule,
             }]
         } else {
             Vec::new()

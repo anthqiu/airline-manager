@@ -2,6 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HubRow } from '../../bindings/HubRow';
+import type { HubSchedule } from '../../bindings/HubSchedule';
 import type { ItineraryRow } from '../../bindings/ItineraryRow';
 import { HelpButton } from '../../components/HelpButton';
 import { ErrorNote } from '../../components/ErrorNote';
@@ -10,13 +11,17 @@ import { useCompetitors, useHubOverview, useSubmitCommand } from '../../hooks/ga
 import { useLocale } from '../../hooks/useLocale';
 import { errorMessage } from '../../services/errorMessage';
 import { formatCount, formatDuration, formatMoney } from '../../utils/format';
+import { DepartureHoursChart } from './DepartureHoursChart';
 
 const hubColumn = createColumnHelper<HubRow>();
 const itineraryColumn = createColumnHelper<ItineraryRow>();
 
+/** Timetable styles in the order they are offered. */
+const HUB_SCHEDULES: HubSchedule[] = ['rolling', 'business', 'connecting', 'gateway'];
+
 /**
- * The player's hubs: where passengers change between its flights, what
- * connected there last month, airports that could become hubs, and the
+ * The player's hubs: where passengers change between its flights, how and
+ * when its flights leave, what connected there last month, airports that could become hubs, and the
  * busiest connecting itineraries.
  */
 export function HubsScreen() {
@@ -29,15 +34,14 @@ export function HubsScreen() {
   const player = competitors.data?.find((c) => c.isSelf)?.airline;
 
   const { mutate } = submit;
-  const setWaves = useCallback(
-    (airport: number, waves: number) => {
+  const setSchedule = useCallback(
+    (airport: number, schedule: HubSchedule) => {
       if (player !== undefined) {
-        mutate({ type: 'set_hub_waves', airline: player, airport, waves });
+        mutate({ type: 'set_hub_schedule', airline: player, airport, schedule });
       }
     },
     [mutate, player],
   );
-  const maxWaves = overview.data?.maxWaves ?? 0;
   const setHub = useCallback(
     (airport: number, isHub: boolean) => {
       if (player !== undefined) {
@@ -60,21 +64,31 @@ export function HubsScreen() {
         ),
       }),
       hubColumn.accessor('routes', { header: t('columns.routes'), meta: { isNumeric: true } }),
-      hubColumn.accessor('waves', {
-        header: t('columns.waves'),
+      hubColumn.accessor('schedule', {
+        header: t('columns.schedule'),
         cell: (info) => (
           <select
             value={info.getValue()}
             disabled={submit.isPending}
-            aria-label={t('wavesLabel', { airport: info.row.original.code })}
-            onChange={(e) => setWaves(info.row.original.airport, Number(e.target.value))}
+            aria-label={t('scheduleLabel', { airport: info.row.original.code })}
+            onChange={(e) => setSchedule(info.row.original.airport, e.target.value as HubSchedule)}
           >
-            {Array.from({ length: maxWaves + 1 }, (_, n) => (
-              <option key={n} value={n}>
-                {n === 0 ? t('noWaves') : t('waveCount', { count: n })}
+            {HUB_SCHEDULES.map((schedule) => (
+              <option key={schedule} value={schedule}>
+                {t(`schedules.${schedule}`)}
               </option>
             ))}
           </select>
+        ),
+      }),
+      hubColumn.display({
+        id: 'departures',
+        header: t('columns.departures'),
+        cell: (info) => (
+          <DepartureHoursChart
+            airport={info.row.original.code}
+            departuresByHour={info.row.original.departuresByHour}
+          />
         ),
       }),
       hubColumn.accessor('connectingPassengers', {
@@ -106,7 +120,7 @@ export function HubsScreen() {
           ),
       }),
     ],
-    [t, locale, setHub, setWaves, maxWaves, submit.isPending],
+    [t, locale, setHub, setSchedule, submit.isPending],
   );
 
   const itineraryColumns = useMemo(
@@ -167,23 +181,17 @@ export function HubsScreen() {
         })}
       </p>
       <p className="hint">
-        {t('wavesHint')} <HelpButton topic="waves" />
+        {t('scheduleHint')} <HelpButton topic="waves" />
       </p>
-      <details className="hint waves-guide">
-        <summary>{t('wavesGuide.title')}</summary>
-        <p>
-          {t('wavesGuide.rule', {
-            min: formatDuration(data.connectionMinutes[0]),
-            max: formatDuration(data.connectionMinutes[1]),
-          })}
-        </p>
+      <details className="hint schedule-guide">
+        <summary>{t('scheduleGuide.title')}</summary>
         <ul>
-          <li>{t('wavesGuide.none')}</li>
-          <li>{t('wavesGuide.few')}</li>
-          <li>{t('wavesGuide.three')}</li>
-          <li>{t('wavesGuide.four')}</li>
+          {HUB_SCHEDULES.map((schedule) => (
+            <li key={schedule}>{t(`scheduleGuide.${schedule}`)}</li>
+          ))}
         </ul>
-        <p>{t('wavesGuide.check')}</p>
+        <p>{t('scheduleGuide.longHaul')}</p>
+        <p>{t('scheduleGuide.check')}</p>
       </details>
       <DataTable
         label={t('title')}

@@ -90,7 +90,7 @@
     "return_slots": "Return {{count}} weekly slots at {{airport}}",
     "add_hub": "Make {{airport}} a hub",
     "remove_hub": "Stop using {{airport}} as a hub",
-    "set_hub_waves": "{{airport}}: {{count}} flight waves a day",
+    "set_hub_schedule": "{{airport}}: departure timing “{{schedule}}”",
     "new_service_preset": "New service preset “{{name}}”",
     "edit_service_preset": "Change service preset {{preset}}",
     "delete_service_preset": "Delete service preset {{preset}}",

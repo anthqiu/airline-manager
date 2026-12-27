@@ -119,7 +119,9 @@ threshold and the new-entrant rules (see `crates/sim-core/src/slots.rs`).
 `[hubs]` sets the connection window at hubs, the longest detour a
 connecting itinerary may make, how many hubs an airline can name besides
 its home base and what each costs (see `crates/sim-core/src/connections.rs`),
-and the flight waves the scheduler can time hub departures into.
+which routes count as holiday routes, and the departure windows of each hub
+schedule and of long-haul flights (see `crates/sim-core/src/hub_schedule.rs`).
+`[ops]` limits the departures per few minutes at one airport.
 `[map.traffic]` sets the levels the map colours and sizes airports and city
 links by, and when a city pair counts as short of seats
 (see `crates/sim-core/src/traffic.rs`).
@@ -162,9 +164,9 @@ optional `fare_level_bp` sets the fares of every cabin class as a share of
 the suggested fares (in the game each class has its own level).
 Script actions name routes the same way (`origin`, `via`, `destination`).
 
-`[[hubs]]` names the starting hubs (`airport`) and their daily departure
-`waves` (0 to `hubs.max_waves`); the home base is always a hub and is listed
-only to give it waves. `[[properties]]` lists airport property the airline
+`[[hubs]]` names the starting hubs (`airport`) and how their departures are
+timed (`schedule`: `rolling`, `business`, `connecting` or `gateway`); the home
+base is always a hub and is listed only to give it a schedule. `[[properties]]` lists airport property the airline
 owns, already open, at an airport it flies from: `kinds` (`lounge`, `hotel`,
 `retail`) and `age_months`, which its book value has depreciated for. Neither
 costs any starting cash. Both may be omitted.
@@ -175,8 +177,8 @@ they are tied to their airports.
 
 | File | Use |
 | --- | --- |
-| `us_east_hubs.toml` | Reference scenario: a large airline with hubs at EWR (Europe), SFO (Asia-Pacific) and IAH (South America): 120 routes, 204 aircraft, four departure waves and airport property at each hub. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
-| `us_global_hubs.toml` | A very large airline modelled on the network of a real US airline: hubs at ORD, EWR, IAD, IAH, DEN, SFO, LAX and GUM, 589 routes (323 international, many of them seasonal) and 1024 aircraft. Playable; run it headless with `sim-cli run --scenario us_global_hubs`. |
+| `us_east_hubs.toml` | Reference scenario: a large airline with hubs at EWR (Europe), SFO (Asia-Pacific) and IAH (South America): 120 routes, 204 aircraft, a departure schedule and airport property at each hub. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
+| `us_global_hubs.toml` | A very large airline modelled on the network of a real US airline: hubs at ORD, EWR, IAD, IAH, DEN, SFO, LAX and GUM, 589 routes (323 international, many of them seasonal) and 1031 aircraft. Playable; run it headless with `sim-cli run --scenario us_global_hubs`. |
 | `sandbox_start.toml` | Default new game: starting cash, no aircraft, no routes, any home base. |
 
 ## Save files (`.airsave`)

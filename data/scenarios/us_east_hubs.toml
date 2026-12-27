@@ -3,8 +3,8 @@
 # The reference scenario: used by `sim-cli run`, the determinism check in CI
 # and the app, and playable from the start screen. Newark (the home base)
 # flies to Europe, San Francisco to Asia-Pacific and Houston to South America.
-# Each hub times its departures into four daily waves, and routes within North
-# and Central America feed them, so about a quarter of the passengers connect.
+# Each hub times its departures its own way, and routes within North and
+# Central America feed the long-haul flights, so about a quarter of the passengers connect.
 # Frequencies and aircraft types were sized by running the first year with the
 # starting AI airlines. Airline name is fictional. Money is in cents. Airports
 # and aircraft types are referenced by their codes. The file keeps its old name
@@ -32,18 +32,19 @@ debt_cents = 50000000000
 # see [service.route_class] in rules.toml for the distance limits.
 service_defaults = { regional = "standard", continental = "standard", long_haul = "premium" }
 
-# Hubs and their daily departure waves. Range of waves: 0..=hubs.max_waves (rules.toml).
+# Hubs and how their departures are timed: "rolling", "business", "connecting"
+# or "gateway" ([hubs.schedules] in rules.toml).
 [[hubs]]
 airport = "EWR"
-waves = 4
+schedule = "business"
 
 [[hubs]]
 airport = "SFO"
-waves = 4
+schedule = "gateway"
 
 [[hubs]]
 airport = "IAH"
-waves = 4
+schedule = "connecting"
 
 # Airport property the airline owns, already open. age_months is the time
 # since it opened, which its book value has depreciated for.
