@@ -33,14 +33,14 @@
     },
     "first_steps": {
       "title": "Les premiers mois d'une nouvelle compagnie",
-      "summary": "Louez un avion, terminez le mois, puis ouvrez une ligne.",
+      "summary": "Louez un avion d'occasion, ouvrez une ligne, puis terminez le mois.",
       "body": [
         "En bac à sable, une compagnie commence avec de la trésorerie, mais sans avion ni ligne.",
         "- Sur la carte, cliquez sur votre base principale pour voir ses principaux marchés, et choisissez-en un dont la distance convient à un avion courant.",
-        "- Sur l'écran Flotte, louez un avion à l'autonomie suffisante. La location coûte peu au départ ; l'avion arrive {{leaseDeliveryTurns}} plus tard.",
-        "- Terminez le mois. Les avions encore en commande ne peuvent pas être affectés à une ligne.",
+        "- Sur l'écran Flotte, ouvrez le marché de l'occasion et louez un avion à l'autonomie suffisante. La location coûte peu au départ, et un avion d'occasion loué arrive {{usedLeaseDeliveryTurns}}.",
+        "- Un avion neuf arrive {{newDeliveryTurns}}. Les avions encore en commande ne peuvent pas être affectés à une ligne.",
         "- De retour sur la carte, passez en mode Nouvelle ligne, cliquez d'abord sur votre base principale puis sur la destination, ajoutez l'avion et vérifiez la prévision avant d'ouvrir la ligne.",
-        "- Ajoutez des allers-retours jusqu'à ce que l'avion n'ait plus de temps libre : un avion à l'arrêt coûte presque autant qu'un avion occupé.",
+        "- Ajoutez des allers-retours jusqu'à ce que l'avion n'ait plus de temps libre : un avion à l'arrêt coûte presque autant qu'un avion occupé. Terminez ensuite le mois.",
         "Les nouvelles lignes mettent environ {{rampUpTurns}} à se remplir et commencent à {{rampUpFirstBp}} de leur demande : jugez-les après ce délai.",
         "Le scénario des hubs américains commence, lui, avec un réseau en activité. Regardez-y d'abord les pires lignes du rapport mensuel."
       ]
@@ -187,13 +187,13 @@
       ]
     },
     "acquiring": {
-      "title": "Louer, acheter d'occasion ou neuf",
-      "summary": "La location est rapide et demande peu de trésorerie ; l'achat l'immobilise mais augmente le crédit.",
+      "title": "Neuf ou d'occasion, acheter ou louer",
+      "summary": "La location demande peu de trésorerie ; l'achat l'immobilise mais augmente le crédit. Un avion d'occasion arrive plus vite qu'un neuf.",
       "body": [
-        "- Louer : arrivée dans {{leaseDeliveryTurns}}, avec un loyer mensuel pendant au moins {{leaseMinTurns}}. Un retour anticipé coûte {{earlyReturnBp}} du loyer restant. Une location arrivée à terme se renouvelle pour la durée la plus courte.",
-        "- Marché de l'occasion : chaque avion proposé a son âge, son prix et ses dates de visite. Réglez les filtres, ouvrez une annonce, puis achetez l'avion (arrivée dans {{usedDeliveryTurns}}) ou louez-le (arrivée dans {{leaseDeliveryTurns}}). Une annonce dure {{usedListingTurns}} au plus, et une partie change chaque mois.",
+        "- Louer : vous payez un loyer mensuel pendant au moins {{leaseMinTurns}}. Un retour anticipé coûte {{earlyReturnBp}} du loyer restant. Une location arrivée à terme se renouvelle pour la durée la plus courte.",
+        "- Marché de l'occasion : chaque avion proposé a son âge, son prix et ses dates de visite. Réglez les filtres, ouvrez une annonce, puis achetez l'avion (il arrive {{usedDeliveryTurns}}) ou louez-le (il arrive {{usedLeaseDeliveryTurns}}). Une annonce dure {{usedListingTurns}} au plus, et une partie change chaque mois.",
         "- Les avions d'occasion sont bon marché, mais les vieux tombent plus souvent en panne, et une flotte de plus de {{agePenaltyFromYears}} ans en moyenne nuit à votre note de service.",
-        "- Acheter neuf : arrivée dans {{newDeliveryTurns}}.",
+        "- Avions neufs : choisissez un type, puis achetez-le ou louez-le. L'avion arrive {{newDeliveryTurns}}, avec ses deux intervalles de visite encore devant lui.",
         "- À l'achat, vous payez {{depositBp}} à la commande et le reste à la livraison. Gardez cette somme prête.",
         "- Les avions en propriété augmentent votre plafond de crédit et se vendent {{resaleDiscountBp}} sous leur valeur comptable.",
         "Chaque avion ajoute {{aircraftOverheadCents}} de frais fixes par mois, et chaque famille d'avions {{familyOverheadCents}}. Peu de familles, c'est moins de coûts."
@@ -249,7 +249,7 @@
         "Un indice supérieur à 1,00 signifie plus de demande que d'habitude, inférieur à 1,00 moins. Les voyages d'affaires réagissent plus fort que ceux de loisirs. Chaque région du monde a aussi son propre indice.",
         "- La ligne en tirets est l'évolution attendue pour les {{forecastTurns}} à venir, la zone ombrée la fourchette probable. Une récession peut quand même commencer sans prévenir.",
         "- L'indice du carburant fait varier votre facture de carburant, l'une des plus lourdes.",
-        "Gardez de la trésorerie avant un ralentissement, et souvenez-vous que les avions commandés pendant un boom arrivent {{newDeliveryTurns}} plus tard."
+        "Gardez de la trésorerie avant un ralentissement, et souvenez-vous qu'un avion neuf se fait attendre : commandé aujourd'hui, il arrive {{newDeliveryTurns}}."
       ]
     },
     "seasons": {
@@ -344,7 +344,7 @@
         "- Autre base : un avion travaille depuis un seul aéroport, le premier de ses lignes. Une ligne qui part d'ailleurs a besoin de ses propres avions.",
         "- Fermeture nocturne : sur les longues lignes, un avion doit parfois attendre l'ouverture de l'aéroport à {{airportOpenClockMinute}} et fait donc moins de trajets que son temps de vol ne le suggère.",
         "- Marge d'escale ou vagues : les deux laissent moins de temps pour voler. Baissez la marge sur l'écran Programme ou les vagues sur l'écran Hubs.",
-        "Ensuite, réduisez les allers-retours, prenez un avion à une ligne plus faible ou louez-en un de plus. Un avion loué met {{leaseDeliveryTurns}} à arriver. La ligne « Du temps pour environ … allers-retours de plus par semaine » sous une configuration montre ce qui tient encore."
+        "Ensuite, réduisez les allers-retours, prenez un avion à une ligne plus faible ou louez-en un de plus. Un avion d'occasion loué arrive {{usedLeaseDeliveryTurns}}, un neuf {{newDeliveryTurns}}. La ligne « Du temps pour environ … allers-retours de plus par semaine » sous une configuration montre ce qui tient encore."
       ]
     },
     "fix_range": {

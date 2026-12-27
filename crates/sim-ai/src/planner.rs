@@ -556,7 +556,9 @@ impl<'a> Plan<'a> {
                 return;
             }
         }
-        if !(busy || wants_aircraft) || has_idle || !affordable {
+        // An aircraft on its way will be idle when it arrives, and waiting for
+        // it keeps a full airline from ordering another one every month.
+        if !(busy || wants_aircraft) || has_idle || self.has_order() || !affordable {
             return;
         }
         let picked = if self.vp.is_some() {
@@ -590,6 +592,15 @@ impl<'a> Plan<'a> {
             retrofits: Retrofits::default(),
         };
         self.push(VpRole::Fleet, command);
+    }
+
+    /// Whether an aircraft is on order and not delivered yet.
+    fn has_order(&self) -> bool {
+        let turn = self.world.date.turn_index();
+        self.world.aircraft.iter().any(|a| {
+            a.airline == self.airline.id
+                && matches!(a.status, AircraftStatus::OnOrder { delivery_turn, .. } if delivery_turn > turn)
+        })
     }
 
     /// Whether the network's expected demand over the next three months is

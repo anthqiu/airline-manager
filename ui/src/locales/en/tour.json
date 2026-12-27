@@ -17,7 +17,7 @@
     },
     "fleet": {
       "title": "Aircraft",
-      "text": "Lease aircraft (they arrive in {{leaseDeliveryTurns}}), buy them used, or order new ones. You also choose the cabin. Type, cabin and retrofits together form a configuration, and routes are assigned to configurations."
+      "text": "Buy or lease aircraft, new (arriving {{newDeliveryTurns}}) or used (a leased one arrives {{usedLeaseDeliveryTurns}}). You also choose the cabin. Type, cabin and retrofits together form a configuration, and routes are assigned to configurations."
     },
     "routes": {
       "title": "Running a route",
@@ -70,7 +70,7 @@
     "finish": {
       "title": "Your turn",
       "text": "You have a running airline. End a month, open the report and improve the worst routes first. Look for the ? buttons: point at one for a short answer, click it for the manual.",
-      "textNewAirline": "You have cash but no aircraft. Lease one on the Fleet screen, end the month, then open your first route from your home base. Look for the ? buttons: point at one for a short answer, click it for the manual."
+      "textNewAirline": "You have cash but no aircraft. Lease a used one on the Fleet screen, open your first route from your home base, then end the month. Look for the ? buttons: point at one for a short answer, click it for the manual."
     }
   }
 }

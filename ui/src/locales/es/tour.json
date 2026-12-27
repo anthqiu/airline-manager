@@ -17,7 +17,7 @@
     },
     "fleet": {
       "title": "Aviones",
-      "text": "Arrienda aviones (llegan en {{leaseDeliveryTurns}}), cómpralos usados o encarga nuevos. También eliges la cabina. Tipo, cabina y mejoras forman una configuración, y las rutas se asignan a configuraciones."
+      "text": "Compra o arrienda aviones, nuevos (llegan {{newDeliveryTurns}}) o usados (los arrendados llegan {{usedLeaseDeliveryTurns}}). También eliges la cabina. Tipo, cabina y mejoras forman una configuración, y las rutas se asignan a configuraciones."
     },
     "routes": {
       "title": "Gestionar una ruta",
@@ -70,7 +70,7 @@
     "finish": {
       "title": "Te toca",
       "text": "Tienes una aerolínea en marcha. Termina un mes, abre el informe y mejora primero las peores rutas. Busca los botones ?: apunta a uno para una respuesta breve o haz clic para abrir el manual.",
-      "textNewAirline": "Tienes efectivo pero ningún avión. Arrienda uno en la pantalla Flota, termina el mes y abre tu primera ruta desde tu base principal. Busca los botones ?: apunta a uno para una respuesta breve o haz clic para abrir el manual."
+      "textNewAirline": "Tienes efectivo pero ningún avión. Arrienda uno usado en la pantalla Flota, abre tu primera ruta desde tu base principal y termina el mes. Busca los botones ?: apunta a uno para una respuesta breve o haz clic para abrir el manual."
     }
   }
 }

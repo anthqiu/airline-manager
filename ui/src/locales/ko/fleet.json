@@ -36,17 +36,14 @@
   "confirm": "확인: {{action}}",
   "leaseQueued": "{{type}} 리스를 이번 달 변경에 추가했습니다.",
   "buyQueued": "{{type}} 주문을 이번 달 변경에 추가했습니다.",
-  "pickType": "기종을 골라 객실을 설정하고 주문하세요.",
   "mode": {
     "label": "도입 방법",
-    "new": "신품 구매",
-    "lease": "신품 리스",
+    "new": "신품",
     "used": "중고 시장"
   },
   "terms": {
-    "new_other": "아직 생산 중인 기종을 주문 제작합니다. 항공기는 {{count}}개월 후 도착하며, 주문할 때 계약금을, 인도받을 때 잔금을 냅니다.",
-    "lease_other": "신품 항공기는 {{count}}개월 후 도착합니다. 리스 기간은 {{minTerm}}개월 이상입니다.",
-    "used": "지금 나와 있는 항공기입니다. 기령, 점검 이력, 가격이 한 대마다 다릅니다. 구매하면 {{buyTurns}} 후, 리스하면 {{leaseTurns}} 후 도착합니다. 오래된 항공기는 서비스 점수를 낮춥니다."
+    "new": "아직 생산 중인 기종을 주문 제작합니다. 구매하든 리스하든 항공기는 {{arrival}}에 도착합니다. 구매할 때는 지금 계약금을, 인도받을 때 잔금을 냅니다. 리스 기간은 {{minTerm}}개월 이상입니다.",
+    "used": "지금 나와 있는 항공기입니다. 기령, 점검 이력, 가격이 한 대마다 다릅니다. 리스하면 {{leaseArrival}}에, 구매하면 {{buyArrival}}에 도착합니다. 오래된 항공기는 서비스 점수를 낮춥니다."
   },
   "spec": {
     "seats": "좌석",
@@ -54,8 +51,7 @@
     "speed": "순항 속도",
     "turnaround": "최소 턴어라운드",
     "cabinClasses": "객실",
-    "rent": "월 리스료",
-    "price": "신품 가격"
+    "rent": "월 리스료"
   },
   "body": {
     "narrow": "협동체: 비즈니스석, 프리미엄 이코노미석, 이코노미석",
@@ -118,10 +114,6 @@
     "cost": "비용",
     "retrofitsNow": "개조 비용(지금 지불)",
     "deposit": "주문 시 계약금",
-    "submit": {
-      "new": "주문",
-      "lease": "리스"
-    },
     "startFrom": "기준 배치",
     "startSuggested": "권장 배치",
     "startConfig": "보유기: {{config}}",
@@ -158,7 +150,7 @@
     "stored": "{{date}}부터 보관 중",
     "reactivating": "복귀 예정: {{date}}"
   },
-  "used": {
+  "market": {
     "filters": {
       "title": "필터",
       "any": "상관없음",
@@ -176,13 +168,18 @@
       "price": "가격 낮은 순",
       "rent": "리스료 낮은 순",
       "age": "기령 낮은 순",
-      "next_check": "첫 점검 늦은 순"
+      "next_check": "첫 점검 늦은 순",
+      "seats": "좌석 적은 순",
+      "range": "항속거리 긴 순"
     },
     "count_other": "{{count}}대가 조건에 맞음",
     "empty": "조건에 맞는 항공기가 없습니다. 필터를 넓히거나 다음 달에 다시 확인하세요. 매달 일부 매물이 바뀝니다.",
+    "countTypes_other": "{{count}}개 기종이 조건에 맞음",
+    "emptyTypes": "조건에 맞는 생산 중인 기종이 없습니다. 필터를 넓히거나 중고 시장을 살펴보세요.",
     "more": "더 보기",
     "age": "{{years}}년 {{months}}개월",
     "seatsUpTo": "최대 {{seats}}석",
+    "usualSeats": "일반적인 좌석 수",
     "cheaper": "같은 기령 평균보다 {{percent}} 저렴",
     "dearer": "같은 기령 평균보다 {{percent}} 비쌈",
     "average": "같은 기령의 평균 가격",

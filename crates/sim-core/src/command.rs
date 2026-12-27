@@ -1126,14 +1126,14 @@ fn buy(
     Ok(())
 }
 
-/// Turns from signing to delivery: leases arrive after the lease delay, new
-/// aircraft after the order lead time, used purchases after the used delay.
+/// Turns from signing to delivery, which depend on the contract and on whether
+/// the aircraft is new (age 0). With 0 it can fly in the month of signing.
 pub fn delivery_turns(is_lease: bool, age_years: u32, data: &GameData) -> u32 {
     let f = &data.rules.fleet;
-    match (is_lease, age_years) {
-        (true, _) => f.dry_lease_delivery_turns,
-        (false, 0) => f.purchase_delivery_turns,
-        (false, _) => f.used_delivery_turns,
+    match (age_years, is_lease) {
+        (0, _) => f.new_delivery_turns,
+        (_, true) => f.used_lease_delivery_turns,
+        (_, false) => f.used_delivery_turns,
     }
 }
 

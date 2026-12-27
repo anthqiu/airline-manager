@@ -1145,23 +1145,6 @@ html.has-overlay-title-bar .top-bar {
   min-height: 0;
 }
 
-/* The aircraft list scrolls; its header stays in view. */
-.type-list-scroll {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.type-list-scroll .type-list thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--surface);
-}
-
-.type-list tbody tr {
-  cursor: default;
-}
-
 .order-panel {
   min-height: 0;
   overflow-y: auto;
@@ -1182,10 +1165,10 @@ html.has-overlay-title-bar .top-bar {
 }
 
 /*
- * Used market: filters beside the results, which scroll on their own. Each
+ * Aircraft markets, new and used: filters beside the results, which scroll on their own. Each
  * result is one wide button.
  */
-.used-market {
+.aircraft-market {
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -1195,7 +1178,7 @@ html.has-overlay-title-bar .top-bar {
   min-height: 0;
 }
 
-.used-filters {
+.market-filters {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1204,21 +1187,21 @@ html.has-overlay-title-bar .top-bar {
   overflow-y: auto;
 }
 
-.used-results {
+.market-results {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 0;
 }
 
-.used-results-bar {
+.market-results-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.used-list {
+.market-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1229,7 +1212,7 @@ html.has-overlay-title-bar .top-bar {
   list-style: none;
 }
 
-.used-card {
+.market-card {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 12px;
@@ -1240,52 +1223,52 @@ html.has-overlay-title-bar .top-bar {
   border-color: var(--border);
 }
 
-.used-card:hover {
+.market-card:hover {
   border-color: var(--accent);
 }
 
-.used-card > span {
+.market-card > span {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.used-card-main strong,
-.used-card-price strong {
+.market-card-main strong,
+.market-card-price strong {
   font-size: 14px;
 }
 
-.used-card-price {
+.market-card-price {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.used-card .muted,
-.used-facts .muted {
+.market-card .muted,
+.market-facts .muted {
   color: var(--muted);
 }
 
-.used-cheaper {
+.market-cheaper {
   color: var(--positive);
   font-size: 11px;
 }
 
-.used-check-soon {
+.market-check-soon {
   color: var(--warning);
 }
 
-.used-facts {
+.market-facts {
   min-height: 0;
   padding-right: 6px;
   overflow-y: auto;
 }
 
-.used-facts h3 {
+.market-facts h3 {
   margin: 0 0 8px;
   font-size: 16px;
 }
 
-.used-check {
+.market-check {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 12px;
@@ -1295,7 +1278,7 @@ html.has-overlay-title-bar .top-bar {
   border-radius: 6px;
 }
 
-.used-check .stats {
+.market-check .stats {
   grid-column: 1 / -1;
 }
 

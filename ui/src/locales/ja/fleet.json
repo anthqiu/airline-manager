@@ -36,17 +36,14 @@
   "confirm": "確定：{{action}}",
   "leaseQueued": "{{type}}のリースを今月の変更に追加しました。",
   "buyQueued": "{{type}}の発注を今月の変更に追加しました。",
-  "pickType": "機種を選ぶと、客室を設定して注文できます。",
   "mode": {
     "label": "調達方法",
-    "new": "新造機を購入",
-    "lease": "新造機をリース",
+    "new": "新造機",
     "used": "中古市場"
   },
   "terms": {
-    "new_other": "現在も生産中の機種を受注生産します。{{count}}か月後に届きます。発注時に頭金、納入時に残額を支払います。",
-    "lease_other": "新造機は{{count}}か月後に届きます。リース期間は{{minTerm}}か月以上です。",
-    "used": "現在売り出し中の機体です。機齢、整備履歴、価格は1機ごとに異なります。購入は{{buyTurns}}後、リースは{{leaseTurns}}後に届きます。古い機体はサービス評価を下げます。"
+    "new": "現在も生産中の機種を受注生産します。購入でもリースでも{{arrival}}に届きます。購入では今すぐ頭金、納入時に残額を支払います。リース期間は{{minTerm}}か月以上です。",
+    "used": "現在売り出し中の機体です。機齢、整備履歴、価格は1機ごとに異なります。リースは{{leaseArrival}}、購入は{{buyArrival}}に届きます。古い機体はサービス評価を下げます。"
   },
   "spec": {
     "seats": "座席",
@@ -54,8 +51,7 @@
     "speed": "巡航速度",
     "turnaround": "最短折り返し時間",
     "cabinClasses": "客室",
-    "rent": "月額リース料",
-    "price": "新造価格"
+    "rent": "月額リース料"
   },
   "body": {
     "narrow": "ナローボディ：ビジネス、プレミアムエコノミー、エコノミー",
@@ -118,10 +114,6 @@
     "cost": "費用",
     "retrofitsNow": "改修費（今すぐ支払い）",
     "deposit": "発注時の頭金",
-    "submit": {
-      "new": "発注",
-      "lease": "リース"
-    },
     "startFrom": "元にする配置",
     "startSuggested": "推奨配置",
     "startConfig": "保有機：{{config}}",
@@ -158,7 +150,7 @@
     "stored": "{{date}}から保管中",
     "reactivating": "復帰予定：{{date}}"
   },
-  "used": {
+  "market": {
     "filters": {
       "title": "絞り込み",
       "any": "指定なし",
@@ -176,13 +168,18 @@
       "price": "価格の安い順",
       "rent": "リース料の安い順",
       "age": "機齢の若い順",
-      "next_check": "初回整備の遅い順"
+      "next_check": "初回整備の遅い順",
+      "seats": "座席の少ない順",
+      "range": "航続距離の長い順"
     },
     "count_other": "{{count}}機が該当",
     "empty": "該当する機体がありません。条件を緩めるか、来月また確認してください。毎月、一部の機体が入れ替わります。",
+    "countTypes_other": "{{count}}機種が該当",
+    "emptyTypes": "該当する生産中の機種がありません。条件を緩めるか、中古市場を確認してください。",
     "more": "さらに表示",
     "age": "{{years}}年{{months}}か月",
     "seatsUpTo": "最大{{seats}}席",
+    "usualSeats": "一般的な座席数",
     "cheaper": "同じ機齢の平均より{{percent}}安い",
     "dearer": "同じ機齢の平均より{{percent}}高い",
     "average": "同じ機齢の平均的な価格",

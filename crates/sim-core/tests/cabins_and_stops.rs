@@ -90,20 +90,22 @@ fn lease(world: &mut World, code: &str, preset: Option<LayoutPreset>, retrofits:
 }
 
 #[test]
-fn deliveries_take_one_two_and_six_turns() {
+fn deliveries_depend_on_the_contract_and_the_age() {
     let data = data();
-    assert_eq!(delivery_turns(true, 0, data), 1);
-    assert_eq!(delivery_turns(true, 5, data), 1);
-    assert_eq!(delivery_turns(false, 5, data), 2);
-    assert_eq!(delivery_turns(false, 0, data), 6);
+    assert_eq!(delivery_turns(true, 0, data), 3);
+    assert_eq!(delivery_turns(true, 5, data), 0);
+    assert_eq!(delivery_turns(false, 5, data), 1);
+    assert_eq!(delivery_turns(false, 0, data), 3);
 
     let mut world = singapore();
     let id = lease(&mut world, "A20N", None, Retrofits::default())
         .new_aircraft
         .unwrap();
-    // Signed this month, flying from next month.
-    let report = advance_month(&mut world, data, &[]);
-    assert!(!report.events.contains(&TurnEvent::AircraftDelivered { aircraft: id }));
+    // Three months on order, flying from the fourth.
+    for _ in 0..3 {
+        let report = advance_month(&mut world, data, &[]);
+        assert!(!report.events.contains(&TurnEvent::AircraftDelivered { aircraft: id }));
+    }
     let report = advance_month(&mut world, data, &[]);
     assert!(report.events.contains(&TurnEvent::AircraftDelivered { aircraft: id }));
     assert_eq!(world.aircraft[id.index()].status, AircraftStatus::Active);
@@ -231,7 +233,9 @@ fn a_route_can_mix_configurations_and_concorde() {
     let concorde = lease(&mut world, "CONC", None, Retrofits::default())
         .new_aircraft
         .unwrap();
-    advance_month(&mut world, data, &[]);
+    for _ in 0..data.rules.fleet.new_delivery_turns {
+        advance_month(&mut world, data, &[]);
+    }
     let dense_config = world.aircraft[dense.index()].config();
     let concorde_config = world.aircraft[concorde.index()].config();
     assert_ne!(dense_config, a19n);

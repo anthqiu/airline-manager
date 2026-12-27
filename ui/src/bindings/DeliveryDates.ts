@@ -2,9 +2,10 @@
 import type { GameDate } from "./GameDate";
 
 /**
- * When an aircraft joins the fleet and has its first checks, under one kind of contract.
+ * When an aircraft ordered now arrives and has its first checks, assuming no
+ * time in storage.
  */
-export type UsedListingDates = { 
+export type DeliveryDates = { 
 /**
  * Month it is delivered.
  */

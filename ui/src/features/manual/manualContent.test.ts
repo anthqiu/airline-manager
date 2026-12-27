@@ -79,6 +79,9 @@ describe('manualValues', () => {
     const facts = {
       slotUseBp: 8000,
       cCheckIntervalTurns: 24,
+      usedLeaseDeliveryTurns: 0,
+      usedDeliveryTurns: 1,
+      newDeliveryTurns: 3,
       airportOpenClockMinute: 360,
       stadiumMinPopulationThousands: 1500,
       maxWaves: 4,
@@ -86,6 +89,9 @@ describe('manualValues', () => {
     expect(manualValues(facts, i18n.getFixedT('en'), 'en')).toEqual({
       slotUseBp: '80%',
       cCheckIntervalTurns: '24 months',
+      usedLeaseDeliveryTurns: 'this month',
+      usedDeliveryTurns: 'next month',
+      newDeliveryTurns: 'in 3 months',
       airportOpenClockMinute: '06:00',
       stadiumMinPopulationThousands: '1,500,000',
       maxWaves: '4',

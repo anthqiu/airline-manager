@@ -36,19 +36,14 @@
   "confirm": "Confirmer : {{action}}",
   "leaseQueued": "Location d'un {{type}} en attente pour ce mois.",
   "buyQueued": "Commande d'un {{type}} en attente pour ce mois.",
-  "pickType": "Choisissez un type pour configurer sa cabine et le commander.",
   "mode": {
     "label": "Mode d'acquisition",
-    "new": "Acheter neuf",
-    "lease": "Louer neuf",
+    "new": "Avions neufs",
     "used": "Marché de l'occasion"
   },
   "terms": {
-    "new_one": "Types encore produits, construits sur commande. L'avion arrive le mois prochain ; un acompte est versé à la commande et le solde à la livraison.",
-    "new_other": "Types encore produits, construits sur commande. L'avion arrive après {{count}} mois ; un acompte est versé à la commande et le solde à la livraison.",
-    "lease_one": "Les avions neufs arrivent le mois prochain et volent dès lors. Une location dure au moins {{minTerm}} mois.",
-    "lease_other": "Les avions neufs arrivent après {{count}} mois. Une location dure au moins {{minTerm}} mois.",
-    "used": "Avions proposés en ce moment, chacun avec son âge, son historique de visites et son prix. Un avion acheté arrive après {{buyTurns}}, un avion loué après {{leaseTurns}}. Les plus vieux font baisser votre note de service."
+    "new": "Types encore produits, construits sur commande. Acheté ou loué, l'avion arrive {{arrival}}. À l'achat, un acompte est versé maintenant et le solde à la livraison ; une location dure au moins {{minTerm}} mois.",
+    "used": "Avions proposés en ce moment, chacun avec son âge, son historique de visites et son prix. Un avion loué arrive {{leaseArrival}}, un avion acheté {{buyArrival}}. Les plus vieux font baisser votre note de service."
   },
   "spec": {
     "seats": "Sièges",
@@ -56,8 +51,7 @@
     "speed": "Vitesse de croisière",
     "turnaround": "Temps d'escale minimal",
     "cabinClasses": "Cabine",
-    "rent": "Loyer mensuel",
-    "price": "Prix neuf"
+    "rent": "Loyer mensuel"
   },
   "body": {
     "narrow": "Fuselage étroit : Affaires, Premium Éco, Économique",
@@ -121,10 +115,6 @@
     "cost": "Coût",
     "retrofitsNow": "Modernisations, payées maintenant",
     "deposit": "Acompte à la commande",
-    "submit": {
-      "new": "Commander",
-      "lease": "Louer"
-    },
     "startFrom": "Partir de",
     "startSuggested": "Aménagement conseillé",
     "startConfig": "Flotte : {{config}}",
@@ -163,7 +153,7 @@
     "stored": "Stocké depuis {{date}}",
     "reactivating": "De retour en service : {{date}}"
   },
-  "used": {
+  "market": {
     "filters": {
       "title": "Filtres",
       "any": "Indifférent",
@@ -181,14 +171,20 @@
       "price": "Prix croissant",
       "rent": "Loyer croissant",
       "age": "Âge croissant",
-      "next_check": "Première visite, la plus tardive d'abord"
+      "next_check": "Première visite, la plus tardive d'abord",
+      "seats": "Sièges, les moins nombreux d'abord",
+      "range": "Autonomie décroissante"
     },
     "count_one": "{{count}} avion correspond",
     "count_other": "{{count}} avions correspondent",
     "empty": "Aucun avion ne correspond. Élargissez les filtres ou revenez le mois prochain : une partie de l'offre change chaque mois.",
+    "countTypes_one": "{{count}} type correspond",
+    "countTypes_other": "{{count}} types correspondent",
+    "emptyTypes": "Aucun type en production ne correspond. Élargissez les filtres ou consultez le marché de l'occasion.",
     "more": "Afficher plus",
     "age": "{{years}} a. {{months}} m.",
     "seatsUpTo": "jusqu'à {{seats}} sièges",
+    "usualSeats": "Aménagements courants",
     "cheaper": "{{percent}} sous la moyenne de son âge",
     "dearer": "{{percent}} au-dessus de la moyenne de son âge",
     "average": "Prix moyen pour son âge",

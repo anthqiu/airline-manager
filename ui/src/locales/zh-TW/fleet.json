@@ -36,17 +36,14 @@
   "confirm": "確認：{{action}}",
   "leaseQueued": "已加入本月調整：租賃 {{type}}。",
   "buyQueued": "已加入本月調整：訂購 {{type}}。",
-  "pickType": "選擇一個機型來配置客艙並下單。",
   "mode": {
     "label": "引進方式",
-    "new": "購買新機",
-    "lease": "租賃新機",
+    "new": "新機",
     "used": "二手市場"
   },
   "terms": {
-    "new_other": "仍在生產的機型，按訂單製造。{{count}} 個月後交付；下單時付訂金，交付時付清餘款。",
-    "lease_other": "租賃新機，{{count}} 個月後交付並開始營運。租期至少 {{minTerm}} 個月。",
-    "used": "目前在售的二手飛機，每架的機齡、檢修紀錄和價格都不同。購買 {{buyTurns}}後交付，租賃 {{leaseTurns}}後交付。機齡越老，服務評分越低。"
+    "new": "仍在生產的機型，按訂單製造。購買或租賃：{{arrival}}交付。購買時先付訂金，交付時付清餘款；租期至少 {{minTerm}} 個月。",
+    "used": "目前在售的二手飛機，每架的機齡、檢修紀錄和價格都不同。租賃：{{leaseArrival}}交付；購買：{{buyArrival}}交付。機齡越老，服務評分越低。"
   },
   "spec": {
     "seats": "座位",
@@ -54,8 +51,7 @@
     "speed": "巡航速度",
     "turnaround": "最短地停時間",
     "cabinClasses": "客艙",
-    "rent": "每月租金",
-    "price": "新機價格"
+    "rent": "每月租金"
   },
   "body": {
     "narrow": "窄體：商務艙、豪華經濟艙、經濟艙",
@@ -118,10 +114,6 @@
     "cost": "費用",
     "retrofitsNow": "改裝費（立即支付）",
     "deposit": "下單訂金",
-    "submit": {
-      "new": "訂購",
-      "lease": "租賃"
-    },
     "startFrom": "起始配置",
     "startSuggested": "推薦佈局",
     "startConfig": "機隊現有：{{config}}",
@@ -158,7 +150,7 @@
     "stored": "{{date}} 起封存",
     "reactivating": "{{date}} 恢復營運"
   },
-  "used": {
+  "market": {
     "filters": {
       "title": "篩選",
       "any": "不限",
@@ -176,13 +168,18 @@
       "price": "價格由低到高",
       "rent": "月租由低到高",
       "age": "機齡由小到大",
-      "next_check": "首次定檢由晚到早"
+      "next_check": "首次定檢由晚到早",
+      "seats": "座位由少到多",
+      "range": "航程由遠到近"
     },
     "count_other": "共 {{count}} 架符合條件",
     "empty": "沒有符合條件的飛機。可以放寬篩選條件，或下個月再來看：每個月都會有一部分庫存更換。",
+    "countTypes_other": "共 {{count}} 種機型符合條件",
+    "emptyTypes": "沒有符合條件的在產機型。可以放寬篩選條件，或看看二手市場。",
     "more": "顯示更多",
     "age": "{{years}} 年 {{months}} 個月",
     "seatsUpTo": "最多 {{seats}} 座",
+    "usualSeats": "常用佈局座位",
     "cheaper": "比同機齡均價低 {{percent}}",
     "dearer": "比同機齡均價高 {{percent}}",
     "average": "與同機齡均價持平",

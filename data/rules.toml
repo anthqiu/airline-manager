@@ -442,9 +442,9 @@ brand_window_months = 12
 # Fleet.
 # ---------------------------------------------------------------------------
 [fleet]
-# Turns from signing a lease (new or used aircraft) to delivery. Every lease is a
-# dry lease: the airline flies the aircraft with its own crews. Range: 0..=12.
-dry_lease_delivery_turns = 1
+# Turns from ordering a new aircraft to delivery, bought or leased. Every lease is
+# a dry lease: the airline flies the aircraft with its own crews. Range: 0..=60.
+new_delivery_turns = 3
 # Minimum dry-lease term. Unit: turns. Range: 1..=240.
 dry_lease_min_term_turns = 24
 # Early return penalty as a fraction of the rent still owed. Range: 0.0..=1.0.
@@ -453,8 +453,6 @@ early_return_penalty_share = 0.5
 depreciation_years = 25
 # Residual value at the end of depreciation, as a fraction of list price. Range: 0.0..=1.0.
 residual_share = 0.1
-# Turns from ordering a new aircraft to delivery. Range: 0..=60.
-purchase_delivery_turns = 6
 # Share of the list price paid as a deposit when ordering; the rest is paid on delivery. Range: 0.0..=1.0.
 purchase_deposit_share = 0.2
 # Discount on book value when selling an owned aircraft. Range: 0.0..=1.0.
@@ -467,7 +465,10 @@ used_rent_decline_per_year = 0.035
 # Lowest used rent as a share of the new rent. Range: 0.0..=1.0.
 used_rent_floor_share = 0.3
 # Turns from buying a used aircraft to delivery. Range: 0..=12.
-used_delivery_turns = 2
+used_delivery_turns = 1
+# Turns from leasing a used aircraft to delivery. 0 means it can fly in the
+# month the lease is signed. Range: 0..=12.
+used_lease_delivery_turns = 0
 # Storage: an airline can park an aircraft it does not need (low season, a
 # recession). A stored aircraft does not fly, pays storage_monthly_cents
 # instead of overhead_cents_per_aircraft, and its C and D check clocks stop;

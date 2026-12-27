@@ -376,18 +376,18 @@ pub struct ServiceScoreRules {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FleetRules {
-    pub dry_lease_delivery_turns: u32,
+    pub new_delivery_turns: u32,
     pub dry_lease_min_term_turns: u32,
     pub early_return_penalty_share: f64,
     pub depreciation_years: u32,
     pub residual_share: f64,
-    pub purchase_delivery_turns: u32,
     pub purchase_deposit_share: f64,
     pub resale_discount: f64,
     pub used_max_age_years: u32,
     pub used_rent_decline_per_year: f64,
     pub used_rent_floor_share: f64,
     pub used_delivery_turns: u32,
+    pub used_lease_delivery_turns: u32,
     pub storage_monthly_cents: i64,
     pub storage_entry_cents: i64,
     pub reactivation_cents: i64,
@@ -932,12 +932,14 @@ impl Rules {
             "purchase_deposit_share and resale_discount must be within 0..=1",
         )?;
         check(
-            (1..=40).contains(&self.fleet.used_max_age_years)
+            self.fleet.new_delivery_turns <= 60
+                && (1..=40).contains(&self.fleet.used_max_age_years)
                 && (0.0..=0.2).contains(&self.fleet.used_rent_decline_per_year)
                 && (0.0..=1.0).contains(&self.fleet.used_rent_floor_share)
-                && self.fleet.used_delivery_turns <= 12,
+                && self.fleet.used_delivery_turns <= 12
+                && self.fleet.used_lease_delivery_turns <= 12,
             "fleet",
-            "a used-aircraft setting is outside its documented range",
+            "a delivery or used-aircraft setting is outside its documented range",
         )?;
         let um = &self.used_market;
         check(

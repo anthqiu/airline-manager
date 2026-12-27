@@ -15,13 +15,15 @@ use sim_core::cabin::Retrofits;
 use sim_core::command::{Command, CommandError, used_age_range};
 use sim_core::finance::lease_rent_at_age_cents;
 use sim_core::game_data::{DataSources, GameData};
+use sim_core::query;
+use sim_core::report::TurnEvent;
 use sim_core::scenario::{PLAYER, Scenario, StartChoices};
 use sim_core::session::{Session, SessionError};
 use sim_core::turn::NoAi;
 use sim_core::used_market::{
     UsedListingId, UsedListingView, UsedMarketFilter, UsedMarketSort, find_listing, used_market,
 };
-use sim_core::world::{AircraftStatus, Ownership, World};
+use sim_core::world::{AircraftStatus, Ownership, RouteAssignment, World};
 
 const SOURCES: DataSources<'static> = DataSources {
     airports_csv: include_str!("../../../data/airports.csv"),
@@ -281,6 +283,72 @@ fn a_leased_aircraft_pays_the_listed_rent() {
     let average = lease_rent_at_age_cents(t, listing.age_months, &data.rules);
     assert!((listing.rent_cents_per_month as f64 / average as f64 - 1.0).abs() < 0.25);
     assert!(find_listing(session.preview(), data, listing.id).is_none());
+}
+
+#[test]
+fn a_leased_used_aircraft_flies_in_the_month_it_is_leased() {
+    let data = data();
+    let mut session = Session::new(sandbox(7), PLAYER, Vec::new());
+    let listing = search(session.world(), &of_type("A320"), UsedMarketSort::Rent).remove(0);
+    assert_eq!(listing.leased.delivery, session.world().date);
+    let lease = Command::LeaseUsedAircraft {
+        airline: PLAYER,
+        listing: listing.id,
+        term_turns: data.rules.fleet.dry_lease_min_term_turns,
+        cabin: None,
+        retrofits: Retrofits::default(),
+    };
+    let id = session.submit(data, lease).unwrap().new_aircraft.unwrap();
+
+    let home = session.world().airlines[0].home_base;
+    let destination = ["FRA", "MAD"]
+        .map(|code| data.airport_id(code).unwrap())
+        .into_iter()
+        .find(|&airport| airport != home)
+        .unwrap();
+    let config = session.preview().aircraft[id.index()].config();
+    let open = Command::OpenRoute {
+        airline: PLAYER,
+        stops: vec![home, destination],
+        assignments: vec![RouteAssignment::new(config, 7)],
+        fare_levels_bp: None,
+        service_preset: None,
+    };
+    session.submit(data, open).unwrap();
+    let report = session.end_turn(data, &NoAi, &mut |_| {}).clone();
+    assert!(report.events.contains(&TurnEvent::AircraftDelivered { aircraft: id }));
+    let ledger = &report.airlines[0].ledger;
+    assert!(ledger.ticket_revenue_cents > 0);
+    assert_eq!(ledger.aircraft_rent_cents, listing.rent_cents_per_month);
+}
+
+#[test]
+fn the_catalog_dates_a_new_aircraft_like_an_order() {
+    let data = data();
+    let mut session = Session::new(sandbox(7), PLAYER, Vec::new());
+    session.end_turn(data, &NoAi, &mut |_| {});
+    let turn = session.world().date.turn_index();
+    let catalog = query::aircraft_catalog(data, &session.world().airlines[0].service_defaults, turn);
+    let order = Command::LeaseAircraft {
+        airline: PLAYER,
+        aircraft_type: data.aircraft_type_id("A20N").unwrap(),
+        term_turns: data.rules.fleet.dry_lease_min_term_turns,
+        age_years: 0,
+        cabin: None,
+        retrofits: Retrofits::default(),
+    };
+    let id = session.submit(data, order).unwrap().new_aircraft.unwrap();
+    let aircraft = &session.preview().aircraft[id.index()];
+    let dates = catalog.new_dates;
+    assert_eq!(
+        aircraft.status,
+        AircraftStatus::OnOrder {
+            delivery_turn: dates.delivery.turn_index(),
+            balance_due_cents: 0
+        }
+    );
+    assert_eq!(aircraft.next_c_check_turn, dates.c_check.turn_index());
+    assert_eq!(aircraft.next_d_check_turn, dates.d_check.turn_index());
 }
 
 #[test]

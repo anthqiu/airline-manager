@@ -401,15 +401,16 @@ pub fn get_manual_facts(state: State<'_, AppState>) -> Result<ManualFacts, AppEr
 #[tauri::command]
 pub fn get_aircraft_catalog(state: State<'_, AppState>) -> Result<AircraftCatalog, AppError> {
     let data = state.base_data()?;
-    let defaults = state
+    let (defaults, turn) = state
         .lock_game()
         .as_ref()
-        .and_then(|game| {
+        .map(|game| {
             let s = &game.session;
-            s.preview().airline(s.player()).map(|a| a.service_defaults)
+            let defaults = s.preview().airline(s.player()).map(|a| a.service_defaults);
+            (defaults.unwrap_or_default(), s.preview().date.turn_index())
         })
         .unwrap_or_default();
-    Ok(query::aircraft_catalog(&data.game, &defaults))
+    Ok(query::aircraft_catalog(&data.game, &defaults, turn))
 }
 
 /// Searches the used aircraft on offer this month. Aircraft the pending

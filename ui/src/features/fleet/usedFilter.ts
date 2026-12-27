@@ -18,35 +18,24 @@ export const NO_FILTER: UsedMarketFilter = {
 };
 
 /** Whether a filter leaves anything out. */
-export function isFiltering(filter: UsedMarketFilter): boolean {
+export function isFiltering(filter: Record<string, unknown>): boolean {
   return Object.values(filter).some((value) => value !== null);
 }
 
 /**
- * Changes the manufacturer, dropping a chosen type another one builds.
+ * Changes a filter, dropping a chosen type that the new manufacturer does not build.
  *
  * @param filter - The filter to change.
- * @param manufacturer - The new manufacturer; `null` for any.
+ * @param changed - The new values.
  * @param types - The catalogue's types.
  */
-export function withManufacturer(
+export function changeFilter(
   filter: UsedMarketFilter,
-  manufacturer: string | null,
+  changed: Partial<UsedMarketFilter>,
   types: { id: AircraftTypeId; manufacturer: string }[],
 ): UsedMarketFilter {
-  const chosen = types.find((type) => type.id === filter.aircraftType);
-  const fits = !chosen || manufacturer === null || chosen.manufacturer === manufacturer;
-  return { ...filter, manufacturer, aircraftType: fits ? filter.aircraftType : null };
-}
-
-/**
- * Reads a money limit typed in larger units.
- *
- * @param text - What the player typed, e.g. "12.5".
- * @param centsPerUnit - Cents in one of the units, e.g. 100 million for $ million.
- * @returns The limit in cents, or `null` for no limit (empty or not above zero).
- */
-export function parseLimit(text: string, centsPerUnit: number): number | null {
-  const value = Number(text);
-  return Number.isFinite(value) && value > 0 ? Math.round(value * centsPerUnit) : null;
+  const next = { ...filter, ...changed };
+  const chosen = types.find((type) => type.id === next.aircraftType);
+  const fits = !chosen || next.manufacturer === null || chosen.manufacturer === next.manufacturer;
+  return fits ? next : { ...next, aircraftType: null };
 }

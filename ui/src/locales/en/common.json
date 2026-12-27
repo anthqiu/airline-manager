@@ -68,5 +68,11 @@
     "averageFare": "Average fare",
     "revenue": "Revenue",
     "none": "No tickets sold yet."
+  },
+  "arrival": {
+    "thisMonth": "this month",
+    "nextMonth": "next month",
+    "inMonths_one": "in {{count}} month",
+    "inMonths_other": "in {{count}} months"
   }
 }

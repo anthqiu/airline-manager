@@ -68,5 +68,11 @@
     "averageFare": "Tarif moyen",
     "revenue": "Recettes",
     "none": "Aucun billet vendu pour l'instant."
+  },
+  "arrival": {
+    "thisMonth": "dès ce mois-ci",
+    "nextMonth": "le mois prochain",
+    "inMonths_one": "dans {{count}} mois",
+    "inMonths_other": "dans {{count}} mois"
   }
 }

@@ -33,14 +33,14 @@
     },
     "first_steps": {
       "title": "The first months of a new airline",
-      "summary": "Lease an aircraft, end the month, then open a route.",
+      "summary": "Lease a used aircraft, open a route, then end the month.",
       "body": [
         "A sandbox airline starts with cash but no aircraft and no routes.",
         "- On the map, click your home base to see its biggest markets, and pick one whose distance suits a common aircraft.",
-        "- On the Fleet screen, lease an aircraft with enough range. Leasing costs little up front; the aircraft arrives {{leaseDeliveryTurns}} later.",
-        "- End the month. Aircraft still on order cannot be put on a route.",
+        "- On the Fleet screen, open the used market and lease an aircraft with enough range. Leasing costs little up front, and a leased used aircraft arrives {{usedLeaseDeliveryTurns}}.",
+        "- A new aircraft arrives {{newDeliveryTurns}}. An aircraft on order cannot be put on a route.",
         "- Back on the map, switch to New route, click your home base first and then the destination, add the aircraft and check the estimate before you open the route.",
-        "- Keep adding round trips until the aircraft has no spare time: an idle aircraft costs almost as much as a busy one.",
+        "- Keep adding round trips until the aircraft has no spare time: an idle aircraft costs almost as much as a busy one. Then end the month.",
         "New routes need about {{rampUpTurns}} to fill, starting at {{rampUpFirstBp}} of their demand, so judge them after that.",
         "The US hub scenario starts with a running network instead. There, look at the worst routes in the monthly report first."
       ]
@@ -187,13 +187,13 @@
       ]
     },
     "acquiring": {
-      "title": "Lease, buy used or buy new",
-      "summary": "Leasing is quick and needs little cash; buying ties up cash but adds credit.",
+      "title": "New or used, buy or lease",
+      "summary": "Leasing needs little cash; buying ties up cash but adds credit. Used aircraft arrive sooner than new ones.",
       "body": [
-        "- Lease: arrives in {{leaseDeliveryTurns}}, with a monthly rent for at least {{leaseMinTurns}}. Returning early costs {{earlyReturnBp}} of the rent still owed. A lease that runs out renews itself for the shortest term.",
-        "- Used market: every aircraft on offer has its own age, price and check dates. Set the filters, open one, and buy it (arrives in {{usedDeliveryTurns}}) or lease it (arrives in {{leaseDeliveryTurns}}). Each stays on offer for {{usedListingTurns}} at most, and some are replaced every month.",
+        "- Lease: you pay a monthly rent for at least {{leaseMinTurns}}. Returning early costs {{earlyReturnBp}} of the rent still owed. A lease that runs out renews itself for the shortest term.",
+        "- Used market: every aircraft on offer has its own age, price and check dates. Set the filters, open one, and buy it (arrives {{usedDeliveryTurns}}) or lease it (arrives {{usedLeaseDeliveryTurns}}). Each stays on offer for {{usedListingTurns}} at most, and some are replaced every month.",
         "- Used aircraft are cheap, but old ones fail more often, and a fleet older than {{agePenaltyFromYears}} years on average hurts your service score.",
-        "- Buy new: arrives in {{newDeliveryTurns}}.",
+        "- New aircraft: pick a type and buy or lease it. It arrives {{newDeliveryTurns}}, with both check intervals still ahead of it.",
         "- When you buy, you pay {{depositBp}} on order and the rest on delivery. Keep that cash ready.",
         "- Owned aircraft raise your credit limit, and sell for {{resaleDiscountBp}} less than book value.",
         "Every aircraft adds {{aircraftOverheadCents}} a month in fixed costs, and every aircraft family {{familyOverheadCents}}. Few families keep costs down."
@@ -249,7 +249,7 @@
         "An index above 1.00 means more demand than usual, below 1.00 less. Business travel reacts more strongly than leisure travel. Each world region also has its own index.",
         "- The dashed line is the expected path for the next {{forecastTurns}} and the shaded area the likely range. Recessions can still start without warning.",
         "- The fuel index moves your fuel cost, one of your biggest.",
-        "Keep some cash before a downturn, and remember that aircraft ordered in a boom arrive {{newDeliveryTurns}} later."
+        "Keep some cash before a downturn, and remember that new aircraft take time: one ordered today arrives {{newDeliveryTurns}}."
       ]
     },
     "seasons": {
@@ -344,7 +344,7 @@
         "- Different base: an aircraft works from one airport only, the first airport of its routes. A route that starts elsewhere needs its own aircraft.",
         "- Night closure: on long routes an aircraft may have to wait for the airport to open at {{airportOpenClockMinute}}, so it flies fewer trips than its flying time suggests.",
         "- Turnaround buffer or waves: both leave less time for flying. Lower the buffer on the Schedule screen or the waves on the Hubs screen.",
-        "Then either fly fewer round trips, move an aircraft from a weaker route, or lease one more. A lease takes {{leaseDeliveryTurns}} to arrive. The line “Time for about … more round trips a week” under a configuration shows what fits now."
+        "Then either fly fewer round trips, move an aircraft from a weaker route, or lease one more. A leased used aircraft arrives {{usedLeaseDeliveryTurns}}, a new one {{newDeliveryTurns}}. The line “Time for about … more round trips a week” under a configuration shows what fits now."
       ]
     },
     "fix_range": {

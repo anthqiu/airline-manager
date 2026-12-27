@@ -1,31 +1,28 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AircraftTypeInfo } from '../../bindings/AircraftTypeInfo';
 import type { AirlineId } from '../../bindings/AirlineId';
-import type { Command } from '../../bindings/Command';
 import type { FleetTerms } from '../../bindings/FleetTerms';
-import type { UsedListingView } from '../../bindings/UsedListingView';
 import { ErrorNote } from '../../components/ErrorNote';
 import { HelpButton } from '../../components/HelpButton';
 import { useSubmitCommand } from '../../hooks/gameQueries';
 import { useLocale } from '../../hooks/useLocale';
 import { useUiStore } from '../../stores/uiStore';
 import { formatCount, formatMoney, formatPercentBp } from '../../utils/format';
+import { formatArrival } from '../../utils/formatArrival';
+import { type AircraftOffer, type Contract, orderCommand } from './aircraftOffer';
 import { CabinSection } from './CabinSection';
 import { LeaseTermField } from './LeaseTermField';
 import { PriceComparison } from './PriceComparison';
 import { type CabinDraft, suggestedDraft, useCabinDraft } from './useCabinDraft';
 import { CHECK_SOON_TURNS } from './UsedListingCard';
 
-/** Ways to take a used aircraft. */
-const CONTRACTS = ['buy', 'lease'] as const;
+/** The contracts, in button order. */
+const CONTRACTS: Contract[] = ['buy', 'lease'];
 
-/** Props of {@link UsedOrderPanel}. */
-export type UsedOrderPanelProps = {
-  /** The aircraft on offer. */
-  listing: UsedListingView;
-  /** Its type. */
-  type: AircraftTypeInfo;
+/** Props of {@link AircraftOrderPage}. */
+export type AircraftOrderPageProps = {
+  /** The new or used aircraft. */
+  offer: AircraftOffer;
   /** Contract terms from the catalogue. */
   terms: FleetTerms;
   /** The player's airline. */
@@ -39,44 +36,44 @@ export type UsedOrderPanelProps = {
 };
 
 /**
- * The page of one used aircraft: its data and first checks on the left, the
- * contract (buy or lease), the cabin, the cost and the order button on the
- * right.
+ * The page of one aircraft on offer, new or used: its data and first checks
+ * on the left, the contract (buy or lease), the cabin, the cost and the order
+ * button on the right.
  */
-export function UsedOrderPanel({
-  listing,
-  type,
+export function AircraftOrderPage({
+  offer,
   terms,
   airline,
   initialCabin,
   onBack,
   onOrdered,
-}: UsedOrderPanelProps) {
+}: AircraftOrderPageProps) {
   const { t } = useTranslation('fleet');
   const locale = useLocale();
   const submit = useSubmitCommand();
-  const [contract, setContract] = useState<(typeof CONTRACTS)[number]>('buy');
+  const [contract, setContract] = useState<Contract>('buy');
   const [termTurns, setTermTurns] = useState(terms.dryLeaseMinTermTurns);
+  const { type, listing } = offer;
   const { draft, setDraft, preview, layout } = useCabinDraft(
     type,
     initialCabin ?? suggestedDraft(type),
   );
   const retrofitCents = preview.data?.retrofitPriceCents ?? 0;
-  const dates = contract === 'buy' ? listing.bought : listing.leased;
+  const delivery = offer.delivery[contract];
   const checks = [
     {
       kind: 'c',
-      turns: listing.cCheckInTurns,
-      date: dates.cCheck,
+      turns: offer.cCheckInTurns,
+      date: delivery.dates.cCheck,
       downtimeTurns: terms.cCheckDowntimeTurns,
-      costCents: listing.cCheckCostCents,
+      costCents: type.cCheckCostCents,
     },
     {
       kind: 'd',
-      turns: listing.dCheckInTurns,
-      date: dates.dCheck,
+      turns: offer.dCheckInTurns,
+      date: delivery.dates.dCheck,
       downtimeTurns: terms.dCheckDowntimeTurns,
-      costCents: listing.dCheckCostCents,
+      costCents: type.dCheckCostCents,
     },
   ].sort((a, b) => a.turns - b.turns);
 
@@ -84,11 +81,12 @@ export function UsedOrderPanel({
     if (!layout) {
       return;
     }
-    const order = { airline, listing: listing.id, cabin: layout, retrofits: draft.retrofits };
-    const command: Command =
-      contract === 'buy'
-        ? { type: 'buy_used_aircraft', ...order }
-        : { type: 'lease_used_aircraft', ...order, term_turns: termTurns };
+    const command = orderCommand(offer, airline, {
+      contract,
+      termTurns,
+      cabin: layout,
+      retrofits: draft.retrofits,
+    });
     submit.mutate(command, {
       onSuccess: () => {
         useUiStore
@@ -103,30 +101,38 @@ export function UsedOrderPanel({
     <>
       <div className="button-row">
         <button type="button" onClick={onBack}>
-          ← {t('used.back')}
+          ← {t('market.back')}
         </button>
       </div>
       <div className="acquire-layout">
-        <section className="used-facts">
+        <section className="market-facts">
           <h3>
             {type.name} <span className="hint">{type.typeCode}</span>
           </h3>
           <dl className="stats">
             <dt>{t('columns.age')}</dt>
             <dd>
-              {t('used.age', {
-                years: Math.floor(listing.ageMonths / 12),
-                months: listing.ageMonths % 12,
-              })}
+              {listing
+                ? t('market.age', {
+                    years: Math.floor(listing.ageMonths / 12),
+                    months: listing.ageMonths % 12,
+                  })
+                : t('ageNew')}
             </dd>
-            <dt>{t('used.price')}</dt>
+            <dt>{t('market.price')}</dt>
             <dd>
-              {formatMoney(listing.priceCents, locale)}
-              <br />
-              <PriceComparison differenceBp={listing.priceDifferenceBp} />
+              {formatMoney(offer.priceCents, locale)}
+              {listing && (
+                <>
+                  <br />
+                  <PriceComparison differenceBp={listing.priceDifferenceBp} />
+                </>
+              )}
             </dd>
             <dt>{t('spec.rent')}</dt>
-            <dd>{formatMoney(listing.rentCentsPerMonth, locale)}</dd>
+            <dd>{formatMoney(offer.rentCentsPerMonth, locale)}</dd>
+            <dt>{t('spec.seats')}</dt>
+            <dd>{t('market.seatsUpTo', { seats: formatCount(type.seatsMax, locale) })}</dd>
             <dt>{t('spec.range')}</dt>
             <dd>{formatCount(type.rangeKm, locale)} km</dd>
             <dt>{t('spec.speed')}</dt>
@@ -137,30 +143,30 @@ export function UsedOrderPanel({
             <dd>{t(`body.${type.body}`)}</dd>
           </dl>
           <h4>
-            {t('used.firstChecks')} <HelpButton topic="maintenance" />
+            {t('market.firstChecks')} <HelpButton topic="maintenance" />
           </h4>
           {checks.map((check) => (
-            <div key={check.kind} className="used-check">
+            <div key={check.kind} className="market-check">
               <strong>
                 {t(`common:check.${check.kind}`)} · {t('common:shortDate', check.date)}
               </strong>
-              <span className={check.turns <= CHECK_SOON_TURNS ? 'used-check-soon' : 'muted'}>
-                {t('used.afterDelivery', { count: check.turns })}
+              <span className={check.turns <= CHECK_SOON_TURNS ? 'market-check-soon' : 'muted'}>
+                {t('market.afterDelivery', { count: check.turns })}
               </span>
               <dl className="stats">
-                <dt>{t('used.downtime')}</dt>
+                <dt>{t('market.downtime')}</dt>
                 <dd>{t('months', { count: check.downtimeTurns })}</dd>
-                <dt>{t('used.checkCost')}</dt>
+                <dt>{t('market.checkCost')}</dt>
                 <dd>{formatMoney(check.costCents, locale)}</dd>
               </dl>
             </div>
           ))}
-          <p className="hint">{t('used.turnsLeft', { count: listing.turnsLeft })}</p>
+          {listing && <p className="hint">{t('market.turnsLeft', { count: listing.turnsLeft })}</p>}
         </section>
 
         <section className="order-panel">
-          <h4>{t('used.contract.label')}</h4>
-          <div className="segmented" role="group" aria-label={t('used.contract.label')}>
+          <h4>{t('market.contract.label')}</h4>
+          <div className="segmented" role="group" aria-label={t('market.contract.label')}>
             {CONTRACTS.map((option) => (
               <button
                 key={option}
@@ -168,7 +174,7 @@ export function UsedOrderPanel({
                 aria-pressed={contract === option}
                 onClick={() => setContract(option)}
               >
-                {t(`used.contract.${option}`)}
+                {t(`market.contract.${option}`)}
               </button>
             ))}
           </div>
@@ -190,12 +196,9 @@ export function UsedOrderPanel({
 
           <h4>{t('order.cost')}</h4>
           <dl className="stats">
-            <dt>{t(contract === 'buy' ? 'used.price' : 'spec.rent')}</dt>
+            <dt>{t(contract === 'buy' ? 'market.price' : 'spec.rent')}</dt>
             <dd>
-              {formatMoney(
-                contract === 'buy' ? listing.priceCents : listing.rentCentsPerMonth,
-                locale,
-              )}
+              {formatMoney(contract === 'buy' ? offer.priceCents : offer.rentCentsPerMonth, locale)}
             </dd>
             {retrofitCents > 0 && (
               <>
@@ -209,8 +212,10 @@ export function UsedOrderPanel({
                 <dd>{formatPercentBp(terms.purchaseDepositBp, locale, 0)}</dd>
               </>
             )}
-            <dt>{t('used.delivery')}</dt>
-            <dd>{t('common:shortDate', dates.delivery)}</dd>
+            <dt>{t('market.delivery')}</dt>
+            <dd>
+              {formatArrival(delivery.turns, t)} · {t('common:shortDate', delivery.dates.delivery)}
+            </dd>
           </dl>
           {preview.isError && <ErrorNote error={preview.error} />}
           {submit.isError && <ErrorNote error={submit.error} />}
@@ -221,7 +226,7 @@ export function UsedOrderPanel({
               disabled={!layout || submit.isPending}
               onClick={handleOrder}
             >
-              {t(`used.contract.${contract}`)}
+              {t(`market.contract.${contract}`)}
             </button>
           </div>
         </section>

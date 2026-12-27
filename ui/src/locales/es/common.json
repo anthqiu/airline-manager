@@ -68,5 +68,11 @@
     "averageFare": "Tarifa media",
     "revenue": "Ingresos",
     "none": "Aún no se han vendido billetes."
+  },
+  "arrival": {
+    "thisMonth": "este mismo mes",
+    "nextMonth": "el próximo mes",
+    "inMonths_one": "dentro de {{count}} mes",
+    "inMonths_other": "dentro de {{count}} meses"
   }
 }

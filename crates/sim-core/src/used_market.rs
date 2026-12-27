@@ -30,12 +30,12 @@ use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::aircraft_type::AircraftType;
-use crate::calendar::GameDate;
 use crate::command::{delivery_turns, purchase_deposit_cents, used_age_range};
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::ids::AircraftTypeId;
 use crate::maintenance::{CheckKind, check_cost_cents};
+use crate::query::DeliveryDates;
 use crate::rng::{below, listing_rng, unit_f64};
 use crate::world::World;
 
@@ -281,19 +281,6 @@ fn next_check_in_turns(listing: &UsedListing) -> u32 {
     listing.c_check_in_turns.min(listing.d_check_in_turns)
 }
 
-/// When an aircraft joins the fleet and has its first checks, under one kind of contract.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-#[serde(rename_all = "camelCase")]
-pub struct UsedListingDates {
-    /// Month it is delivered.
-    pub delivery: GameDate,
-    /// Month its first C check starts.
-    pub c_check: GameDate,
-    /// Month its first D check starts.
-    pub d_check: GameDate,
-}
-
 /// A used aircraft on offer, as shown in the search results.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
@@ -316,16 +303,12 @@ pub struct UsedListingView {
     pub c_check_in_turns: u32,
     /// Turns from delivery to the first D check.
     pub d_check_in_turns: u32,
-    /// Cost of a C check of its type. Unit: cents.
-    pub c_check_cost_cents: i64,
-    /// Cost of a D check of its type. Unit: cents.
-    pub d_check_cost_cents: i64,
     /// Turns it stays on offer, this one included.
     pub turns_left: u32,
     /// Dates if it is bought now.
-    pub bought: UsedListingDates,
+    pub bought: DeliveryDates,
     /// Dates if it is leased now.
-    pub leased: UsedListingDates,
+    pub leased: DeliveryDates,
 }
 
 /// Search results: the first aircraft that match, and how many there are.
@@ -340,14 +323,12 @@ pub struct UsedMarketPage {
 }
 
 fn listing_view(listing: &UsedListing, turn: u32, data: &GameData) -> UsedListingView {
-    let t = data.aircraft_type(listing.id.aircraft_type);
     let dates = |is_lease: bool| {
-        let delivery_turn = turn + delivery_turns(is_lease, listing.id.age_years.max(1), data);
-        UsedListingDates {
-            delivery: GameDate::from_turn_index(delivery_turn),
-            c_check: GameDate::from_turn_index(delivery_turn + listing.c_check_in_turns),
-            d_check: GameDate::from_turn_index(delivery_turn + listing.d_check_in_turns),
-        }
+        DeliveryDates::new(
+            turn + delivery_turns(is_lease, listing.id.age_years.max(1), data),
+            listing.c_check_in_turns,
+            listing.d_check_in_turns,
+        )
     };
     let average = listing.average_price_cents as f64;
     UsedListingView {
@@ -359,8 +340,6 @@ fn listing_view(listing: &UsedListing, turn: u32, data: &GameData) -> UsedListin
         price_difference_bp: ((listing.price_cents as f64 - average) / average * 10000.0).round() as i32,
         c_check_in_turns: listing.c_check_in_turns,
         d_check_in_turns: listing.d_check_in_turns,
-        c_check_cost_cents: check_cost_cents(t, CheckKind::C, &data.rules.maintenance),
-        d_check_cost_cents: check_cost_cents(t, CheckKind::D, &data.rules.maintenance),
         turns_left: listing.until_turn + 1 - turn,
         bought: dates(false),
         leased: dates(true),

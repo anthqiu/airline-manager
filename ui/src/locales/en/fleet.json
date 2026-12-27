@@ -36,19 +36,14 @@
   "confirm": "Confirm: {{action}}",
   "leaseQueued": "{{type}} lease queued for this month.",
   "buyQueued": "{{type}} order queued for this month.",
-  "pickType": "Pick a type to configure its cabin and order it.",
   "mode": {
     "label": "How to get aircraft",
-    "new": "Buy new",
-    "lease": "Lease new",
+    "new": "New aircraft",
     "used": "Used market"
   },
   "terms": {
-    "new_one": "Types still in production, built to order. The aircraft arrives next month; a deposit is paid when ordering and the rest on delivery.",
-    "new_other": "Types still in production, built to order. The aircraft arrives after {{count}} months; a deposit is paid when ordering and the rest on delivery.",
-    "lease_one": "New aircraft arrive next month and fly from then on. Leases run at least {{minTerm}} months.",
-    "lease_other": "New aircraft arrive after {{count}} months. Leases run at least {{minTerm}} months.",
-    "used": "Aircraft on offer now, each with its own age, check history and price. Bought aircraft arrive after {{buyTurns}}, leased ones after {{leaseTurns}}. Older aircraft lower your service score."
+    "new": "Types still in production, built to order. Bought or leased, the aircraft arrives {{arrival}}. Buying takes a deposit now and the rest on delivery; leases run at least {{minTerm}} months.",
+    "used": "Aircraft on offer now, each with its own age, check history and price. Leased aircraft arrive {{leaseArrival}}, bought ones {{buyArrival}}. Older aircraft lower your service score."
   },
   "spec": {
     "seats": "Seats",
@@ -56,8 +51,7 @@
     "speed": "Cruise speed",
     "turnaround": "Minimum turnaround",
     "cabinClasses": "Cabin",
-    "rent": "Lease rent per month",
-    "price": "New price"
+    "rent": "Lease rent per month"
   },
   "body": {
     "narrow": "Narrow body: business, premium economy, economy",
@@ -121,10 +115,6 @@
     "cost": "Cost",
     "retrofitsNow": "Retrofits, paid now",
     "deposit": "Deposit when ordering",
-    "submit": {
-      "new": "Order",
-      "lease": "Lease"
-    },
     "startFrom": "Start from",
     "startSuggested": "Suggested layout",
     "startConfig": "Fleet: {{config}}",
@@ -163,7 +153,7 @@
     "stored": "Stored since {{date}}",
     "reactivating": "Back in service {{date}}"
   },
-  "used": {
+  "market": {
     "filters": {
       "title": "Filters",
       "any": "Any",
@@ -181,14 +171,20 @@
       "price": "Price, lowest first",
       "rent": "Rent, lowest first",
       "age": "Age, youngest first",
-      "next_check": "First check, latest first"
+      "next_check": "First check, latest first",
+      "seats": "Seats, fewest first",
+      "range": "Range, longest first"
     },
     "count_one": "{{count}} aircraft matches",
     "count_other": "{{count}} aircraft match",
     "empty": "No aircraft matches. Widen the filters, or look again next month: some of the stock changes every month.",
+    "countTypes_one": "{{count}} type matches",
+    "countTypes_other": "{{count}} types match",
+    "emptyTypes": "No type in production matches. Widen the filters, or look at the used market.",
     "more": "Show more",
     "age": "{{years}} yr {{months}} mo",
     "seatsUpTo": "up to {{seats}} seats",
+    "usualSeats": "Usual layouts",
     "cheaper": "{{percent}} below average for its age",
     "dearer": "{{percent}} above average for its age",
     "average": "Average price for its age",

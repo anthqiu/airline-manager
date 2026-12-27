@@ -92,6 +92,14 @@ purchaseDepositCents: number,
  */
 inProduction: boolean, 
 /**
+ * Cost of a C check. Unit: cents.
+ */
+cCheckCostCents: number, 
+/**
+ * Cost of a D check. Unit: cents.
+ */
+dCheckCostCents: number, 
+/**
  * Retrofit prices on this type.
  */
 retrofitPrices: RetrofitPrices, };

@@ -6,17 +6,17 @@ import type { RetrofitTerms } from "./RetrofitTerms";
  */
 export type FleetTerms = { 
 /**
- * Turns from signing a lease to delivery, new or used.
+ * Turns from buying or leasing a new aircraft to delivery.
  */
-dryLeaseDeliveryTurns: number, 
+newDeliveryTurns: number, 
+/**
+ * Turns from leasing a used aircraft to delivery.
+ */
+usedLeaseDeliveryTurns: number, 
 /**
  * Shortest lease term. Unit: turns.
  */
 dryLeaseMinTermTurns: number, 
-/**
- * Turns from ordering a new aircraft to delivery.
- */
-purchaseDeliveryTurns: number, 
 /**
  * Turns from buying a used aircraft to delivery.
  */

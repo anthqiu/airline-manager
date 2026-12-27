@@ -16,12 +16,12 @@ export function PriceComparison({ differenceBp }: PriceComparisonProps) {
   const { t } = useTranslation('fleet');
   const locale = useLocale();
   if (Math.abs(differenceBp) < AVERAGE_WITHIN_BP) {
-    return <span className="hint">{t('used.average')}</span>;
+    return <span className="hint">{t('market.average')}</span>;
   }
   const percent = formatPercentBp(Math.abs(differenceBp), locale, 0);
   return differenceBp < 0 ? (
-    <span className="used-cheaper">{t('used.cheaper', { percent })}</span>
+    <span className="market-cheaper">{t('market.cheaper', { percent })}</span>
   ) : (
-    <span className="hint">{t('used.dearer', { percent })}</span>
+    <span className="hint">{t('market.dearer', { percent })}</span>
   );
 }

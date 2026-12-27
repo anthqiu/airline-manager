@@ -31,38 +31,38 @@ export function UsedListingCard({ listing, type, onOpen }: UsedListingCardProps)
   ];
   return (
     <li>
-      <button type="button" className="used-card" onClick={onOpen}>
-        <span className="used-card-main">
+      <button type="button" className="market-card" onClick={onOpen}>
+        <span className="market-card-main">
           <strong>
             {type.name} <span className="hint">{type.typeCode}</span>
           </strong>
           <span>
             <span className="muted">{t('columns.age')}</span>{' '}
-            {t('used.age', {
+            {t('market.age', {
               years: Math.floor(listing.ageMonths / 12),
               months: listing.ageMonths % 12,
             })}
           </span>
           <span className="hint">
-            {t('used.seatsUpTo', { seats: formatCount(type.seatsMax, locale) })} ·{' '}
+            {t('market.seatsUpTo', { seats: formatCount(type.seatsMax, locale) })} ·{' '}
             {formatCount(type.rangeKm, locale)} km
           </span>
         </span>
-        <span className="used-card-checks">
+        <span className="market-card-details">
           {checks.map(({ kind, turns }) => (
             <span key={kind}>
               <span className="muted">{t(`common:check.${kind}`)}</span>{' '}
-              <span className={turns <= CHECK_SOON_TURNS ? 'used-check-soon' : ''}>
-                {t('used.afterDelivery', { count: turns })}
+              <span className={turns <= CHECK_SOON_TURNS ? 'market-check-soon' : ''}>
+                {t('market.afterDelivery', { count: turns })}
               </span>
             </span>
           ))}
-          <span className="hint">{t('used.turnsLeft', { count: listing.turnsLeft })}</span>
+          <span className="hint">{t('market.turnsLeft', { count: listing.turnsLeft })}</span>
         </span>
-        <span className="used-card-price">
+        <span className="market-card-price">
           <strong>{formatMoney(listing.priceCents, locale, true)}</strong>
           <span>
-            {t('used.perMonth', { rent: formatMoney(listing.rentCentsPerMonth, locale) })}
+            {t('market.perMonth', { rent: formatMoney(listing.rentCentsPerMonth, locale) })}
           </span>
           <PriceComparison differenceBp={listing.priceDifferenceBp} />
         </span>

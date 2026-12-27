@@ -68,5 +68,10 @@
     "averageFare": "평균 운임",
     "revenue": "수입",
     "none": "아직 판매된 항공권이 없습니다."
+  },
+  "arrival": {
+    "thisMonth": "이번 달",
+    "nextMonth": "다음 달",
+    "inMonths_other": "{{count}}개월 후"
   }
 }
