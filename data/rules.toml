@@ -706,7 +706,7 @@ new_entrant_pool_share = 0.5
 [hubs]
 # Shortest and longest connection at a hub. Unit: minutes. Range: min < max <= 1440.
 min_connection_minutes = 45
-max_connection_minutes = 360
+max_connection_minutes = 600
 # Longest detour: flown km over the great-circle km of the market. Range: >= 1.0.
 max_circuity = 1.4
 # Hubs an airline can name besides its home base. Range: 0..=255.
