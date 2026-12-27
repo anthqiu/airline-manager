@@ -13,7 +13,7 @@
     },
     "map": {
       "title": "The map is where routes begin",
-      "text": "In Info mode, click an airport or a route to learn about it. In New route mode, click airports in order to plan a route through them. You see the demand and the expected result before you open it."
+      "text": "In Info mode, click an airport or a route to learn about it. In New route mode, click airports in order to plan a route through them. You see the demand and the expected result before you open it. The buttons at the bottom right show airports, routes or live flights."
     },
     "fleet": {
       "title": "Aircraft",

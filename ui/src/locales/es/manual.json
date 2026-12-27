@@ -66,6 +66,17 @@
         "- Sucesos enumera lo que requiere atención, como las próximas revisiones o las idas y vueltas que no cupieron."
       ]
     },
+    "map_views": {
+      "title": "Vistas del mapa",
+      "summary": "Mira los aeropuertos con más actividad, los huecos de oferta y cada vuelo en el aire.",
+      "body": [
+        "Los botones de la parte inferior derecha del mapa eligen lo que se muestra.",
+        "- Aeropuertos: el color del punto indica la actividad y su tamaño, la demanda. Haz clic en un aeropuerto para trazar líneas hasta sus mayores mercados. Una línea gris gruesa es mucha demanda sin vuelo directo, y el rojo indica que faltan asientos.",
+        "- Rutas: tu red, coloreada según el resultado del mes pasado.",
+        "- Vuelos en vivo: los aviones se mueven según el horario semanal. Arrastra la línea de tiempo o cambia su velocidad, haz clic en un avión para ver su trayectoria y en un aeropuerto para ver sus salidas y llegadas.",
+        "Los vuelos en vivo muestran el plan, no los retrasos ni las cancelaciones, y las horas son UTC. Puedes planificar una ruta nueva en las vistas Aeropuertos y Rutas."
+      ]
+    },
     "routes": {
       "title": "Rutas y escalas",
       "summary": "Una ruta es una lista de aeropuertos que se vuela de ida y vuelta.",

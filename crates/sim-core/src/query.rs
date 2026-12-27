@@ -726,7 +726,11 @@ pub struct RouteRow {
 }
 
 /// Every rotation the airline's aircraft fly this month, manual and planned.
-fn current_rotations(world: &World, data: &GameData, airline: AirlineId) -> Vec<(AircraftId, Vec<RotationLeg>)> {
+pub(crate) fn current_rotations(
+    world: &World,
+    data: &GameData,
+    airline: AirlineId,
+) -> Vec<(AircraftId, Vec<RotationLeg>)> {
     let mut plan = plan_airline(world, data, airline);
     world
         .available_aircraft(airline)

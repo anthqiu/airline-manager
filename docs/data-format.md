@@ -120,6 +120,9 @@ threshold and the new-entrant rules (see `crates/sim-core/src/slots.rs`).
 connecting itinerary may make, how many hubs an airline can name besides
 its home base and what each costs (see `crates/sim-core/src/connections.rs`),
 and the flight waves the scheduler can time hub departures into.
+`[map.traffic]` sets the levels the map colours and sizes airports and city
+links by, and when a city pair counts as short of seats
+(see `crates/sim-core/src/traffic.rs`).
 
 ## `scenarios/*.toml`
 

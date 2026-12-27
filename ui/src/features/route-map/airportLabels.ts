@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { AirportInfo } from '../../bindings/AirportInfo';
+import { projectorOf } from './globeProjector';
 import { MAP_COLORS } from './mapStyle';
 
 /**
@@ -60,8 +61,6 @@ const LABEL_HEIGHT_PX = 13;
 const LABEL_OFFSET_PX = 5;
 /** Most labels drawn at once. */
 const MAX_LABELS = 400;
-/** Labels further than this from the view centre on the globe are on the far side. Unit: degrees. */
-const GLOBE_VISIBLE_DEG = 80;
 
 const EMPHASIS_ORDER: Record<LabelEmphasis, number> = { picked: 0, home: 1, network: 2, none: 3 };
 
@@ -215,14 +214,8 @@ export class AirportLabelOverlay {
     context.textBaseline = 'bottom';
     context.lineJoin = 'round';
 
-    const isGlobe = this.map.getProjection()?.type === 'globe';
-    const center = this.map.getCenter();
-    const project = (lon: number, lat: number) => {
-      if (isGlobe && angularDistanceDeg(center.lng, center.lat, lon, lat) > GLOBE_VISIBLE_DEG) {
-        return null;
-      }
-      return this.map.project([lon, lat]);
-    };
+    const toScreen = projectorOf(this.map);
+    const project = (lon: number, lat: number) => toScreen([lon, lat]);
     const measure = (text: string) => {
       let w = this.widths.get(text);
       if (w === undefined) {
@@ -245,13 +238,4 @@ export class AirportLabelOverlay {
       context.fillText(candidate.code, x, y - LABEL_OFFSET_PX);
     }
   }
-}
-
-/** Great-circle angle between two points. Unit: degrees. */
-function angularDistanceDeg(lon1: number, lat1: number, lon2: number, lat2: number): number {
-  const rad = Math.PI / 180;
-  const cos =
-    Math.sin(lat1 * rad) * Math.sin(lat2 * rad) +
-    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lon2 - lon1) * rad);
-  return Math.acos(Math.min(1, Math.max(-1, cos))) / rad;
 }

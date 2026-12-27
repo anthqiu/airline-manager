@@ -59,6 +59,39 @@ export function useRivalNetwork(isEnabled: boolean) {
   });
 }
 
+/** Every airport's flights and demand for the map's airport view; idle unless `isEnabled`. */
+export function useAirportTraffic(isEnabled: boolean) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'airportTraffic'],
+    queryFn: coreApi.getAirportTraffic,
+    enabled: isEnabled,
+  });
+}
+
+/** Supply and demand between one airport and other cities; idle while `airport` is `null`. */
+export function useAirportLinks(airport: AirportId | null) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'airportLinks', airport],
+    queryFn: () => coreApi.getAirportLinks(airport as AirportId),
+    enabled: airport !== null,
+  });
+}
+
+/**
+ * The week's flights for the map's live flights.
+ *
+ * @param isEnabled - Whether live flights are shown; the query waits until they are.
+ * @param withRivals - Whether to include the other airlines' flights.
+ */
+export function useFlightSchedule(isEnabled: boolean, withRivals: boolean) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'flightSchedule', withRivals],
+    queryFn: () => coreApi.getFlightSchedule(withRivals),
+    enabled: isEnabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** Every airline in the game (competitor screen, names in reports). */
 export function useCompetitors() {
   return useQuery({ queryKey: [GAME_KEY, 'competitors'], queryFn: coreApi.getCompetitors });

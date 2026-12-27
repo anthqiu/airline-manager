@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AirportId } from '../../bindings/AirportId';
 import type { RouteId } from '../../bindings/RouteId';
@@ -18,6 +19,8 @@ export type AirportPanelProps = {
   onPlanFrom: (airport: AirportId) => void;
   /** Called to close the panel. */
   onClose: () => void;
+  /** Shown first, above the airport's own figures. */
+  children?: ReactNode;
 };
 
 /**
@@ -25,7 +28,13 @@ export type AirportPanelProps = {
  * demand, flights and slots, the player's routes there and, with the market
  * intelligence VP, every airline flying from it. One figure per line.
  */
-export function AirportPanel({ airport, onRouteClick, onPlanFrom, onClose }: AirportPanelProps) {
+export function AirportPanel({
+  airport,
+  onRouteClick,
+  onPlanFrom,
+  onClose,
+  children,
+}: AirportPanelProps) {
   const { t } = useTranslation('intel');
   const locale = useLocale();
   const detail = useAirportDetail(airport);
@@ -65,6 +74,8 @@ export function AirportPanel({ airport, onRouteClick, onPlanFrom, onClose }: Air
           {t('airport.planHere')}
         </button>
       )}
+
+      {children}
 
       <h3>{t('airport.basics')}</h3>
       <dl className="stats">

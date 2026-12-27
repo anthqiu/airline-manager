@@ -32,7 +32,14 @@
     "worldTop": "World top 100 airport",
     "worldMajor": "World top 300 airport",
     "other": "Other airport",
-    "rivals": "Another airline's route"
+    "rivals": "Another airline's route",
+    "busy": "Take-offs and landings / week",
+    "demand": "Demand / month (estimate)",
+    "links": "Lines: seats against demand",
+    "linkWidth": "Thicker lines have more demand",
+    "ownFlight": "Your flight",
+    "rivalFlight": "Another airline's flight",
+    "track": "Track of the selected flight"
   },
   "plan": {
     "addStop": "Click another airport to add a stop (up to {{max}} airports). The route is flown out through the stops and back the same way; every pair of stops is a market.",
@@ -46,5 +53,63 @@
     "plan": "New route",
     "infoTitle": "Map info",
     "infoHint": "Click an airport to see everything about it, or a route for its results and competition. Turn on other airlines' routes to click theirs too."
-  }
+  },
+  "layer": {
+    "label": "Map view",
+    "airports": "Airports",
+    "routes": "Routes",
+    "flights": "Live flights"
+  },
+  "traffic": {
+    "title": "Airports",
+    "hint": "Dot colour shows how busy an airport is, dot size how strong its demand. Click an airport to see supply and demand between it and other cities.",
+    "tooltip": "{{movements}} take-offs and landings / week · city demand {{demand}} / month"
+  },
+  "supply": {
+    "unserved": "No direct flights",
+    "short": "Too few seats",
+    "balanced": "Balanced",
+    "ample": "Ample seats"
+  },
+  "links": {
+    "title": "Supply and demand by city",
+    "hint": "Percentages are direct seats over demand between the two cities, both ways, all airlines and airports.",
+    "none": "This airport has no market to another city.",
+    "line": "Demand {{demand}} · seats {{seats}} / month",
+    "flights": "{{flights}} flights / week from here, {{own}} of them yours",
+    "tooltip": "{{from}} – {{to}} · demand {{demand}} · seats {{seats}} / month · {{supply}}",
+    "showAll": "Show all {{total}}",
+    "showLess": "Show fewer"
+  },
+  "flights": {
+    "title": "Live flights",
+    "hint": "Aircraft are where the weekly schedule puts them, without delays. Click an aircraft to see its track, or an airport to see its departures and arrivals.",
+    "timeline": "Flight time bar",
+    "play": "Play",
+    "pause": "Pause",
+    "speed": "Playback speed",
+    "speedHint": "{{minutes}} min of the schedule per second",
+    "time": "Time",
+    "airborne": "In the air: {{flights}}",
+    "departs": "Departs",
+    "arrives": "Arrives",
+    "progress": "Progress of the flight",
+    "progressLine": "{{percent}} flown · lands in {{remaining}}",
+    "notAirborne": "Not in the air at this time.",
+    "aircraft": "Aircraft",
+    "seats": "Seats",
+    "distance": "Distance",
+    "blockTime": "Gate to gate",
+    "typeHidden": "Hire the VP who watches competitors to see other airlines' aircraft.",
+    "showRoute": "Show route",
+    "board": "Departures and arrivals",
+    "departures": "Departures",
+    "arrivals": "Arrivals",
+    "to": "To",
+    "from": "From",
+    "airline": "Airline",
+    "inAir": "in the air",
+    "noFlights": "No scheduled flights here."
+  },
+  "showRivalFlights": "Show other airlines' flights"
 }

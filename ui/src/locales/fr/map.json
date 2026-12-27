@@ -32,7 +32,14 @@
     "worldTop": "Aéroport du top 100 mondial",
     "worldMajor": "Aéroport du top 300 mondial",
     "other": "Autre aéroport",
-    "rivals": "Ligne d'une autre compagnie"
+    "rivals": "Ligne d'une autre compagnie",
+    "busy": "Décollages et atterrissages / semaine",
+    "demand": "Demande / mois (estimation)",
+    "links": "Traits : sièges et demande",
+    "linkWidth": "Trait plus épais : demande plus forte",
+    "ownFlight": "Votre vol",
+    "rivalFlight": "Vol d'une autre compagnie",
+    "track": "Trajectoire du vol choisi"
   },
   "plan": {
     "addStop": "Cliquez sur un autre aéroport pour ajouter une escale (jusqu'à {{max}} aéroports). La ligne passe par les escales à l'aller et revient par le même chemin ; chaque paire d'escales est un marché.",
@@ -46,5 +53,63 @@
     "plan": "Nouvelle ligne",
     "infoTitle": "Infos de la carte",
     "infoHint": "Cliquez sur un aéroport pour tout savoir sur lui, ou sur une ligne pour ses résultats et sa concurrence. Affichez les lignes des autres compagnies pour cliquer aussi dessus."
-  }
+  },
+  "layer": {
+    "label": "Vue de la carte",
+    "airports": "Aéroports",
+    "routes": "Lignes",
+    "flights": "Vols en direct"
+  },
+  "traffic": {
+    "title": "Aéroports",
+    "hint": "La couleur d'un point indique l'activité de l'aéroport, sa taille la force de la demande. Cliquez sur un aéroport pour voir l'offre et la demande avec les autres villes.",
+    "tooltip": "{{movements}} décollages et atterrissages / semaine · demande de la ville {{demand}} / mois"
+  },
+  "supply": {
+    "unserved": "Aucun vol direct",
+    "short": "Trop peu de sièges",
+    "balanced": "Équilibré",
+    "ample": "Sièges en abondance"
+  },
+  "links": {
+    "title": "Offre et demande par ville",
+    "hint": "Les pourcentages comparent les sièges directs à la demande entre les deux villes, dans les deux sens, toutes compagnies et tous aéroports confondus.",
+    "none": "Cet aéroport n'a aucun marché vers une autre ville.",
+    "line": "Demande {{demand}} · sièges {{seats}} / mois",
+    "flights": "{{flights}} vols / semaine d'ici, dont {{own}} à vous",
+    "tooltip": "{{from}} – {{to}} · demande {{demand}} · sièges {{seats}} / mois · {{supply}}",
+    "showAll": "Afficher les {{total}}",
+    "showLess": "Afficher moins"
+  },
+  "flights": {
+    "title": "Vols en direct",
+    "hint": "Les avions sont là où le programme de la semaine les place, sans retard. Cliquez sur un avion pour voir sa trajectoire, ou sur un aéroport pour ses départs et arrivées.",
+    "timeline": "Frise des vols",
+    "play": "Lecture",
+    "pause": "Pause",
+    "speed": "Vitesse de lecture",
+    "speedHint": "{{minutes}} min du programme par seconde",
+    "time": "Heure",
+    "airborne": "En vol : {{flights}}",
+    "departs": "Départ",
+    "arrives": "Arrivée",
+    "progress": "Progression du vol",
+    "progressLine": "{{percent}} parcourus · atterrit dans {{remaining}}",
+    "notAirborne": "Pas en vol à cette heure.",
+    "aircraft": "Avion",
+    "seats": "Sièges",
+    "distance": "Distance",
+    "blockTime": "Temps cale à cale",
+    "typeHidden": "Recrutez le vice-président qui surveille la concurrence pour voir les avions des autres compagnies.",
+    "showRoute": "Voir la ligne",
+    "board": "Départs et arrivées",
+    "departures": "Départs",
+    "arrivals": "Arrivées",
+    "to": "Vers",
+    "from": "De",
+    "airline": "Compagnie",
+    "inAir": "en vol",
+    "noFlights": "Aucun vol prévu ici."
+  },
+  "showRivalFlights": "Afficher les vols des autres compagnies"
 }

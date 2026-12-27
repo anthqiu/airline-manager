@@ -3,7 +3,7 @@ import type {
   CustomRenderMethodInput,
   Map as MapLibreMap,
 } from 'maplibre-gl';
-import type { RouteNetwork } from '../../bindings/RouteNetwork';
+import type { RouteArc } from '../../bindings/RouteArc';
 import { ROUTE_OPACITY } from './mapStyle';
 import { ROUTE_HOVER_EXTRA_PX } from './routeStyle';
 
@@ -29,6 +29,9 @@ const QUAD_CORNERS: ReadonlyArray<[boolean, number]> = [
 
 /** Distance from the cursor, in CSS pixels, within which a polar segment counts as hovered. */
 const PICK_RADIUS_PX = 5;
+
+/** Lines the layer can draw: an ID and the parts over a polar cap. */
+export type PolarLine = Pick<RouteArc, 'id' | 'polarParts'>;
 
 /** Route data needed for hover picking. */
 type PolarRoute = {
@@ -72,12 +75,12 @@ export class PolarRouteLayer implements CustomLayerInterface {
   private programs = new Map<string, ProgramInfo>();
 
   /**
-   * @param network - Network whose `polarParts` are drawn.
+   * @param lines - Routes (or links between airports) whose `polarParts` are drawn.
    * @param styleOf - Colour and width of each route, as in the line layer.
    */
-  constructor(network: RouteNetwork, styleOf: (routeId: number) => PolarRouteStyle) {
+  constructor(lines: PolarLine[], styleOf: (routeId: number) => PolarRouteStyle) {
     const data: number[] = [];
-    for (const route of network.routes) {
+    for (const route of lines) {
       if (route.polarParts.length === 0) {
         continue;
       }

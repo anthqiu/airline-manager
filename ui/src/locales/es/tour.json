@@ -13,7 +13,7 @@
     },
     "map": {
       "title": "Las rutas empiezan en el mapa",
-      "text": "En el modo Información, haz clic en un aeropuerto o una ruta para conocer sus datos. En el modo Nueva ruta, haz clic en los aeropuertos en orden para planificar una ruta que pase por ellos. Verás la demanda y el resultado previsto antes de abrirla."
+      "text": "En el modo Información, haz clic en un aeropuerto o una ruta para conocer sus datos. En el modo Nueva ruta, haz clic en los aeropuertos en orden para planificar una ruta que pase por ellos. Verás la demanda y el resultado previsto antes de abrirla. Los botones de abajo a la derecha muestran aeropuertos, rutas o vuelos en vivo."
     },
     "fleet": {
       "title": "Aviones",

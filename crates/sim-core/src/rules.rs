@@ -627,6 +627,20 @@ pub struct EpidemicRules {
 pub struct MapRules {
     pub arc_step_km: f64,
     pub importance: ImportanceRules,
+    pub traffic: TrafficRules,
+}
+
+/// How the map colours traffic, demand and supply (`[map.traffic]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrafficRules {
+    pub busy_weekly_movements: Vec<u32>,
+    pub airport_monthly_demand: Vec<u32>,
+    pub link_monthly_demand: Vec<u32>,
+    pub max_links: usize,
+    pub short_supply_below_bp: u32,
+    pub ample_supply_above_bp: u32,
 }
 
 /// How airports are ranked for the map (`[map.importance]`).

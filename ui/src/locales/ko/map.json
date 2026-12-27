@@ -32,7 +32,14 @@
     "worldTop": "세계 100위권 공항",
     "worldMajor": "세계 300위권 공항",
     "other": "기타 공항",
-    "rivals": "다른 항공사의 노선"
+    "rivals": "다른 항공사의 노선",
+    "busy": "주간 이착륙 횟수",
+    "demand": "월 수요(추정)",
+    "links": "선: 좌석 대비 수요",
+    "linkWidth": "선이 굵을수록 수요가 많음",
+    "ownFlight": "우리 항공편",
+    "rivalFlight": "다른 항공사의 항공편",
+    "track": "선택한 항공편의 항적"
   },
   "plan": {
     "addStop": "다른 공항을 클릭하면 경유지가 추가됩니다(최대 공항 {{max}}곳). 노선은 경유지를 차례로 거쳐 갔다가 같은 길로 돌아오며, 경유지의 모든 조합이 각각 시장이 됩니다.",
@@ -46,5 +53,63 @@
     "plan": "새 노선",
     "infoTitle": "지도 정보",
     "infoHint": "공항을 클릭하면 상세 정보를, 노선을 클릭하면 실적과 경쟁 상황을 볼 수 있습니다. 다른 항공사의 노선을 켜면 그 노선도 클릭할 수 있습니다."
-  }
+  },
+  "layer": {
+    "label": "지도 보기",
+    "airports": "공항",
+    "routes": "노선",
+    "flights": "실시간 운항"
+  },
+  "traffic": {
+    "title": "공항 현황",
+    "hint": "점의 색은 공항이 얼마나 붐비는지, 크기는 수요가 얼마나 강한지를 나타냅니다. 공항을 클릭하면 다른 도시와의 공급과 수요를 볼 수 있습니다.",
+    "tooltip": "이착륙 주 {{movements}}회 · 도시 수요 월 {{demand}}명"
+  },
+  "supply": {
+    "unserved": "직항편 없음",
+    "short": "좌석 부족",
+    "balanced": "균형",
+    "ample": "좌석 여유"
+  },
+  "links": {
+    "title": "도시별 공급과 수요",
+    "hint": "비율은 두 도시 간 수요 대비 직항 좌석 수이며, 양방향과 모든 항공사, 모든 공항을 합한 값입니다.",
+    "none": "이 공항에는 다른 도시와의 시장이 없습니다.",
+    "line": "월 수요 {{demand}} · 좌석 {{seats}}",
+    "flights": "이 공항에서 주 {{flights}}편, 그중 우리 항공편 {{own}}편",
+    "tooltip": "{{from}} – {{to}} · 월 수요 {{demand}} · 좌석 {{seats}} · {{supply}}",
+    "showAll": "{{total}}개 모두 보기",
+    "showLess": "간단히 보기"
+  },
+  "flights": {
+    "title": "실시간 운항",
+    "hint": "항공기는 주간 스케줄에 따른 위치에 표시되며 지연은 반영하지 않습니다. 항공기를 클릭하면 항적을, 공항을 클릭하면 출발편과 도착편을 볼 수 있습니다.",
+    "timeline": "운항 타임라인",
+    "play": "재생",
+    "pause": "일시 정지",
+    "speed": "재생 속도",
+    "speedHint": "1초에 스케줄 {{minutes}}분 재생",
+    "time": "시간",
+    "airborne": "비행 중: {{flights}}대",
+    "departs": "출발",
+    "arrives": "도착",
+    "progress": "비행 진행률",
+    "progressLine": "{{percent}} 비행 · 착륙까지 {{remaining}}",
+    "notAirborne": "이 시간에는 비행 중이 아닙니다.",
+    "aircraft": "항공기",
+    "seats": "좌석",
+    "distance": "거리",
+    "blockTime": "블록 타임",
+    "typeHidden": "경쟁사를 살피는 부사장을 고용하면 다른 항공사의 기종을 볼 수 있습니다.",
+    "showRoute": "노선 보기",
+    "board": "출발편과 도착편",
+    "departures": "출발",
+    "arrivals": "도착",
+    "to": "목적지",
+    "from": "출발지",
+    "airline": "항공사",
+    "inAir": "비행 중",
+    "noFlights": "이 공항에 예정된 항공편이 없습니다."
+  },
+  "showRivalFlights": "다른 항공사 항공편 표시"
 }

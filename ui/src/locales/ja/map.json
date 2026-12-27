@@ -32,7 +32,14 @@
     "worldTop": "世界トップ100の空港",
     "worldMajor": "世界トップ300の空港",
     "other": "その他の空港",
-    "rivals": "他社の路線"
+    "rivals": "他社の路線",
+    "busy": "週間発着回数",
+    "demand": "月間需要（推定）",
+    "links": "線：座席と需要",
+    "linkWidth": "線が太いほど需要が多い",
+    "ownFlight": "自社の便",
+    "rivalFlight": "他社の便",
+    "track": "選択した便の航跡"
   },
   "plan": {
     "addStop": "別の空港をクリックすると経由地を追加できます（最大{{max}}空港）。路線は経由地を順に飛び、同じ経路で戻ります。経由地のすべての組み合わせがそれぞれ市場になります。",
@@ -46,5 +53,63 @@
     "plan": "新規路線",
     "infoTitle": "地図情報",
     "infoHint": "空港をクリックすると詳細、路線をクリックすると業績と競合状況を確認できます。他社の路線を表示すれば、それもクリックできます。"
-  }
+  },
+  "layer": {
+    "label": "地図の表示",
+    "airports": "空港",
+    "routes": "路線",
+    "flights": "ライブ運航"
+  },
+  "traffic": {
+    "title": "空港の状況",
+    "hint": "点の色は空港の混雑度、大きさは需要の強さを表します。空港をクリックすると、他の都市との供給と需要を確認できます。",
+    "tooltip": "発着 週{{movements}}回 · 都市の需要 月{{demand}}人"
+  },
+  "supply": {
+    "unserved": "直行便なし",
+    "short": "座席不足",
+    "balanced": "均衡",
+    "ample": "座席に余裕"
+  },
+  "links": {
+    "title": "都市別の供給と需要",
+    "hint": "割合は2都市間の需要に対する直行便の座席数です。往復、全航空会社、全空港の合計です。",
+    "none": "この空港には他の都市との市場がありません。",
+    "line": "月間 需要{{demand}} · 座席{{seats}}",
+    "flights": "この空港から週{{flights}}便、うち自社{{own}}便",
+    "tooltip": "{{from}} – {{to}} · 月間 需要{{demand}} · 座席{{seats}} · {{supply}}",
+    "showAll": "全{{total}}件を表示",
+    "showLess": "表示を減らす"
+  },
+  "flights": {
+    "title": "ライブ運航",
+    "hint": "機体は週間スケジュールどおりの位置に表示され、遅延は含みません。機体をクリックすると航跡、空港をクリックすると発着便を確認できます。",
+    "timeline": "運航タイムライン",
+    "play": "再生",
+    "pause": "一時停止",
+    "speed": "再生速度",
+    "speedHint": "1秒でスケジュールの{{minutes}}分を再生",
+    "time": "時刻",
+    "airborne": "飛行中：{{flights}}機",
+    "departs": "出発",
+    "arrives": "到着",
+    "progress": "飛行の進み具合",
+    "progressLine": "{{percent}}飛行済み · 着陸まで{{remaining}}",
+    "notAirborne": "この時刻には飛行していません。",
+    "aircraft": "機体",
+    "seats": "座席",
+    "distance": "距離",
+    "blockTime": "ブロックタイム",
+    "typeHidden": "競合を調べる担当副社長を雇うと、他社の機種を確認できます。",
+    "showRoute": "路線を表示",
+    "board": "発着便",
+    "departures": "出発",
+    "arrivals": "到着",
+    "to": "行き先",
+    "from": "出発地",
+    "airline": "航空会社",
+    "inAir": "飛行中",
+    "noFlights": "この空港に予定便はありません。"
+  },
+  "showRivalFlights": "他社の便を表示"
 }

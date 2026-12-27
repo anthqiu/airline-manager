@@ -1690,7 +1690,7 @@ html.has-overlay-title-bar .top-bar {
   gap: 6px;
 }
 
-/* Bottom-right corner of the map: the competitor toggle above the legend. */
+/* Bottom-right corner of the map: the view buttons and the competitor toggle above the legend. */
 .map-corner {
   position: absolute;
   right: 12px;
@@ -1937,4 +1937,186 @@ html.has-overlay-title-bar .top-bar {
   border: 2px solid var(--accent);
   border-radius: 8px;
   pointer-events: none;
+}
+
+/* ---------- Map views: airports, routes, live flights ---------- */
+
+/* What the map shows: a column of buttons above the other corner controls. */
+.map-layers {
+  box-sizing: border-box;
+  flex-direction: column;
+  /* The same width in every view, although the legends differ. */
+  align-self: flex-end;
+  min-width: 136px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(13, 17, 23, 0.85);
+}
+
+.legend-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  max-width: 260px;
+}
+
+.legend-scale > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-scale .legend-dot {
+  margin: 0;
+}
+
+.legend-ring {
+  width: 7px;
+  height: 7px;
+  margin: 0 4px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-row .legend-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+}
+
+.link-coverage {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.flight-timeline {
+  position: absolute;
+  bottom: 12px;
+  /* Between the side panel and the legend. */
+  left: 364px;
+  right: 300px;
+  box-sizing: border-box;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(13, 17, 23, 0.88);
+}
+
+.flight-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.flight-timeline-head .segmented {
+  margin: 0 0 0 auto;
+}
+
+.flight-play {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+}
+
+.flight-play path {
+  fill: currentColor;
+}
+
+.flight-clock {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flight-timeline input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 8px 0 2px;
+}
+
+.flight-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.flight-days span {
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+
+.flight-ends {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.flight-ends > :last-child {
+  text-align: right;
+}
+
+.flight-code {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 26px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flight-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.flight-panel progress {
+  width: 100%;
+  accent-color: #ff6b5e;
+}
+
+.flight-panel .stats {
+  margin: 10px 0;
+}
+
+.airport-board .segmented {
+  margin-bottom: 8px;
+}
+
+.board-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.board-table th {
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.board-table th,
+.board-table td {
+  padding: 4px 6px 4px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.board-table td:first-child {
+  white-space: nowrap;
+  color: #f2cc60;
+  font-variant-numeric: tabular-nums;
 }
