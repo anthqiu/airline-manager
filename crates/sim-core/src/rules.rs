@@ -30,6 +30,7 @@ pub struct Rules {
     pub service: crate::service::ServiceRules,
     pub service_score: ServiceScoreRules,
     pub fleet: FleetRules,
+    pub used_market: UsedMarketRules,
     pub network: NetworkRules,
     pub cabin: CabinRules,
     pub retrofit: RetrofitRuleSet,
@@ -375,22 +376,35 @@ pub struct ServiceScoreRules {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FleetRules {
-    pub dry_lease_delivery_turns: u32,
+    pub new_delivery_turns: u32,
     pub dry_lease_min_term_turns: u32,
     pub early_return_penalty_share: f64,
     pub depreciation_years: u32,
     pub residual_share: f64,
-    pub purchase_delivery_turns: u32,
     pub purchase_deposit_share: f64,
     pub resale_discount: f64,
     pub used_max_age_years: u32,
     pub used_rent_decline_per_year: f64,
     pub used_rent_floor_share: f64,
     pub used_delivery_turns: u32,
+    pub used_lease_delivery_turns: u32,
     pub storage_monthly_cents: i64,
     pub storage_entry_cents: i64,
     pub reactivation_cents: i64,
     pub reactivation_turns: u32,
+}
+
+/// Used aircraft on offer (`[used_market]`); see [`crate::used_market`].
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UsedMarketRules {
+    pub listings_per_age_year: u32,
+    pub listing_turns: u32,
+    pub price_spread: f64,
+    pub check_value_share: f64,
+    pub price_step_cents: i64,
+    pub rent_step_cents: i64,
 }
 
 /// Finance rules (`[finance]`).
@@ -918,12 +932,25 @@ impl Rules {
             "purchase_deposit_share and resale_discount must be within 0..=1",
         )?;
         check(
-            (1..=40).contains(&self.fleet.used_max_age_years)
+            self.fleet.new_delivery_turns <= 60
+                && (1..=40).contains(&self.fleet.used_max_age_years)
                 && (0.0..=0.2).contains(&self.fleet.used_rent_decline_per_year)
                 && (0.0..=1.0).contains(&self.fleet.used_rent_floor_share)
-                && self.fleet.used_delivery_turns <= 12,
+                && self.fleet.used_delivery_turns <= 12
+                && self.fleet.used_lease_delivery_turns <= 12,
             "fleet",
-            "a used-aircraft setting is outside its documented range",
+            "a delivery or used-aircraft setting is outside its documented range",
+        )?;
+        let um = &self.used_market;
+        check(
+            (1..=20).contains(&um.listings_per_age_year)
+                && (1..=24).contains(&um.listing_turns)
+                && (0.0..=0.5).contains(&um.price_spread)
+                && (0.0..=1.0).contains(&um.check_value_share)
+                && um.price_step_cents >= 1
+                && um.rent_step_cents >= 1,
+            "used_market",
+            "a setting is outside its documented range",
         )?;
         let sv = &self.service;
         check(

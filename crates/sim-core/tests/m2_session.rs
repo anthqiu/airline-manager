@@ -259,7 +259,7 @@ fn bought_aircraft_are_paid_and_delivered() {
     assert_eq!(report.airlines[0].aircraft_purchases_cents, deposit);
     assert_cash_balances(cash_before, &report);
 
-    for _ in 1..terms.purchase_delivery_turns {
+    for _ in 1..terms.new_delivery_turns {
         let before = session.world().airlines[0].cash_cents;
         let report = session.end_turn(data, &NoAi, &mut |_| {}).clone();
         assert_cash_balances(before, &report);
@@ -561,9 +561,11 @@ fn sandbox_start_has_no_aircraft_until_the_player_leases_one() {
         retrofits: Retrofits::default(),
     };
     session.submit(data, lease).unwrap();
-    session.end_turn(data, &NoAi, &mut |_| {});
+    for _ in 0..data.rules.fleet.new_delivery_turns {
+        session.end_turn(data, &NoAi, &mut |_| {});
+    }
 
-    // Delivered after a month, the aircraft can open the first route.
+    // Once delivered, the aircraft can open the first route.
     let market = query::market_info(session.preview(), data, PLAYER, &stops).unwrap();
     assert_eq!(market.configs.len(), 1);
     assert_eq!(market.configs[0].available, 1);

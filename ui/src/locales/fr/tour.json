@@ -17,7 +17,7 @@
     },
     "fleet": {
       "title": "Avions",
-      "text": "Louez des avions (ils arrivent dans {{leaseDeliveryTurns}}), achetez-les d'occasion ou commandez-en des neufs. Vous choisissez aussi la cabine. Type, cabine et modernisations forment une configuration, et les lignes sont affectées à des configurations."
+      "text": "Achetez ou louez des avions, neufs (ils arrivent {{newDeliveryTurns}}) ou d'occasion (loués, ils arrivent {{usedLeaseDeliveryTurns}}). Vous choisissez aussi la cabine. Type, cabine et modernisations forment une configuration, et les lignes sont affectées à des configurations."
     },
     "routes": {
       "title": "Exploiter une ligne",
@@ -70,7 +70,7 @@
     "finish": {
       "title": "À vous de jouer",
       "text": "Votre compagnie tourne déjà. Terminez un mois, ouvrez le rapport et améliorez d'abord les pires lignes. Repérez les boutons ? : survolez-en un pour une réponse courte, cliquez pour ouvrir le manuel.",
-      "textNewAirline": "Vous avez de la trésorerie mais aucun avion. Louez-en un sur l'écran Flotte, terminez le mois, puis ouvrez votre première ligne depuis votre base principale. Repérez les boutons ? : survolez-en un pour une réponse courte, cliquez pour ouvrir le manuel."
+      "textNewAirline": "Vous avez de la trésorerie mais aucun avion. Louez-en un d'occasion sur l'écran Flotte, ouvrez votre première ligne depuis votre base principale, puis terminez le mois. Repérez les boutons ? : survolez-en un pour une réponse courte, cliquez pour ouvrir le manuel."
     }
   }
 }

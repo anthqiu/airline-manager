@@ -497,6 +497,7 @@ impl Scenario {
             aircraft: Vec::new(),
             routes: Vec::new(),
             slots: SlotState::default(),
+            used_aircraft_taken: Vec::new(),
         };
         for entry in &self.fleet {
             let type_id = aircraft_type(data, &entry.aircraft_type)?;

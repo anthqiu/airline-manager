@@ -25,6 +25,7 @@ use crate::revenue::DiscountMode;
 use crate::schedule::{RotationError, RotationLeg, RotationMode, check_rotation, plan_airline};
 use crate::service::{LevelsError, ServicePresetDef};
 use crate::slots::{self, SeasonKind, season_of};
+use crate::used_market::{UsedListing, UsedListingId, find_listing, take_listing};
 use crate::vp::{self, Vp, VpPlan, VpRole};
 use crate::world::{Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, World};
 
@@ -105,7 +106,9 @@ pub enum Command {
         preset: ServicePresetId,
     },
     /// Leases one aircraft at the market rent; it arrives after the lease
-    /// delivery delay. Every lease is a dry lease.
+    /// delivery delay. Every lease is a dry lease. The player picks a used
+    /// one from the market instead ([`Command::LeaseUsedAircraft`]); AI
+    /// airlines, VPs and scenario scripts ask for an age.
     LeaseAircraft {
         /// Leasing airline.
         airline: AirlineId,
@@ -124,6 +127,21 @@ pub enum Command {
         #[serde(default)]
         retrofits: Retrofits,
     },
+    /// Leases an aircraft from the used market at its asking rent
+    /// ([`crate::used_market`]); it arrives after the lease delivery delay
+    /// and has its first checks when its listing says.
+    LeaseUsedAircraft {
+        /// Leasing airline.
+        airline: AirlineId,
+        /// The aircraft; still on offer.
+        listing: UsedListingId,
+        /// Lease term. Unit: turns; at least the rules' minimum.
+        term_turns: u32,
+        /// Cabin layout; `None` uses the suggested preset of the type.
+        cabin: Option<CabinLayout>,
+        /// Retrofits fitted before delivery, paid as a one-off charge now.
+        retrofits: Retrofits,
+    },
     /// Returns a leased aircraft; early returns pay a penalty.
     ReturnAircraft {
         /// The aircraft.
@@ -131,7 +149,8 @@ pub enum Command {
     },
     /// Buys one aircraft: new from the manufacturer or used from the market.
     /// A deposit is paid now and the balance on delivery (gameplay design
-    /// doc, "Fleet management").
+    /// doc, "Fleet management"). The player picks a used one from the market
+    /// instead ([`Command::BuyUsedAircraft`]).
     BuyAircraft {
         /// Buying airline.
         airline: AirlineId,
@@ -147,6 +166,19 @@ pub enum Command {
         cabin: Option<CabinLayout>,
         /// Retrofits fitted before delivery; their price is added to the aircraft's.
         #[serde(default)]
+        retrofits: Retrofits,
+    },
+    /// Buys an aircraft from the used market at its asking price
+    /// ([`crate::used_market`]), with a deposit now and the balance on
+    /// delivery. It has its first checks when its listing says.
+    BuyUsedAircraft {
+        /// Buying airline.
+        airline: AirlineId,
+        /// The aircraft; still on offer.
+        listing: UsedListingId,
+        /// Cabin layout; `None` uses the suggested preset of the type.
+        cabin: Option<CabinLayout>,
+        /// Retrofits fitted before delivery; their price is added to the aircraft's.
         retrofits: Retrofits,
     },
     /// Sells a delivered owned aircraft at its book value less the resale discount.
@@ -504,6 +536,9 @@ pub enum CommandError {
         /// Oldest offered. Unit: years.
         max_years: u32,
     },
+    /// The used aircraft was sold or its listing ended.
+    #[error("the used aircraft {0:?} is no longer on offer")]
+    ListingGone(UsedListingId),
     /// A cabin layout that does not fit the type.
     #[error("invalid cabin: {0}")]
     InvalidCabin(CabinError),
@@ -780,7 +815,7 @@ pub enum Charge {
 pub struct Applied {
     /// The route a successful [`Command::OpenRoute`] created.
     pub new_route: Option<RouteId>,
-    /// The aircraft a successful [`Command::LeaseAircraft`] or [`Command::BuyAircraft`] created.
+    /// The aircraft a successful lease or purchase created.
     pub new_aircraft: Option<AircraftId>,
     /// One-off costs to book this month.
     pub charges: Vec<Charge>,
@@ -796,6 +831,8 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         Command::OpenRoute { airline, .. }
         | Command::LeaseAircraft { airline, .. }
         | Command::BuyAircraft { airline, .. }
+        | Command::LeaseUsedAircraft { airline, .. }
+        | Command::BuyUsedAircraft { airline, .. }
         | Command::SetServiceDefault { airline, .. }
         | Command::SetTurnaroundBuffer { airline, .. }
         | Command::ModifyConfiguration { airline, .. }
@@ -924,22 +961,179 @@ fn check_offer(data: &GameData, aircraft_type: AircraftTypeId, age_years: u32) -
     }
 }
 
-/// First C and D check turns of an aircraft joining the fleet at
-/// `delivery_turn`. A new aircraft starts both intervals on delivery; a used
-/// one is somewhere in them, spread by its ID since its history is unknown.
-fn acquisition_check_turns(id: AircraftId, age_months: u32, delivery_turn: u32, data: &GameData) -> (u32, u32) {
-    let phase = if age_months == 0 { (0, 1) } else { (id.0 % 12, 12) };
-    initial_check_turns(age_months, phase, delivery_turn, &data.rules.maintenance)
+/// An aircraft an airline can buy or lease now.
+struct Offer {
+    aircraft_type: AircraftTypeId,
+    /// Unit: months; 0 for a new aircraft.
+    age_months: u32,
+    price_cents: i64,
+    rent_cents_per_month: i64,
+    /// Turns from delivery to the first C and D checks of an aircraft from
+    /// the used market; `None` if its history is unknown.
+    checks_in_turns: Option<(u32, u32)>,
 }
 
-/// Turns from signing to delivery: leases arrive after the lease delay, new
-/// aircraft after the order lead time, used purchases after the used delay.
+impl Offer {
+    /// An aircraft of a type and age at the book value and the market rent.
+    fn of_age(aircraft_type: AircraftTypeId, age_years: u32, data: &GameData) -> Offer {
+        let t = data.aircraft_type(aircraft_type);
+        let age_months = age_years * 12;
+        Offer {
+            aircraft_type,
+            age_months,
+            price_cents: book_value_at_age_cents(t, age_months, &data.rules),
+            rent_cents_per_month: lease_rent_at_age_cents(t, age_months, &data.rules),
+            checks_in_turns: None,
+        }
+    }
+
+    /// An aircraft on the used market.
+    fn of_listing(world: &World, data: &GameData, id: UsedListingId) -> Result<Offer, CommandError> {
+        let listing: UsedListing = find_listing(world, data, id).ok_or(CommandError::ListingGone(id))?;
+        Ok(Offer {
+            aircraft_type: id.aircraft_type,
+            age_months: listing.age_months,
+            price_cents: listing.price_cents,
+            rent_cents_per_month: listing.rent_cents_per_month,
+            checks_in_turns: Some((listing.c_check_in_turns, listing.d_check_in_turns)),
+        })
+    }
+
+    /// First C and D check turns when it joins the fleet at `delivery_turn`.
+    /// A new aircraft starts both intervals on delivery; a used one with an
+    /// unknown history is somewhere in them, spread by its ID.
+    fn check_turns(&self, id: AircraftId, delivery_turn: u32, data: &GameData) -> (u32, u32) {
+        if let Some((c, d)) = self.checks_in_turns {
+            return (delivery_turn + c, delivery_turn + d);
+        }
+        let phase = if self.age_months == 0 { (0, 1) } else { (id.0 % 12, 12) };
+        initial_check_turns(self.age_months, phase, delivery_turn, &data.rules.maintenance)
+    }
+
+    /// Adds the aircraft to the airline's orders.
+    #[allow(clippy::too_many_arguments)]
+    fn place_order(
+        &self,
+        world: &mut World,
+        data: &GameData,
+        airline: AirlineId,
+        cabin: CabinLayout,
+        retrofits: Retrofits,
+        ownership: Ownership,
+        delivery_turn: u32,
+        balance_due_cents: i64,
+    ) -> AircraftId {
+        let id = AircraftId(world.aircraft.len() as u32);
+        let (next_c_check_turn, next_d_check_turn) = self.check_turns(id, delivery_turn, data);
+        world.aircraft.push(Aircraft {
+            id,
+            airline,
+            aircraft_type: self.aircraft_type,
+            cabin,
+            retrofits,
+            ownership,
+            age_months: self.age_months,
+            status: AircraftStatus::OnOrder {
+                delivery_turn,
+                balance_due_cents,
+            },
+            rotation_mode: RotationMode::Auto,
+            rotation: Vec::new(),
+            next_c_check_turn,
+            next_d_check_turn,
+        });
+        id
+    }
+}
+
+fn check_lease_term(term_turns: u32, data: &GameData) -> Result<(), CommandError> {
+    let min_turns = data.rules.fleet.dry_lease_min_term_turns;
+    if term_turns < min_turns {
+        return Err(CommandError::LeaseTooShort { min_turns });
+    }
+    Ok(())
+}
+
+/// Leases an aircraft on offer; retrofits are a one-off charge now.
+#[allow(clippy::too_many_arguments)]
+fn lease(
+    world: &mut World,
+    data: &GameData,
+    airline: AirlineId,
+    offer: &Offer,
+    term_turns: u32,
+    cabin: Option<CabinLayout>,
+    retrofits: Retrofits,
+    applied: &mut Applied,
+) -> Result<(), CommandError> {
+    let cabin = acquisition_cabin(world, data, airline, offer.aircraft_type, cabin)?;
+    let modification = retrofit_price_cents(data.aircraft_type(offer.aircraft_type), retrofits, &data.rules);
+    check_cash(world, airline, modification)?;
+    let delivery_turn = world.date.turn_index() + delivery_turns(true, offer.age_months / 12, data);
+    let ownership = Ownership::DryLease {
+        rent_cents_per_month: offer.rent_cents_per_month,
+        lease_end_turn: delivery_turn + term_turns - 1,
+    };
+    let id = offer.place_order(world, data, airline, cabin, retrofits, ownership, delivery_turn, 0);
+    applied.new_aircraft = Some(id);
+    if modification > 0 {
+        applied.charges.push(Charge::AircraftModification {
+            airline,
+            cents: modification,
+        });
+    }
+    Ok(())
+}
+
+/// Buys an aircraft on offer: takes the deposit now, leaves the balance for delivery.
+fn buy(
+    world: &mut World,
+    data: &GameData,
+    airline: AirlineId,
+    offer: &Offer,
+    cabin: Option<CabinLayout>,
+    retrofits: Retrofits,
+    applied: &mut Applied,
+) -> Result<(), CommandError> {
+    let cabin = acquisition_cabin(world, data, airline, offer.aircraft_type, cabin)?;
+    let t = data.aircraft_type(offer.aircraft_type);
+    let price = offer.price_cents + retrofit_price_cents(t, retrofits, &data.rules);
+    let deposit = purchase_deposit_cents(price, data);
+    check_cash(world, airline, deposit)?;
+    let delivery_turn = world.date.turn_index() + delivery_turns(false, offer.age_months / 12, data);
+    let ownership = Ownership::Owned {
+        book_value_cents: price,
+    };
+    let balance = price - deposit;
+    let id = offer.place_order(
+        world,
+        data,
+        airline,
+        cabin,
+        retrofits,
+        ownership,
+        delivery_turn,
+        balance,
+    );
+    world.airlines[airline.index()].cash_cents -= deposit;
+    applied.new_aircraft = Some(id);
+    if deposit > 0 {
+        applied.charges.push(Charge::AircraftDeposit {
+            airline,
+            cents: deposit,
+        });
+    }
+    Ok(())
+}
+
+/// Turns from signing to delivery, which depend on the contract and on whether
+/// the aircraft is new (age 0). With 0 it can fly in the month of signing.
 pub fn delivery_turns(is_lease: bool, age_years: u32, data: &GameData) -> u32 {
     let f = &data.rules.fleet;
-    match (is_lease, age_years) {
-        (true, _) => f.dry_lease_delivery_turns,
-        (false, 0) => f.purchase_delivery_turns,
-        (false, _) => f.used_delivery_turns,
+    match (age_years, is_lease) {
+        (0, _) => f.new_delivery_turns,
+        (_, true) => f.used_lease_delivery_turns,
+        (_, false) => f.used_delivery_turns,
     }
 }
 
@@ -1358,55 +1552,43 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             cabin,
             retrofits,
         } => {
-            let (airline, aircraft_type, age_years) = (*airline, *aircraft_type, *age_years);
-            active_airline(world, airline)?;
-            check_type(data, aircraft_type)?;
-            let min_turns = rules.fleet.dry_lease_min_term_turns;
-            if *term_turns < min_turns {
-                return Err(CommandError::LeaseTooShort { min_turns });
-            }
-            check_offer(data, aircraft_type, age_years)?;
-            let cabin = acquisition_cabin(world, data, airline, aircraft_type, *cabin)?;
-            let t = data.aircraft_type(aircraft_type);
-            let modification = retrofit_price_cents(t, *retrofits, rules);
-            let cash_cents = world.airlines[airline.index()].cash_cents;
-            if modification > cash_cents {
-                return Err(CommandError::NotEnoughCash {
-                    needed_cents: modification,
-                    cash_cents,
-                });
-            }
-            let age_months = age_years * 12;
-            let delivery_turn = world.date.turn_index() + delivery_turns(true, age_years, data);
-            let id = AircraftId(world.aircraft.len() as u32);
-            let (next_c_check_turn, next_d_check_turn) = acquisition_check_turns(id, age_months, delivery_turn, data);
-            world.aircraft.push(Aircraft {
-                id,
-                airline,
-                aircraft_type,
-                cabin,
-                retrofits: *retrofits,
-                ownership: Ownership::DryLease {
-                    rent_cents_per_month: lease_rent_at_age_cents(t, age_months, rules),
-                    lease_end_turn: delivery_turn + term_turns - 1,
-                },
-                age_months,
-                status: AircraftStatus::OnOrder {
-                    delivery_turn,
-                    balance_due_cents: 0,
-                },
-                rotation_mode: RotationMode::Auto,
-                rotation: Vec::new(),
-                next_c_check_turn,
-                next_d_check_turn,
-            });
-            applied.new_aircraft = Some(id);
-            if modification > 0 {
-                applied.charges.push(Charge::AircraftModification {
-                    airline,
-                    cents: modification,
-                });
-            }
+            active_airline(world, *airline)?;
+            check_type(data, *aircraft_type)?;
+            check_lease_term(*term_turns, data)?;
+            check_offer(data, *aircraft_type, *age_years)?;
+            let offer = Offer::of_age(*aircraft_type, *age_years, data);
+            lease(
+                world,
+                data,
+                *airline,
+                &offer,
+                *term_turns,
+                *cabin,
+                *retrofits,
+                &mut applied,
+            )?;
+        }
+        Command::LeaseUsedAircraft {
+            airline,
+            listing,
+            term_turns,
+            cabin,
+            retrofits,
+        } => {
+            active_airline(world, *airline)?;
+            check_lease_term(*term_turns, data)?;
+            let offer = Offer::of_listing(world, data, *listing)?;
+            lease(
+                world,
+                data,
+                *airline,
+                &offer,
+                *term_turns,
+                *cabin,
+                *retrofits,
+                &mut applied,
+            )?;
+            take_listing(world, *listing);
         }
         Command::ReturnAircraft { aircraft } => {
             let aircraft = *aircraft;
@@ -1444,52 +1626,22 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
             cabin,
             retrofits,
         } => {
-            let (airline, aircraft_type, age_years) = (*airline, *aircraft_type, *age_years);
-            active_airline(world, airline)?;
-            check_type(data, aircraft_type)?;
-            check_offer(data, aircraft_type, age_years)?;
-            let cabin = acquisition_cabin(world, data, airline, aircraft_type, *cabin)?;
-            let t = data.aircraft_type(aircraft_type);
-            let age_months = age_years * 12;
-            let price = book_value_at_age_cents(t, age_months, rules) + retrofit_price_cents(t, *retrofits, rules);
-            let deposit = purchase_deposit_cents(price, data);
-            let cash_cents = world.airlines[airline.index()].cash_cents;
-            if deposit > cash_cents {
-                return Err(CommandError::NotEnoughCash {
-                    needed_cents: deposit,
-                    cash_cents,
-                });
-            }
-            let delivery_turn = world.date.turn_index() + delivery_turns(false, age_years, data);
-            let id = AircraftId(world.aircraft.len() as u32);
-            let (next_c_check_turn, next_d_check_turn) = acquisition_check_turns(id, age_months, delivery_turn, data);
-            world.aircraft.push(Aircraft {
-                id,
-                airline,
-                aircraft_type,
-                cabin,
-                retrofits: *retrofits,
-                ownership: Ownership::Owned {
-                    book_value_cents: price,
-                },
-                age_months,
-                status: AircraftStatus::OnOrder {
-                    delivery_turn,
-                    balance_due_cents: price - deposit,
-                },
-                rotation_mode: RotationMode::Auto,
-                rotation: Vec::new(),
-                next_c_check_turn,
-                next_d_check_turn,
-            });
-            world.airlines[airline.index()].cash_cents -= deposit;
-            applied.new_aircraft = Some(id);
-            if deposit > 0 {
-                applied.charges.push(Charge::AircraftDeposit {
-                    airline,
-                    cents: deposit,
-                });
-            }
+            active_airline(world, *airline)?;
+            check_type(data, *aircraft_type)?;
+            check_offer(data, *aircraft_type, *age_years)?;
+            let offer = Offer::of_age(*aircraft_type, *age_years, data);
+            buy(world, data, *airline, &offer, *cabin, *retrofits, &mut applied)?;
+        }
+        Command::BuyUsedAircraft {
+            airline,
+            listing,
+            cabin,
+            retrofits,
+        } => {
+            active_airline(world, *airline)?;
+            let offer = Offer::of_listing(world, data, *listing)?;
+            buy(world, data, *airline, &offer, *cabin, *retrofits, &mut applied)?;
+            take_listing(world, *listing);
         }
         Command::StoreAircraft { aircraft } => {
             let aircraft = *aircraft;

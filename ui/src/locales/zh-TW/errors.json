@@ -37,6 +37,7 @@
     "not_enough_cash": "現金不足：需要 {{needed_cents}}，現有 {{cash_cents}}。",
     "not_in_production": "該機型已停產，請選擇二手飛機。",
     "used_age_not_offered": "該機型二手飛機的機齡為 {{min_years}} 到 {{max_years}} 年。",
+    "listing_gone": "這架飛機已不在售，請另選一架。",
     "stop_count": "一條航線包含 2 到 {{max}} 個機場。",
     "no_assignments": "至少選擇一種飛機構型飛航這條航線。",
     "duplicate_configuration": "同一構型在一條航線上只能列一次。",

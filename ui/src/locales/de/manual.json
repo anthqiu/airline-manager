@@ -33,14 +33,14 @@
     },
     "first_steps": {
       "title": "Die ersten Monate einer neuen Airline",
-      "summary": "Flugzeug leasen, Monat beenden, dann eine Strecke eröffnen.",
+      "summary": "Gebrauchtes Flugzeug leasen, Strecke eröffnen, dann den Monat beenden.",
       "body": [
         "Im Sandbox-Spiel beginnt deine Airline mit Geld, aber ohne Flugzeuge und Strecken.",
         "- Klicke auf der Karte auf deine Heimatbasis, um ihre größten Märkte zu sehen. Wähle einen, dessen Entfernung zu einem gängigen Flugzeug passt.",
-        "- Lease auf der Seite „Flotte“ ein Flugzeug mit genug Reichweite. Leasing kostet anfangs wenig, die Lieferzeit beträgt {{leaseDeliveryTurns}}.",
-        "- Beende den Monat. Bestellte Flugzeuge können noch keiner Strecke zugeteilt werden.",
+        "- Öffne auf der Seite „Flotte“ den Gebrauchtmarkt und lease ein Flugzeug mit genug Reichweite. Leasing kostet anfangs wenig, und ein geleastes Gebrauchtflugzeug kommt {{usedLeaseDeliveryTurns}} an.",
+        "- Ein neues Flugzeug kommt {{newDeliveryTurns}} an. Bestellte Flugzeuge können noch keiner Strecke zugeteilt werden.",
         "- Wechsle auf der Karte zu „Neue Strecke“, klicke erst auf deine Heimatbasis und dann auf das Ziel, füge das Flugzeug hinzu und prüfe die Prognose, bevor du die Strecke eröffnest.",
-        "- Füge Umläufe hinzu, bis das Flugzeug keine freie Zeit mehr hat: Ein stehendes Flugzeug kostet fast so viel wie ein fliegendes.",
+        "- Füge Umläufe hinzu, bis das Flugzeug keine freie Zeit mehr hat: Ein stehendes Flugzeug kostet fast so viel wie ein fliegendes. Beende dann den Monat.",
         "Neue Strecken brauchen etwa {{rampUpTurns}}, um sich zu füllen, und beginnen mit {{rampUpFirstBp}} ihrer Nachfrage. Beurteile sie erst danach.",
         "Das US-Drehkreuz-Szenario beginnt dagegen mit einem laufenden Netz. Sieh dir dort zuerst die schwächsten Strecken im Monatsbericht an."
       ]
@@ -187,12 +187,13 @@
       ]
     },
     "acquiring": {
-      "title": "Leasen, gebraucht oder neu kaufen",
-      "summary": "Leasing geht schnell und braucht wenig Geld. Kaufen bindet Geld, erhöht aber den Kreditrahmen.",
+      "title": "Neu oder gebraucht, kaufen oder leasen",
+      "summary": "Leasing braucht wenig Geld. Kaufen bindet Geld, erhöht aber den Kreditrahmen. Gebrauchte Flugzeuge kommen schneller als neue.",
       "body": [
-        "- Leasen: Lieferzeit {{leaseDeliveryTurns}}, monatliche Rate für mindestens {{leaseMinTurns}}. Eine vorzeitige Rückgabe kostet {{earlyReturnBp}} der noch fälligen Raten. Ein auslaufender Vertrag verlängert sich um die kürzeste Laufzeit.",
-        "- Gebraucht kaufen: Lieferzeit {{usedDeliveryTurns}}. Günstig, aber alte Flugzeuge fallen öfter aus, und eine Flotte mit einem Durchschnittsalter über {{agePenaltyFromYears}} Jahren schadet deiner Servicewertung.",
-        "- Neu kaufen: Lieferzeit {{newDeliveryTurns}}.",
+        "- Leasen: monatliche Rate für mindestens {{leaseMinTurns}}. Eine vorzeitige Rückgabe kostet {{earlyReturnBp}} der noch fälligen Raten. Ein auslaufender Vertrag verlängert sich um die kürzeste Laufzeit.",
+        "- Gebrauchtmarkt: Jedes angebotene Flugzeug hat ein eigenes Alter, einen eigenen Preis und eigene Check-Termine. Stelle die Filter ein, öffne ein Flugzeug und kaufe es (kommt {{usedDeliveryTurns}} an) oder lease es (kommt {{usedLeaseDeliveryTurns}} an). Jedes bleibt höchstens {{usedListingTurns}} im Angebot, und jeden Monat wechselt ein Teil.",
+        "- Gebrauchte Flugzeuge sind günstig, aber alte fallen öfter aus, und eine Flotte mit einem Durchschnittsalter über {{agePenaltyFromYears}} Jahren schadet deiner Servicewertung.",
+        "- Neue Flugzeuge: Wähle einen Typ und kaufe oder lease ihn. Das Flugzeug kommt {{newDeliveryTurns}} an und hat beide Check-Intervalle noch vor sich.",
         "- Beim Kauf zahlst du {{depositBp}} bei der Bestellung und den Rest bei Lieferung. Halte das Geld bereit.",
         "- Eigene Flugzeuge erhöhen deinen Kreditrahmen und lassen sich für {{resaleDiscountBp}} unter Buchwert verkaufen.",
         "Jedes Flugzeug bringt {{aircraftOverheadCents}} Fixkosten im Monat mit sich, jede Flugzeugfamilie {{familyOverheadCents}}. Wenige Familien halten die Kosten niedrig."
@@ -214,6 +215,7 @@
       "body": [
         "- C-Check: alle {{cCheckIntervalTurns}}, Dauer {{cCheckDowntimeTurns}}.",
         "- D-Check: alle {{dCheckIntervalTurns}}, Dauer {{dCheckDowntimeTurns}}. Er schließt einen C-Check ein.",
+        "Bei einem gebrauchten Flugzeug ist bei der Lieferung schon ein Teil beider Intervalle verstrichen. Das Angebot zeigt, wann der erste C- und D-Check ansteht. Steht bald ein D-Check an, ist das Flugzeug günstiger, muss aber bald am Boden bleiben.",
         "Der Monatsbericht warnt dich {{checkWarningTurns}} vorher. Ein Flugzeug am Boden kostet weiter seine Leasingrate, und seine Flüge entfallen, sofern kein anderes Flugzeug derselben Konfiguration Zeit dafür hat.",
         "Auf der Seite „Flotte“ kannst du einen Check vorziehen. Tu das in einem ruhigen Monat und verteile die Checks, damit nicht alle zusammenfallen."
       ]
@@ -247,7 +249,7 @@
         "Ein Index über 1,00 bedeutet mehr Nachfrage als üblich, unter 1,00 weniger. Geschäftsreisen reagieren stärker als Urlaubsreisen. Jede Weltregion hat zusätzlich ihren eigenen Index.",
         "- Die gestrichelte Linie zeigt den erwarteten Verlauf für die nächsten {{forecastTurns}}, die schattierte Fläche den wahrscheinlichen Bereich. Rezessionen können trotzdem ohne Vorwarnung beginnen.",
         "- Der Treibstoffindex bestimmt deine Treibstoffkosten, einen deiner größten Posten.",
-        "Lege vor einem Abschwung Geld zurück und denk daran, dass im Aufschwung bestellte Flugzeuge erst später kommen (Lieferzeit: {{newDeliveryTurns}})."
+        "Lege vor einem Abschwung Geld zurück und denk daran, dass neue Flugzeuge Zeit brauchen: Ein heute bestelltes kommt {{newDeliveryTurns}} an."
       ]
     },
     "seasons": {
@@ -342,7 +344,7 @@
         "- Andere Basis: Ein Flugzeug arbeitet nur von einem Flughafen aus, dem ersten seiner Strecken. Eine Strecke, die woanders beginnt, braucht eigene Flugzeuge.",
         "- Nachtschließung: Auf langen Strecken muss ein Flugzeug eventuell warten, bis der Flughafen um {{airportOpenClockMinute}} Uhr öffnet, und schafft daher weniger Umläufe, als die Flugzeit vermuten lässt.",
         "- Bodenzeitpuffer oder Wellen: Beide lassen weniger Zeit zum Fliegen. Senke den Puffer auf der Seite „Flugplan“ oder die Wellen auf der Seite „Drehkreuze“.",
-        "Fliege dann weniger Umläufe, zieh ein Flugzeug von einer schwächeren Strecke ab oder lease ein weiteres (Lieferzeit: {{leaseDeliveryTurns}}). Die Zeile „Zeit für etwa … weitere Umläufe pro Woche“ unter einer Konfiguration zeigt, was jetzt noch passt."
+        "Fliege dann weniger Umläufe, zieh ein Flugzeug von einer schwächeren Strecke ab oder lease ein weiteres. Ein geleastes Gebrauchtflugzeug kommt {{usedLeaseDeliveryTurns}} an, ein neues {{newDeliveryTurns}}. Die Zeile „Zeit für etwa … weitere Umläufe pro Woche“ unter einer Konfiguration zeigt, was jetzt noch passt."
       ]
     },
     "fix_range": {

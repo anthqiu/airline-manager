@@ -21,17 +21,16 @@ use crate::calendar::GameDate;
 use crate::command::{
     CommandError, aircraft_fare_factor_band, config_range_km, credit_limit_cents, fare_level_band, longest_market_km,
     market_base_fare_cents, modification_price_cents, premium_fares_cents, purchase_deposit_cents, route_geometry,
-    sale_proceeds_cents, suggested_fare_cents, used_age_range,
+    sale_proceeds_cents, suggested_fare_cents,
 };
 use crate::demand::{SegmentDemand, current_conditions, monthly_demand};
 use crate::estimate::RouteOutlook;
 use crate::finance::Ledger;
-use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId, ServicePresetId};
 use crate::importance::AirportTier;
-use crate::maintenance::{CheckKind, due_check, next_check, start_check};
+use crate::maintenance::{CheckKind, check_cost_cents, due_check, next_check, start_check};
 use crate::outlook::{DemandOutlookMonth, demand_outlook};
 use crate::report::{FareGroupReport, TurnEvent, TurnReport};
 use crate::revenue::{DemandSeason, DiscountMode, TicketSales, discount_share, route_demand_factor, ticket_sales};
@@ -175,25 +174,12 @@ pub struct AircraftTypeInfo {
     pub purchase_deposit_cents: i64,
     /// Whether the type can be ordered or leased new.
     pub in_production: bool,
-    /// Used aircraft on the market, youngest first; empty if none.
-    pub used_offers: Vec<UsedOffer>,
+    /// Cost of a C check. Unit: cents.
+    pub c_check_cost_cents: i64,
+    /// Cost of a D check. Unit: cents.
+    pub d_check_cost_cents: i64,
     /// Retrofit prices on this type.
     pub retrofit_prices: RetrofitPrices,
-}
-
-/// Price and rent of a used aircraft of one age.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-#[serde(rename_all = "camelCase")]
-pub struct UsedOffer {
-    /// Age of the airframe. Unit: years.
-    pub age_years: u32,
-    /// Purchase price (its book value at that age). Unit: cents.
-    pub price_cents: i64,
-    /// Deposit due when signing the purchase. Unit: cents.
-    pub deposit_cents: i64,
-    /// Lease rent. Unit: cents per month.
-    pub dry_lease_cents_per_month: i64,
 }
 
 /// Effects of the retrofits, from the rules.
@@ -222,12 +208,12 @@ pub struct RetrofitTerms {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct FleetTerms {
-    /// Turns from signing a lease to delivery, new or used.
-    pub dry_lease_delivery_turns: u32,
+    /// Turns from buying or leasing a new aircraft to delivery.
+    pub new_delivery_turns: u32,
+    /// Turns from leasing a used aircraft to delivery.
+    pub used_lease_delivery_turns: u32,
     /// Shortest lease term. Unit: turns.
     pub dry_lease_min_term_turns: u32,
-    /// Turns from ordering a new aircraft to delivery.
-    pub purchase_delivery_turns: u32,
     /// Turns from buying a used aircraft to delivery.
     pub used_delivery_turns: u32,
     /// Deposit paid when buying. Unit: basis points of the price.
@@ -248,6 +234,32 @@ pub struct FleetTerms {
     pub d_check_downtime_turns: u32,
 }
 
+/// When an aircraft ordered now arrives and has its first checks, assuming no
+/// time in storage.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct DeliveryDates {
+    /// Month it is delivered.
+    pub delivery: GameDate,
+    /// Month its first C check starts.
+    pub c_check: GameDate,
+    /// Month its first D check starts.
+    pub d_check: GameDate,
+}
+
+impl DeliveryDates {
+    /// Dates of an aircraft delivered at `delivery_turn` whose first checks
+    /// start the given number of turns later.
+    pub fn new(delivery_turn: u32, c_check_in_turns: u32, d_check_in_turns: u32) -> Self {
+        Self {
+            delivery: GameDate::from_turn_index(delivery_turn),
+            c_check: GameDate::from_turn_index(delivery_turn + c_check_in_turns),
+            d_check: GameDate::from_turn_index(delivery_turn + d_check_in_turns),
+        }
+    }
+}
+
 /// Aircraft types and contract terms.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
@@ -257,6 +269,8 @@ pub struct AircraftCatalog {
     pub aircraft_types: Vec<AircraftTypeInfo>,
     /// Lease and purchase terms.
     pub terms: FleetTerms,
+    /// Dates of a new aircraft bought or leased now.
+    pub new_dates: DeliveryDates,
 }
 
 fn to_bp(fraction: f64) -> u32 {
@@ -309,20 +323,8 @@ fn type_info(t: &AircraftType, defaults: &ServiceDefaults, data: &GameData) -> A
         dry_lease_cents_per_month: t.dry_lease_cents_per_month,
         purchase_deposit_cents: purchase_deposit_cents(t.list_price_cents, data),
         in_production: t.in_production,
-        used_offers: {
-            let (min_years, max_years) = used_age_range(t, data);
-            (min_years..=max_years)
-                .map(|age_years| {
-                    let price_cents = book_value_at_age_cents(t, age_years * 12, rules);
-                    UsedOffer {
-                        age_years,
-                        price_cents,
-                        deposit_cents: purchase_deposit_cents(price_cents, data),
-                        dry_lease_cents_per_month: lease_rent_at_age_cents(t, age_years * 12, rules),
-                    }
-                })
-                .collect()
-        },
+        c_check_cost_cents: check_cost_cents(t, CheckKind::C, &rules.maintenance),
+        d_check_cost_cents: check_cost_cents(t, CheckKind::D, &rules.maintenance),
         retrofit_prices: RetrofitPrices {
             efficient_engines_cents: only(true, false, false),
             long_range_tank_cents: only(false, true, false),
@@ -336,8 +338,10 @@ fn type_info(t: &AircraftType, defaults: &ServiceDefaults, data: &GameData) -> A
 /// # Arguments
 /// * `defaults` - The airline's service defaults, which pick each type's
 ///   suggested layout preset.
-pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults) -> AircraftCatalog {
+/// * `turn` - The current turn, which the delivery dates count from.
+pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults, turn: u32) -> AircraftCatalog {
     let fleet = &data.rules.fleet;
+    let maintenance = &data.rules.maintenance;
     let r = &data.rules.retrofit;
     AircraftCatalog {
         aircraft_types: data
@@ -346,9 +350,9 @@ pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults) -> Aircraft
             .map(|t| type_info(t, defaults, data))
             .collect(),
         terms: FleetTerms {
-            dry_lease_delivery_turns: fleet.dry_lease_delivery_turns,
+            new_delivery_turns: fleet.new_delivery_turns,
+            used_lease_delivery_turns: fleet.used_lease_delivery_turns,
             dry_lease_min_term_turns: fleet.dry_lease_min_term_turns,
-            purchase_delivery_turns: fleet.purchase_delivery_turns,
             used_delivery_turns: fleet.used_delivery_turns,
             purchase_deposit_bp: to_bp(fleet.purchase_deposit_share),
             resale_discount_bp: to_bp(fleet.resale_discount),
@@ -362,11 +366,16 @@ pub fn aircraft_catalog(data: &GameData, defaults: &ServiceDefaults) -> Aircraft
                 wifi_monthly_cents: r.wifi.monthly_cents,
                 wifi_quality_bp: to_bp(r.wifi.quality_bonus),
             },
-            c_check_interval_turns: data.rules.maintenance.c_check_interval_turns,
-            c_check_downtime_turns: data.rules.maintenance.c_check_downtime_turns,
-            d_check_interval_turns: data.rules.maintenance.d_check_interval_turns,
-            d_check_downtime_turns: data.rules.maintenance.d_check_downtime_turns,
+            c_check_interval_turns: maintenance.c_check_interval_turns,
+            c_check_downtime_turns: maintenance.c_check_downtime_turns,
+            d_check_interval_turns: maintenance.d_check_interval_turns,
+            d_check_downtime_turns: maintenance.d_check_downtime_turns,
         },
+        new_dates: DeliveryDates::new(
+            turn + fleet.new_delivery_turns,
+            maintenance.c_check_interval_turns,
+            maintenance.d_check_interval_turns,
+        ),
     }
 }
 

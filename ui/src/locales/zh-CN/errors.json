@@ -37,6 +37,7 @@
     "not_enough_cash": "现金不足：需要 {{needed_cents}}，现有 {{cash_cents}}。",
     "not_in_production": "该机型已停产，请选择二手飞机。",
     "used_age_not_offered": "该机型二手飞机的机龄为 {{min_years}} 到 {{max_years}} 年。",
+    "listing_gone": "这架飞机已不在售，请另选一架。",
     "stop_count": "一条航线包含 2 到 {{max}} 个机场。",
     "no_assignments": "至少选择一种飞机构型执飞这条航线。",
     "duplicate_configuration": "同一构型在一条航线上只能列一次。",

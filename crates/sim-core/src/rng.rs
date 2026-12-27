@@ -55,6 +55,29 @@ pub fn stage_rng(seed: u64, year: u32, month: u8, stage: Stage) -> ChaCha8Rng {
     ChaCha8Rng::from_seed(key)
 }
 
+/// Creates the random stream of one aircraft on the used market
+/// ([`crate::used_market`]). It does not depend on the month, so an aircraft
+/// looks the same for as long as it is on offer.
+///
+/// # Arguments
+/// * `seed` - The save's master seed.
+/// * `type_code` - Code of the aircraft type.
+/// * `key` - What tells it from the other aircraft of its type.
+pub fn listing_rng(seed: u64, type_code: &str, key: [u32; 3]) -> ChaCha8Rng {
+    let mut hasher = Sha256::new();
+    hasher.update(b"airline-manager/used-listing-rng/v1");
+    hasher.update(seed.to_le_bytes());
+    for part in key {
+        hasher.update(part.to_le_bytes());
+    }
+    // Last because it is the only part whose length varies.
+    hasher.update(type_code.as_bytes());
+    let digest = hasher.finalize();
+    let mut bytes = [0u8; 32];
+    bytes.copy_from_slice(&digest);
+    ChaCha8Rng::from_seed(bytes)
+}
+
 /// Draws a uniform `f64` in `[0, 1)` with 53 bits of precision.
 pub fn unit_f64(rng: &mut ChaCha8Rng) -> f64 {
     (rng.next_u64() >> 11) as f64 * (1.0 / (1u64 << 53) as f64)

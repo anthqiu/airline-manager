@@ -37,6 +37,7 @@
     "not_enough_cash": "現金が足りません：必要額{{needed_cents}}、手持ち{{cash_cents}}。",
     "not_in_production": "この機種は生産を終了しています。中古機を探してください。",
     "used_age_not_offered": "この機種の中古機は機齢{{min_years}}～{{max_years}}年のものがあります。",
+    "listing_gone": "この機体の掲載は終了しました。別の機体を選んでください。",
     "stop_count": "路線の空港数は2～{{max}}か所です。",
     "no_assignments": "路線を運航する機体仕様を1つ以上選んでください。",
     "duplicate_configuration": "同じ機体仕様は1路線に1回しか登録できません。",

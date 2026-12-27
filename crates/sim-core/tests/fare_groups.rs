@@ -56,6 +56,9 @@ fn heathrow_with_concorde() -> World {
         retrofits: Default::default(),
     };
     advance_month(&mut world, data(), &[lease]);
+    for _ in 1..data().rules.fleet.new_delivery_turns {
+        advance_month(&mut world, data(), &[]);
+    }
     world
 }
 

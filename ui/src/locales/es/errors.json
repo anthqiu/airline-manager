@@ -37,6 +37,7 @@
     "not_enough_cash": "Efectivo insuficiente: hacen falta {{needed_cents}} y hay {{cash_cents}}.",
     "not_in_production": "Este tipo ya no se fabrica; busca uno de segunda mano.",
     "used_age_not_offered": "Los aviones usados de este tipo se ofrecen con entre {{min_years}} y {{max_years}} años.",
+    "listing_gone": "Este avión ya no está en oferta. Elige otro.",
     "stop_count": "Una ruta tiene de 2 a {{max}} aeropuertos.",
     "no_assignments": "Elige al menos una configuración de avión para operar la ruta.",
     "duplicate_configuration": "Cada configuración de avión solo puede aparecer una vez por ruta.",

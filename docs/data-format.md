@@ -65,7 +65,8 @@ One row per aircraft type: real passenger aircraft that still fly (no
 freighters), keyed by ICAO type designator (`A21N-XLR` stands in for the
 A321XLR, which shares `A21N`). Figures are game approximations. Types still built can
 be bought or leased new; every type can be had used within its age range, capped by
-`[fleet] used_max_age_years` in `rules.toml`.
+`[fleet] used_max_age_years` in `rules.toml`. The individual used aircraft on
+offer follow from that range, the save's seed and `[used_market]` in `rules.toml`.
 
 | Column | Type | Unit / range | Meaning |
 | --- | --- | --- | --- |
@@ -89,7 +90,7 @@ be bought or leased new; every type can be had used within its age range, capped
 | `list_price_cents` | integer | cents, > 0 | New-aircraft price |
 | `dry_lease_cents_per_month` | integer | cents, > 0 | Market dry-lease rent of a new aircraft |
 | `in_production` | bool | `true` / `false` | Whether new aircraft can be leased or bought (the 747-8, A380 and Concorde count as built) |
-| `used_min_age_years` | integer | years, >= 1 | Youngest used aircraft on offer |
+| `used_min_age_years` | integer | years, >= 1 | Youngest used aircraft on offer, in whole years |
 | `used_max_age_years` | integer | years, >= used_min_age_years | Oldest used aircraft on offer (the oldest airframes still flying) |
 
 ## `rules.toml`
@@ -179,9 +180,11 @@ table (format version, app version, scenario key, airline name, date, seed,
 save time, state hash), the world as zstd-compressed JSON in `snapshot`, one
 zstd-compressed JSON report per month in `turn_report`, and the commands queued
 for the current turn in `pending_command`. Loading checks the stored state
-hash. The current format version is 10, which records the city codes behind the
-world's city IDs so that saves survive a changed city list. Older versions come
-from 0.3 and earlier builds and are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
+hash. The current format version is 11, which adds the used aircraft taken off
+the market and the commands that buy and lease them. Version 10 (0.4) still
+loads; it introduced the city codes behind the world's city IDs so that saves
+survive a changed city list. Older versions come from 0.3 and earlier builds
+and are refused with a "too old" error. The app keeps saves in `<app data dir>/saves/` and rotates three
 autosaves (`autosave-1..3.airsave`) after each turn.
 
 ## Map basemap

@@ -68,5 +68,11 @@
     "averageFare": "Durchschnittstarif",
     "revenue": "Umsatz",
     "none": "Noch keine Tickets verkauft."
+  },
+  "arrival": {
+    "thisMonth": "noch diesen Monat",
+    "nextMonth": "nächsten Monat",
+    "inMonths_one": "in {{count}} Monat",
+    "inMonths_other": "in {{count}} Monaten"
   }
 }

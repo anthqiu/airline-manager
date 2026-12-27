@@ -37,6 +37,7 @@
     "not_enough_cash": "Nicht genug Geld: {{needed_cents}} nötig, {{cash_cents}} vorhanden.",
     "not_in_production": "Dieser Typ wird nicht mehr gebaut. Suche nach einem gebrauchten.",
     "used_age_not_offered": "Gebrauchte Flugzeuge dieses Typs gibt es im Alter von {{min_years}} bis {{max_years}} Jahren.",
+    "listing_gone": "Dieses Flugzeug wird nicht mehr angeboten. Wähle ein anderes.",
     "stop_count": "Eine Strecke hat 2 bis {{max}} Flughäfen.",
     "no_assignments": "Wähle mindestens eine Flugzeugkonfiguration für die Strecke.",
     "duplicate_configuration": "Jede Flugzeugkonfiguration darf pro Strecke nur einmal vorkommen.",

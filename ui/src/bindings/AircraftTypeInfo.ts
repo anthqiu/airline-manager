@@ -4,7 +4,6 @@ import type { Body } from "./Body";
 import type { LayoutPreset } from "./LayoutPreset";
 import type { PresetLayout } from "./PresetLayout";
 import type { RetrofitPrices } from "./RetrofitPrices";
-import type { UsedOffer } from "./UsedOffer";
 
 /**
  * An aircraft type as offered for purchase or lease.
@@ -93,9 +92,13 @@ purchaseDepositCents: number,
  */
 inProduction: boolean, 
 /**
- * Used aircraft on the market, youngest first; empty if none.
+ * Cost of a C check. Unit: cents.
  */
-usedOffers: Array<UsedOffer>, 
+cCheckCostCents: number, 
+/**
+ * Cost of a D check. Unit: cents.
+ */
+dCheckCostCents: number, 
 /**
  * Retrofit prices on this type.
  */

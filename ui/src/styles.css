@@ -1145,23 +1145,6 @@ html.has-overlay-title-bar .top-bar {
   min-height: 0;
 }
 
-/* The aircraft list scrolls; its header stays in view. */
-.type-list-scroll {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.type-list-scroll .type-list thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--surface);
-}
-
-.type-list tbody tr {
-  cursor: default;
-}
-
 .order-panel {
   min-height: 0;
   overflow-y: auto;
@@ -1179,6 +1162,124 @@ html.has-overlay-title-bar .top-bar {
 .order-panel h4 {
   margin: 14px 0 6px;
   font-size: 13px;
+}
+
+/*
+ * Aircraft markets, new and used: filters beside the results, which scroll on their own. Each
+ * result is one wide button.
+ */
+.aircraft-market {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.market-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+}
+
+.market-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.market-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.market-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.market-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--surface-raised);
+  border-color: var(--border);
+}
+
+.market-card:hover {
+  border-color: var(--accent);
+}
+
+.market-card > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.market-card-main strong,
+.market-card-price strong {
+  font-size: 14px;
+}
+
+.market-card-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-card .muted,
+.market-facts .muted {
+  color: var(--muted);
+}
+
+.market-cheaper {
+  color: var(--positive);
+  font-size: 11px;
+}
+
+.market-check-soon {
+  color: var(--warning);
+}
+
+.market-facts {
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+}
+
+.market-facts h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.market-check {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.market-check .stats {
+  grid-column: 1 / -1;
 }
 
 .cabin-editor {

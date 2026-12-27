@@ -36,20 +36,14 @@
   "confirm": "Confirm: {{action}}",
   "leaseQueued": "{{type}} lease queued for this month.",
   "buyQueued": "{{type}} order queued for this month.",
-  "pickType": "Pick a type to configure its cabin and order it.",
   "mode": {
     "label": "How to get aircraft",
-    "new": "Buy new",
-    "used": "Buy used",
-    "lease": "Lease"
+    "new": "New aircraft",
+    "used": "Used market"
   },
   "terms": {
-    "new_one": "Types still in production, built to order. The aircraft arrives next month; a deposit is paid when ordering and the rest on delivery.",
-    "new_other": "Types still in production, built to order. The aircraft arrives after {{count}} months; a deposit is paid when ordering and the rest on delivery.",
-    "used_one": "Used aircraft cost their book value at that age and arrive next month. Older aircraft lower your service score.",
-    "used_other": "Used aircraft cost their book value at that age and arrive after {{count}} months. Older aircraft lower your service score.",
-    "lease_one": "Leased aircraft, new or used, arrive next month and fly from then on. Leases run at least {{minTerm}} months.",
-    "lease_other": "Leased aircraft, new or used, arrive after {{count}} months. Leases run at least {{minTerm}} months."
+    "new": "Types still in production, built to order. Bought or leased, the aircraft arrives {{arrival}}. Buying takes a deposit now and the rest on delivery; leases run at least {{minTerm}} months.",
+    "used": "Aircraft on offer now, each with its own age, check history and price. Leased aircraft arrive {{leaseArrival}}, bought ones {{buyArrival}}. Older aircraft lower your service score."
   },
   "spec": {
     "seats": "Seats",
@@ -57,10 +51,7 @@
     "speed": "Cruise speed",
     "turnaround": "Minimum turnaround",
     "cabinClasses": "Cabin",
-    "rent": "Lease rent per month",
-    "price": "New price",
-    "usedPrice": "Price at this age",
-    "usedPrices": "Used prices"
+    "rent": "Lease rent per month"
   },
   "body": {
     "narrow": "Narrow body: business, premium economy, economy",
@@ -69,7 +60,6 @@
   "minutes_one": "{{count}} minute",
   "minutes_other": "{{count}} minutes",
   "termTurns": "Lease months",
-  "age": "Age",
   "cabinClass": {
     "F": "First",
     "J": "Business",
@@ -125,11 +115,6 @@
     "cost": "Cost",
     "retrofitsNow": "Retrofits, paid now",
     "deposit": "Deposit when ordering",
-    "submit": {
-      "new": "Order",
-      "used": "Buy",
-      "lease": "Lease"
-    },
     "startFrom": "Start from",
     "startSuggested": "Suggested layout",
     "startConfig": "Fleet: {{config}}",
@@ -167,5 +152,57 @@
     "reactivate": "Reactivate ({{cost}})",
     "stored": "Stored since {{date}}",
     "reactivating": "Back in service {{date}}"
+  },
+  "market": {
+    "filters": {
+      "title": "Filters",
+      "any": "Any",
+      "type": "Type",
+      "minSeats": "Seats, at least",
+      "minRange": "Range, at least",
+      "maxAge": "Age, at most",
+      "maxPrice": "Price, at most ($ million)",
+      "maxRent": "Rent, at most ($ thousand a month)",
+      "minCheck": "No check after delivery for",
+      "reset": "Clear filters"
+    },
+    "sort": {
+      "label": "Sort by",
+      "price": "Price, lowest first",
+      "rent": "Rent, lowest first",
+      "age": "Age, youngest first",
+      "next_check": "First check, latest first",
+      "seats": "Seats, fewest first",
+      "range": "Range, longest first"
+    },
+    "count_one": "{{count}} aircraft matches",
+    "count_other": "{{count}} aircraft match",
+    "empty": "No aircraft matches. Widen the filters, or look again next month: some of the stock changes every month.",
+    "countTypes_one": "{{count}} type matches",
+    "countTypes_other": "{{count}} types match",
+    "emptyTypes": "No type in production matches. Widen the filters, or look at the used market.",
+    "more": "Show more",
+    "age": "{{years}} yr {{months}} mo",
+    "seatsUpTo": "up to {{seats}} seats",
+    "usualSeats": "Usual layouts",
+    "cheaper": "{{percent}} below average for its age",
+    "dearer": "{{percent}} above average for its age",
+    "average": "Average price for its age",
+    "perMonth": "{{rent}} a month",
+    "back": "Back to the results",
+    "afterDelivery_one": "{{count}} month after delivery",
+    "afterDelivery_other": "{{count}} months after delivery",
+    "turnsLeft_one": "Last month on offer",
+    "turnsLeft_other": "On offer for {{count}} months, this one included",
+    "contract": {
+      "label": "Contract",
+      "buy": "Buy",
+      "lease": "Lease"
+    },
+    "delivery": "Delivery",
+    "firstChecks": "First checks",
+    "downtime": "Time on the ground",
+    "checkCost": "Cost of the check",
+    "price": "Price"
   }
 }

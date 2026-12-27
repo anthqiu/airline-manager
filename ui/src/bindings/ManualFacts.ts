@@ -58,15 +58,19 @@ maxOverbookingBp: number,
  */
 deniedBoardingCents: number, 
 /**
- * Months from signing a lease to delivery.
+ * Months from signing the lease of a used aircraft to delivery.
  */
-leaseDeliveryTurns: number, 
+usedLeaseDeliveryTurns: number, 
 /**
  * Months from buying a used aircraft to delivery.
  */
 usedDeliveryTurns: number, 
 /**
- * Months from ordering a new aircraft to delivery.
+ * Months a used aircraft stays on offer.
+ */
+usedListingTurns: number, 
+/**
+ * Months from buying or leasing a new aircraft to delivery.
  */
 newDeliveryTurns: number, 
 /**

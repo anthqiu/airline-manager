@@ -5,9 +5,10 @@
 //! stays right when `rules.toml` is tuned.
 //!
 //! The UI formats each value by the unit its field name ends in: `_bp` as a
-//! percentage, `_cents` as money, `_clock_minute` as a time of day, `_turns` as a
-//! number of months, `_thousands` as a count multiplied by 1000, and anything
-//! else as a plain number.
+//! percentage, `_cents` as money, `_clock_minute` as a time of day,
+//! `_delivery_turns` as the month something arrives, such as "next month",
+//! other `_turns` as a number of months, `_thousands` as a count multiplied by
+//! 1000, and anything else as a plain number.
 
 use serde::Serialize;
 
@@ -45,11 +46,13 @@ pub struct ManualFacts {
     pub max_overbooking_bp: u32,
     /// Compensation for each passenger denied boarding.
     pub denied_boarding_cents: i64,
-    /// Months from signing a lease to delivery.
-    pub lease_delivery_turns: u32,
+    /// Months from signing the lease of a used aircraft to delivery.
+    pub used_lease_delivery_turns: u32,
     /// Months from buying a used aircraft to delivery.
     pub used_delivery_turns: u32,
-    /// Months from ordering a new aircraft to delivery.
+    /// Months a used aircraft stays on offer.
+    pub used_listing_turns: u32,
+    /// Months from buying or leasing a new aircraft to delivery.
     pub new_delivery_turns: u32,
     /// Shortest lease. Unit: months.
     pub lease_min_turns: u32,
@@ -164,9 +167,10 @@ pub fn manual_facts(rules: &Rules) -> ManualFacts {
         flex_fare_bp: to_bp(rules.fares.ladder[3]),
         max_overbooking_bp: u32::from(rules.booking.max_overbooking_bp),
         denied_boarding_cents: rules.booking.denied_boarding_compensation_cents,
-        lease_delivery_turns: fleet.dry_lease_delivery_turns,
+        used_lease_delivery_turns: fleet.used_lease_delivery_turns,
         used_delivery_turns: fleet.used_delivery_turns,
-        new_delivery_turns: fleet.purchase_delivery_turns,
+        used_listing_turns: rules.used_market.listing_turns,
+        new_delivery_turns: fleet.new_delivery_turns,
         lease_min_turns: fleet.dry_lease_min_term_turns,
         early_return_bp: to_bp(fleet.early_return_penalty_share),
         deposit_bp: to_bp(fleet.purchase_deposit_share),

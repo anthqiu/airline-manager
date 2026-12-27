@@ -68,5 +68,10 @@
     "averageFare": "平均票价",
     "revenue": "收入",
     "none": "还没有售出机票。"
+  },
+  "arrival": {
+    "thisMonth": "当月",
+    "nextMonth": "次月",
+    "inMonths_other": "{{count}} 个月后"
   }
 }

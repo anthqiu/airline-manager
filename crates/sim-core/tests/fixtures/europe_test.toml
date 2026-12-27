@@ -159,7 +159,7 @@ weekly_round_trips = 7
 
 # Scripted player actions. turn counts the first month as turn 1.
 [[script]]
-turn = 12
+turn = 10
 action = { type = "lease_aircraft", aircraft_type = "A19N", term_turns = 72 }
 
 [[script]]

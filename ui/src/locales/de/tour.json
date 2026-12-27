@@ -17,7 +17,7 @@
     },
     "fleet": {
       "title": "Flugzeuge",
-      "text": "Lease Flugzeuge (Lieferzeit: {{leaseDeliveryTurns}}), kaufe gebrauchte oder bestelle neue. Auch die Kabine bestimmst du. Typ, Kabine und Nachrüstungen bilden zusammen eine Konfiguration, und Strecken werden Konfigurationen zugeteilt."
+      "text": "Kaufe oder lease Flugzeuge, neu (Lieferung {{newDeliveryTurns}}) oder gebraucht (geleast: Lieferung {{usedLeaseDeliveryTurns}}). Auch die Kabine bestimmst du. Typ, Kabine und Nachrüstungen bilden zusammen eine Konfiguration, und Strecken werden Konfigurationen zugeteilt."
     },
     "routes": {
       "title": "Eine Strecke betreiben",
@@ -70,7 +70,7 @@
     "finish": {
       "title": "Du bist dran",
       "text": "Deine Airline läuft bereits. Beende einen Monat, öffne den Bericht und verbessere zuerst die schwächsten Strecken. Achte auf die ?-Knöpfe: Zeige darauf für eine kurze Antwort, klicke für das Handbuch.",
-      "textNewAirline": "Du hast Geld, aber keine Flugzeuge. Lease eines auf der Seite „Flotte“, beende den Monat und eröffne dann deine erste Strecke ab der Heimatbasis. Achte auf die ?-Knöpfe: Zeige darauf für eine kurze Antwort, klicke für das Handbuch."
+      "textNewAirline": "Du hast Geld, aber keine Flugzeuge. Lease ein gebrauchtes auf der Seite „Flotte“, eröffne deine erste Strecke ab der Heimatbasis und beende dann den Monat. Achte auf die ?-Knöpfe: Zeige darauf für eine kurze Antwort, klicke für das Handbuch."
     }
   }
 }

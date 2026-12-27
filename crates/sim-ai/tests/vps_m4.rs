@@ -134,7 +134,7 @@ fn a_pricing_vp_prices_concorde_on_its_own() {
     };
     apply(&mut world, data(), &lease).unwrap();
     let ai = ai_with(&[]);
-    run(&mut world, &ai, 1);
+    run(&mut world, &ai, data().rules.fleet.new_delivery_turns);
     let (subsonic, concorde) = (config_of(&world, "A19N"), config_of(&world, "CONC"));
     open(
         &mut world,

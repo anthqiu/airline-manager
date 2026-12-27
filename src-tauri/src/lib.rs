@@ -63,6 +63,7 @@ pub fn run() {
             commands::get_competitor_detail,
             commands::list_airports,
             commands::get_aircraft_catalog,
+            commands::get_used_market,
             commands::get_manual_facts,
             commands::get_overview,
             commands::get_routes,

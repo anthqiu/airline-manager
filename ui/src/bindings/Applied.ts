@@ -12,7 +12,7 @@ export type Applied = {
  */
 newRoute: RouteId | null, 
 /**
- * The aircraft a successful [`Command::LeaseAircraft`] or [`Command::BuyAircraft`] created.
+ * The aircraft a successful lease or purchase created.
  */
 newAircraft: AircraftId | null, 
 /**

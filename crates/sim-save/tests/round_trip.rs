@@ -125,6 +125,16 @@ fn damaged_and_foreign_files_are_rejected() {
     }
     assert!(matches!(read_save(&path), Err(SaveError::TooOld { found: 9, .. })));
 
+    // Version 10 lacks only what serde defaults fill in, so it still loads.
+    let path = dir.path().join("previous.airsave");
+    write_save(&path, &save_of(&session, &data)).unwrap();
+    {
+        let conn = rusqlite_for_test(&path);
+        conn.execute("UPDATE meta SET value = '10' WHERE key = 'format_version'", [])
+            .unwrap();
+    }
+    assert_eq!(read_save(&path).unwrap().world, *session.world());
+
     let path = dir.path().join("tampered.airsave");
     write_save(&path, &save_of(&session, &data)).unwrap();
     {

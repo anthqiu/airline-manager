@@ -68,5 +68,10 @@
     "averageFare": "平均運賃",
     "revenue": "収入",
     "none": "まだ航空券は売れていません。"
+  },
+  "arrival": {
+    "thisMonth": "今月中",
+    "nextMonth": "来月",
+    "inMonths_other": "{{count}}か月後"
   }
 }

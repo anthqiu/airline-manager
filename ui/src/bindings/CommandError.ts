@@ -10,6 +10,7 @@ import type { RateField } from "./RateField";
 import type { RotationError } from "./RotationError";
 import type { RouteId } from "./RouteId";
 import type { ServicePresetId } from "./ServicePresetId";
+import type { UsedListingId } from "./UsedListingId";
 import type { VpRole } from "./VpRole";
 
 /**
@@ -70,7 +71,7 @@ min_years: number,
 /**
  * Oldest offered. Unit: years.
  */
-max_years: number, } } | { "kind": "invalid_cabin", "detail": CabinError } | { "kind": "retrofit_removed" } | { "kind": "nothing_to_modify" } | { "kind": "no_aircraft_to_modify" } | { "kind": "not_modifiable", "detail": AircraftId } | { "kind": "not_checkable", "detail": AircraftId } | { "kind": "buffer_too_long", "detail": { 
+max_years: number, } } | { "kind": "listing_gone", "detail": UsedListingId } | { "kind": "invalid_cabin", "detail": CabinError } | { "kind": "retrofit_removed" } | { "kind": "nothing_to_modify" } | { "kind": "no_aircraft_to_modify" } | { "kind": "not_modifiable", "detail": AircraftId } | { "kind": "not_checkable", "detail": AircraftId } | { "kind": "buffer_too_long", "detail": { 
 /**
  * Largest buffer. Unit: minutes.
  */

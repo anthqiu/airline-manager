@@ -33,14 +33,14 @@
     },
     "first_steps": {
       "title": "Los primeros meses de una aerolínea nueva",
-      "summary": "Arrienda un avión, termina el mes y abre una ruta.",
+      "summary": "Arrienda un avión usado, abre una ruta y termina el mes.",
       "body": [
         "Una aerolínea en modo libre empieza con efectivo, pero sin aviones ni rutas.",
         "- En el mapa, haz clic en tu base principal para ver sus mercados más grandes y elige uno cuya distancia convenga a un avión común.",
-        "- En la pantalla Flota, arrienda un avión con alcance suficiente. Arrendar cuesta poco al principio; el avión tarda {{leaseDeliveryTurns}} en llegar.",
-        "- Termina el mes. Los aviones encargados aún no se pueden poner en una ruta.",
+        "- En la pantalla Flota, abre el mercado de usados y arrienda un avión con alcance suficiente. Arrendar cuesta poco al principio, y un avión usado arrendado llega {{usedLeaseDeliveryTurns}}.",
+        "- Un avión nuevo llega {{newDeliveryTurns}}. Los aviones encargados aún no se pueden poner en una ruta.",
         "- De vuelta en el mapa, cambia a Nueva ruta, haz clic primero en tu base principal y luego en el destino, añade el avión y mira la previsión antes de abrir la ruta.",
-        "- Sigue añadiendo idas y vueltas hasta que al avión no le quede tiempo libre: un avión parado cuesta casi lo mismo que uno ocupado.",
+        "- Sigue añadiendo idas y vueltas hasta que al avión no le quede tiempo libre: un avión parado cuesta casi lo mismo que uno ocupado. Después, termina el mes.",
         "Las rutas nuevas necesitan unos {{rampUpTurns}} para llenarse y empiezan con el {{rampUpFirstBp}} de su demanda, así que júzgalas después.",
         "El escenario de hubs en EE. UU. empieza, en cambio, con una red en marcha. Allí, mira primero las peores rutas del informe mensual."
       ]
@@ -187,12 +187,13 @@
       ]
     },
     "acquiring": {
-      "title": "Arrendar, comprar usado o comprar nuevo",
-      "summary": "Arrendar es rápido y pide poco efectivo; comprar inmoviliza efectivo pero aumenta el crédito.",
+      "title": "Nuevo o usado, comprar o arrendar",
+      "summary": "Arrendar pide poco efectivo; comprar inmoviliza efectivo pero aumenta el crédito. Los aviones usados llegan antes que los nuevos.",
       "body": [
-        "- Arrendar: tarda {{leaseDeliveryTurns}} en llegar, con un alquiler mensual durante al menos {{leaseMinTurns}}. Devolverlo antes cuesta el {{earlyReturnBp}} del alquiler pendiente. Un contrato que vence se renueva solo por el plazo más corto.",
-        "- Comprar usado: tarda {{usedDeliveryTurns}} en llegar. Es barato, pero los aviones viejos se averían más, y una flota de más de {{agePenaltyFromYears}} años de media perjudica tu puntuación de servicio.",
-        "- Comprar nuevo: tarda {{newDeliveryTurns}} en llegar.",
+        "- Arrendar: pagas un alquiler mensual durante al menos {{leaseMinTurns}}. Devolverlo antes cuesta el {{earlyReturnBp}} del alquiler pendiente. Un contrato que vence se renueva solo por el plazo más corto.",
+        "- Mercado de usados: cada avión en oferta tiene su propia edad, precio y fechas de revisión. Ajusta los filtros, abre uno y cómpralo (llega {{usedDeliveryTurns}}) o arriéndalo (llega {{usedLeaseDeliveryTurns}}). Cada uno sigue en oferta {{usedListingTurns}} como máximo, y cada mes cambia una parte.",
+        "- Los aviones usados son baratos, pero los viejos se averían más, y una flota de más de {{agePenaltyFromYears}} años de media perjudica tu puntuación de servicio.",
+        "- Aviones nuevos: elige un tipo y cómpralo o arriéndalo. Llega {{newDeliveryTurns}}, con los dos intervalos de revisión aún por delante.",
         "- Al comprar, pagas el {{depositBp}} al encargar y el resto a la entrega. Ten listo ese efectivo.",
         "- Los aviones propios aumentan tu límite de crédito y se venden un {{resaleDiscountBp}} por debajo del valor contable.",
         "Cada avión añade {{aircraftOverheadCents}} al mes en costes fijos, y cada familia de aviones, {{familyOverheadCents}}. Tener pocas familias reduce los costes."
@@ -214,6 +215,7 @@
       "body": [
         "- Revisión C: cada {{cCheckIntervalTurns}}, {{cCheckDowntimeTurns}} en tierra.",
         "- Revisión D: cada {{dCheckIntervalTurns}}, {{dCheckDowntimeTurns}} en tierra. Incluye una revisión C.",
+        "Un avión usado llega con parte de ambos intervalos ya transcurrida. Su oferta indica cuándo tocan las primeras revisiones C y D. Si le toca pronto una revisión D, cuesta menos, pero pronto se quedará en tierra.",
         "El informe mensual te avisa con {{checkWarningTurns}} de antelación. Un avión en tierra sigue costando su alquiler, y sus vuelos se cancelan salvo que otro avión de la misma configuración tenga tiempo para ellos.",
         "Puedes adelantar una revisión en la pantalla Flota. Hazlo en un mes tranquilo y reparte las revisiones para que no coincidan todas."
       ]
@@ -247,7 +249,7 @@
         "Un índice por encima de 1,00 significa más demanda de lo habitual; por debajo, menos. Los viajes de negocios reaccionan con más fuerza que los de ocio. Cada región del mundo tiene además su propio índice.",
         "- La línea discontinua es la evolución esperada para los próximos {{forecastTurns}} y la zona sombreada, el intervalo probable. Aun así, las recesiones pueden empezar sin aviso.",
         "- El índice de combustible mueve tu gasto en combustible, uno de los mayores.",
-        "Guarda algo de efectivo antes de una recesión y recuerda que los aviones encargados en un auge tardan {{newDeliveryTurns}} en llegar."
+        "Guarda algo de efectivo antes de una recesión y recuerda que los aviones nuevos tardan: uno encargado hoy llega {{newDeliveryTurns}}."
       ]
     },
     "seasons": {
@@ -342,7 +344,7 @@
         "- Otra base: un avión trabaja desde un solo aeropuerto, el primero de sus rutas. Una ruta que empieza en otro sitio necesita sus propios aviones.",
         "- Cierre nocturno: en rutas largas, un avión puede tener que esperar a que el aeropuerto abra a las {{airportOpenClockMinute}}, así que hace menos viajes de lo que sugiere su tiempo de vuelo.",
         "- Margen de escala u oleadas: ambos dejan menos tiempo para volar. Baja el margen en la pantalla Programa o las oleadas en la pantalla Hubs.",
-        "Después, vuela menos idas y vueltas, trae un avión de una ruta más floja o arrienda otro. Un avión arrendado tarda {{leaseDeliveryTurns}} en llegar. La línea «Hay tiempo para unas … idas y vueltas más por semana» bajo una configuración muestra lo que cabe ahora."
+        "Después, vuela menos idas y vueltas, trae un avión de una ruta más floja o arrienda otro. Un avión usado arrendado llega {{usedLeaseDeliveryTurns}}; uno nuevo, {{newDeliveryTurns}}. La línea «Hay tiempo para unas … idas y vueltas más por semana» bajo una configuración muestra lo que cabe ahora."
       ]
     },
     "fix_range": {

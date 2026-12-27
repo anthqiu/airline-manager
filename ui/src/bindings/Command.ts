@@ -16,6 +16,7 @@ import type { RouteAssignment } from "./RouteAssignment";
 import type { RouteClass } from "./RouteClass";
 import type { RouteId } from "./RouteId";
 import type { ServicePresetId } from "./ServicePresetId";
+import type { UsedListingId } from "./UsedListingId";
 import type { VpPlan } from "./VpPlan";
 import type { VpRole } from "./VpRole";
 
@@ -125,6 +126,26 @@ cabin: CabinLayout | null,
 /**
  * Retrofits fitted before delivery, paid as a one-off charge now.
  */
+retrofits: Retrofits, } | { "type": "lease_used_aircraft", 
+/**
+ * Leasing airline.
+ */
+airline: AirlineId, 
+/**
+ * The aircraft; still on offer.
+ */
+listing: UsedListingId, 
+/**
+ * Lease term. Unit: turns; at least the rules' minimum.
+ */
+term_turns: number, 
+/**
+ * Cabin layout; `None` uses the suggested preset of the type.
+ */
+cabin: CabinLayout | null, 
+/**
+ * Retrofits fitted before delivery, paid as a one-off charge now.
+ */
 retrofits: Retrofits, } | { "type": "return_aircraft", 
 /**
  * The aircraft.
@@ -144,6 +165,22 @@ aircraft_type: AircraftTypeId,
  * costs its book value at that age and arrives sooner. Unit: years.
  */
 age_years: number, 
+/**
+ * Cabin layout; `None` uses the suggested preset of the type.
+ */
+cabin: CabinLayout | null, 
+/**
+ * Retrofits fitted before delivery; their price is added to the aircraft's.
+ */
+retrofits: Retrofits, } | { "type": "buy_used_aircraft", 
+/**
+ * Buying airline.
+ */
+airline: AirlineId, 
+/**
+ * The aircraft; still on offer.
+ */
+listing: UsedListingId, 
 /**
  * Cabin layout; `None` uses the suggested preset of the type.
  */

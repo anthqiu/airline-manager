@@ -36,20 +36,14 @@
   "confirm": "Confirmer : {{action}}",
   "leaseQueued": "Location d'un {{type}} en attente pour ce mois.",
   "buyQueued": "Commande d'un {{type}} en attente pour ce mois.",
-  "pickType": "Choisissez un type pour configurer sa cabine et le commander.",
   "mode": {
     "label": "Mode d'acquisition",
-    "new": "Acheter neuf",
-    "used": "Acheter d'occasion",
-    "lease": "Louer"
+    "new": "Avions neufs",
+    "used": "Marché de l'occasion"
   },
   "terms": {
-    "new_one": "Types encore produits, construits sur commande. L'avion arrive le mois prochain ; un acompte est versé à la commande et le solde à la livraison.",
-    "new_other": "Types encore produits, construits sur commande. L'avion arrive après {{count}} mois ; un acompte est versé à la commande et le solde à la livraison.",
-    "used_one": "Les avions d'occasion coûtent leur valeur comptable à cet âge et arrivent le mois prochain. Les plus vieux font baisser votre note de service.",
-    "used_other": "Les avions d'occasion coûtent leur valeur comptable à cet âge et arrivent après {{count}} mois. Les plus vieux font baisser votre note de service.",
-    "lease_one": "Les avions loués, neufs ou d'occasion, arrivent le mois prochain et volent dès lors. Une location dure au moins {{minTerm}} mois.",
-    "lease_other": "Les avions loués, neufs ou d'occasion, arrivent après {{count}} mois. Une location dure au moins {{minTerm}} mois."
+    "new": "Types encore produits, construits sur commande. Acheté ou loué, l'avion arrive {{arrival}}. À l'achat, un acompte est versé maintenant et le solde à la livraison ; une location dure au moins {{minTerm}} mois.",
+    "used": "Avions proposés en ce moment, chacun avec son âge, son historique de visites et son prix. Un avion loué arrive {{leaseArrival}}, un avion acheté {{buyArrival}}. Les plus vieux font baisser votre note de service."
   },
   "spec": {
     "seats": "Sièges",
@@ -57,10 +51,7 @@
     "speed": "Vitesse de croisière",
     "turnaround": "Temps d'escale minimal",
     "cabinClasses": "Cabine",
-    "rent": "Loyer mensuel",
-    "price": "Prix neuf",
-    "usedPrice": "Prix à cet âge",
-    "usedPrices": "Prix d'occasion"
+    "rent": "Loyer mensuel"
   },
   "body": {
     "narrow": "Fuselage étroit : Affaires, Premium Éco, Économique",
@@ -69,7 +60,6 @@
   "minutes_one": "{{count}} minute",
   "minutes_other": "{{count}} minutes",
   "termTurns": "Durée de location (mois)",
-  "age": "Âge",
   "cabinClass": {
     "F": "Première",
     "J": "Affaires",
@@ -125,11 +115,6 @@
     "cost": "Coût",
     "retrofitsNow": "Modernisations, payées maintenant",
     "deposit": "Acompte à la commande",
-    "submit": {
-      "new": "Commander",
-      "used": "Acheter",
-      "lease": "Louer"
-    },
     "startFrom": "Partir de",
     "startSuggested": "Aménagement conseillé",
     "startConfig": "Flotte : {{config}}",
@@ -167,5 +152,57 @@
     "reactivate": "Remettre en service ({{cost}})",
     "stored": "Stocké depuis {{date}}",
     "reactivating": "De retour en service : {{date}}"
+  },
+  "market": {
+    "filters": {
+      "title": "Filtres",
+      "any": "Indifférent",
+      "type": "Type",
+      "minSeats": "Sièges, au moins",
+      "minRange": "Autonomie, au moins",
+      "maxAge": "Âge, au plus",
+      "maxPrice": "Prix maximal (millions de $)",
+      "maxRent": "Loyer maximal (milliers de $ par mois)",
+      "minCheck": "Aucune visite après livraison pendant",
+      "reset": "Effacer les filtres"
+    },
+    "sort": {
+      "label": "Trier par",
+      "price": "Prix croissant",
+      "rent": "Loyer croissant",
+      "age": "Âge croissant",
+      "next_check": "Première visite, la plus tardive d'abord",
+      "seats": "Sièges, les moins nombreux d'abord",
+      "range": "Autonomie décroissante"
+    },
+    "count_one": "{{count}} avion correspond",
+    "count_other": "{{count}} avions correspondent",
+    "empty": "Aucun avion ne correspond. Élargissez les filtres ou revenez le mois prochain : une partie de l'offre change chaque mois.",
+    "countTypes_one": "{{count}} type correspond",
+    "countTypes_other": "{{count}} types correspondent",
+    "emptyTypes": "Aucun type en production ne correspond. Élargissez les filtres ou consultez le marché de l'occasion.",
+    "more": "Afficher plus",
+    "age": "{{years}} a. {{months}} m.",
+    "seatsUpTo": "jusqu'à {{seats}} sièges",
+    "usualSeats": "Aménagements courants",
+    "cheaper": "{{percent}} sous la moyenne de son âge",
+    "dearer": "{{percent}} au-dessus de la moyenne de son âge",
+    "average": "Prix moyen pour son âge",
+    "perMonth": "{{rent}} par mois",
+    "back": "Retour aux résultats",
+    "afterDelivery_one": "{{count}} mois après la livraison",
+    "afterDelivery_other": "{{count}} mois après la livraison",
+    "turnsLeft_one": "Dernier mois de l'annonce",
+    "turnsLeft_other": "Proposé pendant {{count}} mois, celui-ci compris",
+    "contract": {
+      "label": "Contrat",
+      "buy": "Acheter",
+      "lease": "Louer"
+    },
+    "delivery": "Livraison",
+    "firstChecks": "Premières visites",
+    "downtime": "Durée au sol",
+    "checkCost": "Coût de la visite",
+    "price": "Prix"
   }
 }

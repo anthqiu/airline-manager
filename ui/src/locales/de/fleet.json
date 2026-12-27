@@ -36,20 +36,14 @@
   "confirm": "Bestätigen: {{action}}",
   "leaseQueued": "Leasing von {{type}} für diesen Monat vorgemerkt.",
   "buyQueued": "Bestellung von {{type}} für diesen Monat vorgemerkt.",
-  "pickType": "Wähle einen Typ, um seine Kabine zu gestalten und ihn zu bestellen.",
   "mode": {
     "label": "Art der Beschaffung",
-    "new": "Neu kaufen",
-    "used": "Gebraucht kaufen",
-    "lease": "Leasen"
+    "new": "Neue Flugzeuge",
+    "used": "Gebrauchtmarkt"
   },
   "terms": {
-    "new_one": "Typen aus laufender Produktion, auf Bestellung gebaut. Das Flugzeug kommt nächsten Monat an. Bei der Bestellung wird eine Anzahlung fällig, der Rest bei Lieferung.",
-    "new_other": "Typen aus laufender Produktion, auf Bestellung gebaut. Das Flugzeug kommt nach {{count}} Monaten an. Bei der Bestellung wird eine Anzahlung fällig, der Rest bei Lieferung.",
-    "used_one": "Gebrauchte Flugzeuge kosten den Buchwert ihres Alters und kommen nächsten Monat an. Ältere Flugzeuge senken deine Servicewertung.",
-    "used_other": "Gebrauchte Flugzeuge kosten den Buchwert ihres Alters und kommen nach {{count}} Monaten an. Ältere Flugzeuge senken deine Servicewertung.",
-    "lease_one": "Geleaste Flugzeuge, neu oder gebraucht, kommen nächsten Monat an und fliegen ab dann. Leasingverträge laufen mindestens {{minTerm}} Monate.",
-    "lease_other": "Geleaste Flugzeuge, neu oder gebraucht, kommen nach {{count}} Monaten an. Leasingverträge laufen mindestens {{minTerm}} Monate."
+    "new": "Typen aus laufender Produktion, auf Bestellung gebaut. Gekauft oder geleast kommt das Flugzeug {{arrival}} an. Beim Kauf wird jetzt eine Anzahlung fällig, der Rest bei Lieferung; Leasingverträge laufen mindestens {{minTerm}} Monate.",
+    "used": "Aktuell angebotene Flugzeuge, jedes mit eigenem Alter, eigener Check-Historie und eigenem Preis. Geleaste Flugzeuge kommen {{leaseArrival}} an, gekaufte {{buyArrival}}. Ältere Flugzeuge senken deine Servicewertung."
   },
   "spec": {
     "seats": "Sitze",
@@ -57,10 +51,7 @@
     "speed": "Reisegeschwindigkeit",
     "turnaround": "Mindestbodenzeit",
     "cabinClasses": "Kabine",
-    "rent": "Leasingrate pro Monat",
-    "price": "Neupreis",
-    "usedPrice": "Preis in diesem Alter",
-    "usedPrices": "Gebrauchtpreise"
+    "rent": "Leasingrate pro Monat"
   },
   "body": {
     "narrow": "Schmalrumpf: Business, Premium Economy, Economy",
@@ -69,7 +60,6 @@
   "minutes_one": "{{count}} Minute",
   "minutes_other": "{{count}} Minuten",
   "termTurns": "Leasingdauer (Monate)",
-  "age": "Alter",
   "cabinClass": {
     "F": "First",
     "J": "Business",
@@ -125,11 +115,6 @@
     "cost": "Kosten",
     "retrofitsNow": "Nachrüstungen, sofort fällig",
     "deposit": "Anzahlung bei Bestellung",
-    "submit": {
-      "new": "Bestellen",
-      "used": "Kaufen",
-      "lease": "Leasen"
-    },
     "startFrom": "Ausgangspunkt",
     "startSuggested": "Empfohlene Bestuhlung",
     "startConfig": "Flotte: {{config}}",
@@ -167,5 +152,57 @@
     "reactivate": "Reaktivieren ({{cost}})",
     "stored": "Eingelagert seit {{date}}",
     "reactivating": "Wieder im Dienst: {{date}}"
+  },
+  "market": {
+    "filters": {
+      "title": "Filter",
+      "any": "Beliebig",
+      "type": "Typ",
+      "minSeats": "Sitze, mindestens",
+      "minRange": "Reichweite, mindestens",
+      "maxAge": "Alter, höchstens",
+      "maxPrice": "Preis, höchstens (Mio. $)",
+      "maxRent": "Rate, höchstens (Tsd. $ pro Monat)",
+      "minCheck": "Kein Check nach Lieferung für",
+      "reset": "Filter löschen"
+    },
+    "sort": {
+      "label": "Sortieren",
+      "price": "Preis, niedrigster zuerst",
+      "rent": "Rate, niedrigste zuerst",
+      "age": "Alter, jüngste zuerst",
+      "next_check": "Erster Check, spätester zuerst",
+      "seats": "Sitze, wenigste zuerst",
+      "range": "Reichweite, größte zuerst"
+    },
+    "count_one": "{{count}} passendes Flugzeug",
+    "count_other": "{{count}} passende Flugzeuge",
+    "empty": "Kein passendes Flugzeug. Lockere die Filter oder schau nächsten Monat wieder vorbei: Ein Teil des Angebots wechselt jeden Monat.",
+    "countTypes_one": "{{count}} passender Typ",
+    "countTypes_other": "{{count}} passende Typen",
+    "emptyTypes": "Kein passender Typ in Produktion. Lockere die Filter oder schau auf den Gebrauchtmarkt.",
+    "more": "Mehr anzeigen",
+    "age": "{{years}} J. {{months}} Mon.",
+    "seatsUpTo": "bis zu {{seats}} Sitze",
+    "usualSeats": "Übliche Bestuhlung",
+    "cheaper": "{{percent}} unter dem Durchschnitt dieses Alters",
+    "dearer": "{{percent}} über dem Durchschnitt dieses Alters",
+    "average": "Durchschnittspreis für dieses Alter",
+    "perMonth": "{{rent}} pro Monat",
+    "back": "Zurück zu den Ergebnissen",
+    "afterDelivery_one": "{{count}} Monat nach Lieferung",
+    "afterDelivery_other": "{{count}} Monate nach Lieferung",
+    "turnsLeft_one": "Letzter Monat im Angebot",
+    "turnsLeft_other": "Noch {{count}} Monate im Angebot, diesen eingeschlossen",
+    "contract": {
+      "label": "Vertrag",
+      "buy": "Kaufen",
+      "lease": "Leasen"
+    },
+    "delivery": "Lieferung",
+    "firstChecks": "Erste Checks",
+    "downtime": "Zeit am Boden",
+    "checkCost": "Kosten des Checks",
+    "price": "Preis"
   }
 }
