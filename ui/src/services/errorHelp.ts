@@ -26,6 +26,7 @@ const COMMAND_HELP: Record<CommandError['kind'], ManualTopicId | null> = {
   lease_too_short: 'acquiring',
   not_in_production: 'acquiring',
   used_age_not_offered: 'acquiring',
+  listing_gone: 'acquiring',
   invalid_cabin: 'cabins',
   retrofit_removed: 'cabins',
   nothing_to_modify: null,

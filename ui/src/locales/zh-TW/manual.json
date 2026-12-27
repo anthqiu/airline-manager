@@ -190,7 +190,8 @@
       "summary": "租賃到得快、佔用現金少；購買佔用現金，但能提高信用額度。",
       "body": [
         "- 租賃：{{leaseDeliveryTurns}}後到達，按月付租金，租期至少 {{leaseMinTurns}}。提前退租要付剩餘租金的 {{earlyReturnBp}}。到期後會按最短租期自動續租。",
-        "- 買二手：{{usedDeliveryTurns}}後到達。價格便宜，但老飛機故障更多，機隊平均機齡超過 {{agePenaltyFromYears}} 年還會拉低服務評分。",
+        "- 二手市場：每架在售飛機都有自己的機齡、價格和定檢日期。設好篩選條件，打開一架，然後購買（{{usedDeliveryTurns}}後到達）或租賃（{{leaseDeliveryTurns}}後到達）。每架最多掛牌{{usedListingTurns}}，每個月都會更換一部分。",
+        "- 二手飛機價格便宜，但老飛機故障更多，機隊平均機齡超過 {{agePenaltyFromYears}} 年還會拉低服務評分。",
         "- 買新機：{{newDeliveryTurns}}後到達。",
         "- 購買時先付 {{depositBp}} 訂金，交付時付清餘款，請提前備好現金。",
         "- 自有飛機能提高信用額度，出售時比帳面價低 {{resaleDiscountBp}}。",
@@ -213,6 +214,7 @@
       "body": [
         "- C 檢：每 {{cCheckIntervalTurns}}一次，停場 {{cCheckDowntimeTurns}}。",
         "- D 檢：每 {{dCheckIntervalTurns}}一次，停場 {{dCheckDowntimeTurns}}，其中包含一次 C 檢。",
+        "二手飛機交付時，兩種定檢的週期都已經走了一段。掛牌資訊會寫明首次 C 檢和 D 檢的時間。快要做 D 檢的飛機更便宜，但很快就要停場。",
         "月報會提前 {{checkWarningTurns}}提醒。停場的飛機照付租金，它的航班會被取消，除非相同構型的其他飛機還有時間接手。",
         "在「機隊」頁面可以提前開始定檢。最好放在淡季，並把各架飛機的檢修錯開。"
       ]

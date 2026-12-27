@@ -1181,6 +1181,124 @@ html.has-overlay-title-bar .top-bar {
   font-size: 13px;
 }
 
+/*
+ * Used market: filters beside the results, which scroll on their own. Each
+ * result is one wide button.
+ */
+.used-market {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.used-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+}
+
+.used-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.used-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.used-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.used-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--surface-raised);
+  border-color: var(--border);
+}
+
+.used-card:hover {
+  border-color: var(--accent);
+}
+
+.used-card > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.used-card-main strong,
+.used-card-price strong {
+  font-size: 14px;
+}
+
+.used-card-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.used-card .muted,
+.used-facts .muted {
+  color: var(--muted);
+}
+
+.used-cheaper {
+  color: var(--positive);
+  font-size: 11px;
+}
+
+.used-check-soon {
+  color: var(--warning);
+}
+
+.used-facts {
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+}
+
+.used-facts h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.used-check {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.used-check .stats {
+  grid-column: 1 / -1;
+}
+
 .cabin-editor {
   display: flex;
   flex-direction: column;

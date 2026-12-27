@@ -49,6 +49,8 @@ pub struct ManualFacts {
     pub lease_delivery_turns: u32,
     /// Months from buying a used aircraft to delivery.
     pub used_delivery_turns: u32,
+    /// Months a used aircraft stays on offer.
+    pub used_listing_turns: u32,
     /// Months from ordering a new aircraft to delivery.
     pub new_delivery_turns: u32,
     /// Shortest lease. Unit: months.
@@ -166,6 +168,7 @@ pub fn manual_facts(rules: &Rules) -> ManualFacts {
         denied_boarding_cents: rules.booking.denied_boarding_compensation_cents,
         lease_delivery_turns: fleet.dry_lease_delivery_turns,
         used_delivery_turns: fleet.used_delivery_turns,
+        used_listing_turns: rules.used_market.listing_turns,
         new_delivery_turns: fleet.purchase_delivery_turns,
         lease_min_turns: fleet.dry_lease_min_term_turns,
         early_return_bp: to_bp(fleet.early_return_penalty_share),

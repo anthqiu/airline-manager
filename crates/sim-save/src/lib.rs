@@ -38,7 +38,7 @@ use thiserror::Error;
 /// Version of the save format this build writes. Increase it whenever the
 /// tables or the encoding of a stored type change in a way serde defaults
 /// cannot fill in.
-pub const FORMAT_VERSION: u32 = 10;
+pub const FORMAT_VERSION: u32 = 11;
 
 /// Oldest save format version this build reads; older saves are refused with
 /// [`SaveError::TooOld`]. Versions before 10 come from development builds and

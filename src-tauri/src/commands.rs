@@ -28,6 +28,7 @@ use sim_core::service::{ServiceOverview, service_overview};
 use sim_core::session::{PendingCommand, Session};
 use sim_core::slots::{SlotOverview, slot_overview};
 use sim_core::turn::{AiTurn, TurnStage, advance_month_with_ai};
+use sim_core::used_market::{UsedMarketFilter, UsedMarketPage, UsedMarketSort, used_market};
 use sim_core::view::{RouteNetwork, rival_network, route_network};
 use sim_core::vp::{VpOverview, vp_overview};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -409,6 +410,27 @@ pub fn get_aircraft_catalog(state: State<'_, AppState>) -> Result<AircraftCatalo
         })
         .unwrap_or_default();
     Ok(query::aircraft_catalog(&data.game, &defaults))
+}
+
+/// Searches the used aircraft on offer this month. Aircraft the pending
+/// commands buy or lease are already gone.
+///
+/// # Arguments
+/// * `limit` - Most aircraft to return; the result also has the total.
+///
+/// # Errors
+/// [`AppError::NoGame`] if no game is in progress.
+#[tauri::command]
+pub fn get_used_market(
+    filter: UsedMarketFilter,
+    sort: UsedMarketSort,
+    limit: u32,
+    state: State<'_, AppState>,
+) -> Result<UsedMarketPage, AppError> {
+    with_game(&state, |data, game| {
+        let world = game.session.preview();
+        Ok(used_market(world, &data.game, &filter, sort, limit as usize))
+    })
 }
 
 /// Previews a cabin layout and retrofits on a type, or on one of the

@@ -191,7 +191,8 @@
       "summary": "Leasing is quick and needs little cash; buying ties up cash but adds credit.",
       "body": [
         "- Lease: arrives in {{leaseDeliveryTurns}}, with a monthly rent for at least {{leaseMinTurns}}. Returning early costs {{earlyReturnBp}} of the rent still owed. A lease that runs out renews itself for the shortest term.",
-        "- Buy used: arrives in {{usedDeliveryTurns}}. Cheap, but old aircraft fail more often, and a fleet older than {{agePenaltyFromYears}} years on average hurts your service score.",
+        "- Used market: every aircraft on offer has its own age, price and check dates. Set the filters, open one, and buy it (arrives in {{usedDeliveryTurns}}) or lease it (arrives in {{leaseDeliveryTurns}}). Each stays on offer for {{usedListingTurns}} at most, and some are replaced every month.",
+        "- Used aircraft are cheap, but old ones fail more often, and a fleet older than {{agePenaltyFromYears}} years on average hurts your service score.",
         "- Buy new: arrives in {{newDeliveryTurns}}.",
         "- When you buy, you pay {{depositBp}} on order and the rest on delivery. Keep that cash ready.",
         "- Owned aircraft raise your credit limit, and sell for {{resaleDiscountBp}} less than book value.",
@@ -214,6 +215,7 @@
       "body": [
         "- C check: every {{cCheckIntervalTurns}}, {{cCheckDowntimeTurns}} on the ground.",
         "- D check: every {{dCheckIntervalTurns}}, {{dCheckDowntimeTurns}} on the ground. It includes a C check.",
+        "A used aircraft arrives partway through both intervals. Its listing shows when the first C and D checks come. One that needs a D check soon costs less, but it will soon be grounded.",
         "The monthly report warns you {{checkWarningTurns}} ahead. A grounded aircraft still costs rent, and its flights are cut unless another aircraft of the same configuration has time for them.",
         "You can start a check early on the Fleet screen. Do it in a quiet month, and spread the checks so that they do not all fall together."
       ]

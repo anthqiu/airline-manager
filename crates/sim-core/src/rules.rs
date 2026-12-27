@@ -30,6 +30,7 @@ pub struct Rules {
     pub service: crate::service::ServiceRules,
     pub service_score: ServiceScoreRules,
     pub fleet: FleetRules,
+    pub used_market: UsedMarketRules,
     pub network: NetworkRules,
     pub cabin: CabinRules,
     pub retrofit: RetrofitRuleSet,
@@ -391,6 +392,19 @@ pub struct FleetRules {
     pub storage_entry_cents: i64,
     pub reactivation_cents: i64,
     pub reactivation_turns: u32,
+}
+
+/// Used aircraft on offer (`[used_market]`); see [`crate::used_market`].
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UsedMarketRules {
+    pub listings_per_age_year: u32,
+    pub listing_turns: u32,
+    pub price_spread: f64,
+    pub check_value_share: f64,
+    pub price_step_cents: i64,
+    pub rent_step_cents: i64,
 }
 
 /// Finance rules (`[finance]`).
@@ -924,6 +938,17 @@ impl Rules {
                 && self.fleet.used_delivery_turns <= 12,
             "fleet",
             "a used-aircraft setting is outside its documented range",
+        )?;
+        let um = &self.used_market;
+        check(
+            (1..=20).contains(&um.listings_per_age_year)
+                && (1..=24).contains(&um.listing_turns)
+                && (0.0..=0.5).contains(&um.price_spread)
+                && (0.0..=1.0).contains(&um.check_value_share)
+                && um.price_step_cents >= 1
+                && um.rent_step_cents >= 1,
+            "used_market",
+            "a setting is outside its documented range",
         )?;
         let sv = &self.service;
         check(

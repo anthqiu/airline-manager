@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { Command } from '../../bindings/Command';
 import i18n from '../../i18n';
 import { describeCommand, type CommandLabels } from './describeCommand';
 
@@ -42,6 +43,20 @@ describe('describeCommand', () => {
         'en',
       ),
     ).toBe('Open AMS–LHR with A19N 14×');
+  });
+
+  it('names the type and age of a used aircraft', () => {
+    const order = {
+      airline: 0,
+      listing: { aircraftType: 0, ageYears: 7, place: 1, number: 2 },
+      cabin: null,
+      retrofits: { efficientEngines: false, longRangeTank: false, wifi: false },
+    };
+    const describe = (command: Command) => describeCommand(command, i18n.t, LABELS, 'en');
+    expect(describe({ type: 'buy_used_aircraft', ...order })).toBe('Buy a 7-year-old A19N');
+    expect(describe({ type: 'lease_used_aircraft', ...order, term_turns: 36 })).toBe(
+      'Lease a 7-year-old A19N for 36 months',
+    );
   });
 
   it('names the airport of slot requests', () => {

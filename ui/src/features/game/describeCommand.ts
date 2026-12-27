@@ -119,6 +119,17 @@ export function describeCommand(
         command.age_years > 0 ? 'game:commands.buy_aircraft_used' : 'game:commands.buy_aircraft',
         { type: labels.aircraftType(command.aircraft_type), age: command.age_years },
       );
+    case 'lease_used_aircraft':
+      return t('game:commands.lease_aircraft_used', {
+        type: labels.aircraftType(command.listing.aircraftType),
+        turns: command.term_turns,
+        age: command.listing.ageYears,
+      });
+    case 'buy_used_aircraft':
+      return t('game:commands.buy_aircraft_used', {
+        type: labels.aircraftType(command.listing.aircraftType),
+        age: command.listing.ageYears,
+      });
     case 'modify_aircraft':
       return t('game:commands.modify_aircraft', { aircraft: command.aircraft });
     case 'modify_configuration':

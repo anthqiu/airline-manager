@@ -40,13 +40,13 @@
   "mode": {
     "label": "調達方法",
     "new": "新造機を購入",
-    "used": "中古機を購入",
-    "lease": "リース"
+    "lease": "新造機をリース",
+    "used": "中古市場"
   },
   "terms": {
     "new_other": "現在も生産中の機種を受注生産します。{{count}}か月後に届きます。発注時に頭金、納入時に残額を支払います。",
-    "used_other": "中古機の価格はその機齢の帳簿価額で、{{count}}か月後に届きます。古い機体はサービス評価を下げます。",
-    "lease_other": "リース機は新造・中古とも{{count}}か月後に届きます。リース期間は{{minTerm}}か月以上です。"
+    "lease_other": "新造機は{{count}}か月後に届きます。リース期間は{{minTerm}}か月以上です。",
+    "used": "現在売り出し中の機体です。機齢、整備履歴、価格は1機ごとに異なります。購入は{{buyTurns}}後、リースは{{leaseTurns}}後に届きます。古い機体はサービス評価を下げます。"
   },
   "spec": {
     "seats": "座席",
@@ -55,9 +55,7 @@
     "turnaround": "最短折り返し時間",
     "cabinClasses": "客室",
     "rent": "月額リース料",
-    "price": "新造価格",
-    "usedPrice": "この機齢での価格",
-    "usedPrices": "中古価格"
+    "price": "新造価格"
   },
   "body": {
     "narrow": "ナローボディ：ビジネス、プレミアムエコノミー、エコノミー",
@@ -65,7 +63,6 @@
   },
   "minutes_other": "{{count}}分",
   "termTurns": "リース月数",
-  "age": "機齢",
   "cabinClass": {
     "F": "ファースト",
     "J": "ビジネス",
@@ -123,7 +120,6 @@
     "deposit": "発注時の頭金",
     "submit": {
       "new": "発注",
-      "used": "購入",
       "lease": "リース"
     },
     "startFrom": "元にする配置",
@@ -161,5 +157,48 @@
     "reactivate": "復帰（{{cost}}）",
     "stored": "{{date}}から保管中",
     "reactivating": "復帰予定：{{date}}"
+  },
+  "used": {
+    "filters": {
+      "title": "絞り込み",
+      "any": "指定なし",
+      "type": "機種",
+      "minSeats": "座席数（以上）",
+      "minRange": "航続距離（以上）",
+      "maxAge": "機齢（以下）",
+      "maxPrice": "価格の上限（百万ドル）",
+      "maxRent": "月額リース料の上限（千ドル）",
+      "minCheck": "納入後に整備がない期間（以上）",
+      "reset": "条件をクリア"
+    },
+    "sort": {
+      "label": "並べ替え",
+      "price": "価格の安い順",
+      "rent": "リース料の安い順",
+      "age": "機齢の若い順",
+      "next_check": "初回整備の遅い順"
+    },
+    "count_other": "{{count}}機が該当",
+    "empty": "該当する機体がありません。条件を緩めるか、来月また確認してください。毎月、一部の機体が入れ替わります。",
+    "more": "さらに表示",
+    "age": "{{years}}年{{months}}か月",
+    "seatsUpTo": "最大{{seats}}席",
+    "cheaper": "同じ機齢の平均より{{percent}}安い",
+    "dearer": "同じ機齢の平均より{{percent}}高い",
+    "average": "同じ機齢の平均的な価格",
+    "perMonth": "月額{{rent}}",
+    "back": "検索結果に戻る",
+    "afterDelivery_other": "納入の{{count}}か月後",
+    "turnsLeft_other": "掲載は今月を含めてあと{{count}}か月",
+    "contract": {
+      "label": "契約",
+      "buy": "購入",
+      "lease": "リース"
+    },
+    "delivery": "納入",
+    "firstChecks": "初回の整備",
+    "downtime": "地上に留まる期間",
+    "checkCost": "整備費用",
+    "price": "価格"
   }
 }

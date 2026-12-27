@@ -14,6 +14,8 @@ import type { Command } from '../bindings/Command';
 import type { Retrofits } from '../bindings/Retrofits';
 import type { RouteId } from '../bindings/RouteId';
 import type { StartChoices } from '../bindings/StartChoices';
+import type { UsedMarketFilter } from '../bindings/UsedMarketFilter';
+import type { UsedMarketSort } from '../bindings/UsedMarketSort';
 import i18n from '../i18n';
 import { coreApi } from '../services/coreApi';
 import { useUiStore } from '../stores/uiStore';
@@ -214,6 +216,22 @@ export function useAirports() {
  */
 export function useCatalog() {
   return useQuery({ queryKey: [GAME_KEY, 'catalog'], queryFn: coreApi.getAircraftCatalog });
+}
+
+/**
+ * Used aircraft on offer that match a filter.
+ *
+ * @param filter - What to look for; pass a debounced one.
+ * @param sort - Order of the results.
+ * @param limit - Most aircraft to return.
+ * @remarks Keeps the previous results while new ones load.
+ */
+export function useUsedMarket(filter: UsedMarketFilter, sort: UsedMarketSort, limit: number) {
+  return useQuery({
+    queryKey: [GAME_KEY, 'usedMarket', filter, sort, limit],
+    queryFn: () => coreApi.getUsedMarket(filter, sort, limit),
+    placeholderData: keepPreviousData,
+  });
 }
 
 /** Rule figures the manual quotes (static). */

@@ -191,7 +191,8 @@
       "summary": "Leasing geht schnell und braucht wenig Geld. Kaufen bindet Geld, erhöht aber den Kreditrahmen.",
       "body": [
         "- Leasen: Lieferzeit {{leaseDeliveryTurns}}, monatliche Rate für mindestens {{leaseMinTurns}}. Eine vorzeitige Rückgabe kostet {{earlyReturnBp}} der noch fälligen Raten. Ein auslaufender Vertrag verlängert sich um die kürzeste Laufzeit.",
-        "- Gebraucht kaufen: Lieferzeit {{usedDeliveryTurns}}. Günstig, aber alte Flugzeuge fallen öfter aus, und eine Flotte mit einem Durchschnittsalter über {{agePenaltyFromYears}} Jahren schadet deiner Servicewertung.",
+        "- Gebrauchtmarkt: Jedes angebotene Flugzeug hat ein eigenes Alter, einen eigenen Preis und eigene Check-Termine. Stelle die Filter ein, öffne ein Flugzeug und kaufe es (Lieferzeit {{usedDeliveryTurns}}) oder lease es (Lieferzeit {{leaseDeliveryTurns}}). Jedes bleibt höchstens {{usedListingTurns}} im Angebot, und jeden Monat wechselt ein Teil.",
+        "- Gebrauchte Flugzeuge sind günstig, aber alte fallen öfter aus, und eine Flotte mit einem Durchschnittsalter über {{agePenaltyFromYears}} Jahren schadet deiner Servicewertung.",
         "- Neu kaufen: Lieferzeit {{newDeliveryTurns}}.",
         "- Beim Kauf zahlst du {{depositBp}} bei der Bestellung und den Rest bei Lieferung. Halte das Geld bereit.",
         "- Eigene Flugzeuge erhöhen deinen Kreditrahmen und lassen sich für {{resaleDiscountBp}} unter Buchwert verkaufen.",
@@ -214,6 +215,7 @@
       "body": [
         "- C-Check: alle {{cCheckIntervalTurns}}, Dauer {{cCheckDowntimeTurns}}.",
         "- D-Check: alle {{dCheckIntervalTurns}}, Dauer {{dCheckDowntimeTurns}}. Er schließt einen C-Check ein.",
+        "Bei einem gebrauchten Flugzeug ist bei der Lieferung schon ein Teil beider Intervalle verstrichen. Das Angebot zeigt, wann der erste C- und D-Check ansteht. Steht bald ein D-Check an, ist das Flugzeug günstiger, muss aber bald am Boden bleiben.",
         "Der Monatsbericht warnt dich {{checkWarningTurns}} vorher. Ein Flugzeug am Boden kostet weiter seine Leasingrate, und seine Flüge entfallen, sofern kein anderes Flugzeug derselben Konfiguration Zeit dafür hat.",
         "Auf der Seite „Flotte“ kannst du einen Check vorziehen. Tu das in einem ruhigen Monat und verteile die Checks, damit nicht alle zusammenfallen."
       ]

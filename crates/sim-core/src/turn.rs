@@ -1419,6 +1419,7 @@ pub(crate) fn run_month(
     let routes = merge_fare_groups(&flying, entry_reports);
 
     world.date = date.next();
+    crate::used_market::forget_replaced(world, data);
     TurnReport {
         date,
         business_index: world.economy.business_index,

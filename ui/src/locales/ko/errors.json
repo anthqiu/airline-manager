@@ -37,6 +37,7 @@
     "not_enough_cash": "현금이 부족합니다: 필요 {{needed_cents}}, 보유 {{cash_cents}}.",
     "not_in_production": "단종된 기종입니다. 중고를 찾아보세요.",
     "used_age_not_offered": "이 기종의 중고는 기령 {{min_years}}~{{max_years}}년짜리가 나옵니다.",
+    "listing_gone": "이 항공기는 더 이상 판매하지 않습니다. 다른 항공기를 고르세요.",
     "stop_count": "노선의 공항은 2~{{max}}곳이어야 합니다.",
     "no_assignments": "노선을 운항할 항공기 구성을 하나 이상 고르세요.",
     "duplicate_configuration": "같은 항공기 구성은 노선마다 한 번만 넣을 수 있습니다.",

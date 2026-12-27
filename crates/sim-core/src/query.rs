@@ -21,12 +21,11 @@ use crate::calendar::GameDate;
 use crate::command::{
     CommandError, aircraft_fare_factor_band, config_range_km, credit_limit_cents, fare_level_band, longest_market_km,
     market_base_fare_cents, modification_price_cents, premium_fares_cents, purchase_deposit_cents, route_geometry,
-    sale_proceeds_cents, suggested_fare_cents, used_age_range,
+    sale_proceeds_cents, suggested_fare_cents,
 };
 use crate::demand::{SegmentDemand, current_conditions, monthly_demand};
 use crate::estimate::RouteOutlook;
 use crate::finance::Ledger;
-use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, MarketId, RouteId, ServicePresetId};
@@ -175,25 +174,8 @@ pub struct AircraftTypeInfo {
     pub purchase_deposit_cents: i64,
     /// Whether the type can be ordered or leased new.
     pub in_production: bool,
-    /// Used aircraft on the market, youngest first; empty if none.
-    pub used_offers: Vec<UsedOffer>,
     /// Retrofit prices on this type.
     pub retrofit_prices: RetrofitPrices,
-}
-
-/// Price and rent of a used aircraft of one age.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-#[serde(rename_all = "camelCase")]
-pub struct UsedOffer {
-    /// Age of the airframe. Unit: years.
-    pub age_years: u32,
-    /// Purchase price (its book value at that age). Unit: cents.
-    pub price_cents: i64,
-    /// Deposit due when signing the purchase. Unit: cents.
-    pub deposit_cents: i64,
-    /// Lease rent. Unit: cents per month.
-    pub dry_lease_cents_per_month: i64,
 }
 
 /// Effects of the retrofits, from the rules.
@@ -309,20 +291,6 @@ fn type_info(t: &AircraftType, defaults: &ServiceDefaults, data: &GameData) -> A
         dry_lease_cents_per_month: t.dry_lease_cents_per_month,
         purchase_deposit_cents: purchase_deposit_cents(t.list_price_cents, data),
         in_production: t.in_production,
-        used_offers: {
-            let (min_years, max_years) = used_age_range(t, data);
-            (min_years..=max_years)
-                .map(|age_years| {
-                    let price_cents = book_value_at_age_cents(t, age_years * 12, rules);
-                    UsedOffer {
-                        age_years,
-                        price_cents,
-                        deposit_cents: purchase_deposit_cents(price_cents, data),
-                        dry_lease_cents_per_month: lease_rent_at_age_cents(t, age_years * 12, rules),
-                    }
-                })
-                .collect()
-        },
         retrofit_prices: RetrofitPrices {
             efficient_engines_cents: only(true, false, false),
             long_range_tank_cents: only(false, true, false),

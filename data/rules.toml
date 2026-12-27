@@ -481,6 +481,27 @@ reactivation_cents = 5000000
 reactivation_turns = 1
 
 # ---------------------------------------------------------------------------
+# Used aircraft market: the individual aircraft on offer. Every type has some
+# places for each year of age it is offered at (used_min_age_years to
+# used_max_age_years in aircraft_types.csv); an aircraft holds its place for a
+# while and is then replaced by another one (design assumptions).
+# ---------------------------------------------------------------------------
+[used_market]
+# Aircraft on offer per type and year of age. Range: 1..=20.
+listings_per_age_year = 3
+# Turns an aircraft stays on offer. Range: 1..=24.
+listing_turns = 6
+# Most an asking price differs from the book value at the aircraft's age, up or
+# down, as a fraction of it. Range: 0.0..=0.5.
+price_spread = 0.06
+# Share of the cost of the next C and D checks that the price reflects: an
+# aircraft just out of a check costs more, one about to need it less. Range: 0.0..=1.0.
+check_value_share = 1.0
+# Asking prices and monthly rents are rounded to these steps. Unit: cents, >= 1.
+price_step_cents = 1000000
+rent_step_cents = 10000
+
+# ---------------------------------------------------------------------------
 # Routes with stops: a route is a list of airports flown out and back
 # (A-B-C flies A-B, B-C, C-B, B-A). Every pair of stops in flying order is a
 # market the route serves.

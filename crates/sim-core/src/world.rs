@@ -19,6 +19,7 @@ use crate::rules::RouteClassRules;
 use crate::schedule::{Direction, RotationLeg, RotationMode};
 use crate::service::ServicePresetDef;
 use crate::slots::{SeasonKind, SlotState};
+use crate::used_market::UsedListingId;
 
 /// Sandbox settings of one game. They can change during play through commands
 /// (not yet exposed in M1).
@@ -589,6 +590,10 @@ pub struct World {
     /// Slots at coordinated airports; see [`crate::slots`].
     #[serde(default, skip_serializing_if = "SlotState::is_off")]
     pub slots: SlotState,
+    /// Used aircraft already bought or leased that would still be on offer,
+    /// in ID order; see [`crate::used_market`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub used_aircraft_taken: Vec<UsedListingId>,
 }
 
 impl World {

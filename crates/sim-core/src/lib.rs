@@ -60,6 +60,7 @@ pub mod service;
 pub mod session;
 pub mod slots;
 pub mod turn;
+pub mod used_market;
 pub mod view;
 pub mod vp;
 pub mod world;

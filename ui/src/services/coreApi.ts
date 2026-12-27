@@ -42,6 +42,9 @@ import type { ScheduleView } from '../bindings/ScheduleView';
 import type { ShellInfo } from '../bindings/ShellInfo';
 import type { StartChoices } from '../bindings/StartChoices';
 import type { TurnProgress } from '../bindings/TurnProgress';
+import type { UsedMarketFilter } from '../bindings/UsedMarketFilter';
+import type { UsedMarketPage } from '../bindings/UsedMarketPage';
+import type { UsedMarketSort } from '../bindings/UsedMarketSort';
 
 /**
  * Typed wrappers around the Tauri commands exposed by `src-tauri`.
@@ -151,6 +154,22 @@ export const coreApi = {
   /** @returns Aircraft types with lease and purchase terms. */
   getAircraftCatalog(): Promise<AircraftCatalog> {
     return invoke('get_aircraft_catalog');
+  },
+
+  /**
+   * Searches the used aircraft on offer this month.
+   *
+   * @param filter - What to look for; `null` fields do not restrict.
+   * @param sort - Order of the results.
+   * @param limit - Most aircraft to return.
+   * @returns The first matches and the total.
+   */
+  getUsedMarket(
+    filter: UsedMarketFilter,
+    sort: UsedMarketSort,
+    limit: number,
+  ): Promise<UsedMarketPage> {
+    return invoke('get_used_market', { filter, sort, limit });
   },
 
   /** @returns The rule figures the manual quotes; works without a game in progress. */

@@ -40,13 +40,13 @@
   "mode": {
     "label": "引进方式",
     "new": "购买新机",
-    "used": "购买二手",
-    "lease": "租赁"
+    "lease": "租赁新机",
+    "used": "二手市场"
   },
   "terms": {
     "new_other": "仍在生产的机型，按订单制造。{{count}} 个月后交付；下单时付定金，交付时付清余款。",
-    "used_other": "二手飞机价格为该机龄的账面价值，{{count}} 个月后交付。机龄越老，服务评分越低。",
-    "lease_other": "租赁新机或二手机，{{count}} 个月后交付并开始运营。租期至少 {{minTerm}} 个月。"
+    "lease_other": "租赁新机，{{count}} 个月后交付并开始运营。租期至少 {{minTerm}} 个月。",
+    "used": "当前在售的二手飞机，每架的机龄、检修记录和价格都不同。购买 {{buyTurns}}后交付，租赁 {{leaseTurns}}后交付。机龄越老，服务评分越低。"
   },
   "spec": {
     "seats": "座位",
@@ -55,9 +55,7 @@
     "turnaround": "最短过站时间",
     "cabinClasses": "客舱",
     "rent": "每月租金",
-    "price": "新机价格",
-    "usedPrice": "该机龄价格",
-    "usedPrices": "二手价格"
+    "price": "新机价格"
   },
   "body": {
     "narrow": "窄体：公务舱、超级经济舱、经济舱",
@@ -65,7 +63,6 @@
   },
   "minutes_other": "{{count}} 分钟",
   "termTurns": "租期（月）",
-  "age": "机龄",
   "cabinClass": {
     "F": "头等舱",
     "J": "公务舱",
@@ -123,7 +120,6 @@
     "deposit": "下单定金",
     "submit": {
       "new": "订购",
-      "used": "购买",
       "lease": "租赁"
     },
     "startFrom": "起始配置",
@@ -161,5 +157,48 @@
     "reactivate": "启用（{{cost}}）",
     "stored": "{{date}} 起封存",
     "reactivating": "{{date}} 恢复运营"
+  },
+  "used": {
+    "filters": {
+      "title": "筛选",
+      "any": "不限",
+      "type": "机型",
+      "minSeats": "座位数不少于",
+      "minRange": "航程不少于",
+      "maxAge": "机龄不超过",
+      "maxPrice": "价格上限（百万美元）",
+      "maxRent": "月租上限（千美元）",
+      "minCheck": "交付后免检至少",
+      "reset": "清除筛选"
+    },
+    "sort": {
+      "label": "排序",
+      "price": "价格从低到高",
+      "rent": "月租从低到高",
+      "age": "机龄从小到大",
+      "next_check": "首次定检从晚到早"
+    },
+    "count_other": "共 {{count}} 架符合条件",
+    "empty": "没有符合条件的飞机。可以放宽筛选条件，或下个月再来看：每个月都会有一部分库存更换。",
+    "more": "显示更多",
+    "age": "{{years}} 年 {{months}} 个月",
+    "seatsUpTo": "最多 {{seats}} 座",
+    "cheaper": "比同机龄均价低 {{percent}}",
+    "dearer": "比同机龄均价高 {{percent}}",
+    "average": "与同机龄均价持平",
+    "perMonth": "每月 {{rent}}",
+    "back": "返回搜索结果",
+    "afterDelivery_other": "交付后 {{count}} 个月",
+    "turnsLeft_other": "还会挂牌 {{count}} 个月（含本月）",
+    "contract": {
+      "label": "引进方式",
+      "buy": "购买",
+      "lease": "租赁"
+    },
+    "delivery": "交付时间",
+    "firstChecks": "首次定检",
+    "downtime": "停场时间",
+    "checkCost": "检修费用",
+    "price": "售价"
   }
 }

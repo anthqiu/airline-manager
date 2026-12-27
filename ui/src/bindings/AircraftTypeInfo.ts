@@ -4,7 +4,6 @@ import type { Body } from "./Body";
 import type { LayoutPreset } from "./LayoutPreset";
 import type { PresetLayout } from "./PresetLayout";
 import type { RetrofitPrices } from "./RetrofitPrices";
-import type { UsedOffer } from "./UsedOffer";
 
 /**
  * An aircraft type as offered for purchase or lease.
@@ -92,10 +91,6 @@ purchaseDepositCents: number,
  * Whether the type can be ordered or leased new.
  */
 inProduction: boolean, 
-/**
- * Used aircraft on the market, youngest first; empty if none.
- */
-usedOffers: Array<UsedOffer>, 
 /**
  * Retrofit prices on this type.
  */

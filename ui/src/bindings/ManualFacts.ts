@@ -66,6 +66,10 @@ leaseDeliveryTurns: number,
  */
 usedDeliveryTurns: number, 
 /**
+ * Months a used aircraft stays on offer.
+ */
+usedListingTurns: number, 
+/**
  * Months from ordering a new aircraft to delivery.
  */
 newDeliveryTurns: number, 

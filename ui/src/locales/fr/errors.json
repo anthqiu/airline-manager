@@ -37,6 +37,7 @@
     "not_enough_cash": "Trésorerie insuffisante : {{needed_cents}} nécessaires, {{cash_cents}} disponibles.",
     "not_in_production": "Ce type n'est plus produit ; cherchez-en un d'occasion.",
     "used_age_not_offered": "Les avions d'occasion de ce type sont proposés entre {{min_years}} et {{max_years}} ans.",
+    "listing_gone": "Cet avion n'est plus proposé. Choisissez-en un autre.",
     "stop_count": "Une ligne compte de 2 à {{max}} aéroports.",
     "no_assignments": "Choisissez au moins une configuration d'avion pour la ligne.",
     "duplicate_configuration": "Chaque configuration d'avion ne peut figurer qu'une fois par ligne.",
