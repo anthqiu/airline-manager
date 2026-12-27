@@ -76,6 +76,7 @@ You can also build lounges, hotels, parking and shops at your airports, or put y
 
 - **Sandbox:** found your own airline at any airport, with cash but no aircraft.
 - **US hub network:** take over a large airline with 120 routes, 204 aircraft and hubs at Newark, San Francisco and Houston.
+- **US global network:** run one of the largest airlines in the world, with 589 routes, 1024 aircraft and eight hubs from Newark to Guam.
 
 There is no end date: play for as long as you like. A quick tour introduces every system, and the `?` buttons open the
 in-game manual where you need it. The game is in English, Simplified and Traditional Chinese, Spanish,

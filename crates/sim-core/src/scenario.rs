@@ -13,7 +13,7 @@ use crate::cabin::{
     AircraftConfig, CabinLayout, LayoutPreset, LayoutPurpose, Retrofits, preset_layout, suggested_preset,
 };
 use crate::calendar::GameDate;
-use crate::command::{Command, CommandError, apply};
+use crate::command::{Command, CommandError, apply, open_starting_routes};
 use crate::economy::{EconomyState, Volatility};
 use crate::error::DataError;
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
@@ -25,7 +25,8 @@ use crate::rules::Rules;
 use crate::schedule::RotationMode;
 use crate::slots::{self, SlotState};
 use crate::world::{
-    Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, RouteClass, ServiceDefaults, World, WorldSettings,
+    Aircraft, AircraftStatus, Airline, Ownership, RouteAssignment, RouteClass, SeasonalTrips, ServiceDefaults, World,
+    WorldSettings,
 };
 
 /// A scenario file.
@@ -209,8 +210,13 @@ pub struct ScenarioRoute {
     /// Code of the aircraft type that flies it, in the configuration of the
     /// first starting fleet entry of that type.
     pub aircraft_type: String,
-    /// Round trips per week.
+    /// Round trips per week: all year, or in the winter season if
+    /// `summer_weekly_round_trips` is set.
     pub weekly_round_trips: u16,
+    /// Round trips per week in the summer season, for a seasonal schedule;
+    /// omitted means the same all year.
+    #[serde(default)]
+    pub summer_weekly_round_trips: Option<u16>,
     /// Fare level of every cabin class in basis points of the suggested
     /// fare; omitted means 10000.
     #[serde(default)]
@@ -541,30 +547,32 @@ impl Scenario {
         }
         // Hubs first: their waves decide how many aircraft the routes need.
         self.name_hubs(&mut world, data)?;
+        let mut openings = Vec::with_capacity(self.routes.len());
         for route in &self.routes {
-            let stops = stop_ids(data, &route.origin, &route.via, &route.destination)?;
-            let config = self.type_config(&world, data, &route.aircraft_type)?;
-            let command = Command::OpenRoute {
+            openings.push(Command::OpenRoute {
                 airline: PLAYER,
-                stops,
+                stops: stop_ids(data, &route.origin, &route.via, &route.destination)?,
                 assignments: vec![RouteAssignment {
-                    config,
+                    config: self.type_config(&world, data, &route.aircraft_type)?,
                     weekly_round_trips: route.weekly_round_trips,
-                    seasonal: None,
+                    seasonal: route.summer_weekly_round_trips.map(|summer| SeasonalTrips {
+                        summer,
+                        winter: route.weekly_round_trips,
+                    }),
                     fare_factor_bp: None,
                 }],
                 fare_levels_bp: route.fare_level_bp.map(|bp| [bp; 4]),
                 service_preset: route.service_preset,
-            };
-            // Launch charges are not booked: the network exists before the game starts.
-            let applied = apply(&mut world, data, &command).map_err(|error| ScenarioError::InvalidRoute {
+            });
+        }
+        // Launch charges are not booked: the network exists before the game starts.
+        open_starting_routes(&mut world, data, &openings).map_err(|(index, error)| {
+            let route = &self.routes[index];
+            ScenarioError::InvalidRoute {
                 stops: stop_label(&route.origin, &route.via, &route.destination),
                 error,
-            })?;
-            if let Some(id) = applied.new_route {
-                world.routes[id.index()].established = true;
             }
-        }
+        })?;
         self.hand_over_properties(&mut world, data)?;
         // The starting network holds the slots it flies.
         slots::grandfather(&mut world, data);

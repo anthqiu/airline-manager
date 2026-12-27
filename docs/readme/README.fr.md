@@ -66,6 +66,7 @@ Recrutez des vice-présidents pour gérer les tarifs, le réseau, la flotte, les
 
 - **Bac à sable :** fondez votre compagnie dans l’aéroport de votre choix, avec de l’argent mais sans avion.
 - **Réseau de hubs aux États-Unis :** reprenez une grande compagnie avec 120 lignes, 204 avions et des hubs à Newark, San Francisco et Houston.
+- **Réseau mondial américain :** dirigez l'une des plus grandes compagnies du monde, avec 589 lignes, 1024 avions et huit hubs de Newark à Guam.
 
 Il n’y a pas de date de fin : jouez aussi longtemps que vous le souhaitez. Une visite rapide présente chaque système, et les boutons `?` ouvrent le manuel du jeu là où vous en avez besoin. Le jeu est disponible en français, anglais, espagnol, allemand, japonais, coréen, chinois simplifié et chinois traditionnel.
 

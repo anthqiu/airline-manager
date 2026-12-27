@@ -45,6 +45,10 @@
     "us_east_hubs": {
       "name": "Drehkreuznetz USA",
       "description": "Eine große Airline mit Drehkreuzen in Newark (Europa), San Francisco (Asien-Pazifik) und Houston (Südamerika): 120 Strecken und 204 Flugzeuge."
+    },
+    "us_global_hubs": {
+      "name": "Globales Netz USA",
+      "description": "Eine sehr große Airline mit Heimatbasis Chicago und sieben weiteren Drehkreuzen von Newark bis Guam: 589 Strecken, davon 323 internationale, und 1024 Flugzeuge."
     }
   }
 }
