@@ -25,6 +25,10 @@ pub const SCENARIOS: &[(&str, &str)] = &[
         include_str!("../../../data/scenarios/us_east_hubs.toml"),
     ),
     (
+        "us_global_hubs.toml",
+        include_str!("../../../data/scenarios/us_global_hubs.toml"),
+    ),
+    (
         "sandbox_start.toml",
         include_str!("../../../data/scenarios/sandbox_start.toml"),
     ),

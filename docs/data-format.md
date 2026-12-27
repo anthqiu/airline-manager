@@ -147,7 +147,9 @@ how often a network VP opens a route and how many destinations it weighs.
 A route lists `origin`, optional `via` stops (airport codes, in order) and
 `destination`; it is flown out through the stops and back the same way. Its
 `aircraft_type` flies it with the layout of the first fleet entry of that
-type. A fleet entry may set `layout_purpose` (`business` / `leisure`) and
+type. `weekly_round_trips` applies all year, or only in the winter season if
+`summer_weekly_round_trips` gives another figure (both at least 1).
+A fleet entry may set `layout_purpose` (`business` / `leisure`) and
 `layout_route_class` (`regional` / `continental` / `long_haul`) to pick one
 of the six layout presets; otherwise the type's suggested preset is used.
 `retrofits` lists what its aircraft already have (`efficient_engines`,
@@ -171,6 +173,7 @@ they are tied to their airports.
 | File | Use |
 | --- | --- |
 | `us_east_hubs.toml` | Reference scenario: a large airline with hubs at EWR (Europe), SFO (Asia-Pacific) and IAH (South America): 120 routes, 204 aircraft, four departure waves and airport property at each hub. Used by `sim-cli run`, the determinism CI job and the app's determinism check and empty-state map; also playable. |
+| `us_global_hubs.toml` | A very large airline modelled on the network of a real US airline: hubs at ORD, EWR, IAD, IAH, DEN, SFO, LAX and GUM, 589 routes (323 international, many of them seasonal) and 1024 aircraft. Playable; run it headless with `sim-cli run --scenario us_global_hubs`. |
 | `sandbox_start.toml` | Default new game: starting cash, no aircraft, no routes, any home base. |
 
 ## Save files (`.airsave`)

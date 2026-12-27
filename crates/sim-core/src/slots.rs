@@ -487,6 +487,16 @@ pub enum SeasonKind {
     Winter,
 }
 
+impl SeasonKind {
+    /// The other half of the year.
+    pub fn other(self) -> SeasonKind {
+        match self {
+            SeasonKind::Summer => SeasonKind::Winter,
+            SeasonKind::Winter => SeasonKind::Summer,
+        }
+    }
+}
+
 /// The slot season a month falls in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]

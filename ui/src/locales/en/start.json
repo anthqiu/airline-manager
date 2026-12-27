@@ -45,6 +45,10 @@
     "us_east_hubs": {
       "name": "US East hub network",
       "description": "A large airline with hubs at Newark (Europe), San Francisco (Asia-Pacific) and Houston (South America): 120 routes and 204 aircraft."
+    },
+    "us_global_hubs": {
+      "name": "US global network",
+      "description": "A very large airline based in Chicago with seven more hubs from Newark to Guam: 589 routes, 323 of them international, and 1024 aircraft."
     }
   }
 }

@@ -1,0 +1,4076 @@
+# US global network: one of the largest airlines in the world, with eight hubs.
+#
+# The routes follow the network a large US airline flew in the winter of
+# 2026/27 or had announced for the summer of 2027: all its international
+# routes and its main domestic ones, from public timetable summaries.
+# Long-haul frequencies and aircraft types are close to the real ones. Domestic
+# and leisure frequencies were sized by running the first year with the starting
+# AI airlines, so that few routes lose much money. Seasonal routes keep one
+# round trip a week in their quiet season, because a schedule cannot be zero.
+#
+# Left out because the airport serves no city in cities.csv: Bonaire, Dominica,
+# Grand Cayman, Ibiza, Nuuk, Providenciales, Puerto Escondido, Saint Kitts, Sint
+# Maarten, Terceira and the Pacific islands other than Guam and Hawaii (Honolulu
+# and Kahului), and domestic resorts such as Aspen, Eagle, Jackson, Kona and
+# Lihue.
+#
+# Airline name is fictional. Money is in cents. Airports and aircraft types are
+# referenced by their codes.
+
+name = "US global network"
+description = "A very large airline based in Chicago with seven more hubs from Newark to Guam: 589 routes, 323 of them international, and 1024 aircraft."
+# Default master seed. Range: any u64.
+seed = 20261227
+# Economic swings: "none", "mild" or "severe".
+volatility = "mild"
+bankruptcy_enabled = true
+# AI airlines founded at the start (data/ai_profiles.toml); a new game may
+# pick another number. Range: 0..=20.
+ai_airlines = 6
+
+[airline]
+name = "Lakeshore Global Airways"
+# IATA code of the home base.
+home_base = "ORD"
+# Starting cash and debt. Unit: cents.
+cash_cents = 500000000000
+debt_cents = 200000000000
+# Service preset of new routes by class ("low_cost", "standard" or "premium");
+# see [service.route_class] in rules.toml for the distance limits.
+service_defaults = { regional = "standard", continental = "standard", long_haul = "premium" }
+
+# Hubs and their daily departure waves. Range of waves: 0..=hubs.max_waves (rules.toml).
+# Guam has too few flights for waves.
+[[hubs]]
+airport = "ORD"
+waves = 4
+
+[[hubs]]
+airport = "EWR"
+waves = 4
+
+[[hubs]]
+airport = "IAD"
+waves = 4
+
+[[hubs]]
+airport = "IAH"
+waves = 4
+
+[[hubs]]
+airport = "DEN"
+waves = 4
+
+[[hubs]]
+airport = "SFO"
+waves = 4
+
+[[hubs]]
+airport = "LAX"
+waves = 4
+
+[[hubs]]
+airport = "GUM"
+waves = 0
+
+# Airport property the airline owns, already open. age_months is the time
+# since it opened, which its book value has depreciated for.
+[[properties]]
+airport = "ORD"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+[[properties]]
+airport = "EWR"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+[[properties]]
+airport = "IAD"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+[[properties]]
+airport = "IAH"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+[[properties]]
+airport = "DEN"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+[[properties]]
+airport = "SFO"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+[[properties]]
+airport = "LAX"
+kinds = ["lounge", "hotel", "retail"]
+age_months = 36
+
+# Starting fleet, with spares for aircraft in C and D checks. age_months is
+# the age at the start of the game; lease_turns_remaining applies to dry
+# leases only.
+# Regional jets for Canada, Mexico and short domestic routes.
+[[fleet]]
+aircraft_type = "E175"
+count = 38
+ownership = "owned"
+age_months = 84
+
+[[fleet]]
+aircraft_type = "E175"
+count = 25
+ownership = "dry_lease"
+age_months = 60
+lease_turns_remaining = 84
+
+# Older A320 and 737 family aircraft for the domestic network.
+[[fleet]]
+aircraft_type = "A319"
+count = 16
+ownership = "owned"
+age_months = 276
+
+[[fleet]]
+aircraft_type = "A319"
+count = 11
+ownership = "dry_lease"
+age_months = 252
+lease_turns_remaining = 60
+
+[[fleet]]
+aircraft_type = "A320"
+count = 40
+ownership = "owned"
+age_months = 264
+
+[[fleet]]
+aircraft_type = "A320"
+count = 27
+ownership = "dry_lease"
+age_months = 240
+lease_turns_remaining = 60
+
+[[fleet]]
+aircraft_type = "B738"
+count = 55
+ownership = "owned"
+age_months = 228
+
+[[fleet]]
+aircraft_type = "B738"
+count = 36
+ownership = "dry_lease"
+age_months = 204
+lease_turns_remaining = 60
+
+[[fleet]]
+aircraft_type = "B739"
+count = 32
+ownership = "owned"
+age_months = 144
+
+[[fleet]]
+aircraft_type = "B739"
+count = 21
+ownership = "dry_lease"
+age_months = 120
+lease_turns_remaining = 60
+
+# Newer narrowbodies for the domestic trunks, Canada and Latin America, and
+# the thin Atlantic and Guam routes.
+[[fleet]]
+aircraft_type = "B38M"
+count = 64
+ownership = "owned"
+age_months = 36
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B38M"
+count = 43
+ownership = "dry_lease"
+age_months = 12
+lease_turns_remaining = 84
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B39M"
+count = 155
+ownership = "owned"
+age_months = 36
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B39M"
+count = 104
+ownership = "dry_lease"
+age_months = 12
+lease_turns_remaining = 84
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "A21N"
+count = 13
+ownership = "owned"
+age_months = 24
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "A21N"
+count = 9
+ownership = "dry_lease"
+age_months = 6
+lease_turns_remaining = 84
+retrofits = ["wifi"]
+
+# Long, thin routes across the Atlantic.
+[[fleet]]
+aircraft_type = "A21N-XLR"
+count = 4
+ownership = "owned"
+age_months = 12
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "A21N-XLR"
+count = 3
+ownership = "dry_lease"
+age_months = 6
+lease_turns_remaining = 84
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B752"
+count = 29
+ownership = "owned"
+age_months = 312
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B752"
+count = 19
+ownership = "dry_lease"
+age_months = 288
+lease_turns_remaining = 60
+retrofits = ["wifi"]
+
+# Widebodies, all with satellite Wi-Fi. The 767 flies most routes to Europe.
+[[fleet]]
+aircraft_type = "B763"
+count = 43
+ownership = "owned"
+age_months = 276
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B763"
+count = 29
+ownership = "dry_lease"
+age_months = 252
+lease_turns_remaining = 60
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B788"
+count = 9
+ownership = "owned"
+age_months = 132
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B788"
+count = 6
+ownership = "dry_lease"
+age_months = 108
+lease_turns_remaining = 60
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+# The 787-9 flies the Pacific and the longest routes.
+[[fleet]]
+aircraft_type = "B789"
+count = 56
+ownership = "owned"
+age_months = 84
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B789"
+count = 38
+ownership = "dry_lease"
+age_months = 60
+lease_turns_remaining = 84
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B78X"
+count = 24
+ownership = "owned"
+age_months = 60
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B78X"
+count = 16
+ownership = "dry_lease"
+age_months = 36
+lease_turns_remaining = 84
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+# The 777s fly the busiest long-haul routes.
+[[fleet]]
+aircraft_type = "B772"
+count = 20
+ownership = "owned"
+age_months = 264
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B772"
+count = 14
+ownership = "dry_lease"
+age_months = 240
+lease_turns_remaining = 60
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B77W"
+count = 15
+ownership = "owned"
+age_months = 96
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+[[fleet]]
+aircraft_type = "B77W"
+count = 10
+ownership = "dry_lease"
+age_months = 72
+lease_turns_remaining = 84
+layout_purpose = "business"
+layout_route_class = "long_haul"
+retrofits = ["wifi"]
+
+# Starting network. Each route is flown in both directions; weekly_round_trips
+# is per week, and in the winter season only where summer_weekly_round_trips
+# gives another figure for the summer. Fares default to the suggested fare.
+
+# --- Chicago O'Hare: international (44 routes) ---
+
+[[routes]]
+origin = "ORD"
+destination = "AMS"
+aircraft_type = "B788"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "ATH"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "BCN"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "BRU"
+aircraft_type = "B788"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "DUB"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "EDI"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "FRA"
+aircraft_type = "B78X"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "LHR"
+aircraft_type = "B763"
+weekly_round_trips = 21
+summer_weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "MXP"
+aircraft_type = "B78X"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "MUC"
+aircraft_type = "B788"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "CDG"
+aircraft_type = "B78X"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "KEF"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "FCO"
+aircraft_type = "B78X"
+weekly_round_trips = 3
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "SNN"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "TLV"
+aircraft_type = "B789"
+weekly_round_trips = 3
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "ORD"
+destination = "HND"
+aircraft_type = "B789"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "NRT"
+aircraft_type = "B788"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "ZRH"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "GRU"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "AUA"
+aircraft_type = "B39M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "ORD"
+destination = "BZE"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "CUN"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+summer_weekly_round_trips = 10
+
+[[routes]]
+origin = "ORD"
+destination = "CZM"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "GUA"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "ORD"
+destination = "ZIH"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "LIR"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "MBJ"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "ORD"
+destination = "NAS"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "PVR"
+aircraft_type = "B39M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "ORD"
+destination = "PUJ"
+aircraft_type = "B39M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "ORD"
+destination = "UVF"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "SJO"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "ORD"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "ORD"
+destination = "MTY"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "YYC"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "YEG"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "YUL"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "YOW"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "YYZ"
+aircraft_type = "E175"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "ORD"
+destination = "YVR"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "YWG"
+aircraft_type = "E175"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "ORD"
+destination = "YQB"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "YHZ"
+aircraft_type = "E175"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+# --- Newark: international (80 routes) ---
+
+[[routes]]
+origin = "EWR"
+destination = "AMS"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "ATH"
+aircraft_type = "B78X"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "BCN"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "BER"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "BRI"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "BRU"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "BIO"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "CTA"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "CPT"
+aircraft_type = "B789"
+weekly_round_trips = 4
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "DEL"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "DUB"
+aircraft_type = "B752"
+weekly_round_trips = 10
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "DBV"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "EDI"
+aircraft_type = "B752"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "FAO"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "FNC"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "FRA"
+aircraft_type = "B77W"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "GVA"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "GLA"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "JNB"
+aircraft_type = "B789"
+weekly_round_trips = 6
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "LIS"
+aircraft_type = "B763"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "LHR"
+aircraft_type = "B763"
+weekly_round_trips = 42
+summer_weekly_round_trips = 49
+
+[[routes]]
+origin = "EWR"
+destination = "LJU"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "LUX"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "MAD"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "AGP"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "RAK"
+aircraft_type = "B763"
+weekly_round_trips = 4
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "MRS"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "MXP"
+aircraft_type = "B78X"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "MUC"
+aircraft_type = "B772"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "NCE"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "OLB"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "PMO"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "PMI"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "CDG"
+aircraft_type = "B772"
+weekly_round_trips = 11
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "PDL"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "OPO"
+aircraft_type = "B752"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "KEF"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "FCO"
+aircraft_type = "B763"
+weekly_round_trips = 7
+summer_weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "GRU"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SCQ"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "ICN"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SNN"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SPU"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "TLV"
+aircraft_type = "B78X"
+weekly_round_trips = 14
+summer_weekly_round_trips = 18
+
+[[routes]]
+origin = "EWR"
+destination = "HND"
+aircraft_type = "B77W"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "NRT"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "VLC"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "VCE"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "ZRH"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "ANU"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "AUA"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "BGI"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "EWR"
+destination = "BZE"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "EWR"
+destination = "BDA"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "BOG"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "CUN"
+aircraft_type = "B39M"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "EWR"
+destination = "CUR"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "GUA"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "LIR"
+aircraft_type = "B39M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "EWR"
+destination = "MBJ"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "NAS"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "PTY"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "POP"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "POS"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "EWR"
+destination = "PVR"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "PUJ"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SAL"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SJO"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "EWR"
+destination = "SAP"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "EWR"
+destination = "STI"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SDQ"
+aircraft_type = "B39M"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "EWR"
+destination = "UVF"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "EWR"
+destination = "YHZ"
+aircraft_type = "E175"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "YUL"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "YOW"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "YQB"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "YYZ"
+aircraft_type = "E175"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "EWR"
+destination = "YVR"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+# --- Washington Dulles: international (45 routes) ---
+
+[[routes]]
+origin = "IAD"
+destination = "ACC"
+aircraft_type = "B788"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAD"
+destination = "AMS"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "ATH"
+aircraft_type = "B788"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "BCN"
+aircraft_type = "B763"
+weekly_round_trips = 4
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "BRU"
+aircraft_type = "B77W"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "CPT"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "DUB"
+aircraft_type = "B752"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "EDI"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "FRA"
+aircraft_type = "B772"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "GVA"
+aircraft_type = "B763"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "LOS"
+aircraft_type = "B788"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAD"
+destination = "LHR"
+aircraft_type = "B763"
+weekly_round_trips = 14
+summer_weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "LIS"
+aircraft_type = "B763"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "MAD"
+aircraft_type = "B763"
+weekly_round_trips = 4
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "MXP"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "IAD"
+destination = "MUC"
+aircraft_type = "B77W"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "NCE"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "KEF"
+aircraft_type = "B752"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "CDG"
+aircraft_type = "B772"
+weekly_round_trips = 7
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "FCO"
+aircraft_type = "B763"
+weekly_round_trips = 4
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "TLV"
+aircraft_type = "B78X"
+weekly_round_trips = 3
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "IAD"
+destination = "HND"
+aircraft_type = "B77W"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "TLS"
+aircraft_type = "A21N-XLR"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "VCE"
+aircraft_type = "B763"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "ZRH"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "GRU"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "AUA"
+aircraft_type = "B38M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAD"
+destination = "BGI"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "IAD"
+destination = "CUN"
+aircraft_type = "B39M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "IAD"
+destination = "CTG"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAD"
+destination = "GUA"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "IAD"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "MBJ"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "IAD"
+destination = "PUJ"
+aircraft_type = "B39M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAD"
+destination = "SJO"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "IAD"
+destination = "SAL"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "IAD"
+destination = "YYC"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "YVR"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "YUL"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "YOW"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "YYZ"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "YHZ"
+aircraft_type = "E175"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "YQB"
+aircraft_type = "E175"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "NAS"
+aircraft_type = "E175"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+# --- Houston: international (61 routes) ---
+
+[[routes]]
+origin = "IAH"
+destination = "AMS"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "FRA"
+aircraft_type = "B77W"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 14
+summer_weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "MUC"
+aircraft_type = "B763"
+weekly_round_trips = 3
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "EZE"
+aircraft_type = "B789"
+weekly_round_trips = 10
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "GIG"
+aircraft_type = "B763"
+weekly_round_trips = 7
+summer_weekly_round_trips = 5
+
+[[routes]]
+origin = "IAH"
+destination = "GRU"
+aircraft_type = "B763"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "SCL"
+aircraft_type = "B763"
+weekly_round_trips = 7
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "IAH"
+destination = "SYD"
+aircraft_type = "B789"
+weekly_round_trips = 7
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "IAH"
+destination = "NRT"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "LIM"
+aircraft_type = "B752"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "BOG"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "UIO"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "AUA"
+aircraft_type = "B39M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAH"
+destination = "BZE"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAH"
+destination = "CUN"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "CCS"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "CTG"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAH"
+destination = "CZM"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAH"
+destination = "GEO"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAH"
+destination = "GUA"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "LIR"
+aircraft_type = "B39M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "MGA"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "MDE"
+aircraft_type = "B38M"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "IAH"
+destination = "MEX"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "IAH"
+destination = "MBJ"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAH"
+destination = "NAS"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAH"
+destination = "PTY"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "POS"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "PVR"
+aircraft_type = "B39M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "PUJ"
+aircraft_type = "B39M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "RTB"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "IAH"
+destination = "SJO"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "IAH"
+destination = "SAP"
+aircraft_type = "B39M"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "IAH"
+destination = "SAL"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "TGU"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "SDQ"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "IAH"
+destination = "GDL"
+aircraft_type = "B38M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "BJX"
+aircraft_type = "B38M"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "IAH"
+destination = "MID"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "MTY"
+aircraft_type = "B38M"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "IAH"
+destination = "QRO"
+aircraft_type = "B38M"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "IAH"
+destination = "SLP"
+aircraft_type = "E175"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "IAH"
+destination = "VER"
+aircraft_type = "E175"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "AGU"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "CUU"
+aircraft_type = "E175"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "MLM"
+aircraft_type = "E175"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "OAX"
+aircraft_type = "E175"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "IAH"
+destination = "PBC"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "TAM"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "TPQ"
+aircraft_type = "E175"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "IAH"
+destination = "TGZ"
+aircraft_type = "E175"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "IAH"
+destination = "ZIH"
+aircraft_type = "E175"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "IAH"
+destination = "ZLO"
+aircraft_type = "E175"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "IAH"
+destination = "ACA"
+aircraft_type = "E175"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "IAH"
+destination = "MZT"
+aircraft_type = "E175"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "IAH"
+destination = "YYC"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "YEG"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAH"
+destination = "YYZ"
+aircraft_type = "B38M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "YVR"
+aircraft_type = "B39M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 14
+
+# --- Denver: international (26 routes) ---
+
+[[routes]]
+origin = "DEN"
+destination = "FRA"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "MUC"
+aircraft_type = "B789"
+weekly_round_trips = 4
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "CDG"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "FCO"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "NRT"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "CUN"
+aircraft_type = "B39M"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "DEN"
+destination = "MBJ"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "DEN"
+destination = "PUJ"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "PVR"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "DEN"
+destination = "BZE"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "CZM"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "LIR"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "MEX"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "DEN"
+destination = "NAS"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "RTB"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "SJO"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "DEN"
+destination = "YYC"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "DEN"
+destination = "YEG"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "YYZ"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "YVR"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "YWG"
+aircraft_type = "E175"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "DEN"
+destination = "YQR"
+aircraft_type = "E175"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "DEN"
+destination = "YOW"
+aircraft_type = "E175"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "YQB"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+# --- San Francisco: international (40 routes) ---
+
+[[routes]]
+origin = "SFO"
+destination = "AKL"
+aircraft_type = "B789"
+weekly_round_trips = 7
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "SFO"
+destination = "PEK"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "BNE"
+aircraft_type = "B772"
+weekly_round_trips = 7
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "SFO"
+destination = "FRA"
+aircraft_type = "B772"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "HKG"
+aircraft_type = "B77W"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 14
+summer_weekly_round_trips = 21
+
+[[routes]]
+origin = "SFO"
+destination = "MNL"
+aircraft_type = "B77W"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "MEL"
+aircraft_type = "B789"
+weekly_round_trips = 7
+summer_weekly_round_trips = 4
+
+[[routes]]
+origin = "SFO"
+destination = "MUC"
+aircraft_type = "B772"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "KIX"
+aircraft_type = "B772"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "PPT"
+aircraft_type = "B789"
+weekly_round_trips = 4
+summer_weekly_round_trips = 5
+
+[[routes]]
+origin = "SFO"
+destination = "CDG"
+aircraft_type = "B772"
+weekly_round_trips = 5
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "ICN"
+aircraft_type = "B789"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "PVG"
+aircraft_type = "B789"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "SIN"
+aircraft_type = "B789"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "SYD"
+aircraft_type = "B772"
+weekly_round_trips = 10
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "TPE"
+aircraft_type = "B77W"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "TLV"
+aircraft_type = "B789"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "SFO"
+destination = "HND"
+aircraft_type = "B77W"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "NRT"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "ADL"
+aircraft_type = "B789"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "SFO"
+destination = "AMS"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "BCN"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "CHC"
+aircraft_type = "B789"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "SFO"
+destination = "OKA"
+aircraft_type = "B772"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "SFO"
+destination = "FCO"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "CTS"
+aircraft_type = "B789"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "SFO"
+destination = "ZRH"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "CUN"
+aircraft_type = "B39M"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "SFO"
+destination = "MEX"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "PVR"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "SFO"
+destination = "SJO"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "SFO"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "SFO"
+destination = "BZE"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "SFO"
+destination = "LIR"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "SFO"
+destination = "YYC"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "YYZ"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+summer_weekly_round_trips = 21
+
+[[routes]]
+origin = "SFO"
+destination = "YVR"
+aircraft_type = "B39M"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "SFO"
+destination = "YUL"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "MTY"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+# --- Los Angeles: international (18 routes) ---
+
+[[routes]]
+origin = "LAX"
+via = ["HKG"]
+destination = "BKK"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+via = ["HKG"]
+destination = "SGN"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "PEK"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "LHR"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "MEL"
+aircraft_type = "B789"
+weekly_round_trips = 4
+summer_weekly_round_trips = 3
+
+[[routes]]
+origin = "LAX"
+destination = "KIX"
+aircraft_type = "B789"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "PVG"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "SYD"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "HND"
+aircraft_type = "B78X"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "LAX"
+destination = "NRT"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "CUN"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "GUA"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "PVR"
+aircraft_type = "B38M"
+weekly_round_trips = 6
+
+[[routes]]
+origin = "LAX"
+destination = "SJD"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+
+[[routes]]
+origin = "LAX"
+destination = "SAL"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "YVR"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "LAX"
+destination = "LIR"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+summer_weekly_round_trips = 1
+
+[[routes]]
+origin = "LAX"
+destination = "SJO"
+aircraft_type = "B38M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 1
+
+# --- Guam: international (6 routes) ---
+
+[[routes]]
+origin = "GUM"
+destination = "MNL"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "GUM"
+destination = "NGO"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "GUM"
+destination = "KIX"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "GUM"
+destination = "TPE"
+aircraft_type = "B38M"
+weekly_round_trips = 2
+
+[[routes]]
+origin = "GUM"
+destination = "HND"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+
+[[routes]]
+origin = "GUM"
+destination = "NRT"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+# --- Tokyo Narita: international (3 routes) ---
+
+[[routes]]
+origin = "NRT"
+destination = "CEB"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "NRT"
+destination = "KHH"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "NRT"
+destination = "UBN"
+aircraft_type = "B38M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 3
+
+# --- Chicago O'Hare: domestic (47 routes) ---
+
+[[routes]]
+origin = "ORD"
+destination = "ATL"
+aircraft_type = "B738"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "AUS"
+aircraft_type = "B739"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "BOS"
+aircraft_type = "B739"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "ORD"
+destination = "BWI"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "CLE"
+aircraft_type = "A319"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "CLT"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "CMH"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "CVG"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "DCA"
+aircraft_type = "B738"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "ORD"
+destination = "DEN"
+aircraft_type = "B39M"
+weekly_round_trips = 56
+
+[[routes]]
+origin = "ORD"
+destination = "DFW"
+aircraft_type = "A320"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "ORD"
+destination = "DTW"
+aircraft_type = "A319"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "EWR"
+aircraft_type = "B39M"
+weekly_round_trips = 63
+
+[[routes]]
+origin = "ORD"
+destination = "FLL"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "RSW"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "HNL"
+aircraft_type = "B772"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "IAD"
+aircraft_type = "B39M"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "ORD"
+destination = "IAH"
+aircraft_type = "B39M"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "ORD"
+destination = "IND"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "JAX"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "LAS"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "ORD"
+destination = "LAX"
+aircraft_type = "B752"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "ORD"
+destination = "LGA"
+aircraft_type = "B738"
+weekly_round_trips = 77
+
+[[routes]]
+origin = "ORD"
+destination = "MCI"
+aircraft_type = "A319"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "MCO"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "ORD"
+destination = "MIA"
+aircraft_type = "B739"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "MSP"
+aircraft_type = "A320"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "ORD"
+destination = "BNA"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "MSY"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "OMA"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "OGG"
+aircraft_type = "B789"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "ORD"
+destination = "PDX"
+aircraft_type = "B739"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "PHL"
+aircraft_type = "A320"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "ORD"
+destination = "PHX"
+aircraft_type = "B39M"
+weekly_round_trips = 31
+
+[[routes]]
+origin = "ORD"
+destination = "PIT"
+aircraft_type = "A319"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "RDU"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "SAN"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "ORD"
+destination = "SAT"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "SEA"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "ORD"
+destination = "SFO"
+aircraft_type = "B752"
+weekly_round_trips = 63
+
+[[routes]]
+origin = "ORD"
+destination = "SLC"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "SMF"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "ORD"
+destination = "SNA"
+aircraft_type = "B38M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "STL"
+aircraft_type = "E175"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "ORD"
+destination = "TPA"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "ORD"
+destination = "ANC"
+aircraft_type = "B39M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+[[routes]]
+origin = "ORD"
+destination = "SJU"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+# --- Newark: domestic (38 routes) ---
+
+[[routes]]
+origin = "EWR"
+destination = "ATL"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "AUS"
+aircraft_type = "B739"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "BNA"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "BOS"
+aircraft_type = "B738"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "EWR"
+destination = "CHS"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "CLE"
+aircraft_type = "A319"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "CLT"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "CVG"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "DFW"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "DTW"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "FLL"
+aircraft_type = "A21N"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "EWR"
+destination = "HNL"
+aircraft_type = "B789"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "JAX"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "LAS"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "EWR"
+destination = "LAX"
+aircraft_type = "B78X"
+weekly_round_trips = 56
+
+[[routes]]
+origin = "EWR"
+destination = "MCO"
+aircraft_type = "A21N"
+weekly_round_trips = 63
+
+[[routes]]
+origin = "EWR"
+destination = "MIA"
+aircraft_type = "A21N"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "EWR"
+destination = "MSP"
+aircraft_type = "A319"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "MSY"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "PDX"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "PHX"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "PIT"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "RDU"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "RSW"
+aircraft_type = "A21N"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "EWR"
+destination = "SAN"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "SAT"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SAV"
+aircraft_type = "A319"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "SEA"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "SFO"
+aircraft_type = "B78X"
+weekly_round_trips = 50
+
+[[routes]]
+origin = "EWR"
+destination = "SJU"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "SLC"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "SMF"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "SNA"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "EWR"
+destination = "SRQ"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "EWR"
+destination = "STT"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "EWR"
+destination = "TPA"
+aircraft_type = "A21N"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "EWR"
+destination = "IAD"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "EWR"
+destination = "ANC"
+aircraft_type = "B39M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+# --- Washington Dulles: domestic (34 routes) ---
+
+[[routes]]
+origin = "IAD"
+destination = "ATL"
+aircraft_type = "B738"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "AUS"
+aircraft_type = "B739"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "BNA"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "BOS"
+aircraft_type = "B739"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "IAD"
+destination = "CHS"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "CLE"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "CLT"
+aircraft_type = "A319"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "DFW"
+aircraft_type = "B738"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "FLL"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "HNL"
+aircraft_type = "B763"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAD"
+destination = "JAX"
+aircraft_type = "A319"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "LAS"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "LAX"
+aircraft_type = "B772"
+weekly_round_trips = 34
+
+[[routes]]
+origin = "IAD"
+destination = "MCO"
+aircraft_type = "A21N"
+weekly_round_trips = 34
+
+[[routes]]
+origin = "IAD"
+destination = "MIA"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "MSP"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "MSY"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "PDX"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "PHX"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAD"
+destination = "RDU"
+aircraft_type = "A319"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "RSW"
+aircraft_type = "B739"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "IAD"
+destination = "SAN"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "SAT"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "SEA"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "SFO"
+aircraft_type = "B789"
+weekly_round_trips = 24
+
+[[routes]]
+origin = "IAD"
+destination = "SJU"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "SLC"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "SMF"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "SNA"
+aircraft_type = "B38M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "IAD"
+destination = "TPA"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAD"
+destination = "PIT"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "STL"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "DTW"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAD"
+destination = "ANC"
+aircraft_type = "B39M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+# --- Houston: domestic (40 routes) ---
+
+[[routes]]
+origin = "IAH"
+destination = "ATL"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAH"
+destination = "AUS"
+aircraft_type = "B738"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "IAH"
+destination = "BOS"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "BWI"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "CLE"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "CLT"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "DCA"
+aircraft_type = "B738"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "IAH"
+destination = "DFW"
+aircraft_type = "A320"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "IAH"
+destination = "DTW"
+aircraft_type = "A319"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "EWR"
+aircraft_type = "B39M"
+weekly_round_trips = 56
+
+[[routes]]
+origin = "IAH"
+destination = "FLL"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "HNL"
+aircraft_type = "B772"
+weekly_round_trips = 5
+
+[[routes]]
+origin = "IAH"
+destination = "IAD"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "IAH"
+destination = "LAS"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "IAH"
+destination = "LAX"
+aircraft_type = "B39M"
+weekly_round_trips = 62
+
+[[routes]]
+origin = "IAH"
+destination = "LGA"
+aircraft_type = "B39M"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "IAH"
+destination = "MCI"
+aircraft_type = "A319"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "MCO"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "IAH"
+destination = "MFE"
+aircraft_type = "A319"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "IAH"
+destination = "MIA"
+aircraft_type = "B739"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "MSP"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "BNA"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "MSY"
+aircraft_type = "B738"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "IAH"
+destination = "OKC"
+aircraft_type = "E175"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "IAH"
+destination = "ELP"
+aircraft_type = "E175"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "IAH"
+destination = "PDX"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "PHL"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "PHX"
+aircraft_type = "B738"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAH"
+destination = "PIT"
+aircraft_type = "E175"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "RDU"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "SAN"
+aircraft_type = "B39M"
+weekly_round_trips = 27
+
+[[routes]]
+origin = "IAH"
+destination = "SAT"
+aircraft_type = "B738"
+weekly_round_trips = 34
+
+[[routes]]
+origin = "IAH"
+destination = "SEA"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "IAH"
+destination = "SFO"
+aircraft_type = "B39M"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "IAH"
+destination = "SLC"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "SMF"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "IAH"
+destination = "SNA"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "STL"
+aircraft_type = "E175"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "TPA"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "IAH"
+destination = "TUL"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+# --- Denver: domestic (52 routes) ---
+
+[[routes]]
+origin = "DEN"
+destination = "ABQ"
+aircraft_type = "A320"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "DEN"
+destination = "ATL"
+aircraft_type = "B738"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "DEN"
+destination = "AUS"
+aircraft_type = "B739"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "DEN"
+destination = "BOI"
+aircraft_type = "A320"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "DEN"
+destination = "BOS"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "DEN"
+destination = "BWI"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "BZN"
+aircraft_type = "A320"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "CLE"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "CLT"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "DCA"
+aircraft_type = "B738"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "DEN"
+destination = "DFW"
+aircraft_type = "B738"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "DEN"
+destination = "DTW"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "EWR"
+aircraft_type = "B39M"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "DEN"
+destination = "FLL"
+aircraft_type = "B39M"
+weekly_round_trips = 16
+
+[[routes]]
+origin = "DEN"
+destination = "HNL"
+aircraft_type = "B772"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "IAD"
+aircraft_type = "B39M"
+weekly_round_trips = 34
+
+[[routes]]
+origin = "DEN"
+destination = "IAH"
+aircraft_type = "B39M"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "DEN"
+destination = "IND"
+aircraft_type = "A319"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "LAS"
+aircraft_type = "B39M"
+weekly_round_trips = 39
+
+[[routes]]
+origin = "DEN"
+destination = "LAX"
+aircraft_type = "B39M"
+weekly_round_trips = 63
+
+[[routes]]
+origin = "DEN"
+destination = "LGA"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "DEN"
+destination = "MCI"
+aircraft_type = "A320"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "DEN"
+destination = "MCO"
+aircraft_type = "B39M"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "DEN"
+destination = "MIA"
+aircraft_type = "B38M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "MSP"
+aircraft_type = "A320"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "DEN"
+destination = "BNA"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "MSY"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "OGG"
+aircraft_type = "B789"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "DEN"
+destination = "OMA"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "ONT"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "PDX"
+aircraft_type = "B739"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "DEN"
+destination = "PHL"
+aircraft_type = "A320"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "PHX"
+aircraft_type = "B39M"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "DEN"
+destination = "PIT"
+aircraft_type = "A319"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "RDU"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "RNO"
+aircraft_type = "A319"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "DEN"
+destination = "SAN"
+aircraft_type = "B39M"
+weekly_round_trips = 42
+
+[[routes]]
+origin = "DEN"
+destination = "SAT"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "SEA"
+aircraft_type = "B39M"
+weekly_round_trips = 49
+
+[[routes]]
+origin = "DEN"
+destination = "SFO"
+aircraft_type = "B752"
+weekly_round_trips = 34
+
+[[routes]]
+origin = "DEN"
+destination = "SJC"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "SLC"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "SMF"
+aircraft_type = "B739"
+weekly_round_trips = 22
+
+[[routes]]
+origin = "DEN"
+destination = "SNA"
+aircraft_type = "B738"
+weekly_round_trips = 27
+
+[[routes]]
+origin = "DEN"
+destination = "STL"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "DEN"
+destination = "TPA"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "DEN"
+destination = "TUS"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "GEG"
+aircraft_type = "B738"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "DEN"
+destination = "OKC"
+aircraft_type = "E175"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "DEN"
+destination = "ANC"
+aircraft_type = "B39M"
+weekly_round_trips = 3
+summer_weekly_round_trips = 14
+
+[[routes]]
+origin = "DEN"
+destination = "MSO"
+aircraft_type = "A319"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "DEN"
+destination = "FCA"
+aircraft_type = "A320"
+weekly_round_trips = 7
+
+# --- San Francisco: domestic (42 routes) ---
+
+[[routes]]
+origin = "SFO"
+destination = "ATL"
+aircraft_type = "B739"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "AUS"
+aircraft_type = "B39M"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "SFO"
+destination = "BNA"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "BOI"
+aircraft_type = "A320"
+weekly_round_trips = 8
+
+[[routes]]
+origin = "SFO"
+destination = "BOS"
+aircraft_type = "B752"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "SFO"
+destination = "BUR"
+aircraft_type = "E175"
+weekly_round_trips = 9
+
+[[routes]]
+origin = "SFO"
+destination = "BWI"
+aircraft_type = "B39M"
+weekly_round_trips = 16
+
+[[routes]]
+origin = "SFO"
+destination = "CLE"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "CMH"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "DCA"
+aircraft_type = "B752"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "DFW"
+aircraft_type = "A320"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "SFO"
+destination = "DTW"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "EUG"
+aircraft_type = "E175"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "SFO"
+destination = "FLL"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "HNL"
+aircraft_type = "B789"
+weekly_round_trips = 10
+
+[[routes]]
+origin = "SFO"
+destination = "IND"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "LAS"
+aircraft_type = "B739"
+weekly_round_trips = 25
+
+[[routes]]
+origin = "SFO"
+destination = "LAX"
+aircraft_type = "B739"
+weekly_round_trips = 70
+
+[[routes]]
+origin = "SFO"
+destination = "MCI"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "MCO"
+aircraft_type = "B39M"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "SFO"
+destination = "MIA"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "MSP"
+aircraft_type = "A320"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "MSY"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "OGG"
+aircraft_type = "B789"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "SFO"
+destination = "ONT"
+aircraft_type = "A319"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "PDX"
+aircraft_type = "B739"
+weekly_round_trips = 27
+
+[[routes]]
+origin = "SFO"
+destination = "PHL"
+aircraft_type = "B39M"
+weekly_round_trips = 20
+
+[[routes]]
+origin = "SFO"
+destination = "PHX"
+aircraft_type = "B739"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "SFO"
+destination = "PIT"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "PSP"
+aircraft_type = "A319"
+weekly_round_trips = 11
+
+[[routes]]
+origin = "SFO"
+destination = "RDU"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "SFO"
+destination = "RNO"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "SFO"
+destination = "SAN"
+aircraft_type = "B739"
+weekly_round_trips = 40
+
+[[routes]]
+origin = "SFO"
+destination = "SAT"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "SBA"
+aircraft_type = "E175"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "SFO"
+destination = "SEA"
+aircraft_type = "B739"
+weekly_round_trips = 32
+
+[[routes]]
+origin = "SFO"
+destination = "SLC"
+aircraft_type = "A320"
+weekly_round_trips = 18
+
+[[routes]]
+origin = "SFO"
+destination = "SNA"
+aircraft_type = "B739"
+weekly_round_trips = 45
+
+[[routes]]
+origin = "SFO"
+destination = "TPA"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "GEG"
+aircraft_type = "E175"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "STL"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "SFO"
+destination = "ANC"
+aircraft_type = "B39M"
+weekly_round_trips = 1
+summer_weekly_round_trips = 7
+
+# --- Los Angeles: domestic (12 routes) ---
+
+[[routes]]
+origin = "LAX"
+destination = "AUS"
+aircraft_type = "B738"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "LAX"
+destination = "BOS"
+aircraft_type = "B39M"
+weekly_round_trips = 21
+
+[[routes]]
+origin = "LAX"
+destination = "BWI"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "CLE"
+aircraft_type = "B738"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "HNL"
+aircraft_type = "B39M"
+weekly_round_trips = 17
+
+[[routes]]
+origin = "LAX"
+destination = "LAS"
+aircraft_type = "B738"
+weekly_round_trips = 35
+
+[[routes]]
+origin = "LAX"
+destination = "MCO"
+aircraft_type = "B39M"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "LAX"
+destination = "OGG"
+aircraft_type = "B38M"
+weekly_round_trips = 4
+
+[[routes]]
+origin = "LAX"
+destination = "PHX"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+[[routes]]
+origin = "LAX"
+destination = "SEA"
+aircraft_type = "B738"
+weekly_round_trips = 14
+
+[[routes]]
+origin = "LAX"
+destination = "TPA"
+aircraft_type = "B39M"
+weekly_round_trips = 7
+
+[[routes]]
+origin = "LAX"
+destination = "SMF"
+aircraft_type = "E175"
+weekly_round_trips = 28
+
+# --- Guam: domestic (1 routes) ---
+
+[[routes]]
+origin = "GUM"
+destination = "HNL"
+aircraft_type = "B38M"
+weekly_round_trips = 2

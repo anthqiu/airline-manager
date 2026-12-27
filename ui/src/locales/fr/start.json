@@ -45,6 +45,10 @@
     "us_east_hubs": {
       "name": "Réseau de hubs aux États-Unis",
       "description": "Une grande compagnie avec des hubs à Newark (Europe), San Francisco (Asie-Pacifique) et Houston (Amérique du Sud) : 120 lignes et 204 avions."
+    },
+    "us_global_hubs": {
+      "name": "Réseau mondial américain",
+      "description": "Une très grande compagnie basée à Chicago, avec sept autres hubs de Newark à Guam : 589 lignes, dont 323 internationales, et 1024 avions."
     }
   }
 }

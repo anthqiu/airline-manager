@@ -900,6 +900,49 @@ pub fn apply(world: &mut World, data: &GameData, command: &Command) -> Result<Ap
     Ok(applied)
 }
 
+/// Opens the routes of a starting network, checking the schedule once at the end.
+///
+/// The result is the same as applying the commands one by one with [`apply`]
+/// before slots are in use, but planning every aircraft once per season
+/// instead of once per route keeps large networks quick to load.
+///
+/// # Arguments
+/// * `world` - The world being built; slots are not yet enabled.
+/// * `data` - Static game data.
+/// * `commands` - One [`Command::OpenRoute`] per starting route.
+///
+/// # Errors
+/// The position in `commands` of the route that breaks a rule, and the rule.
+/// `world` is then left half built and must be dropped.
+pub(crate) fn open_starting_routes(
+    world: &mut World,
+    data: &GameData,
+    commands: &[Command],
+) -> Result<(), (usize, CommandError)> {
+    let mut opened = Vec::with_capacity(commands.len());
+    for (index, command) in commands.iter().enumerate() {
+        let applied = apply_unchecked(world, data, command).map_err(|error| (index, error))?;
+        if let Some(id) = applied.new_route {
+            world.routes[id.index()].established = true;
+            opened.push(id);
+        }
+    }
+    let season = season_of(world.date, data).kind;
+    let mut other_season = world.clone();
+    for route in &mut other_season.routes {
+        route.assignments = in_season(&route.assignments, season.other());
+    }
+    for airline in world.airlines.iter().map(|a| a.id) {
+        for planned in [&*world, &other_season] {
+            if let Some((&route, &round_trips)) = plan_airline(planned, data, airline).unscheduled.iter().next() {
+                let index = opened.iter().position(|&id| id == route).unwrap_or(0);
+                return Err((index, CommandError::NotEnoughAircraft { route, round_trips }));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn active_airline(world: &World, id: AirlineId) -> Result<(), CommandError> {
     match world.airline(id) {
         None => Err(CommandError::UnknownAirline(id)),
@@ -1359,11 +1402,7 @@ fn check_schedule(before: &World, world: &World, data: &GameData, command: &Comm
     if let Some(route) = seasonal_route {
         let r = &world.routes[route.index()];
         if r.assignments.iter().any(|a| a.seasonal.is_some()) {
-            let now = season_of(world.date, data).kind;
-            let other = match now {
-                SeasonKind::Summer => SeasonKind::Winter,
-                SeasonKind::Winter => SeasonKind::Summer,
-            };
+            let other = season_of(world.date, data).kind.other();
             let mut flipped = world.clone();
             for a in &mut flipped.routes[route.index()].assignments {
                 if let Some(s) = a.seasonal {

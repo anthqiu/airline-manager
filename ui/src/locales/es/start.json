@@ -45,6 +45,10 @@
     "us_east_hubs": {
       "name": "Red de hubs en EE. UU.",
       "description": "Una gran aerolínea con hubs en Newark (Europa), San Francisco (Asia-Pacífico) y Houston (Sudamérica): 120 rutas y 204 aviones."
+    },
+    "us_global_hubs": {
+      "name": "Red global de EE. UU.",
+      "description": "Una aerolínea enorme con base en Chicago y otros siete hubs, de Newark a Guam: 589 rutas, 323 de ellas internacionales, y 1024 aviones."
     }
   }
 }

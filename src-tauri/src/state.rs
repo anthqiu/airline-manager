@@ -28,7 +28,7 @@ const AI_PROFILES: &str = include_str!("../../data/ai_profiles.toml");
 
 /// Scenarios offered on the new-game screen: key (file name without
 /// extension), file name and contents. The first one is the default.
-const SCENARIOS: [(&str, &str, &str); 2] = [
+const SCENARIOS: [(&str, &str, &str); 3] = [
     (
         "sandbox_start",
         "sandbox_start.toml",
@@ -38,6 +38,11 @@ const SCENARIOS: [(&str, &str, &str); 2] = [
         "us_east_hubs",
         "us_east_hubs.toml",
         include_str!("../../data/scenarios/us_east_hubs.toml"),
+    ),
+    (
+        "us_global_hubs",
+        "us_global_hubs.toml",
+        include_str!("../../data/scenarios/us_global_hubs.toml"),
     ),
 ];
 

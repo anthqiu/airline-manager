@@ -702,7 +702,7 @@ max_connection_minutes = 360
 # Longest detour: flown km over the great-circle km of the market. Range: >= 1.0.
 max_circuity = 1.4
 # Hubs an airline can name besides its home base. Range: 0..=255.
-max_extra_hubs = 4
+max_extra_hubs = 7
 # Fixed cost of each hub besides the home base (staff, lounge, transfer desk). Unit: cents per month. Range: >= 0.
 monthly_cost_cents = 50000000
 # Most daily departure waves a hub can use. With waves, the planner holds each

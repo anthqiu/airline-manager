@@ -66,6 +66,7 @@ Stelle Führungskräfte für Preise, Streckennetz, Flotte, Finanzen oder das Flu
 
 - **Sandbox:** Gründe deine eigene Airline an einem beliebigen Flughafen, mit Geld, aber ohne Flugzeuge.
 - **US-Drehkreuznetz:** Übernimm eine große Airline mit 120 Strecken, 204 Flugzeugen und Drehkreuzen in Newark, San Francisco und Houston.
+- **Globales Netz USA:** Leite eine der größten Airlines der Welt mit 589 Strecken, 1024 Flugzeugen und acht Drehkreuzen von Newark bis Guam.
 
 Es gibt kein Enddatum: Spiel, so lange du möchtest. Eine kurze Tour stellt alle Systeme vor, und die `?`-Schaltflächen öffnen das Handbuch im Spiel genau dort, wo du es brauchst. Das Spiel gibt es auf Deutsch, Englisch, Spanisch, Französisch, Japanisch, Koreanisch sowie in vereinfachtem und traditionellem Chinesisch.
 
