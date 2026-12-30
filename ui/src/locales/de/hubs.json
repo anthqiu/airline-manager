@@ -15,7 +15,8 @@
     "wait": "Mittlere Wartezeit",
     "demand": "Nachfrage",
     "passengers": "Passagiere",
-    "waves": "Wellen"
+    "schedule": "Abflugzeiten",
+    "departures": "Abflüge je Stunde"
   },
   "add": {
     "label": "Neues Drehkreuz",
@@ -27,17 +28,26 @@
     "title": "Stärkste Verbindungen im letzten Monat",
     "empty": "Keine Umsteiger im letzten Monat."
   },
-  "noWaves": "Keine",
-  "waveCount": "{{count}} am Tag",
-  "wavesLabel": "Flugwellen in {{airport}}",
-  "wavesHint": "Flugwellen bündeln die Abflüge eines Drehkreuzes zu wenigen Zeiten am Tag, sodass Rückkehrer einer Welle die nächste erreichen. Das bringt mehr Anschlüsse, aber Flugzeuge warten eventuell auf die nächste Welle.",
-  "wavesGuide": {
-    "title": "Wie viele Wellen?",
-    "rule": "Ein Anschluss klappt nur, wenn der nächste Abflug {{min}} bis {{max}} nach der Landung liegt. Wähle die Wellenzahl so, dass ein typischer Umlauf ab diesem Drehkreuz (Flugzeit hin und zurück plus Bodenzeiten) zwischen zwei Wellen passt. Dann sind die Flugzeuge kurz vor der nächsten Welle zurück.",
-    "none": "Keine: Flugzeuge starten, sobald sie bereit sind. Am besten, wenn hier wenige Passagiere umsteigen oder viel Flugzeit wichtiger ist als Anschlüsse.",
-    "few": "1 oder 2: Die Wellen liegen weit auseinander. Die meisten Ankünfte verpassen das Zeitfenster und Kurzstreckenflugzeuge stehen herum. Nur für Langstreckendrehkreuze, an denen jedes Flugzeug einen Umlauf am Tag fliegt.",
-    "three": "3: ein guter Standard für ein gemischtes Netz aus Kurz- und Mittelstrecken. Konkurrenten mit Vollservice nutzen 3.",
-    "four": "4: eng liegende Wellen für Drehkreuze mit vielen Kurzstrecken, deren Umläufe zwischen zwei Wellen passen.",
-    "check": "Vergleiche nach einem Monat die Umsteiger hier mit der Flugzeugnutzung im Monatsbericht. Sinkt die Nutzung stärker, als die Anschlüsse zunehmen, nimm weniger Wellen."
+  "schedules": {
+    "rolling": "Sobald bereit",
+    "business": "Berufsverkehr",
+    "connecting": "Anschlusswellen",
+    "gateway": "Langstreckentor"
+  },
+  "scheduleLabel": "Abflugzeiten in {{airport}}",
+  "scheduleHint": "Wähle für jedes Drehkreuz einen Flugplanstil. Die Planung findet dann für jeden Flug eine passende Zeit: Geschäftsstrecken am Morgen und nach Feierabend, Urlaubsstrecken dazwischen, Langstrecken um die Mittagszeit oder am Abend.",
+  "scheduleGuide": {
+    "title": "Welcher Stil passt zu diesem Drehkreuz?",
+    "rolling": "Sobald bereit: Flugzeuge warten nie, starten schon im Morgengrauen und ballen sich dann. Wenige Anschlüsse. Gut für Flughäfen, an denen kaum jemand umsteigt.",
+    "business": "Berufsverkehr: Die meisten Flüge starten früh am Morgen und nach Feierabend, Urlaubsflüge um die Mittagszeit. Passt zu Drehkreuzen nahe großer Geschäftsstädte.",
+    "connecting": "Anschlusswellen: vier Wellen gleichmäßig über den Tag, sodass Rückkehrer der einen die nächste erreichen. Für Drehkreuze mit vielen Kurzstrecken.",
+    "gateway": "Langstreckentor: Kurzstrecken starten früh, am frühen Nachmittag und am Abend und sind rechtzeitig zurück, um die Langstrecken zu füllen.",
+    "longHaul": "In jedem Stil außer dem ersten starten Langstrecken nach Westen um die Mittagszeit und die übrigen am Abend, damit sie zu einer guten Zeit landen.",
+    "check": "Fehlen Flugzeuge, starten Flüge außerhalb dieser Zeiten, statt auszufallen."
+  },
+  "departures": {
+    "bar_one": "{{hour}}: {{count}} Abflug pro Woche",
+    "bar_other": "{{hour}}: {{count}} Abflüge pro Woche",
+    "chart": "{{airport}}: Abflüge pro Woche nach Ortszeit, am meisten um {{hour}} mit {{count}}"
   }
 }

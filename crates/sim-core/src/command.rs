@@ -19,6 +19,7 @@ use crate::cabin::{
 use crate::finance::{book_value_at_age_cents, lease_rent_at_age_cents};
 use crate::game_data::GameData;
 use crate::geo::great_circle_km;
+use crate::hub_schedule::HubSchedule;
 use crate::ids::{AircraftId, AircraftTypeId, AirlineId, AirportId, CityId, RouteId, ServicePresetId};
 use crate::maintenance::{CheckKind, initial_check_turns};
 use crate::revenue::DiscountMode;
@@ -27,7 +28,7 @@ use crate::service::{LevelsError, ServicePresetDef};
 use crate::slots::{self, SeasonKind, season_of};
 use crate::used_market::{UsedListing, UsedListingId, find_listing, take_listing};
 use crate::vp::{self, Vp, VpPlan, VpRole};
-use crate::world::{Aircraft, AircraftStatus, HubWaves, Ownership, Route, RouteAssignment, RouteClass, World};
+use crate::world::{Aircraft, AircraftStatus, HubTiming, Ownership, Route, RouteAssignment, RouteClass, World};
 
 /// A change requested by a player or an AI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -330,16 +331,18 @@ pub enum Command {
         /// Whether it is a hub from now on.
         is_hub: bool,
     },
-    /// Sets how many daily departure waves the planner times flights from a
-    /// hub into (0 = none). Waves make more connections at the hub but
-    /// leave aircraft waiting for the next wave.
-    SetHubWaves {
+    /// Sets how the planner times flights from a hub. Schedules with
+    /// departure windows make more connections and suit travellers' hours,
+    /// but leave aircraft waiting for the next window.
+    #[serde(alias = "set_hub_waves")]
+    SetHubSchedule {
         /// The airline.
         airline: AirlineId,
         /// One of its hubs (the home base or a named hub).
         airport: AirportId,
-        /// Waves a day, `0..=hubs.max_waves`.
-        waves: u8,
+        /// The schedule.
+        #[serde(alias = "waves")]
+        schedule: HubSchedule,
     },
     /// Creates a service preset or changes one of the airline's presets
     /// (gameplay design doc, "Service level and automation"). Built-in
@@ -604,12 +607,6 @@ pub enum CommandError {
     /// The airport is not one of the airline's hubs.
     #[error("airport {0:?} is not a hub of the airline")]
     NotAHub(AirportId),
-    /// More waves than the rules allow.
-    #[error("at most {max} waves a day")]
-    TooManyWaves {
-        /// Most waves a day.
-        max: u8,
-    },
     /// The home base is always a hub.
     #[error("the home base is always a hub")]
     HomeBaseHub,
@@ -840,7 +837,7 @@ pub fn acting_airline(world: &World, command: &Command) -> Option<AirlineId> {
         | Command::BuyAirline { airline, .. }
         | Command::RequestSlots { airline, .. }
         | Command::SetHub { airline, .. }
-        | Command::SetHubWaves { airline, .. }
+        | Command::SetHubSchedule { airline, .. }
         | Command::SaveServicePreset { airline, .. }
         | Command::DeleteServicePreset { airline, .. }
         | Command::HireVp { airline, .. }
@@ -2062,32 +2059,28 @@ fn apply_unchecked(world: &mut World, data: &GameData, command: &Command) -> Res
                 a.hubs.push(*airport);
             } else if !*is_hub {
                 a.hubs.retain(|h| h != airport);
-                a.hub_waves.retain(|w| w.airport != *airport);
+                a.hub_schedules.retain(|h| h.airport != *airport);
             }
         }
-        Command::SetHubWaves {
+        Command::SetHubSchedule {
             airline,
             airport,
-            waves,
+            schedule,
         } => {
             active_airline(world, *airline)?;
             check_airport(data, *airport)?;
-            let max = rules.hubs.max_waves;
-            if *waves > max {
-                return Err(CommandError::TooManyWaves { max });
-            }
             let a = &mut world.airlines[airline.index()];
             if !a.is_hub(*airport) {
                 return Err(CommandError::NotAHub(*airport));
             }
-            a.hub_waves.retain(|w| w.airport != *airport);
-            if *waves > 0 {
-                let at = a.hub_waves.partition_point(|w| w.airport < *airport);
-                a.hub_waves.insert(
+            a.hub_schedules.retain(|h| h.airport != *airport);
+            if *schedule != HubSchedule::Rolling {
+                let at = a.hub_schedules.partition_point(|h| h.airport < *airport);
+                a.hub_schedules.insert(
                     at,
-                    HubWaves {
+                    HubTiming {
                         airport: *airport,
-                        waves: *waves,
+                        schedule: *schedule,
                     },
                 );
             }

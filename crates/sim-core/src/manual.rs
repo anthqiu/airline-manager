@@ -118,8 +118,10 @@ pub struct ManualFacts {
     pub min_connection_minutes: u32,
     /// Longest connection at a hub. Unit: minutes.
     pub max_connection_minutes: u32,
-    /// Most daily flight waves at a hub.
-    pub max_waves: u32,
+    /// Most departures the planner gives an airline per slot at the busiest airports.
+    pub departures_per_slot: u32,
+    /// Length of those slots. Unit: minutes.
+    pub departure_slot_minutes: u32,
     /// Months the economy forecast looks ahead.
     pub forecast_turns: u32,
     /// Interest on debt per year.
@@ -203,7 +205,8 @@ pub fn manual_facts(rules: &Rules) -> ManualFacts {
         hub_monthly_cents: rules.hubs.monthly_cost_cents,
         min_connection_minutes: u32::from(rules.hubs.min_connection_minutes),
         max_connection_minutes: u32::from(rules.hubs.max_connection_minutes),
-        max_waves: u32::from(rules.hubs.max_waves),
+        departures_per_slot: u32::from(rules.ops.departures_per_slot[0]),
+        departure_slot_minutes: u32::from(rules.ops.departure_slot_minutes),
         forecast_turns: rules.economy.forecast_months,
         interest_bp: to_bp(rules.finance.debt_interest_per_year),
         base_credit_cents: rules.finance.base_credit_cents,

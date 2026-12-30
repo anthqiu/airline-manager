@@ -18,7 +18,7 @@
 # referenced by their codes.
 
 name = "US global network"
-description = "A very large airline based in Chicago with seven more hubs from Newark to Guam: 589 routes, 323 of them international, and 1024 aircraft."
+description = "A very large airline based in Chicago with seven more hubs from Newark to Guam: 589 routes, 323 of them international, and 1031 aircraft."
 # Default master seed. Range: any u64.
 seed = 20261227
 # Economic swings: "none", "mild" or "severe".
@@ -39,39 +39,40 @@ debt_cents = 200000000000
 # see [service.route_class] in rules.toml for the distance limits.
 service_defaults = { regional = "standard", continental = "standard", long_haul = "premium" }
 
-# Hubs and their daily departure waves. Range of waves: 0..=hubs.max_waves (rules.toml).
+# Hubs and how their departures are timed: "rolling", "business", "connecting"
+# or "gateway" ([hubs.schedules] in rules.toml).
 # Guam has too few flights for waves.
 [[hubs]]
 airport = "ORD"
-waves = 4
+schedule = "connecting"
 
 [[hubs]]
 airport = "EWR"
-waves = 4
+schedule = "business"
 
 [[hubs]]
 airport = "IAD"
-waves = 4
+schedule = "gateway"
 
 [[hubs]]
 airport = "IAH"
-waves = 4
+schedule = "connecting"
 
 [[hubs]]
 airport = "DEN"
-waves = 4
+schedule = "connecting"
 
 [[hubs]]
 airport = "SFO"
-waves = 4
+schedule = "gateway"
 
 [[hubs]]
 airport = "LAX"
-waves = 4
+schedule = "business"
 
 [[hubs]]
 airport = "GUM"
-waves = 0
+schedule = "rolling"
 
 # Airport property the airline owns, already open. age_months is the time
 # since it opened, which its book value has depreciated for.
@@ -116,7 +117,7 @@ age_months = 36
 # Regional jets for Canada, Mexico and short domestic routes.
 [[fleet]]
 aircraft_type = "E175"
-count = 38
+count = 45
 ownership = "owned"
 age_months = 84
 

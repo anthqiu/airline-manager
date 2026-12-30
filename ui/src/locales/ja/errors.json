@@ -61,7 +61,6 @@
     "too_many_hubs": "本拠地のほかに指定できるハブは最大{{max}}か所です。",
     "home_base_hub": "本拠地は常にハブです。",
     "not_a_hub": "この空港は自社のハブではありません。",
-    "too_many_waves": "ハブのウェーブは1日最大{{max}}回です。",
     "unknown_service_preset": "そのサービスプリセットはありません。",
     "unknown_service_level": "不明なサービス項目またはレベル：{{value}}。",
     "too_many_service_presets": "サービスプリセットは最大{{max}}個です。",

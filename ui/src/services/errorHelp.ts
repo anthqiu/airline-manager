@@ -43,7 +43,6 @@ const COMMAND_HELP: Record<CommandError['kind'], ManualTopicId | null> = {
   no_slots: 'fix_slots',
   too_many_hubs: 'hubs',
   not_a_hub: 'hubs',
-  too_many_waves: 'waves',
   home_base_hub: 'hubs',
   unknown_service_preset: null,
   unknown_service_level: null,

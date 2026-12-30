@@ -61,7 +61,6 @@
     "too_many_hubs": "본거지 외에 허브를 최대 {{max}}곳까지 지정할 수 있습니다.",
     "home_base_hub": "본거지는 항상 허브입니다.",
     "not_a_hub": "이 공항은 우리 허브가 아닙니다.",
-    "too_many_waves": "허브의 웨이브는 하루 최대 {{max}}회입니다.",
     "unknown_service_preset": "그런 서비스 프리셋이 없습니다.",
     "unknown_service_level": "알 수 없는 서비스 항목 또는 단계: {{value}}.",
     "too_many_service_presets": "서비스 프리셋은 최대 {{max}}개입니다.",

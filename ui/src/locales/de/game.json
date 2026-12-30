@@ -90,7 +90,7 @@
     "return_slots": "{{airport}}: {{count}} Slots pro Woche zurückgeben",
     "add_hub": "{{airport}} zum Drehkreuz machen",
     "remove_hub": "{{airport}} nicht mehr als Drehkreuz nutzen",
-    "set_hub_waves": "{{airport}}: {{count}} Flugwellen am Tag",
+    "set_hub_schedule": "{{airport}}: Abflugzeiten „{{schedule}}“",
     "new_service_preset": "Neues Servicepaket „{{name}}“",
     "edit_service_preset": "Servicepaket {{preset}} ändern",
     "delete_service_preset": "Servicepaket {{preset}} löschen",

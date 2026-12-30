@@ -42,7 +42,7 @@ const SOURCES: DataSources<'static> = DataSources {
 const SCENARIO_TOML: &str = include_str!("fixtures/europe_test.toml");
 
 /// Final state hash after 60 turns of `europe_test` with its default seed.
-const EXPECTED_FINAL_HASH: &str = "c7ea2242e8992d7101d4de9b474c1f2caab481cad499d1bbaa8b37977456f28e";
+const EXPECTED_FINAL_HASH: &str = "351c5aa7f9ca402122b72771319f315c928c8419f42def3960140741fab258dc";
 
 fn data() -> &'static GameData {
     static DATA: OnceLock<GameData> = OnceLock::new();

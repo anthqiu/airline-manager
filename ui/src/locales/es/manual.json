@@ -177,13 +177,15 @@
       ]
     },
     "waves": {
-      "title": "Oleadas de vuelos",
-      "summary": "Las oleadas agrupan salidas para que más pasajeros puedan conectar.",
+      "title": "Horario de salidas",
+      "summary": "Un estilo de horario por hub da a cada vuelo una hora adecuada.",
       "body": [
-        "Sin oleadas, los aviones salen en cuanto están listos. Con ellas, las salidas del hub se concentran en unos pocos momentos del día, y las llegadas de una oleada pueden enlazar con la siguiente. Un hub puede tener hasta {{maxWaves}} oleadas al día.",
-        "- Más oleadas convienen a los hubs con muchas rutas cortas. Los que tienen sobre todo rutas largas necesitan pocas o ninguna.",
-        "- Los aviones pueden tener que esperar a su oleada, así que cada uno vuela menos.",
-        "Cambia el número, termina un mes y compara los pasajeros en conexión con las horas por avión. Si las idas y vueltas ya no caben, usa menos oleadas o añade un avión."
+        "Cada hub tiene un estilo de horario, que se elige en la pantalla Hubs. El planificador hace el resto: clasifica cada vuelo según su ruta y le busca una hora.",
+        "- Las rutas de negocios salen por la mañana y al acabar la jornada, y las de vacaciones entre medias. Los vuelos de larga distancia hacia el oeste salen hacia el mediodía y los demás por la tarde-noche.",
+        "- «Oleadas de conexión» enlaza el mayor número de vuelos. «Horas punta de negocios» sigue la jornada laboral. «Puerta de larga distancia» alimenta los vuelos largos.",
+        "- «En cuanto estén listos» no tiene en cuenta nada de esto. Los aviones nunca esperan, pero conectan pocos pasajeros.",
+        "- Los vuelos hacen cola para la pista: en los aeropuertos con más tráfico tienes como máximo {{departuresPerSlot}} salidas cada {{departureSlotMinutes}} minutos.",
+        "Los aviones pueden esperar a una buena hora. Si por eso quedaran vuelos sin programar, salen a otras horas. El gráfico de la pantalla Hubs muestra el resultado al momento."
       ]
     },
     "slots": {
@@ -354,7 +356,7 @@
         "- Configuración equivocada: solo cuenta la configuración exacta asignada a la ruta. Otra cabina u otra mejora es otra configuración.",
         "- Otra base: un avión trabaja desde un solo aeropuerto, el primero de sus rutas. Una ruta que empieza en otro sitio necesita sus propios aviones.",
         "- Cierre nocturno: en rutas largas, un avión puede tener que esperar a que el aeropuerto abra a las {{airportOpenClockMinute}}, así que hace menos viajes de lo que sugiere su tiempo de vuelo.",
-        "- Margen de escala u oleadas: ambos dejan menos tiempo para volar. Baja el margen en la pantalla Programa o las oleadas en la pantalla Hubs.",
+        "- Margen de escala: deja menos tiempo para volar. Bájalo en la pantalla Programa.",
         "Después, vuela menos idas y vueltas, trae un avión de una ruta más floja o arrienda otro. Un avión usado arrendado llega {{usedLeaseDeliveryTurns}}; uno nuevo, {{newDeliveryTurns}}. La línea «Hay tiempo para unas … idas y vueltas más por semana» bajo una configuración muestra lo que cabe ahora."
       ]
     },

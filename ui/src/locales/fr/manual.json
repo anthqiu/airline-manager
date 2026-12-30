@@ -177,13 +177,15 @@
       ]
     },
     "waves": {
-      "title": "Vagues de vols",
-      "summary": "Les vagues regroupent les départs pour que plus de passagers puissent changer.",
+      "title": "Horaires de départ",
+      "summary": "Un style d'horaires par hub donne à chaque vol une heure adaptée.",
       "body": [
-        "Sans vagues, les avions partent dès qu'ils sont prêts. Avec elles, les départs du hub se concentrent à quelques moments de la journée, et les arrivées d'une vague peuvent être en correspondance avec la suivante. Un hub peut avoir jusqu'à {{maxWaves}} vagues par jour.",
-        "- Un plus grand nombre de vagues convient aux hubs avec beaucoup de lignes courtes. Ceux dont les lignes sont surtout longues en demandent peu ou aucune.",
-        "- Les avions attendent parfois leur vague, donc chacun vole moins.",
-        "Changez le nombre, terminez un mois, puis comparez les passagers en correspondance et les heures par avion. Si des allers-retours ne tiennent plus, réduisez les vagues ou ajoutez un avion."
+        "Chaque hub a un style d'horaires, à choisir sur l'écran Hubs. La planification fait le reste : elle classe chaque vol selon sa ligne et lui trouve une heure.",
+        "- Les lignes d'affaires partent le matin et après le travail, celles de vacances entre les deux. Les long-courriers vers l'ouest partent vers midi, les autres en soirée.",
+        "- « Vagues de correspondance » relie le plus de vols entre eux. « Pointes d'affaires » suit la journée de travail. « Porte long-courrier » alimente les vols longs.",
+        "- « Dès que prêts » ignore tout cela. Les avions n'attendent jamais, mais peu de passagers changent.",
+        "- Les vols font la queue pour la piste : dans les aéroports les plus fréquentés, vous avez au plus {{departuresPerSlot}} départs toutes les {{departureSlotMinutes}} minutes.",
+        "Les avions attendent parfois une bonne heure. Si des vols devaient être abandonnés pour cela, ils partent à d'autres heures. Le graphique de l'écran Hubs montre aussitôt le résultat."
       ]
     },
     "slots": {
@@ -199,12 +201,12 @@
     },
     "acquiring": {
       "title": "Neuf ou d'occasion, acheter ou louer",
-      "summary": "La location demande peu de trésorerie ; l'achat l'immobilise mais augmente le crédit. Un avion d'occasion arrive plus vite qu'un neuf.",
+      "summary": "La location demande peu de trésorerie ; l'achat l'immobilise mais augmente le crédit. Un avion d'occasion arrive plus vite qu'un neuf.",
       "body": [
         "- Louer : vous payez un loyer mensuel pendant au moins {{leaseMinTurns}}. Un retour anticipé coûte {{earlyReturnBp}} du loyer restant. Une location arrivée à terme se renouvelle pour la durée la plus courte.",
         "- Marché de l'occasion : chaque avion proposé a son âge, son prix et ses dates de visite. Réglez les filtres, ouvrez une annonce, puis achetez l'avion (il arrive {{usedDeliveryTurns}}) ou louez-le (il arrive {{usedLeaseDeliveryTurns}}). Une annonce dure {{usedListingTurns}} au plus, et une partie change chaque mois.",
         "- Les avions d'occasion sont bon marché, mais les vieux tombent plus souvent en panne, et une flotte de plus de {{agePenaltyFromYears}} ans en moyenne nuit à votre note de service.",
-        "- Avions neufs : choisissez un type, puis achetez-le ou louez-le. L'avion arrive {{newDeliveryTurns}}, avec ses deux intervalles de visite encore devant lui.",
+        "- Avions neufs : choisissez un type, puis achetez-le ou louez-le. L'avion arrive {{newDeliveryTurns}}, avec ses deux intervalles de visite encore devant lui.",
         "- À l'achat, vous payez {{depositBp}} à la commande et le reste à la livraison. Gardez cette somme prête.",
         "- Les avions en propriété augmentent votre plafond de crédit et se vendent {{resaleDiscountBp}} sous leur valeur comptable.",
         "Chaque avion ajoute {{aircraftOverheadCents}} de frais fixes par mois, et chaque famille d'avions {{familyOverheadCents}}. Peu de familles, c'est moins de coûts."
@@ -260,7 +262,7 @@
         "Un indice supérieur à 1,00 signifie plus de demande que d'habitude, inférieur à 1,00 moins. Les voyages d'affaires réagissent plus fort que ceux de loisirs. Chaque région du monde a aussi son propre indice.",
         "- La ligne en tirets est l'évolution attendue pour les {{forecastTurns}} à venir, la zone ombrée la fourchette probable. Une récession peut quand même commencer sans prévenir.",
         "- L'indice du carburant fait varier votre facture de carburant, l'une des plus lourdes.",
-        "Gardez de la trésorerie avant un ralentissement, et souvenez-vous qu'un avion neuf se fait attendre : commandé aujourd'hui, il arrive {{newDeliveryTurns}}."
+        "Gardez de la trésorerie avant un ralentissement, et souvenez-vous qu'un avion neuf se fait attendre : commandé aujourd'hui, il arrive {{newDeliveryTurns}}."
       ]
     },
     "seasons": {
@@ -354,7 +356,7 @@
         "- Mauvaise configuration : seule compte la configuration exacte affectée à la ligne. Une autre cabine ou une autre modernisation est une configuration différente.",
         "- Autre base : un avion travaille depuis un seul aéroport, le premier de ses lignes. Une ligne qui part d'ailleurs a besoin de ses propres avions.",
         "- Fermeture nocturne : sur les longues lignes, un avion doit parfois attendre l'ouverture de l'aéroport à {{airportOpenClockMinute}} et fait donc moins de trajets que son temps de vol ne le suggère.",
-        "- Marge d'escale ou vagues : les deux laissent moins de temps pour voler. Baissez la marge sur l'écran Programme ou les vagues sur l'écran Hubs.",
+        "- Marge d'escale : elle laisse moins de temps pour voler. Baissez-la sur l'écran Programme.",
         "Ensuite, réduisez les allers-retours, prenez un avion à une ligne plus faible ou louez-en un de plus. Un avion d'occasion loué arrive {{usedLeaseDeliveryTurns}}, un neuf {{newDeliveryTurns}}. La ligne « Du temps pour environ … allers-retours de plus par semaine » sous une configuration montre ce qui tient encore."
       ]
     },

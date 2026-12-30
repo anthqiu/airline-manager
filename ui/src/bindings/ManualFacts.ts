@@ -202,9 +202,13 @@ minConnectionMinutes: number,
  */
 maxConnectionMinutes: number, 
 /**
- * Most daily flight waves at a hub.
+ * Most departures the planner gives an airline per slot at the busiest airports.
  */
-maxWaves: number, 
+departuresPerSlot: number, 
+/**
+ * Length of those slots. Unit: minutes.
+ */
+departureSlotMinutes: number, 
 /**
  * Months the economy forecast looks ahead.
  */

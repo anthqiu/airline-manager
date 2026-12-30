@@ -38,6 +38,7 @@ pub mod finance;
 pub mod game_data;
 pub mod geo;
 pub mod hash;
+pub mod hub_schedule;
 pub mod ids;
 pub mod importance;
 pub mod intel;

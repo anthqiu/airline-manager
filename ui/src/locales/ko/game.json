@@ -89,7 +89,7 @@
     "return_slots": "{{airport}}: 주간 슬롯 {{count}}개 반납",
     "add_hub": "{{airport}} 허브 지정",
     "remove_hub": "{{airport}} 허브 해제",
-    "set_hub_waves": "{{airport}}: 하루 {{count}}회 웨이브",
+    "set_hub_schedule": "{{airport}}: 출발 시간대 ‘{{schedule}}’",
     "new_service_preset": "새 서비스 프리셋 “{{name}}”",
     "edit_service_preset": "서비스 프리셋 {{preset}} 변경",
     "delete_service_preset": "서비스 프리셋 {{preset}} 삭제",

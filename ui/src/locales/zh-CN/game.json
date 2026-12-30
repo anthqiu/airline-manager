@@ -89,7 +89,7 @@
     "return_slots": "交回 {{airport}} 每周 {{count}} 个时刻",
     "add_hub": "将 {{airport}} 设为枢纽",
     "remove_hub": "取消 {{airport}} 的枢纽",
-    "set_hub_waves": "{{airport}}：每天 {{count}} 个航班波",
+    "set_hub_schedule": "{{airport}}：出发节奏改为“{{schedule}}”",
     "new_service_preset": "新建服务预设“{{name}}”",
     "edit_service_preset": "修改服务预设 {{preset}}",
     "delete_service_preset": "删除服务预设 {{preset}}",

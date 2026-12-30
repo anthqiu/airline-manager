@@ -1,7 +1,7 @@
 //! Checks of the `us_east_hubs` reference scenario on the real base data.
 //!
 //! The scenario promises a large airline with three hubs that each time their
-//! departures in waves and own airport property: Newark flies to Europe, San
+//! departures by schedule and own airport property: Newark flies to Europe, San
 //! Francisco to Asia-Pacific and Houston to South America, with 737 MAX 9,
 //! 787 and 747-8 aircraft and Wi-Fi on every wide body. These tests keep the
 //! file honest when the data or the rules change. Its 60-turn run is checked by `sim-cli run
@@ -13,6 +13,7 @@
 use sim_core::aircraft_type::Body;
 use sim_core::command::CommandError;
 use sim_core::game_data::{DataSources, GameData};
+use sim_core::hub_schedule::HubSchedule;
 use sim_core::ids::AirportId;
 use sim_core::property::{PropertyKind, monthly_depreciation_cents};
 use sim_core::report::TurnEvent;
@@ -72,13 +73,13 @@ fn each_hub_flies_long_haul_to_its_own_region() {
 }
 
 #[test]
-fn every_hub_has_waves_and_open_property() {
+fn every_hub_times_its_departures_and_has_open_property() {
     let (data, scenario) = load();
     let world = scenario.build_world(&data, scenario.seed).unwrap();
     let airline = &world.airlines[PLAYER.index()];
     for hub in hub_ids(&data) {
         assert!(airline.is_hub(hub));
-        assert!(airline.waves_at(hub) > 0);
+        assert_ne!(airline.hub_schedule_at(hub), HubSchedule::Rolling);
         for kind in PropertyKind::ALL {
             let property = airline
                 .properties
@@ -122,11 +123,6 @@ fn bad_starting_hubs_and_property_are_rejected() {
         ScenarioError::InvalidAirportSetup { error, .. } => error,
         other => panic!("{other}"),
     };
-    let max = data.rules.hubs.max_waves;
-    assert_eq!(
-        setup_error(error(&|s| s.hubs[0].waves = max + 1)),
-        CommandError::TooManyWaves { max }
-    );
     let ewr = data.airport_id("EWR").unwrap();
     assert_eq!(
         setup_error(error(&|s| s.properties.push(s.properties[0].clone()))),

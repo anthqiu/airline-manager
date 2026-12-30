@@ -61,7 +61,6 @@
     "too_many_hubs": "Vous pouvez désigner au plus {{max}} hubs en plus de votre base principale.",
     "home_base_hub": "Votre base principale est toujours un hub.",
     "not_a_hub": "Cet aéroport n'est pas l'un de vos hubs.",
-    "too_many_waves": "Un hub peut avoir au plus {{max}} vagues par jour.",
     "unknown_service_preset": "Vous n'avez pas cette formule de service.",
     "unknown_service_level": "Prestation ou niveau de service inconnu : {{value}}.",
     "too_many_service_presets": "Vous pouvez avoir au plus {{max}} formules de service.",

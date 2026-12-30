@@ -61,7 +61,6 @@
     "too_many_hubs": "Du kannst neben deiner Heimatbasis höchstens {{max}} Drehkreuze benennen.",
     "home_base_hub": "Deine Heimatbasis ist immer ein Drehkreuz.",
     "not_a_hub": "Dieser Flughafen ist keines deiner Drehkreuze.",
-    "too_many_waves": "Ein Drehkreuz kann höchstens {{max}} Wellen am Tag haben.",
     "unknown_service_preset": "Dieses Servicepaket gibt es bei dir nicht.",
     "unknown_service_level": "Unbekannte Serviceleistung oder Stufe: {{value}}.",
     "too_many_service_presets": "Du kannst höchstens {{max}} Servicepakete haben.",

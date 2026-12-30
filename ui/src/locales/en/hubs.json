@@ -15,7 +15,8 @@
     "wait": "Average wait",
     "demand": "Demand",
     "passengers": "Passengers",
-    "waves": "Waves"
+    "schedule": "Departure timing",
+    "departures": "Departures by hour"
   },
   "add": {
     "label": "New hub",
@@ -27,17 +28,26 @@
     "title": "Busiest connections last month",
     "empty": "No connecting passengers last month."
   },
-  "noWaves": "None",
-  "waveCount": "{{count}} a day",
-  "wavesLabel": "Flight waves at {{airport}}",
-  "wavesHint": "Flight waves time departures from a hub into a few daily waves, so flights coming back from one wave connect to the next. More connections, but aircraft may wait for the next wave.",
-  "wavesGuide": {
-    "title": "How many waves?",
-    "rule": "A flight connects only if the next departure leaves {{min}} to {{max}} after it lands. Pick the wave count whose gap between waves fits a typical round trip from this hub (flight time both ways plus turnarounds), so aircraft come back just before the next wave.",
-    "none": "None: aircraft leave as soon as they are ready. Best when few passengers connect here, or when keeping aircraft busy matters more than connections.",
-    "few": "1 or 2: waves are far apart, so most arrivals miss the window and short-haul aircraft sit waiting. Only for long-haul hubs where each aircraft flies one round trip a day.",
-    "three": "3: a good default for a mixed network of short and medium routes. Full-service rivals use 3.",
-    "four": "4: waves close together, for hubs with many short routes whose round trips fit between waves.",
-    "check": "After a turn, compare connecting passengers here with aircraft utilisation in the monthly report. If utilisation drops more than connections rise, use fewer waves."
+  "schedules": {
+    "rolling": "As soon as ready",
+    "business": "Business peaks",
+    "connecting": "Connecting waves",
+    "gateway": "Long-haul gateway"
+  },
+  "scheduleLabel": "Departure timing at {{airport}}",
+  "scheduleHint": "Pick a timetable style for each hub. The planner then finds a suitable time for every flight: business routes in the morning and after work, holiday routes in between, long-haul flights around midday or in the evening.",
+  "scheduleGuide": {
+    "title": "Which style fits this hub?",
+    "rolling": "As soon as ready: aircraft never wait, so they start at dawn and bunch up. Few connections. Best for airports where hardly anyone connects.",
+    "business": "Business peaks: most flights leave early in the morning and after work, holiday flights around midday. A natural day for a hub near big business cities.",
+    "connecting": "Connecting waves: four waves spread evenly over the day, so flights coming back from one connect to the next. For hubs with many short routes.",
+    "gateway": "Long-haul gateway: short flights go out early, after midday and in the evening, and are back in time to feed the long-haul departures.",
+    "longHaul": "In every style but the first, westbound long-haul flights leave around midday and the others in the evening, so that they land at a good hour.",
+    "check": "If aircraft are short, flights leave outside these times rather than being left out."
+  },
+  "departures": {
+    "bar_one": "{{hour}}: {{count}} departure a week",
+    "bar_other": "{{hour}}: {{count}} departures a week",
+    "chart": "{{airport}}: departures a week by local hour, busiest at {{hour}} with {{count}}"
   }
 }

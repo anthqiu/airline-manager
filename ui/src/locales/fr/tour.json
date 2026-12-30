@@ -40,8 +40,8 @@
       "text": "Les formules regroupent repas, bagages, sièges et Wi-Fi. Un meilleur service attire des passagers mais coûte de l'argent. Les longues lignes d'affaires le valent bien, les courtes lignes de loisirs rarement."
     },
     "hubs": {
-      "title": "Hubs et vagues",
-      "text": "Les passagers peuvent changer entre vos vols à votre base principale et dans d'autres hubs, et remplir des sièges qui resteraient vides. Les vagues regroupent les départs pour que davantage de correspondances fonctionnent."
+      "title": "Hubs et horaires de départ",
+      "text": "Les passagers peuvent changer entre vos vols à votre base principale et dans d'autres hubs, et remplir des sièges qui resteraient vides. Choisissez un style d'horaires par hub, et chaque vol aura une heure adaptée."
     },
     "slots": {
       "title": "Créneaux des aéroports très fréquentés",

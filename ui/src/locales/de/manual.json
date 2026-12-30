@@ -177,13 +177,15 @@
       ]
     },
     "waves": {
-      "title": "Flugwellen",
-      "summary": "Wellen bündeln Abflüge, damit mehr Passagiere umsteigen können.",
+      "title": "Abflugzeiten",
+      "summary": "Ein Flugplanstil je Drehkreuz gibt jedem Flug eine passende Zeit.",
       "body": [
-        "Ohne Wellen starten Flugzeuge, sobald sie bereit sind. Mit Wellen sammeln sich die Abflüge des Drehkreuzes zu wenigen Zeiten am Tag, sodass Ankünfte einer Welle die nächste erreichen. Ein Drehkreuz kann bis zu {{maxWaves}} Wellen am Tag haben.",
-        "- Mehr Wellen passen zu Drehkreuzen mit vielen kurzen Strecken. Bei überwiegend langen Strecken reichen wenige oder keine.",
-        "- Flugzeuge warten eventuell auf ihre Welle, daher fliegt jedes weniger.",
-        "Ändere die Zahl, beende einen Monat und vergleiche dann die Umsteiger mit den Stunden je Flugzeug. Passen Umläufe nicht mehr hinein, nimm weniger Wellen oder ein weiteres Flugzeug."
+        "Jedes Drehkreuz hat einen Flugplanstil, den du auf der Seite „Drehkreuze“ wählst. Den Rest erledigt die Planung: Sie ordnet jeden Flug nach seiner Strecke ein und findet eine Zeit.",
+        "- Geschäftsstrecken starten am Morgen und nach Feierabend, Urlaubsstrecken dazwischen. Langstrecken nach Westen starten um die Mittagszeit, die übrigen am Abend.",
+        "- „Anschlusswellen“ verknüpfen die meisten Flüge für Umsteiger. „Berufsverkehr“ folgt dem Arbeitstag. „Langstreckentor“ füllt die langen Flüge.",
+        "- „Sobald bereit“ beachtet nichts davon. Flugzeuge warten nie, aber wenige Passagiere steigen um.",
+        "- Flüge stehen vor der Startbahn an: An den größten Flughäfen hast du höchstens {{departuresPerSlot}} Abflüge in {{departureSlotMinutes}} Minuten.",
+        "Flugzeuge warten eventuell auf eine gute Zeit. Würden dadurch Flüge ausfallen, starten sie stattdessen zu anderen Zeiten. Das Diagramm auf der Seite „Drehkreuze“ zeigt das Ergebnis sofort."
       ]
     },
     "slots": {
@@ -354,7 +356,7 @@
         "- Falsche Konfiguration: Nur die genau zugeteilte Konfiguration zählt. Eine andere Kabine oder Nachrüstung ist eine andere Konfiguration.",
         "- Andere Basis: Ein Flugzeug arbeitet nur von einem Flughafen aus, dem ersten seiner Strecken. Eine Strecke, die woanders beginnt, braucht eigene Flugzeuge.",
         "- Nachtschließung: Auf langen Strecken muss ein Flugzeug eventuell warten, bis der Flughafen um {{airportOpenClockMinute}} Uhr öffnet, und schafft daher weniger Umläufe, als die Flugzeit vermuten lässt.",
-        "- Bodenzeitpuffer oder Wellen: Beide lassen weniger Zeit zum Fliegen. Senke den Puffer auf der Seite „Flugplan“ oder die Wellen auf der Seite „Drehkreuze“.",
+        "- Bodenzeitpuffer: Er lässt weniger Zeit zum Fliegen. Senke ihn auf der Seite „Flugplan“.",
         "Fliege dann weniger Umläufe, zieh ein Flugzeug von einer schwächeren Strecke ab oder lease ein weiteres. Ein geleastes Gebrauchtflugzeug kommt {{usedLeaseDeliveryTurns}} an, ein neues {{newDeliveryTurns}}. Die Zeile „Zeit für etwa … weitere Umläufe pro Woche“ unter einer Konfiguration zeigt, was jetzt noch passt."
       ]
     },

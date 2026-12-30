@@ -289,6 +289,8 @@ pub struct OpsRules {
     pub taxi_minutes: u32,
     pub airport_open_minute: u32,
     pub airport_close_minute: u32,
+    pub departure_slot_minutes: u16,
+    pub departures_per_slot: [u8; 3],
 }
 
 /// Delays, technical failures and cancellations (`[operations]`).
@@ -445,9 +447,64 @@ pub struct HubRules {
     pub max_circuity: f64,
     pub max_extra_hubs: u8,
     pub monthly_cost_cents: i64,
-    pub max_waves: u8,
-    pub first_wave_minute: u16,
-    pub last_wave_minute: u16,
+    pub leisure_min_tourism_ratio: f64,
+    pub leisure_max_business_index: f64,
+    pub long_haul: LongHaulHours,
+    pub schedules: HubTimetables,
+}
+
+/// When long-haul flights leave a hub (`[hubs.long_haul]`).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LongHaulHours {
+    pub westbound_min_zone_minutes: u16,
+    pub westbound_windows: Vec<[u16; 2]>,
+    pub overnight_windows: Vec<[u16; 2]>,
+}
+
+/// Departure windows of each hub schedule (`[hubs.schedules]`); see
+/// [`HubSchedule`](crate::hub_schedule::HubSchedule).
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HubTimetables {
+    pub business: Vec<DepartureWindow>,
+    pub connecting: Vec<DepartureWindow>,
+    pub gateway: Vec<DepartureWindow>,
+}
+
+/// One departure window of regional and continental flights.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DepartureWindow {
+    pub start_minute: u16,
+    pub end_minute: u16,
+    pub business: u8,
+    pub leisure: u8,
+}
+
+/// Whether `[start, end]` windows follow each other without overlap and end within the day.
+fn are_in_order(mut windows: impl Iterator<Item = [u16; 2]>) -> bool {
+    let mut free_from = 0;
+    windows.all(|[start, end]| {
+        let fits = free_from <= start && start <= end && end < 1440;
+        free_from = end + 1;
+        fits
+    })
+}
+
+impl HubTimetables {
+    /// Whether every schedule has windows in order that do not overlap, end
+    /// within the day and give each kind of flight somewhere to go.
+    fn is_valid(&self) -> bool {
+        [&self.business, &self.connecting, &self.gateway].iter().all(|windows| {
+            are_in_order(windows.iter().map(|w| [w.start_minute, w.end_minute]))
+                && windows.iter().any(|w| w.business > 0)
+                && windows.iter().any(|w| w.leisure > 0)
+        })
+    }
 }
 
 /// Internal economy model (`[economy]`).
@@ -687,6 +744,13 @@ impl Rules {
             self.ops.airport_open_minute < self.ops.airport_close_minute && self.ops.airport_close_minute <= 1440,
             "ops.airport_open_minute",
             "must satisfy open < close <= 1440",
+        )?;
+        check(
+            (1..=60).contains(&self.ops.departure_slot_minutes)
+                && 60 % self.ops.departure_slot_minutes == 0
+                && self.ops.departures_per_slot.iter().all(|&n| n >= 1),
+            "ops.departure_slot_minutes",
+            "must divide 60, with departures_per_slot >= 1",
         )?;
         check(
             (10.0..=1000.0).contains(&self.map.arc_step_km),
@@ -1102,11 +1166,23 @@ impl Rules {
                 && h.max_connection_minutes <= 1440
                 && h.max_circuity >= 1.0
                 && h.monthly_cost_cents >= 0
-                && h.first_wave_minute <= h.last_wave_minute
-                && h.last_wave_minute < 1440
-                && h.max_waves <= 12,
+                && h.leisure_min_tourism_ratio >= 0.0
+                && h.leisure_max_business_index >= 0.0,
             "hubs",
-            "connection minutes must satisfy min < max <= 1440, max_circuity >= 1, monthly_cost_cents >= 0 and first_wave_minute <= last_wave_minute < 1440, max_waves <= 12",
+            "connection minutes must satisfy min < max <= 1440, max_circuity >= 1, monthly_cost_cents and the leisure limits >= 0",
+        )?;
+        check(
+            h.long_haul.westbound_min_zone_minutes <= 720
+                && [&h.long_haul.westbound_windows, &h.long_haul.overnight_windows]
+                    .iter()
+                    .all(|w| !w.is_empty() && are_in_order(w.iter().copied())),
+            "hubs.long_haul",
+            "windows must be in order without overlap and end before 1440, and westbound_min_zone_minutes be <= 720",
+        )?;
+        check(
+            h.schedules.is_valid(),
+            "hubs.schedules",
+            "windows must be in order without overlap, end before 1440 and give business and leisure flights at least one window each",
         )?;
         let vp = &self.vp;
         check(
@@ -1200,10 +1276,15 @@ impl Rules {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     const RULES_TOML: &str = include_str!("../../../data/rules.toml");
+
+    /// The hub rules of the base data, for the tests of other modules.
+    pub(crate) fn hub_rules() -> HubRules {
+        Rules::from_toml(RULES_TOML).unwrap().hubs
+    }
 
     #[test]
     fn base_rules_parse_and_validate() {
